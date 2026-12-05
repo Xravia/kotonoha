@@ -1605,6 +1605,77 @@ body.drop-on::after { content: 'Drop your songs: each becomes a lesson'; positio
   .fc-entry .kh-portrait.intro, .fc-entry .talk-avatar { width: 72px; height: auto; }
 }
 
+/* ----- 言の葉の樹: the tree of words (in place of the progress bars) ----- */
+.tree-scene { position: relative; width: 100%; height: 230px; border-radius: 6px; overflow: hidden; background: var(--well); isolation: isolate; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); }
+.tree-scene .tree-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tree-card { cursor: pointer; }
+.tree-hud { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 8px 10px; pointer-events: none; }
+.tree-tag { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(10,16,38,0.46); color: #fff; font-size: 12.5px; line-height: 1.5; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.tree-tag b { font-family: var(--f-display); font-weight: 400; font-size: 15px; }
+.tree-tag span:last-child { opacity: 0.85; }
+.tree-btns { display: flex; gap: 6px; pointer-events: auto; }
+.tree-btns .icon-btn { width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 999px; background: rgba(10,16,38,0.46); color: #fff; border: 0; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.tree-btns .icon-btn:hover { background: rgba(10,16,38,0.66); }
+.tree-ff { position: absolute; right: 12px; bottom: 10px; padding: 2px 8px; border-radius: 4px; background: rgba(10,16,38,0.5); color: #fff; font-size: 11px; letter-spacing: 0.04em; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.tree-ff.on { opacity: 1; }
+.tree-cap { position: absolute; left: 21%; top: 19%; transform: translate(-50%, 6px); display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 18px 9px; border-radius: 10px;
+  background: rgba(10,16,38,0.5); color: #fff; text-align: center; opacity: 0; transition: opacity .45s, transform .45s; pointer-events: none; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); white-space: nowrap; }
+.tree-cap.on { opacity: 1; transform: translate(-50%, 0); }
+.tree-cap b { font-family: var(--f-display); font-weight: 400; font-size: 30px; line-height: 1.15; letter-spacing: 0.06em; }
+.tree-cap .tc-kana { font-size: 12px; opacity: 0.85; }
+.tree-cap .tc-en { font-size: 13px; }
+.tree-cap .tc-sub { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+.goal-main .tree-scene { margin: 2px 0; }
+.tree-hero { display: flex; flex-direction: column; gap: 10px; }
+.tree-hero-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tree-hero .tree-scene { height: clamp(280px, 44vw, 460px); border-radius: 8px; }
+.tree-hero .tree-cap b { font-size: 40px; }
+.tree-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; }
+.tree-facts li b { font-family: var(--f-display); font-weight: 400; font-size: 16px; }
+.tree-facts .tf-stage { flex-basis: 100%; }
+.tree-facts .tf-next { color: var(--ink-2); }
+.tree-line { margin: 0; }
+.tree-mini { position: relative; display: inline-block; flex: none; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px var(--rule); background: #c4daee; }
+.tree-mini canvas { display: block; width: 30px; height: 30px; }
+.tree-mini.pulse { animation: treePulse 0.9s ease-out; }
+@keyframes treePulse { 0% { transform: scale(1); } 35% { transform: scale(1.22); box-shadow: 0 0 0 1px var(--rule), 0 0 14px 4px rgba(255, 210, 110, 0.65); } 100% { transform: scale(1); } }
+.tree-x span { font-family: var(--f-display); font-size: 15px; line-height: 1; }
+.tree-btns .tree-x.on, .tree-btns .tree-x.on:hover { background: rgba(255, 226, 150, 0.94); color: #3b2a08; }
+.tree-tiers, .tree-paths { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 8px; font-size: 13px; }
+.tree-tiers li { padding: 2px 9px; border-radius: 999px; background: var(--well); color: var(--ink-2); }
+.tree-tiers li b { color: var(--ink); font-weight: 700; letter-spacing: 0.02em; }
+.tree-tiers li.lit { background: linear-gradient(180deg, #fff3cf, #f1d58f); color: #5a3d0a; }
+.tree-tiers li.lit b { color: #5a3d0a; }
+.tree-paths li { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 6px; border-radius: 999px; background: var(--well); }
+.tree-paths li i { width: 9px; height: 9px; border-radius: 50%; background: hsl(var(--hue), 80%, 55%); box-shadow: 0 0 0 1.5px rgba(18,16,28,0.6), 0 0 6px hsl(var(--hue), 90%, 60%); }
+.tree-paths li b { font-family: var(--f-display); font-weight: 400; font-size: 15px; }
+.tree-paths li .num { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.modal .tree-paths { margin: 4px 0 14px; }
+.tree-quote { margin: 0 0 14px; padding: 12px 16px; border-left: 3px solid var(--shu); background: var(--well); border-radius: 0 6px 6px 0; }
+.tree-quote blockquote { margin: 0; }
+.tree-quote .jp { font-family: var(--f-display); font-size: 19px; line-height: 1.7; margin: 0 0 4px; }
+.tree-quote p { margin: 0 0 4px; }
+.tree-keys { margin: 8px 0 14px; padding-left: 0; list-style: none; display: grid; gap: 4px; }
+.tree-keys b { display: inline-block; min-width: 1.4em; font-family: var(--f-display); font-weight: 400; font-size: 17px; }
+.tree-stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.tree-stages li { padding: 10px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); opacity: 0.72; }
+.tree-stages li.done { opacity: 1; }
+.tree-stages li.here { opacity: 1; border-color: var(--good); box-shadow: 0 0 0 2px var(--good-soft); }
+.tree-stages .ts-name { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.tree-stages .ts-name b { font-family: var(--f-display); font-weight: 400; font-size: 24px; }
+.tree-stages .ts-name span:last-child { color: var(--ink-2); }
+.tree-stages .ts-xp { font-size: 12px; color: var(--ink-3); margin: 2px 0 4px; }
+.tree-stages li.here .ts-xp { color: var(--good); font-weight: 600; }
+.tree-stages p { margin: 0 0 4px; font-size: 13.5px; }
+@media (max-width: 720px) {
+  .tree-scene { height: 200px; }
+  .tree-hero .tree-scene { height: 300px; }
+  .tree-cap b { font-size: 24px; }
+  .tree-hero .tree-cap b { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .tree-mini.pulse { animation: none; } .tree-cap, .tree-ff { transition: none; } }
+.tree-ff .tf-day { opacity: 0.85; }
+
 </style>
 </head>
 <body>
@@ -13437,14 +13508,15 @@ const Game = {
     return d;
   },
   goalMet(key) { const d = this.p.days[key || dayKey()]; return !!(d && d.g); },
-  /** Award effort points. Every action that takes real work earns some, right or wrong. */
-  addXp(n, why) {
+  /** Award effort points. Every action that takes real work earns some, right or wrong. lv: the JLPT level (5…1) of the
+      material, or a mix [N5…N1], for the tree of words (64-grow); left out, the material on screen or the learner's level. */
+  addXp(n, why, lv) {
     if (!n) return;
     const before = rankFor(this.p.xp).index;
     this.p.xp += n;
     const d = this.day();
     d.x += n;
-    Bus.emit('xp', { n, why });
+    Bus.emit('xp', { n, why, lv });
     if (!d.g && d.x >= this.p.settings.goal) { d.g = 1; Bus.emit('goal', d); }
     const after = rankFor(this.p.xp);
     if (after.index > before) Bus.emit('rank', after);
@@ -20115,6 +20187,1657 @@ Bus.on('xp', async e => {
   if (os.length) toast('Kotohana has ' + (os.length > 1 ? 'new outfits: ' : 'a new outfit: ') + os.map(o => o.jp + ' (' + o.en + ')').join(', ') + (os.length > 1 ? '. Choose one' : '. Choose it') + ' on the Talk screen.', 'good');
 });
 
+/* ===== 64-grow.js ===== */
+/* ---------- 64-grow: how what the learner does becomes their tree ----------
+   The tree of words is grown from the learner's own record, not from a score alone.
+   The ledger: every XP is filed by how it was earned (six paths: 語 words, 字 kanji and writing, 文 grammar and lines,
+   聴 listening, 話 speaking, 試 tests) and by how hard the material was (N5…N1, from the JLPT levels of the words, kanji and
+   grammar in it). Each path and level fills its own cup, and each full cup becomes a node, kept in order in
+   Game.p.tree.seq (two characters a node: the path, upper case for a milestone, and the level). Cups grow a little larger
+   as a level fills, so a long journey stays a few thousand nodes.
+   The shape, from bonsai practice and plant science:
+   - Five tiers on one trunk: N5 at the foot, N1 at the crown, so the hardest points sit highest.
+   - The trunk is a moyogi line, an S that tightens and settles as it rises, with its apex over its base.
+   - Each path that reaches a level puts out a limb there, alternating left, right and back, the first one (the path
+     practised first at that level) lowest; lower tiers reach out flatter and further, higher ones rise. This makes the
+     bonsai's irregular triangle.
+   - Each limb carries a pad, and the pad's nodes are laid out by Vogel's sunflower rule (the i-th at radius √i, turned
+     by the golden angle, 137.5°), so they fill it evenly however many there are. Each node grows from the nearest
+     earlier node toward the outside, which gives natural branching that never crosses back (as in space colonisation).
+   - Branch thickness follows Leonardo's rule: r^Δ of a branch is the sum over the branches it carries (Δ = 2.5).
+   - Milestones are larger notable nodes, as in a Path of Exile skill tree.
+   Same record, same tree; a new node only adds to it. */
+'use strict';
+
+const TG = {
+  GA: Math.PI * (3 - Math.sqrt(5)),                   // the golden angle
+  DELTA: 2.5,                                         // Leonardo's exponent
+  CATS: [
+    { id: 'w', jp: '語', en: 'Words', hue: 150 },
+    { id: 'k', jp: '字', en: 'Kanji and writing', hue: 44 },
+    { id: 'g', jp: '文', en: 'Grammar and lines', hue: 214 },
+    { id: 'l', jp: '聴', en: 'Listening', hue: 186 },
+    { id: 's', jp: '話', en: 'Speaking', hue: 340 },
+    { id: 't', jp: '試', en: 'Tests', hue: 274 }
+  ],
+  WHY: {
+    review: 'w', planted: 'w', word: 'w', cards: 'w', 'cards-k': 'k', 'cards-s': 'g',
+    write: 'k', trace: 'k', kana: 'k', 'kana-round': 'k',
+    line: 'g', 'stage-studied': 'g', check: 'g', ask: 'g',
+    listen: 'l', listening: 'l', watch: 'l', immersion: 'l', prelisten: 'l', through: 'l', sync: 'l', play: 'l', 'play-round': 'l',
+    say: 's', talk: 's',
+    question: 't', test: 't', jlpt: 't'
+  },
+  /** XP whose difficulty comes from the lesson line on screen. */
+  LESSON: new Set(['line', 'stage-studied', 'check', 'ask', 'listen', 'prelisten', 'say', 'play', 'play-round', 'question', 'test', 'watch', 'through', 'sync', 'immersion']),
+  /** Stages: what each asks of the record (m: XP from material at that level or harder; n: nodes). */
+  NEED: [null, { n: 1 }, { n: 6 }, { m: 0, x: 600 }, { m: 1, x: 1500 }, { m: 2, x: 3500 }, { m: 3, x: 7000 }, { m: 4, x: 10000 }, { m: 4, x: 25000 }],
+  TK: [8, 6, 6, 6, 6],                                // trunk pieces per tier (the first two of N5 bare: branches start a third up)
+  ANG: [1.4, 1.26, 1.12, 0.98, 0.82],                 // a limb's angle from upright, by tier: N5 near level, N1 rising
+  REACH: [1.25, 1.1, 1, 0.9, 0.78],                   // and its reach
+  SA: 0.16, SB: 0.3, SC: 0.3,                         // per √(nodes): a tier's height, a limb's reach, its pad's spacing (a tier is about half as tall as its limbs reach)
+
+  rng(seed) {
+    let a = (seed >>> 0) || 1;
+    return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  },
+  cost(n) { return 20 + 4 * Math.floor(n / 60); },    // XP for the next node of a level that already has n
+  ss(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); },
+  lerp(a, b, t) { return a + (b - a) * t; },
+  catIndex(c) { for (let i = 0; i < this.CATS.length; i++) if (this.CATS[i].id === c) return i; return 2; },
+
+  /* ----- the ledger ----- */
+  st() {
+    const p = typeof Game !== 'undefined' && Game.p; if (!p) return null;
+    if (!p.tree || p.tree.v !== 2) this.backfill();
+    return p.tree;
+  },
+  nodes() { const T = this.st(); return T ? T.seq.length >> 1 : 0; },
+  /** File n XP earned by `why`; lv: a JLPT level (5…1) or a mix [N5, N4, N3, N2, N1] for the material. */
+  record(n, why, lv) {
+    if (!(n > 0)) return;
+    const T = this.st(); if (!T) return;
+    const c = this.WHY[why] || 'g', mix = this.mixFor(why, lv);
+    let made = 0;
+    for (let t = 0; t < 5; t++) {
+      const w = mix[t]; if (!(w > 0)) continue;
+      const x = n * w, key = c + t;
+      T.tx[t] = Math.round((T.tx[t] + x) * 100) / 100;
+      let a = (T.acc[key] || 0) + x, need = this.cost(T.nt[t]);
+      while (a >= need) { a -= need; this.push(T, c, t, false); made++; need = this.cost(T.nt[t]); }
+      T.acc[key] = Math.round(a * 100) / 100;
+    }
+    if (made && typeof Bus !== 'undefined') Bus.emit('tree-grow', { n: made });
+  },
+  /** A milestone: a notable node on the path, at the level of the material. */
+  notable(why, lv) {
+    const T = this.st(); if (!T) return;
+    const c = this.WHY[why] || (this.CATS.some(x => x.id === why) ? why : 'g'), mix = this.mixFor(why, lv);
+    let t = 0; for (let i = 0; i < 5; i++) if (mix[i] > 0.0001) t = Math.max(t, Math.round(mix.reduce((s, w, j) => s + w * j, 0)));
+    this.push(T, c, t, true);
+    if (typeof Bus !== 'undefined') Bus.emit('tree-grow', { n: 1, notable: true });
+  },
+  push(T, c, t, notable) {
+    T.seq += (notable ? c.toUpperCase() : c) + String(5 - t); if (!notable) T.nt[t]++;   // a milestone carries no XP of its own
+    try { const d = Game.day(); d.tn = T.seq.length >> 1; } catch (e) {}
+  },
+  mixFor(why, lv) {
+    const m = this.mix(lv); if (m) return m;
+    if (this.LESSON.has(why) && this._mat && Date.now() - this._matT < 20 * 60000) return this._mat;
+    return this.levelMix();
+  },
+  mix(lv) {
+    if (typeof lv === 'number' && lv >= 1 && lv <= 5) { const a = [0, 0, 0, 0, 0]; a[5 - Math.round(lv)] = 1; return a; }
+    if (Array.isArray(lv) && lv.length === 5) { const s = lv.reduce((a, b) => a + (b || 0), 0); return s > 0 ? lv.map(x => (x || 0) / s) : null; }
+    return null;
+  },
+  levelMix() {
+    const lv = typeof Game !== 'undefined' && Game.p && Game.p.level, a = [0, 0, 0, 0, 0];
+    a[lv === 'n3' ? 2 : lv === 'n4' ? 1 : 0] = 1; return a;
+  },
+  /** The material on screen, so lesson XP is filed at its levels. */
+  useMat(mix) { if (mix) { this._mat = mix; this._matT = Date.now(); } },
+  /** A word's JLPT level: from the lists, else from its hardest kanji (kanji outside the lists count as N1). */
+  wordLv(w, r) {
+    if (!w || typeof Dict === 'undefined') return 0;
+    let e = null; try { e = Dict.find(w, r); } catch (x) {}
+    if (e && e.lv) return e.lv;
+    let lv = 0;
+    for (const ch of w) { if (!/[一-鿿々]/.test(ch)) continue; let k = null; try { k = Dict.kanji(ch); } catch (x) {} const kl = k && k.lv ? k.lv : 1; lv = lv ? Math.min(lv, kl) : kl; }
+    return lv;
+  },
+  /** The levels in an analysed line: its content words and its grammar. */
+  lineMix(A) {
+    if (!A || !A.t) return null;
+    this._lm = this._lm || new WeakMap();
+    if (this._lm.has(A)) return this._lm.get(A);
+    const w = [0, 0, 0, 0, 0];
+    for (const tok of A.t) {
+      if (!tok || (typeof POS_CONTENT !== 'undefined' && !POS_CONTENT[tok.p])) continue;
+      const lv = this.wordLv(tok.d || tok.s, tok.r); if (lv) w[5 - lv] += 1;
+    }
+    for (const g of A.g || []) { const G = typeof GRAMMAR_BY_ID !== 'undefined' && GRAMMAR_BY_ID[g.id]; if (G && G.lv) w[5 - G.lv] += 0.7; }
+    const out = this.mix(w); this._lm.set(A, out); return out;
+  },
+  kanjiLv(ch) { let k = null; try { k = Dict.kanji(ch); } catch (e) {} return k && k.lv ? k.lv : 1; },
+
+  /** Learners who earned XP before the ledger existed: their record is rebuilt from what the game kept (the effort log
+      by day, the garden's word levels, their level), day by day, so their tree still reflects how they learned. */
+  backfill() {
+    const p = Game.p, old = p.tree || {};
+    const T = { v: 2, seq: '', acc: {}, tx: [0, 0, 0, 0, 0], nt: [0, 0, 0, 0, 0], seen: old.seen != null ? old.seen : (p.xp || 0), seenN: 0, bf: 0 };
+    p.tree = T;
+    const xp = Math.max(0, p.xp || 0); if (xp < 20) return T;
+    const days = p.days || {}, keys = Object.keys(days).filter(k => (days[k].x || 0) > 0).sort();
+    const sum = f => keys.reduce((a, k) => a + (days[k][f] || 0), 0);
+    const kana = Object.values(p.kana || {}).reduce((a, k) => a + (Array.isArray(k) ? (k[1] || 0) : ((k && k.t) || 0)), 0);
+    let cw = { w: sum('r') * 3.5 + sum('n') * 4 + sum('fc') * 2, k: ((p.skills && p.skills.kanji && p.skills.kanji.t) || 0) * 3 + kana,
+      g: sum('l') * 3, l: sum('im') / 60 + sum('bg') / 180, s: ((p.talk && p.talk.n) || sum('c')) * 3, t: sum('q') * 4 };
+    let cs = Object.values(cw).reduce((a, b) => a + b, 0);
+    if (cs <= 0) { cw = { w: 35, k: 10, g: 28, l: 15, s: 6, t: 6 }; cs = 100; }
+    const cats = this.CATS.map(c => c.id).filter(c => cw[c] > 0), cshare = cats.map(c => cw[c] / cs);
+    // levels: the garden's words, and the learner's level
+    const lw = [0, 0, 0, 0, 0];
+    try { for (const it of Srs.items.values()) if (it.s > 0 && it.lv) lw[5 - it.lv] += 1; } catch (e) {}
+    const lt = lw.reduce((a, b) => a + b, 0), base = this.levelMix(), tsh = base.map((b, i) => 0.45 * b + 0.55 * (lt ? lw[i] / lt : b));
+    // how many nodes each level's XP makes, and when: easier levels earlier, harder ones later
+    const all = [];
+    for (let t = 0; t < 5; t++) {
+      const x = xp * tsh[t]; T.tx[t] = Math.round(x * 100) / 100;
+      let left = x, k = 0; while (left >= this.cost(k)) { left -= this.cost(k); k++; }
+      const gam = [0.8, 1, 1.3, 1.6, 2][t];
+      for (let j = 0; j < k; j++) {
+        const u = Math.pow((j + 0.5) / k, gam), f = ((j + 0.5) * 0.618034 + t * 0.29) % 1;   // a low-discrepancy pick of the path
+        let ci = 0, acc = cshare[0]; while (f > acc && ci < cats.length - 1) acc += cshare[++ci];
+        all.push({ u, c: cats[ci], t });
+      }
+      for (let ci = 0; ci < cats.length; ci++) T.acc[cats[ci] + t] = Math.round(left * cshare[ci] * 100) / 100;
+    }
+    all.sort((a, b) => a.u - b.u);
+    for (const q of all) this.push(T, q.c, q.t, false);
+    // the days on which they grew
+    const tot = keys.reduce((a, k) => a + days[k].x, 0) || 1, N = all.length;
+    let run = 0; for (const k of keys) { run += days[k].x; days[k].tn = Math.min(N, Math.round(N * run / tot)); }
+    T.seenN = 0; T.bf = N;                                                 // first sight plays the whole story so far
+    return T;
+  },
+
+  /* ----- stages ----- */
+  /** XP at level t or harder. */
+  atLeast(tx, t) { let s = 0; for (let i = t; i < 5; i++) s += tx[i] || 0; return s; },
+  /** The XP each level's nodes stand for (what has become wood, not what is still in the cups). */
+  tierXp(nt) { return nt.map(n => { let s = 0; for (let j = 0; j < n; j++) s += this.cost(j); return s; }); },
+  ready(s, tx, n) { const q = this.NEED[s]; if (!q) return 1; return Math.min(1, q.n ? n / q.n : this.atLeast(tx, q.m) / q.x); },
+  stageOf(tx, n) { let s = 0; while (s < 7 && this.ready(s + 1, tx, n) >= 1) s++; return s; },
+  /** Growth 0…1: the stage reached, plus the way to the next (the world tree's last eighth is its way to full bloom). */
+  growth(tx, n) { const s = this.stageOf(tx, n); return Math.min(1, (s + this.ready(s + 1, tx, n)) / 8); },
+  /** Growth and stage after each number of nodes, for time-lapses (notable nodes carry no XP of their own). */
+  prefix(seq) {
+    const N = seq.length >> 1, tx = [0, 0, 0, 0, 0], nt = [0, 0, 0, 0, 0], g = new Float32Array(N + 1), st = new Uint8Array(N + 1);
+    g[0] = this.growth(tx, 0); st[0] = 0;
+    for (let i = 0; i < N; i++) {
+      const t = 5 - (+seq[i * 2 + 1]);
+      if (seq[i * 2] === seq[i * 2].toLowerCase()) { tx[t] += this.cost(nt[t]); nt[t]++; }
+      g[i + 1] = Math.max(g[i], this.growth(tx, i + 1)); st[i + 1] = Math.max(st[i], this.stageOf(tx, i + 1));
+    }
+    return { g, s: st };
+  },
+
+  /* ----- the shape ----- */
+  /** Every piece of wood the record has made, in order: the trunk's pieces, then limbs and nodes as they came. */
+  build(seed, seq) {
+    const R = this.rng(seed), N = [], joints = [[], [], [], [], []];
+    const ph = R() * 6.283, amp = 0.24 + 0.1 * R(), dir = R() < 0.5 ? 1 : -1;
+    const piece = o => { const i = N.length; N.push(Object.assign({ p: -1, o: 0, c: -1, kids: [], z: 0, born: 0, bend: R() * 2 - 1, r0: R(), r1: R(), r2: R(), r3: R() }, o)); if (o.p >= 0) N[o.p].kids.push(i); return i; };
+    let i = 0;
+    for (let t = 0; t < 5; t++) for (let j = 0; j < this.TK[t]; j++, i++) {
+      const u = i / 31, th = dir * amp * Math.pow(1 - u, 0.7) * Math.sin(ph + 6.283 * (2.6 * u + 0.4 * u * u)) + (R() - 0.5) * 0.035;   // a bend and a half in N5, settling above
+      const k = piece({ kind: 'T', t, j, p: i - 1, o: 0, th });
+      if (i) N[i - 1].c = k;
+      if (t > 0 || j >= 2) joints[t].push(k);
+    }
+    const roots = []; for (let j = 0; j < 7; j++) roots.push({ side: j % 2 ? 1 : -1, len: R(), w: 0.6 + 0.4 * R(), dip: R() });
+    const limbs = new Map(), used = [0, 0, 0, 0, 0], list = [];
+    const limb = (c, t, idx) => {
+      const q = used[t]++, jl = joints[t], ji = jl[Math.min(jl.length - 1, q < 3 ? q * 2 : q * 2 - 5)];   // the first three spread out, the next fill between
+      const pat = [1, -1, 0, -1, 1, 0][q % 6], s0 = (t % 2 ? -1 : 1) * dir, back = pat === 0;
+      const L = { c, t, q, joint: ji, h: jl.indexOf(ji) / Math.max(1, jl.length - 1), side: back ? (q % 2 ? 1 : -1) * s0 : pat * s0, z: back ? -1 : 1, ang: this.ANG[t] + (R() - 0.5) * 0.14,
+        tw: R() * 6.283, born: idx, nodes: [], hue: this.CATS[this.catIndex(c)].hue };
+      const a = piece({ kind: 'L', t, L, p: ji, o: 1, born: idx, z: L.z, seg: 0 });
+      const b = piece({ kind: 'L', t, L, p: a, o: 1, born: idx, z: L.z, seg: 1 });
+      N[a].c = b; L.a = a; L.b = b;
+      limbs.set(c + t, L); list.push(L);
+      return L;
+    };
+    const n = seq.length >> 1;
+    for (let idx = 0; idx < n; idx++) {
+      const ch = seq[idx * 2], c = ch.toLowerCase(), notable = ch !== c, t = Math.max(0, Math.min(4, 5 - (+seq[idx * 2 + 1])));
+      const L = limbs.get(c + t) || limb(c, t, idx), k = L.nodes.length;
+      // a limb carries its nodes in pads of PADN, the later pads fanned out beyond the first (a bonsai's cloud pads)
+      const PADN = 30, pi = Math.floor(k / PADN), kk = k - pi * PADN;
+      let ox = 0, oy = 0;
+      if (pi > 0) { const fan = -0.55 + 1.5 * ((pi * 0.6180339 + L.tw * 0.05) % 1), rp = 1.1 * Math.sqrt(PADN * pi); ox = rp * Math.cos(fan) * 1.1; oy = rp * Math.sin(fan) * 0.6; }
+      // in a pad, Vogel's sunflower: radius √k, turned by the golden angle; wider than tall, reaching outward
+      const rr = Math.sqrt(kk + 0.4), an = kk * this.GA + L.tw + pi * 2.1;
+      let ux = rr * Math.cos(an), uy = rr * Math.sin(an) * 0.56;
+      ux = (ux > 0 ? ux * 1.22 : ux * 0.62) + ox + (R() - 0.5) * 0.7; uy += oy + (R() - 0.5) * 0.45;
+      // fed from the nearest earlier node that lies nearer the pad's heart (growth runs outward), or from the limb itself
+      let par = L.b, best = (ux * ux + (uy + 0.6) * (uy + 0.6)) * 1.15;
+      const r2 = ux * ux + uy * uy;
+      for (const q of L.nodes) {
+        const dx = ux - q.ux, dy = uy - q.uy, d = dx * dx + dy * dy, s = d * (q.ux * q.ux + q.uy * q.uy > r2 ? 2.4 : 1);
+        if (s < best) { best = s; par = q.seg; }
+      }
+      const g = piece({ kind: 'N', t, L, p: par, o: N[par].o + 1, born: idx, z: L.z, ux, uy, cat: c, notable });
+      L.nodes.push({ k, ux, uy, seg: g });
+    }
+    const order = [];                                                     // back limbs behind the trunk
+    for (let q = 0; q < N.length; q++) if (N[q].z < 0) order.push(q);
+    for (let q = 0; q < N.length; q++) if (N[q].z >= 0) order.push(q);
+    return { seed, seq, n, N, limbs: list, order, roots, P: null, prog: -1 };
+  },
+  /** Where everything is when `prog` nodes have grown (fractional: the newest are still growing). Model units, y up,
+      the trunk's foot at 0,0. */
+  pose(sk, prog, g) {
+    const N = sk.N, n = N.length, W = 1.6, ease = x => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
+    let P = sk.P;
+    if (!P || P.n !== n) { const F = () => new Float32Array(n); P = sk.P = { n, x0: F(), y0: F(), x1: F(), y1: F(), a: F(), L: F(), Lm: F(), f: F(), r: F(), d: F(), fw: F(), cx: F(), cy: F(), cr: F() }; }
+    sk.prog = prog;
+    // how far each node has grown, and so each limb and tier
+    const nl = new Map(), nt = [0, 0, 0, 0, 0], emerge = this.ss(0.085, 0.13, g);   // the first shoot waits for the seed to split
+    for (let i = 0; i < n; i++) {
+      const nd = N[i]; if (nd.kind !== 'N') continue;
+      const f = ease((prog - nd.born) / W) * emerge; P.f[i] = f;
+      if (f > 0) { nl.set(nd.L, (nl.get(nd.L) || 0) + f); nt[nd.t] += f; }
+    }
+    let top = -1; for (let t = 4; t >= 0; t--) if (nt[t] > 0.001) { top = t; break; }
+    const total = nt.reduce((a, b) => a + b, 0), young = Math.min(1, total / 40);   // a sprout stands nearly straight
+    const open = this.ss(0.62, 0.95, g);                                   // an old tree spreads: shorter tiers, longer limbs
+    // the trunk: each tier's section grows with its nodes; a level above keeps the ones below from vanishing
+    const S = [0, 0, 0, 0, 0];
+    for (let t = 0; t <= top; t++) S[t] = (this.SA * Math.sqrt(nt[t] + (t < top ? 6 : 0) + 1) * (t ? 1 : 1.35) * (1 - 0.45 * open) + (t ? 0 : 0.4 * (1 - young))) * (t ? 1 : Math.min(1, total * 1.2));   // a seedling is mostly stem, rising as its first node grows
+    let x = 0, y = 0, sumL = 0, sumX = 0;
+    const seg = i => S[N[i].t] / this.TK[N[i].t] * (i < 2 ? 1 + 3 * open : 1);   // an old tree's crown rises: a taller bare trunk
+    for (let i = 0; i < 32; i++) { const nd = N[i], len = seg(i); sumL += len; sumX += len * Math.sin(nd.th * young); }
+    const lean = sumL > 0 ? -Math.asin(Math.max(-0.5, Math.min(0.5, sumX / sumL))) * 0.85 : 0;   // the apex over the base
+    for (let i = 0; i < 32; i++) {
+      const nd = N[i], len = seg(i), a = nd.th * young + lean;
+      P.x0[i] = x; P.y0[i] = y; x += Math.sin(a) * len; y += Math.cos(a) * len;
+      P.x1[i] = x; P.y1[i] = y; P.a[i] = a; P.L[i] = P.Lm[i] = len; P.f[i] = len > 0 ? 1 : 0;
+    }
+    // limbs and their pads
+    for (const L of sk.limbs) {
+      const m = nl.get(L) || 0, fa = ease((prog - L.born) / W) * emerge;
+      if (fa <= 0) { P.f[L.a] = P.f[L.b] = 0; continue; }
+      const j = L.joint, jx = P.x1[j], jy = P.y1[j], hj = L.h;
+      const sc = this.lerp(this.REACH[L.t], [1.05, 1.08, 1.12, 1.16, 1.2][L.t], open) * (1.12 - 0.42 * hj) * (L.z < 0 ? 0.55 : 1) * (1 + 0.45 * open);
+      // the top limb of the highest level forms the apex, rising over the trunk, until a level above takes over
+      const above = nt.reduce((s, v, q) => s + (q > L.t ? v : 0), 0), apex = this.ss(0.55, 1, hj) * (1 - Math.min(1, above / 8));
+      const D = (0.06 + this.SB * Math.sqrt(Math.min(m, 30) + 0.3) + 0.05 * Math.sqrt(Math.max(0, m - 30))) * sc * (0.45 + 0.55 * young) * (1 - 0.45 * apex);
+      const ang = L.side * this.lerp(L.ang - 0.3 * hj - open * (L.t < 2 ? 0.28 : 0.16), 0.32, apex) + 0.35 * P.a[j];
+      const vx = Math.sin(ang), vy = Math.cos(ang), bx = -vy * L.side, by = vx * L.side;   // bx,by: the limb's own 'up'
+      const mx = jx + vx * D * 0.5 + bx * D * 0.05 * (L.z < 0 ? 0.5 : 1), my = jy + vy * D * 0.5 + by * D * 0.05 - D * 0.02;   // a gentle bow, not a zigzag
+      const ex = jx + vx * D, ey = jy + vy * D + D * 0.03;
+      const set = (q, x0, y0, x1, y1, f) => { P.x0[q] = x0; P.y0[q] = y0; P.x1[q] = x0 + (x1 - x0) * f; P.y1[q] = y0 + (y1 - y0) * f; P.f[q] = f; P.Lm[q] = Math.hypot(x1 - x0, y1 - y0); P.L[q] = P.Lm[q] * f; P.a[q] = Math.atan2(x1 - x0, y1 - y0); };
+      set(L.a, jx, jy, mx, my, Math.min(1, fa * 2));
+      set(L.b, P.x1[L.a], P.y1[L.a], ex, ey, Math.max(0, fa * 2 - 1));
+      const sp = this.SC * sc * (L.z < 0 ? 0.8 : 1) * (0.5 + 0.5 * young), ry = 0.56 * sp * Math.sqrt(m + 0.4), cx = P.x1[L.b], cy = P.y1[L.b] + ry * 0.35, fx = L.z < 0 ? 0.6 : 1;
+      L.cx = cx; L.cy = cy; L.sp = sp; L.fx = fx;
+      for (const q of L.nodes) {
+        const i = q.seg; if (!(P.f[i] > 0)) continue;
+        const p = N[i].p, px = P.x1[p], py = P.y1[p];
+        set(i, px, py, cx + L.side * q.ux * sp * fx, cy + q.uy * sp, P.f[i]);   // (P.f already holds the growth)
+      }
+    }
+    // thickness: Leonardo's rule from the tips down
+    const D = this.DELTA, RT = 0.012;
+    for (let i = n - 1; i >= 0; i--) {
+      if (!(P.f[i] > 0)) { P.r[i] = 0; continue; }
+      let s = N[i].kind === 'N' ? Math.pow(RT * (0.4 + 0.6 * P.f[i]), D) : 0;
+      for (const q of N[i].kids) if (P.f[q] > 0) s += Math.pow(P.r[q], D);
+      P.r[i] = Math.pow(Math.max(s, Math.pow(RT * 0.6, D)), 1 / D);
+    }
+    for (let i = 0; i < n; i++) {                                          // the main child continues the taper
+      const k = N[i].kids; if (!k.length) { N[i].c = -1; continue; }
+      if (N[i].kind === 'T' && i < 31 && P.f[i + 1] > 0) { N[i].c = i + 1; continue; }
+      let b = -1, br = -1; for (const q of k) if (P.r[q] > br) { br = P.r[q]; b = q; } N[i].c = b;
+    }
+    // extents, path lengths and foliage
+    let tp = 0, left = 0, right = 0, maxD = 0, cbot = Infinity;
+    for (let i = 0; i < n; i++) {
+      if (!(P.f[i] > 0)) { P.fw[i] = 0; P.cr[i] = 0; continue; }
+      const p = N[i].p; P.d[i] = (p >= 0 ? P.d[p] : 0) + P.L[i];
+      if (P.d[i] > maxD) maxD = P.d[i];
+      const x1 = P.x1[i], y1 = P.y1[i]; if (y1 > tp) tp = y1; if (x1 < left) left = x1; if (x1 > right) right = x1;
+      if (N[i].kind === 'N') {
+        const L = N[i].L, f = P.f[i], cr = L.sp * (N[i].notable ? 1.25 : 1) * (0.55 + 0.45 * f) * 1.05;
+        P.fw[i] = f; P.cr[i] = cr; P.cx[i] = x1; P.cy[i] = y1 + cr * 0.12;
+        if (y1 + cr > tp) tp = y1 + cr; if (x1 - cr < left) left = x1 - cr; if (x1 + cr > right) right = x1 + cr; if (y1 - cr < cbot) cbot = y1 - cr;
+      } else { P.fw[i] = 0; P.cr[i] = 0; }
+    }
+    // a sprout: its first leaves sit at the top of its stem
+    let tt = -1; for (let i = 31; i >= 0; i--) if (P.f[i] > 0) { tt = i; break; }
+    Object.assign(P, { top: tp, left, right, maxD, cbot: cbot === Infinity ? tp * 0.5 : cbot, tip: tt, nt, total });
+    return P;
+  }
+};
+
+// every XP awarded is filed in the ledger
+if (typeof Bus !== 'undefined') Bus.on('xp', e => { if (e && e.n > 0) { try { TG.record(e.n, e.why, e.lv); } catch (x) { console.warn('tree ledger', x); } } });
+
+/* ===== 64-tree.js ===== */
+/* ---------- 64-tree: 言の葉の樹, the tree of words ----------
+   Progress drawn as a tree instead of a bar. Kotonoha's name comes from the preface of the Kokinshū (905): Japanese poetry
+   takes the human heart as its seed (種) and becomes countless leaves of words (言の葉). Here the seed is the learner's wish
+   to understand, and knowledge is what the tree drinks:
+   - all the XP ever earned grows it through eight stages (Tree.STAGES), from a seed in a bonsai pot to a world tree under
+     the stars; the stages are evenly spaced in growth, so each one changes the picture as much as the last;
+   - the word garden shows on it: words just planted are bright buds, words at 花 Flower blossom, words at 実 Fruit glow;
+   - today's XP rises through the trunk as light and reaches the crown at the day's goal (it replaces the goal's bar).
+   Each learner's tree has its own shape, fixed by a seed from their profile, so growth never jumps: a growth value (0…1)
+   decides which branches have appeared and how far each has grown, while the camera pulls back from the soil (seen cut open,
+   so the roots show as they grow) to a pot, a hillside, mountains and last a small world, where the crown spreads wide and
+   its colours drift through every hue. A time-lapse plays the growth since the tree was last seen, and the whole
+   history day by day on request. Drawn on a canvas: idle frames reuse a cached picture of the tree, and nothing runs while
+   the tree is off screen or the page is hidden. TreeArt draws; Tree holds the stages, the scenes and the screens' parts. */
+'use strict';
+
+const TreeArt = {
+  /* Through the growth ([growth, value], piecewise): the tree's height in metres, the share of the picture's height it
+     fills, where the ground sits (share of the height), the size of the foliage and the trunk's thickness for its height. */
+  HM: [[0, 0.012], [0.112, 0.012], [0.16, 0.025], [0.25, 0.1], [0.375, 0.3], [0.45, 0.6], [0.5, 2], [0.625, 15], [0.75, 40], [0.85, 250], [0.9, 1500], [1, 5000]],
+  FR: [[0, 0.3], [0.112, 0.3], [0.17, 0.36], [0.25, 0.5], [0.375, 0.56], [0.5, 0.62], [0.75, 0.68], [1, 0.72]],
+  GY: [[0, 0.62], [0.112, 0.64], [0.2, 0.78], [0.3, 0.8], [0.5, 0.82], [0.8, 0.84], [0.9, 0.8], [1, 0.79]],
+  THICK: [[0, 0.03], [0.25, 0.035], [0.33, 0.075], [0.42, 0.1], [0.5, 0.065], [0.62, 0.055], [0.75, 0.07], [0.9, 0.095], [1, 0.11]],
+  /* The sky from dawn (the seed) through day and dusk (the sacred tree) to night (the world tree): top, middle, horizon. */
+  SKY: [
+    [0.00, [196, 218, 238], [242, 226, 212], [247, 212, 178]],
+    [0.30, [166, 203, 236], [226, 236, 243], [244, 230, 208]],
+    [0.48, [105, 163, 220], [178, 213, 241], [230, 241, 247]],
+    [0.62, [80, 137, 203], [163, 199, 234], [241, 226, 198]],
+    [0.75, [46, 50, 112], [154, 84, 121], [240, 163, 94]],
+    [0.86, [8, 11, 31], [22, 34, 83], [59, 39, 102]],
+    [1.00, [3, 4, 13], [11, 20, 52], [42, 26, 82]]
+  ],
+  _sp: new Map(),
+
+  rng(seed) {
+    let a = (seed >>> 0) || 1;
+    return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  },
+  ss(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); },
+  ease(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); },
+  mix(a, b, t) { return a + (b - a) * t; },
+  mixHue(a, b, t) { const d = ((b - a + 540) % 360) - 180; return (a + d * t + 360) % 360; },
+  at(A, g, log) {
+    if (g <= A[0][0]) return A[0][1];
+    for (let i = 1; i < A.length; i++) if (g <= A[i][0]) {
+      const a = A[i - 1], b = A[i], t = (g - a[0]) / (b[0] - a[0]);
+      return log ? a[1] * Math.pow(b[1] / a[1], t) : a[1] + (b[1] - a[1]) * t;
+    }
+    return A[A.length - 1][1];
+  },
+  rgba(c, a) { return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + (a == null ? 1 : +a.toFixed(3)) + ')'; },
+  lerpC(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; },
+  sky(g) {
+    const S = this.SKY; let i = 1;
+    while (i < S.length - 1 && g > S[i][0]) i++;
+    const A = S[i - 1], B = S[i], t = this.ss(A[0], B[0], g);
+    return [1, 2, 3].map(j => this.lerpC(A[j], B[j], t));
+  },
+  /** Colours for the time of day the stage sits in: day, dusk (the sacred tree), night (the world tree). */
+  tint(g) {
+    const dusk = this.ss(0.66, 0.75, g), night = this.ss(0.8, 0.88, g), wn = night, wd = dusk * (1 - night), wy = 1 - wn - wd;
+    const m = (a, b, c) => [0, 1, 2].map(i => a[i] * wy + b[i] * wd + c[i] * wn);
+    return { wy, wd, wn,
+      bark: m([96, 72, 54], [72, 50, 46], [66, 52, 100]), barkHi: m([178, 146, 112], [226, 160, 112], [196, 206, 255]),
+      grass: m([128, 168, 88], [96, 104, 72], [22, 56, 78]), grass2: m([86, 128, 66], [60, 70, 58], [10, 30, 50]),
+      soil: m([94, 68, 48], [70, 50, 42], [30, 24, 40]), sap: m([255, 214, 120], [255, 192, 122], [255, 214, 158]),
+      leafL: wy + 0.8 * wd + 0.9 * wn };
+  },
+
+  /** The learner's tree at a moment of its growth: the record's shape (TG.pose) with a trunk as stout as the stage asks
+      (a bonsai's is thick for its height) and no limb thicker than about two fifths of the trunk where it joins. */
+  shape(sk, prog, g) {
+    const P = TG.pose(sk, prog, g), N = sk.N; P.sk = sk;
+    if (P.total > 0 && P.r[0] > 0) {
+      const rb = P.r[0], m = Math.max(0.5, this.at(this.THICK, g) * Math.max(P.top, 0.5 * (P.right - P.left), 1e-4) / rb);   // stout for its spread, not only its height
+      for (let i = 0; i < N.length; i++) if (P.f[i] > 0) P.r[i] *= N[i].kind === 'T' ? m : 1 + (m - 1) * 0.85 * Math.min(1, P.r[i] / rb);   // the trunk keeps Leonardo's taper
+      for (const L of sk.limbs) { const cap = P.r[L.joint] * 0.42; if (P.r[L.a] > cap) { P.r[L.a] = cap; if (P.r[L.b] > cap * 0.9) P.r[L.b] = cap * 0.9; } }
+    }
+    return P;
+  },
+  /** The camera for growth g in a W×H picture: model units → pixels (k), metres → pixels (pm), the trunk's foot on screen
+      (bx, by) and the radius of the small world under the world tree (Rp). The tree fills a set share of the height, so as
+      it grows the pot, the hill and the mountains fall away around it. */
+  camera(sk, P, g, W, H, mini) {
+    const live = !!(P && P.total > 0.0005), hm = live ? Math.max(P.top, 0.42) : 0.42, Hm = this.at(this.HM, g, true);
+    let k = Math.min(0.86, this.at(this.FR, g) * (mini ? 1.2 : 1)) * H / hm;
+    if (live) { const wm = Math.max(P.right - P.left, 1e-6); if (wm * k > 0.92 * W) k = 0.92 * W / wm; }
+    const pr = this.ss(0.8, 0.94, g);
+    return { g, W, H, k, pm: k * hm / Hm, P: live ? P : null, sk, T: this.tint(g),
+      bx: W / 2 - (live ? (P.left + P.right) / 2 : 0) * k * 0.85, by: H * (mini ? Math.min(0.9, this.at(this.GY, g) + 0.08) : this.at(this.GY, g)),
+      Rp: pr > 0 ? 40 * H * Math.pow(0.6 / 40, pr) : Infinity };
+  },
+
+  /* ----- sprites, made once and kept ----- */
+  sprite(key, w, h, draw) {
+    let s = this._sp.get(key);
+    if (!s) {
+      if (this._sp.size > 360) this._sp.clear();
+      s = document.createElement('canvas'); s.width = w; s.height = h; draw(s.getContext('2d'), w, h); this._sp.set(key, s);
+    }
+    return s;
+  },
+  /** A ball of small leaves, lit from the upper left. */
+  puff(hu, sa, li, px) {
+    hu = ((Math.round(hu / 8) * 8) % 360 + 360) % 360; sa = Math.round(sa / 8) * 8; li = Math.max(6, Math.min(90, Math.round(li / 4) * 4)); px = px || 64;
+    return this.sprite('p' + hu + '/' + sa + '/' + li + '/' + px, px, px, x => {   // drawn at the size it is shown, so close-ups stay sharp
+      const R = this.rng(hu * 977 + sa * 31 + li + 1), L = [];
+      x.scale(px / 64, px / 64);
+      for (let j = 0; j < 40; j++) { const a = R() * 6.283, d = Math.sqrt(R()) * 21; L.push([32 + Math.cos(a) * d, 32 + Math.sin(a) * d * 0.92, R(), R(), R(), R()]); }
+      L.sort((p, q) => q[1] - p[1]);
+      for (const [px, py, r1, r2, r3, r4] of L) {
+        const l = li + (32 - py) / 21 * 10 - (px - 32) / 21 * 3 + (r1 - 0.5) * 9;
+        x.fillStyle = 'hsl(' + hu + ',' + sa + '%,' + Math.max(3, Math.min(94, l)).toFixed(0) + '%)';
+        x.save(); x.translate(px, py); x.rotate(r2 * 6.283); x.beginPath(); x.ellipse(0, 0, 6 + r3 * 4, 3 + r4 * 2, 0, 0, 6.283); x.fill(); x.restore();
+      }
+    });
+  },
+  /** A five-petalled blossom. */
+  bloom(hu) {
+    hu = ((Math.round(hu / 10) * 10) % 360 + 360) % 360;
+    return this.sprite('b' + hu, 32, 32, x => {
+      x.translate(16, 16);
+      for (let j = 0; j < 5; j++) {
+        x.save(); x.rotate(j * 1.2566);
+        x.fillStyle = 'hsl(' + hu + ',74%,87%)'; x.beginPath(); x.ellipse(0, -7, 4.6, 7.4, 0, 0, 6.283); x.fill();
+        x.fillStyle = 'hsl(' + hu + ',72%,75%)'; x.beginPath(); x.ellipse(0, -3.6, 2.2, 3.4, 0, 0, 6.283); x.fill();
+        x.restore();
+      }
+      x.fillStyle = 'hsl(' + ((hu + 25) % 360) + ',85%,58%)'; x.beginPath(); x.arc(0, 0, 2.8, 0, 6.283); x.fill();
+      x.fillStyle = '#ffe27a';
+      for (let j = 0; j < 5; j++) { const a = j * 1.2566 + 0.63; x.beginPath(); x.arc(Math.cos(a) * 3.7, Math.sin(a) * 3.7, 0.95, 0, 6.283); x.fill(); }
+    });
+  },
+  /** A round fruit with a shine. */
+  fruit(hu) {
+    hu = ((Math.round(hu / 10) * 10) % 360 + 360) % 360;
+    return this.sprite('f' + hu, 32, 32, x => {
+      const gr = x.createRadialGradient(12, 12, 1, 16, 17, 13);
+      gr.addColorStop(0, '#fffdf0'); gr.addColorStop(0.3, 'hsl(' + hu + ',92%,66%)'); gr.addColorStop(1, 'hsl(' + hu + ',86%,38%)');
+      x.fillStyle = gr; x.beginPath(); x.arc(16, 17, 12, 0, 6.283); x.fill();
+      x.strokeStyle = '#4a3322'; x.lineWidth = 2; x.beginPath(); x.moveTo(16, 6); x.lineTo(17, 1); x.stroke();
+    });
+  },
+  /** A soft glow of light. */
+  glow(hu) {
+    hu = ((Math.round(hu / 10) * 10) % 360 + 360) % 360;
+    return this.sprite('g' + hu, 64, 64, x => {
+      const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'hsla(' + hu + ',100%,78%,1)'); gr.addColorStop(0.3, 'hsla(' + hu + ',100%,64%,0.38)'); gr.addColorStop(1, 'hsla(' + hu + ',100%,60%,0)');
+      x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+    });
+  },
+  cloudSprite(night) {
+    return this.sprite('c' + (night ? 1 : 0), 256, 110, x => {
+      const R = this.rng(night ? 4 : 3);
+      for (let j = 0; j < 18; j++) {
+        const u = j / 17, cx = 34 + u * 188 + (R() - 0.5) * 16, cy = 74 - Math.sin(u * Math.PI) * 26 + (R() - 0.5) * 10, r = 20 + R() * 22;
+        const gr = x.createRadialGradient(cx - r * 0.25, cy - r * 0.35, r * 0.1, cx, cy, r);
+        gr.addColorStop(0, night ? 'rgba(196,204,255,0.95)' : 'rgba(255,255,255,0.98)');
+        gr.addColorStop(0.65, night ? 'rgba(120,118,196,0.6)' : 'rgba(240,244,252,0.75)');
+        gr.addColorStop(1, night ? 'rgba(90,80,170,0)' : 'rgba(230,236,248,0)');
+        x.fillStyle = gr; x.beginPath(); x.arc(cx, cy, r, 0, 6.283); x.fill();
+      }
+    });
+  },
+
+  /* ----- the scene behind the tree ----- */
+  /** Sky, stars, aurora, sun or moon, the soft-focus garden of the close-ups, mountains and clouds. part: 'still' (what
+      does not move, kept in a cache), 'live' (what moves: twinkling stars, aurora, clouds), or both. */
+  back(c, cam, t, detail, part) {
+    const { W, H, g, by } = cam, sky = this.sky(g), mini = detail === 'mini', still = part !== 'live', live = part !== 'still';
+    const night = this.ss(0.8, 0.9, g), au = this.ss(0.84, 0.95, g);
+    if (still) {
+      const gr = c.createLinearGradient(0, 0, 0, Math.max(by, 1));
+      gr.addColorStop(0, this.rgba(sky[0])); gr.addColorStop(0.62, this.rgba(sky[1])); gr.addColorStop(1, this.rgba(sky[2]));
+      c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    }
+    if (night > 0 && !mini) this.stars(c, cam, t, night, part);
+    if (au > 0 && !mini && live) this.aurora(c, cam, t, au);
+    if (still) this.sun(c, cam);
+    if (mini) return;
+    const bk = 1 - this.ss(0.3, 0.45, g); if (bk > 0 && still) this.bokeh(c, cam, 0, bk);
+    const mv = this.ss(0.28, 0.4, g) * (1 - this.ss(0.82, 0.9, g)); if (mv > 0 && still) this.mountains(c, cam, mv, sky);
+    const cv = this.ss(0.3, 0.42, g) * (1 - this.ss(0.74, 0.82, g)); if (cv > 0 && live) this.clouds(c, cam, t, cv);
+  },
+  stars(c, cam, t, a, part) {
+    if (!this._stars) { const R = this.rng(77); this._stars = Array.from({ length: 260 }, () => [R(), Math.pow(R(), 1.25) * 0.9, 0.5 + R() * 1.3, R() * 6.283, R()]); }
+    const { W, by } = cam;
+    for (const s of this._stars) {
+      const tw = s[4] > 0.72;                                             // a quarter of them twinkle
+      if (part === 'still' && tw || part === 'live' && !tw) continue;
+      c.globalAlpha = a * (tw ? 0.55 + 0.45 * Math.sin(t * (0.6 + s[4] * 1.8) + s[3]) : 0.75) * (0.3 + 0.7 * s[4]);
+      c.fillStyle = s[4] > 0.86 ? '#ffe9c4' : s[4] > 0.7 ? '#cfe0ff' : '#ffffff';
+      c.fillRect(s[0] * W, s[1] * by, s[2], s[2]);
+    }
+    const ph = (t % 13) / 13;                                              // a shooting star now and then
+    if (ph < 0.06 && part !== 'still') {
+      const u = ph / 0.06, x = W * (0.2 + 0.5 * ((Math.floor(t / 13) * 0.37) % 1)) + u * W * 0.18, y = by * 0.12 + u * by * 0.12;
+      const gr = c.createLinearGradient(x - W * 0.06, y - by * 0.04, x, y);
+      gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,' + (a * (1 - u)).toFixed(3) + ')');
+      c.globalAlpha = 1; c.strokeStyle = gr; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x - W * 0.06, y - by * 0.04); c.lineTo(x, y); c.stroke();
+    }
+    c.globalAlpha = 1;
+  },
+  aurora(c, cam, t, a) {
+    if (!this._aur) {
+      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 160; const x = cv.getContext('2d');
+      for (let i = 0; i < 512; i++) {
+        const u = i / 512, hue = 150 + 140 * (0.5 + 0.5 * Math.sin(u * 6.283 * 2 + 1)), top = 6 + 34 * (0.5 + 0.5 * Math.sin(u * 6.283 * 3 + 2)) + 10 * Math.sin(u * 6.283 * 7);
+        const bot = 118 + 28 * Math.sin(u * 6.283 * 2 + 0.5) + 8 * Math.sin(u * 6.283 * 5 + 1);
+        const gr = x.createLinearGradient(0, top, 0, bot);
+        gr.addColorStop(0, 'hsla(' + (hue + 40) + ',90%,70%,0)'); gr.addColorStop(0.5, 'hsla(' + hue + ',90%,64%,0.3)');
+        gr.addColorStop(0.88, 'hsla(' + (hue - 30) + ',95%,62%,0.72)'); gr.addColorStop(1, 'hsla(' + (hue - 30) + ',95%,60%,0)');
+        x.fillStyle = gr; x.fillRect(i, top, 1, bot - top);
+      }
+      this._aur = cv;
+    }
+    const { W, H } = cam, w = W * 1.7;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (let L = 0; L < 2; L++) {
+      c.globalAlpha = a * (L ? 0.42 : 0.7) * (0.82 + 0.18 * Math.sin(t * 0.6 + L * 2));
+      const y = H * (L * 0.06 - 0.02), hh = H * (0.36 - L * 0.08), dx = -((t * (9 + L * 6)) % w);
+      c.drawImage(this._aur, dx, y, w, hh); c.drawImage(this._aur, dx + w, y, w, hh);
+    }
+    c.restore();
+  },
+  /** The sun crosses the sky as the tree grows, from dawn to dusk; the moon rises for the world tree. */
+  sun(c, cam) {
+    const { W, H, g, by } = cam, sv = 1 - this.ss(0.77, 0.83, g);
+    if (sv > 0) {
+      const u = this.ss(0.02, 0.8, g), x = W * (0.13 + 0.74 * u), y = by - by * (0.14 + 0.64 * Math.sin(Math.PI * Math.min(1, u * 1.04)));
+      const r = H * 0.045, warm = Math.min(1, this.ss(0.6, 0.78, g) + 0.55 * (1 - this.ss(0.05, 0.3, g)));
+      const col = this.lerpC([255, 250, 232], [255, 172, 96], warm);
+      const gr = c.createRadialGradient(x, y, 0, x, y, r * 7);
+      gr.addColorStop(0, this.rgba(col, 0.55 * sv)); gr.addColorStop(0.16, this.rgba(col, 0.2 * sv)); gr.addColorStop(1, this.rgba(col, 0));
+      c.fillStyle = gr; c.fillRect(x - r * 7, y - r * 7, r * 14, r * 14);
+      c.fillStyle = this.rgba(col, sv); c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill();
+    }
+    const mv = this.ss(0.82, 0.88, g);
+    if (mv > 0) {
+      const x = W * 0.16, y = H * 0.16, r = H * 0.038;
+      const gr = c.createRadialGradient(x, y, r * 0.8, x, y, r * 6);
+      gr.addColorStop(0, 'rgba(210,222,255,' + (0.3 * mv).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(210,222,255,0)');
+      c.fillStyle = gr; c.fillRect(x - r * 6, y - r * 6, r * 12, r * 12);
+      c.fillStyle = 'rgba(240,243,255,' + mv.toFixed(3) + ')'; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill();
+      c.fillStyle = 'rgba(190,198,226,' + (0.5 * mv).toFixed(3) + ')';
+      for (const [dx, dy, s] of [[-0.3, -0.2, 0.22], [0.25, 0.1, 0.16], [-0.05, 0.35, 0.12], [0.35, -0.35, 0.1]]) { c.beginPath(); c.arc(x + dx * r, y + dy * r, s * r, 0, 6.283); c.fill(); }
+    }
+  },
+  bokeh(c, cam, t, a) {
+    if (!this._bk) { const R = this.rng(5); this._bk = Array.from({ length: 9 }, () => [R(), 0.25 + R() * 0.6, 0.03 + R() * 0.07, R(), R() * 6.283]); }
+    const { W, H, by } = cam;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (const b of this._bk) {
+      const x = b[0] * W + Math.sin(t * 0.12 + b[4]) * 8, y = b[1] * by, r = b[2] * H;
+      const col = b[3] < 0.5 ? [150, 210, 130] : b[3] < 0.8 ? [255, 228, 160] : [255, 190, 200];
+      const gr = c.createRadialGradient(x, y, r * 0.2, x, y, r);
+      gr.addColorStop(0, this.rgba(col, 0.09 * a)); gr.addColorStop(0.8, this.rgba(col, 0.07 * a)); gr.addColorStop(1, this.rgba(col, 0));
+      c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill();
+    }
+    c.restore();
+  },
+  /** Three ridges in ink-wash blues (purples at dusk), with a snow-capped cone on the farthest and mist at their feet. */
+  mountains(c, cam, a, sky) {
+    if (!this._rid) {
+      const R = this.rng(31);
+      this._rid = [0, 1, 2].map(L => {
+        const ph = [R() * 6, R() * 6, R() * 6], fr = [1 + R(), 2.5 + R() * 2, 6 + R() * 4];
+        return Array.from({ length: 97 }, (_, i) => {
+          const u = i / 96; let v = 0.55 + 0.25 * Math.sin(u * fr[0] * 6.283 + ph[0]) + 0.14 * Math.sin(u * fr[1] * 6.283 + ph[1]) + 0.06 * Math.sin(u * fr[2] * 6.283 + ph[2]);
+          if (L === 0) v = Math.max(v * 0.78, 1.15 - Math.abs(u - 0.74) * 3.1);
+          return v;
+        });
+      });
+    }
+    const { W, H, g, by } = cam, base = by + 0.05 * H, sc = this.mix(1, 0.62, this.ss(0.4, 0.85, g)), dusk = this.ss(0.66, 0.75, g);
+    for (let L = 0; L < 3; L++) {
+      const rid = this._rid[L], hgt = [0.24, 0.16, 0.1][L] * H * sc;
+      const col = this.lerpC(sky[1], this.lerpC([58, 72, 110], [92, 54, 96], dusk), [0.26, 0.4, 0.54][L]);
+      c.globalAlpha = a; c.fillStyle = this.rgba(col);
+      c.beginPath(); c.moveTo(0, base);
+      for (let i = 0; i <= 96; i++) c.lineTo(i / 96 * W, base - rid[i] * hgt);
+      c.lineTo(W, base); c.closePath(); c.fill();
+      if (L === 0) {                                                       // snow, pink in the evening light
+        c.fillStyle = this.rgba(this.lerpC([246, 249, 255], [255, 196, 206], dusk), 0.92 * a);
+        c.beginPath();
+        for (let i = 64; i <= 78; i++) c.lineTo(i / 96 * W, base - rid[i] * hgt);
+        for (let i = 78; i >= 64; i--) c.lineTo(i / 96 * W, base - (0.955 + (i % 2) * 0.03) * hgt);
+        c.closePath(); c.fill();
+      }
+      const gm = c.createLinearGradient(0, base - hgt * 0.55, 0, base);
+      gm.addColorStop(0, this.rgba(sky[2], 0)); gm.addColorStop(1, this.rgba(sky[2], 0.85 * a));
+      c.globalAlpha = 1; c.fillStyle = gm; c.fillRect(0, base - hgt * 0.55, W, hgt * 0.55);
+    }
+    c.globalAlpha = 1;
+  },
+  clouds(c, cam, t, a) {
+    if (!this._cl) { const R = this.rng(9); this._cl = Array.from({ length: 5 }, () => [R(), 0.06 + R() * 0.3, 0.2 + R() * 0.24, 3 + R() * 6]); }
+    const { W, by } = cam, sp = this.cloudSprite(false);
+    for (const q of this._cl) {
+      const w = q[2] * W, span = W + w * 2, x = ((q[0] * span + t * q[3]) % span) - w, y = q[1] * by;
+      c.globalAlpha = a * 0.85; c.drawImage(sp, x, y, w, w * 0.43);
+    }
+    c.globalAlpha = 1;
+  },
+  /** At the goal, a warm light around the crown. */
+  halo(c, cam, t) {
+    const { P, k, bx, by, T } = cam;
+    const cx = bx + (P.left + P.right) / 2 * k, cy = by - (P.top + P.cbot) / 2 * k, R = Math.max(P.right - P.left, P.top - P.cbot, 0.1) * 0.75 * k;
+    const gr = c.createRadialGradient(cx, cy, R * 0.1, cx, cy, R), a = 0.2 + 0.06 * Math.sin(t * 1.4);
+    gr.addColorStop(0, this.rgba(T.sap, a)); gr.addColorStop(1, this.rgba(T.sap, 0));
+    c.fillStyle = gr; c.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  },
+
+  /* ----- the ground: the pot and its soil, the hillside, the small world ----- */
+  ground(c, cam, t, st, detail) {
+    const { W, H, g, bx, by, pm, T, Rp } = cam, mini = detail === 'mini';
+    const crack = this.ss(0.455, 0.52, g), lift = -0.095 * (1 - crack);
+    const X = m => bx + m * pm, Y = m => by - m * pm;
+    const hill = xm => lift - 7 * (1 - Math.exp(-(xm / 30) * (xm / 30)));
+    const curve = x => { const dx = x - bx; return Rp === Infinity ? 0 : dx * dx / (2 * Rp); };
+    if (Rp < 30 * H) {
+      const cy = by + Rp, glow = this.ss(0.84, 0.95, g);
+      for (let i = 5; i >= 1; i--) { c.fillStyle = this.rgba(this.lerpC([90, 200, 255], [170, 120, 255], i / 5), 0.06 * glow); c.beginPath(); c.arc(bx, cy, Rp + i * H * 0.011, 0, 6.283); c.fill(); }
+      const gr = c.createRadialGradient(bx - Rp * 0.3, cy - Rp * 0.95, Rp * 0.05, bx, cy, Rp);
+      gr.addColorStop(0, this.rgba(this.lerpC(T.grass, [40, 110, 130], glow))); gr.addColorStop(0.6, this.rgba(T.grass2)); gr.addColorStop(1, 'rgb(5,10,24)');
+      c.fillStyle = gr; c.beginPath(); c.arc(bx, cy, Rp, 0, 6.283); c.fill();
+      c.strokeStyle = this.rgba([120, 210, 255], 0.42 * glow); c.lineWidth = Math.max(1, H * 0.004);
+      c.beginPath(); c.arc(bx, cy, Rp, Math.PI * 1.04, Math.PI * 1.96); c.stroke();
+    } else {
+      c.beginPath(); c.moveTo(-10, H + 10);
+      for (let x = -10; x <= W + 18; x += 8) c.lineTo(x, Y(hill((x - bx) / pm)) + curve(x));
+      c.lineTo(W + 18, H + 10); c.closePath();
+      const top = Y(lift), gr = c.createLinearGradient(0, top, 0, Math.max(H, top + 1));
+      gr.addColorStop(0, this.rgba(T.grass)); gr.addColorStop(1, this.rgba(T.grass2));
+      c.fillStyle = gr; c.fill();
+    }
+    // the pot is sized to the crown it holds (a bonsai's pot is about two thirds of its spread)
+    const Pc = cam.P, ps = Pc ? Math.max(1, Math.min(3.2, 0.62 * (Pc.right - Pc.left) * cam.k / pm / 0.47)) : 1;
+    c.save(); c.translate(bx, by); c.scale(ps, Math.sqrt(ps)); c.translate(-bx, -by);
+    if (g < 0.54) this.pot(c, cam, X, Y, crack, mini);
+    if (g < 0.36 && !mini) this.cutaway(c, cam, X, Y);
+    c.restore();
+    if (g < 0.36) this.seedling(c, cam, X, Y, t, st);
+    const tv = this.ss(0.7, 0.74, g) * (1 - this.ss(0.84, 0.88, g));
+    if (tv > 0 && !mini) this.torii(c, cam, X(24), Y(hill(24)) + curve(X(24)), 7 * pm, tv);
+  },
+  /** The bonsai pot (indigo glaze) with its mound of soil and moss; it cracks open when the tree outgrows it. */
+  pot(c, cam, X, Y, crack, mini) {
+    const { g, pm } = cam, fade = 1 - this.ss(0.49, 0.535, g), open = this.ss(0.465, 0.53, g);
+    const halves = fn => {
+      if (open <= 0) { fn(); return; }
+      for (const s of [-1, 1]) {
+        c.save();
+        const px = X(s * 0.1), py = Y(-0.095);
+        c.translate(px + s * open * 0.12 * pm, py + open * 0.03 * pm); c.rotate(s * open * 0.55); c.translate(-px, -py);
+        c.beginPath(); c.rect(s < 0 ? X(0) - 1e5 : X(0), Y(0.5), 1e5, 1e5); c.clip();
+        fn(); c.restore();
+      }
+    };
+    c.save(); c.globalAlpha = fade;
+    c.fillStyle = 'rgba(20,30,20,0.22)'; c.beginPath(); c.ellipse(X(0), Y(-0.095), 0.27 * pm, 0.018 * pm, 0, 0, 6.283); c.fill();
+    halves(() => {
+      c.beginPath(); c.moveTo(X(-0.226), Y(-0.02)); c.lineTo(X(0.226), Y(-0.02)); c.lineTo(X(0.206), Y(-0.085)); c.lineTo(X(-0.206), Y(-0.085)); c.closePath();
+      const gb = c.createLinearGradient(0, Y(-0.02), 0, Y(-0.085)); gb.addColorStop(0, '#3d5b98'); gb.addColorStop(1, '#22345f');
+      c.fillStyle = gb; c.fill();
+      const gh = c.createLinearGradient(X(-0.226), 0, X(0.226), 0);
+      gh.addColorStop(0, 'rgba(0,0,0,0.18)'); gh.addColorStop(0.2, 'rgba(255,255,255,0.05)'); gh.addColorStop(0.27, 'rgba(255,255,255,0.3)'); gh.addColorStop(0.31, 'rgba(255,255,255,0.06)');
+      gh.addColorStop(0.75, 'rgba(255,255,255,0)'); gh.addColorStop(1, 'rgba(0,0,0,0.22)');
+      c.fillStyle = gh; c.fill();
+      c.fillStyle = '#1b2a4f'; c.fillRect(X(-0.18), Y(-0.085), 0.04 * pm, 0.01 * pm); c.fillRect(X(0.14), Y(-0.085), 0.04 * pm, 0.01 * pm);
+    });
+    // the soil, mounded with moss, and the pebbles of the close-ups
+    c.beginPath(); c.moveTo(X(-0.222), Y(-0.012));
+    for (let i = 0; i <= 24; i++) { const xm = -0.222 + i / 24 * 0.444; c.lineTo(X(xm), Y(-0.012 + 0.012 * (1 - (xm / 0.222) * (xm / 0.222)))); }
+    c.lineTo(X(0.222), Y(-0.02)); c.lineTo(X(-0.222), Y(-0.02)); c.closePath();
+    const gs = c.createLinearGradient(0, Y(0), 0, Y(-0.02)); gs.addColorStop(0, '#6b4d36'); gs.addColorStop(1, '#3c2a1e');
+    c.fillStyle = gs; c.fill();
+    if (!this._moss) { const R = this.rng(21); this._moss = Array.from({ length: 22 }, () => [(R() - 0.5) * 0.26, R(), 0.006 + R() * 0.014, R()]); }
+    const mo = this.ss(0.22, 0.32, g);
+    if (mo > 0) for (const m of this._moss) {
+      c.globalAlpha = fade * mo;
+      const y = -0.012 + 0.012 * (1 - (m[0] / 0.222) ** 2) - m[1] * 0.0015, r = m[2] * pm;
+      c.fillStyle = 'hsl(' + (88 + m[3] * 24).toFixed(0) + ',' + (38 + m[3] * 14).toFixed(0) + '%,' + (30 + m[3] * 12).toFixed(0) + '%)';
+      c.beginPath(); c.ellipse(X(m[0]), Y(y), r, r * 0.42, 0, Math.PI, 0); c.fill();
+    }
+    c.globalAlpha = fade;
+    if (!mini && g < 0.4) {
+      if (!this._peb) { const R = this.rng(13); this._peb = Array.from({ length: 320 }, () => [R() * 0.44 - 0.22, R(), 0.0003 + Math.pow(R(), 2.6) * 0.0014, R(), R()]); }
+      for (const p of this._peb) {
+        const s = p[2] * pm; if (s < 1.1) continue;
+        const x = X(p[0]), y = Y(-0.012 + 0.012 * (1 - (p[0] / 0.222) ** 2) - p[1] * 0.0022);
+        c.fillStyle = 'hsl(' + (20 + p[3] * 25).toFixed(0) + ',' + (10 + p[4] * 18).toFixed(0) + '%,' + (28 + p[3] * 30).toFixed(0) + '%)';
+        c.beginPath(); c.ellipse(x, y, s, s * 0.68, p[4] * 3, 0, 6.283); c.fill();
+        c.fillStyle = 'rgba(255,255,255,0.18)'; c.beginPath(); c.ellipse(x - s * 0.3, y - s * 0.25, s * 0.35, s * 0.2, 0, 0, 6.283); c.fill();
+      }
+    }
+    halves(() => {
+      c.fillStyle = '#4b6cac';
+      c.beginPath(); c.moveTo(X(-0.236), Y(-0.006)); c.lineTo(X(0.236), Y(-0.006)); c.lineTo(X(0.228), Y(-0.02)); c.lineTo(X(-0.228), Y(-0.02)); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = Math.max(0.5, 0.0015 * pm);
+      c.beginPath(); c.moveTo(X(-0.233), Y(-0.0072)); c.lineTo(X(0.233), Y(-0.0072)); c.stroke();
+      if (crack > 0) {
+        c.strokeStyle = 'rgba(10,14,30,' + Math.min(1, crack * 3).toFixed(3) + ')'; c.lineWidth = Math.max(0.7, 0.0022 * pm);
+        c.beginPath(); c.moveTo(X(0.004), Y(-0.006));
+        for (const [xm, ym] of [[-0.006, -0.03], [0.008, -0.05], [-0.003, -0.07], [0.005, -0.085]]) c.lineTo(X(xm), Y(ym));
+        c.stroke();
+      }
+    });
+    c.restore();
+  },
+  /** Close up, the pot is seen cut open: dark soil with grit, perlite and bark, and the roots the seed puts down, their
+      tips drinking light. As the camera pulls back for the bonsai, the cut closes into the pot's glazed front. */
+  cutaway(c, cam, X, Y) {
+    const { g, pm, H } = cam, a = 1 - this.ss(0.31, 0.355, g); if (a <= 0) return;
+    const surf = xm => -0.012 + 0.012 * (1 - (xm / 0.222) * (xm / 0.222));
+    c.save(); c.globalAlpha = a;
+    c.beginPath(); c.moveTo(X(-0.206), Y(surf(-0.206)));
+    for (let i = 1; i <= 32; i++) { const xm = -0.206 + i / 32 * 0.412; c.lineTo(X(xm), Y(surf(xm))); }
+    c.lineTo(X(0.206), Y(-0.08)); c.lineTo(X(-0.206), Y(-0.08)); c.closePath();
+    const gs = c.createLinearGradient(0, Y(0), 0, Y(-0.08));
+    gs.addColorStop(0, '#5e412c'); gs.addColorStop(0.05, '#432d1f'); gs.addColorStop(1, '#1c120c');
+    c.fillStyle = gs; c.fill();
+    c.save(); c.clip();
+    if (!this._grit) { const R = this.rng(17); this._grit = Array.from({ length: 420 }, () => { const k = R(); return [R() * 0.412 - 0.206, Math.pow(R(), 1.6) * 0.075, k < 0.6 ? 0 : k < 0.85 ? 1 : 2, 0.00025 + Math.pow(R(), 2.4) * 0.0024, R(), R()]; }); }
+    for (const [xm, dm, kind, sz, r1, r2] of this._grit) {
+      const sp = sz * pm; if (sp < 0.7) continue;
+      const x = X(xm), y = Y(surf(xm) - dm - sz); if (y > H + sp || x < -sp || x > cam.W + sp) continue;
+      if (kind === 0) {                                                // grit
+        c.fillStyle = 'hsl(' + (18 + r1 * 24).toFixed(0) + ',' + (8 + r2 * 14).toFixed(0) + '%,' + (20 + r1 * 22).toFixed(0) + '%)';
+        c.beginPath(); c.ellipse(x, y, sp, sp * (0.55 + 0.3 * r2), r1 * 3, 0, 6.283); c.fill();
+        c.fillStyle = 'rgba(255,240,220,0.12)'; c.beginPath(); c.ellipse(x - sp * 0.3, y - sp * 0.3, sp * 0.4, sp * 0.22, 0, 0, 6.283); c.fill();
+      } else if (kind === 1) { c.fillStyle = 'rgba(238,234,222,' + (0.5 + 0.4 * r2).toFixed(2) + ')'; c.beginPath(); c.arc(x, y, sp * 0.45, 0, 6.283); c.fill(); }   // perlite
+      else { c.fillStyle = 'hsl(' + (10 + r1 * 14).toFixed(0) + ',42%,' + (15 + r2 * 10).toFixed(0) + '%)'; c.save(); c.translate(x, y); c.rotate(r1 * 3); c.fillRect(-sp, -sp * 0.3, sp * 2, sp * 0.6); c.restore(); }   // bark
+    }
+    const gm = c.createLinearGradient(0, Y(0), 0, Y(-0.007)); gm.addColorStop(0, 'rgba(255,214,160,0.12)'); gm.addColorStop(1, 'rgba(255,214,160,0)');
+    c.fillStyle = gm; c.fillRect(X(-0.206), Y(0.002), 0.412 * pm, 0.009 * pm);
+    this.rootlets(c, cam, X, Y);
+    c.restore();
+    c.fillStyle = '#2b406f';                                           // the pot's walls and foot, cut through
+    c.fillRect(X(-0.226), Y(-0.006), 0.02 * pm, 0.079 * pm); c.fillRect(X(0.206), Y(-0.006), 0.02 * pm, 0.079 * pm); c.fillRect(X(-0.226), Y(-0.08), 0.452 * pm, 0.005 * pm);
+    c.restore();
+  },
+  /** The seed's roots: a taproot that bends down as it grows, side roots in turn, and a glint of light at each tip. */
+  rootlets(c, cam, X, Y) {
+    const { g, pm } = cam, u = this.ss(0.088, 0.25, g), rs = 1 + 2.6 * this.ss(0.2, 0.34, g); if (u <= 0) return;   // rs: the roots fill the pot as the bonsai grows
+    if (!this._rl) {
+      const R = this.rng(29), tap = [[0.0021, 0.0004]], lat = [];
+      let x = 0.0021, y = 0.0004, an = 1.1;
+      for (let i = 0; i < 48; i++) { an = an * 0.85 + (R() - 0.5) * 0.3; x += Math.sin(an) * 0.0011; y -= Math.cos(an) * 0.0011; tap.push([x, y]); }
+      for (let j = 0; j < 14; j++) lat.push({ at: 0.12 + 0.8 * j / 13 + (R() - 0.5) * 0.04, side: j % 2 ? 1 : -1, an: 0.85 + R() * 0.55, len: 0.005 + R() * 0.011, r: R() });
+      for (const L of lat) { L.pts = [[0, 0]]; let lx = 0, ly = 0, la = L.side * L.an; for (let i = 0; i < 16; i++) { la = la * 0.94 + (R() - 0.5) * 0.35; lx += Math.sin(la) / 16; ly -= Math.cos(la) / 16; L.pts.push([lx, ly]); } }
+      this._rl = { tap, lat };
+    }
+    const { tap, lat } = this._rl, n = tap.length - 1, reach = u * n;
+    const tips = [];
+    const stroke = (pts, upto, w0, w1, x0, y0, sc) => {                // a tapering root, drawn as short pieces
+      const m = Math.min(pts.length - 1, upto); if (m <= 0) return;
+      for (const [col, ex] of [['rgba(38,24,14,0.55)', 1.7], ['#efe5cc', 1]]) {
+        c.strokeStyle = col;
+        for (let i = 0; i < Math.ceil(m); i++) {
+          const f = Math.min(1, m - i), p = pts[i], q = pts[i + 1], w = (w0 + (w1 - w0) * (i / Math.max(1, m))) * pm * ex;
+          if (w < 0.25) continue;
+          c.lineWidth = Math.max(0.5, w); c.beginPath(); c.moveTo(X(x0 + p[0] * sc), Y(y0 + p[1] * sc)); c.lineTo(X(x0 + (p[0] + (q[0] - p[0]) * f) * sc), Y(y0 + (p[1] + (q[1] - p[1]) * f) * sc)); c.stroke();
+        }
+      }
+      const e = pts[Math.floor(m)], e2 = pts[Math.min(pts.length - 1, Math.floor(m) + 1)], f = m - Math.floor(m);
+      tips.push([X(x0 + (e[0] + (e2[0] - e[0]) * f) * sc), Y(y0 + (e[1] + (e2[1] - e[1]) * f) * sc)]);
+    };
+    c.lineCap = 'round';
+    const wt = (0.0004 + 0.0008 * u) * Math.sqrt(rs);
+    for (const L of lat) {
+      const v = Math.max(0, Math.min(1, (u - L.at * 0.85 - 0.05) / 0.45)); if (v <= 0) continue;
+      const i = Math.min(n, Math.floor(L.at * n)), b = tap[i];
+      stroke(L.pts, v * 16, wt * 0.55, wt * 0.25, b[0] * rs, b[1] * rs, L.len * (0.4 + 0.6 * v) * rs);
+    }
+    stroke(tap, reach, wt, 0.00022, 0, 0, rs);
+    c.save(); c.globalCompositeOperation = 'lighter';
+    const al = c.globalAlpha * 0.55;
+    for (const [x, y] of tips) { const r = Math.max(3, 0.0016 * pm); c.globalAlpha = al; c.drawImage(this.glow(44), x - r, y - r, 2 * r, 2 * r); }
+    c.restore();
+  },
+  /** The seed: glowing softly (brighter with today's light) until it opens, puts down a root and splits its coat. */
+  seedling(c, cam, X, Y, t, st) {
+    const { g, pm } = cam, a = 1 - this.ss(0.26, 0.36, g), split = this.ss(0.085, 0.125, g), s = pm;
+    if (a <= 0) return;
+    c.save(); c.globalAlpha = a; c.translate(X(0), Y(0.0012));
+    const gl = (1 - this.ss(0.1, 0.16, g)) * (0.35 + 0.65 * (st.fill || 0)) * (0.82 + 0.18 * Math.sin(t * 2));
+    if (gl > 0) {
+      const gr = c.createRadialGradient(0, 0, 0, 0, 0, 0.012 * s);
+      gr.addColorStop(0, 'rgba(255,220,140,' + (0.55 * gl).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,220,140,0)');
+      c.fillStyle = gr; c.fillRect(-0.012 * s, -0.012 * s, 0.024 * s, 0.024 * s);
+    }
+    for (const hv of [-1, 1]) {
+      c.save(); c.rotate(-0.35 + hv * split * 0.32);
+      c.fillStyle = hv < 0 ? '#8d5c35' : '#74482a';
+      c.beginPath(); c.ellipse(hv * split * 0.0006 * s, 0, 0.0032 * s, 0.0019 * s, 0, hv < 0 ? Math.PI : 0, hv < 0 ? 2 * Math.PI : Math.PI); c.fill();
+      c.restore();
+    }
+    c.rotate(-0.35); c.fillStyle = 'rgba(255,255,255,0.3)'; c.beginPath(); c.ellipse(-0.0011 * s, -0.0008 * s, 0.0011 * s, 0.0004 * s, 0, 0, 6.283); c.fill();
+    c.restore();
+  },
+  /** A small vermilion torii at the hill's foot for the sacred tree: it shows how big the tree has become. */
+  torii(c, cam, x, y, ht, a) {
+    if (ht < 4) return;
+    const w = ht * 1.15, pw = Math.max(1, ht * 0.07), dim = cam.T.leafL;
+    c.save(); c.globalAlpha = a;
+    c.fillStyle = this.rgba(this.lerpC([60, 20, 16], [212, 68, 44], dim));
+    c.fillRect(x - w * 0.33 - pw / 2, y - ht, pw, ht); c.fillRect(x + w * 0.33 - pw / 2, y - ht, pw, ht);
+    c.fillRect(x - w * 0.42, y - ht * 0.76, w * 0.84, Math.max(1, ht * 0.06));
+    c.beginPath(); c.moveTo(x - w * 0.56, y - ht * 1.04); c.quadraticCurveTo(x, y - ht * 0.9, x + w * 0.56, y - ht * 1.04);
+    c.lineTo(x + w * 0.5, y - ht * 0.93); c.quadraticCurveTo(x, y - ht * 0.84, x - w * 0.5, y - ht * 0.93); c.closePath(); c.fill();
+    c.fillStyle = '#1a1414'; c.beginPath(); c.moveTo(x - w * 0.58, y - ht * 1.08); c.quadraticCurveTo(x, y - ht * 0.94, x + w * 0.58, y - ht * 1.08);
+    c.lineTo(x + w * 0.56, y - ht * 1.03); c.quadraticCurveTo(x, y - ht * 0.9, x - w * 0.56, y - ht * 1.03); c.closePath(); c.fill();
+    c.restore();
+  },
+
+  /* ----- the tree ----- */
+  /** Surface roots (nebari), spreading from the trunk; on the small world they run over its face and glow at night. */
+  roots(c, cam) {
+    const { P, sk, k, bx, by, g, T, Rp } = cam; if (!P || g < 0.26) return;
+    const rv = this.ss(0.26, 0.4, g), world = this.ss(0.8, 0.96, g), rb = P.r[0] * k;
+    const surf = x => { const dx = x - bx; return Rp === Infinity ? by : by + Rp - Math.sqrt(Math.max(0, Rp * Rp - dx * dx)); };
+    const lines = [];
+    c.fillStyle = this.rgba(this.lerpC(T.bark, [104, 150, 70], 1 - this.ss(0.16, 0.34, g)));
+    // the trunk flares into its roots
+    const fl = rb * (1.25 + (0.75 + 0.9 * world) * rv), xl = bx - fl, xr = bx + fl;   // straight down, then out over the ground; on the small world its foot follows the curve
+    c.beginPath(); c.moveTo(bx - rb * 0.98, by - rb * 2); c.bezierCurveTo(bx - rb * 1.01, by - rb * 0.75, bx - rb * 1.15, by - rb * 0.08, xl, surf(xl) + rb * 0.06);
+    c.lineTo(xr, surf(xr) + rb * 0.06); c.bezierCurveTo(bx + rb * 1.15, by - rb * 0.08, bx + rb * 1.01, by - rb * 0.75, bx + rb * 0.98, by - rb * 2); c.closePath(); c.fill();
+    if (rb > 2.5) {                                                    // the trunk's light and shade run on down into the flare
+      const young = 1 - this.ss(0.16, 0.34, g), bc = this.lerpC(T.bark, [104, 150, 70], young), fs = c.fillStyle;
+      c.save(); c.lineCap = 'round';
+      for (const [sd, off, col, wd] of [[-1, 0.55, this.rgba(this.lerpC(T.barkHi, [200, 236, 150], young), 0.3 + 0.3 * T.wn), 0.34], [1, 0.62, this.rgba(this.lerpC(bc, [8, 6, 14], 0.4), 0.55), 0.3]]) {
+        const xe = bx + sd * off * fl * 0.92;
+        c.strokeStyle = col; c.lineWidth = rb * wd;
+        c.beginPath(); c.moveTo(bx + sd * off * rb, by - rb * 2.2); c.bezierCurveTo(bx + sd * off * rb * 1.02, by - rb * 0.7, bx + sd * off * rb * 1.1, by - rb * 0.12, xe, surf(xe) - rb * 0.05); c.stroke();
+      }
+      c.restore(); c.fillStyle = fs;
+    }
+    for (const q of sk.roots) {
+      let L = rb * (1.8 + 2.6 * q.len) * (1 + world * 5) * rv;
+      if (Rp < Infinity) L = Math.min(L, Rp * (0.3 + 0.6 * q.len));
+      const face = Rp < Infinity ? world * (0.15 + 0.5 * q.dip) * Math.min(Rp, cam.H) * 0.5 : 0;   // on the small world the roots run down its face
+      const s = q.side, x0 = bx + s * rb * 0.35, y0 = by - rb * 0.25, x1 = bx + s * (rb * 0.6 + L), y1 = surf(x1) + rb * 0.05 * q.dip + face;
+      const w0 = rb * 0.42 * q.w, mx = (x0 + x1) / 2, my = (Rp === Infinity ? by : surf(mx) + face * 0.35) + rb * 0.04;
+      c.beginPath(); c.moveTo(x0, y0 - w0 * 0.6); c.quadraticCurveTo(mx, my - w0 * 0.45, x1, y1); c.quadraticCurveTo(mx, my + w0 * 0.25, x0, y0 + w0 * 0.6); c.closePath(); c.fill();
+      lines.push([x0, y0, mx, my - w0 * 0.1, x1, y1]);
+    }
+    if (world > 0) {
+      c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = this.rgba([120, 210, 255], 0.8 * world); c.lineWidth = Math.max(1, rb * 0.07); c.lineCap = 'round';
+      for (const [x0, y0, mx, my, x1, y1] of lines) { c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx, my, x1, y1); c.stroke(); }
+      c.restore();
+    }
+  },
+  /** Leaf colour for a cluster: greens, a few autumn reds and golds on the great and sacred trees, and on the world tree
+      every colour, flowing across the crown. */
+  colourFn(cam) {
+    const { P, sk, g, T } = cam, N = sk.N;
+    const irid = this.ss(0.84, 0.96, g), autumn = this.ss(0.56, 0.66, g) * 0.14 + this.ss(0.7, 0.8, g) * 0.1;
+    const cxm = (P.left + P.right) / 2, span = Math.max(1e-6, P.right - P.left), top = Math.max(1e-6, P.top);
+    return i => {
+      const nd = N[i];
+      let hu = 104 + 30 * (nd.r2 - 0.5), sa = 50 + 12 * nd.r3, li = (36 + 12 * nd.r3) * T.leafL;
+      if (nd.r1 < autumn) { hu = 8 + 42 * nd.r2; sa = 70; li = 46 * T.leafL; }
+      const u = (P.cx[i] - cxm) / span * 0.9 + (P.cy[i] / top) * 0.7;
+      return [hu, sa, li, ((150 + 230 * u + 24 * nd.r2) % 360 + 360) % 360, 58 + 10 * nd.r3, irid];
+    };
+  },
+  /** The tree itself. Behind the trunk: the back limbs with their pads and nodes, a shade darker. Then the shadow side
+      of the front pads, the trunk and front limbs, the world tree's glow, the front pads, the seedling's leaves, the
+      shrine rope, the keystones of the levels, the nodes, and the word garden (buds, blossoms, fruit). Returns where the
+      foliage and blossoms are, for the particles. */
+  tree(c, cam, st, detail) {
+    const out = { cl: [], blooms: [] }, { P, sk, k, bx, by, g } = cam; if (!P) return out;
+    const N = sk.N, n = N.length, draft = detail === 'draft', mini = detail === 'mini', X = x => bx + x * k, Y = y => by - y * k;
+    try { cam.dpr = c.getTransform().a || 1; } catch (e) { cam.dpr = 1; }
+    const leafy = 1 - this.ss(0.305, 0.355, g), pad = this.ss(0.32, 0.4, g) * (1 - this.ss(0.5, 0.6, g)), irid = this.ss(0.84, 0.96, g);
+    const back = [], front = [], every = P.total > 2200 ? 3 : P.total > 1100 ? 2 : 1;   // a dense crown: one leaf ball for every second or third node, larger
+    cam.ball = every === 1 ? 1 : every === 2 ? 1.36 : 1.62;
+    for (let i = 0; i < n; i++) if (P.f[i] > 0 && P.cr[i] > 0 && (every === 1 || N[i].kind !== 'N' || N[i].born % every === 0 || P.f[i] < 1)) (N[i].z < 0 ? back : front).push(i);
+    const colour = this.colourFn(cam);
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    const shade = (list, dim) => {
+      if (leafy >= 1 || draft) return;
+      for (const i of list) {
+        if (P.cr[i] * k < 6 && !mini) continue; const q = colour(i);
+        if (irid < 0.97) this.puffs(c, cam, i, X, Y, pad, [q[0], q[1] * 0.92, q[2] * 0.68 * dim], 0.14, 0.18, 0.95 * (1 - irid) * fade, mini, 1 - leafy);
+        if (irid > 0.03) this.puffs(c, cam, i, X, Y, pad, [q[3], 60, q[4] * 0.55 * dim], 0.14, 0.18, irid * fade, mini, 1 - leafy);
+      }
+    };
+    const fade = 1 - 0.78 * (cam.xray || 0);
+    const crown = (list, dim) => {
+      if (leafy >= 1) return;
+      for (const i of list) {
+        const q = colour(i);
+        if (irid < 0.97) this.puffs(c, cam, i, X, Y, pad, [q[0], q[1], q[2] * dim], 0, 0, (1 - irid) * fade, mini || draft, 1 - leafy);
+        if (irid > 0.03) this.puffs(c, cam, i, X, Y, pad, [q[3], 80, q[4] * dim], 0, 0, irid * fade, mini || draft, 1 - leafy);
+      }
+    };
+    if (back.length) {
+      this.wood(c, cam, X, Y, -1);
+      shade(back, 0.8); crown(back, 0.8);
+      if (leafy > 0) this.leaves(c, cam, X, Y, back, leafy * 0.85, colour);
+      this.nodes(c, cam, X, Y, back, 0.55, detail);
+    }
+    shade(front, 1);
+    this.wood(c, cam, X, Y, 1);
+    if (leafy < 1 && irid > 0 && !mini) {                               // the crown's glow, drawn small and spread out (it is soft anyway)
+      const cl = back.concat(front), gb = this._gb || (this._gb = document.createElement('canvas')), sc = 0.25, gw = Math.ceil(cam.W * sc), gh = Math.ceil(cam.H * sc);
+      if (gb.width !== gw || gb.height !== gh) { gb.width = gw; gb.height = gh; }
+      const q = gb.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, gw, gh); q.globalCompositeOperation = 'lighter';
+      for (let j = 0; j < cl.length; j += draft ? 2 : 1) { const i = cl[j], R = P.cr[i] * k * (draft ? 2.9 : 2.4); if (R < 3) continue; q.globalAlpha = (draft ? 0.45 : 0.34) * irid * Math.min(1, P.fw[i] * 1.5); q.drawImage(this.glow(colour(i)[3]), (X(P.cx[i]) - R) * sc, (Y(P.cy[i]) - R) * sc, 2 * R * sc, 2 * R * sc); }
+      c.save(); c.globalCompositeOperation = 'lighter'; c.drawImage(gb, 0, 0, gw / sc, gh / sc); c.restore();
+    }
+    crown(front, 1);
+    if (leafy > 0) this.leaves(c, cam, X, Y, front, leafy, colour);
+    this.paths(c, cam, X, Y, detail);
+    if (g < 0.36) this.cotyledons(c, cam, X, Y);
+    const sv = this.ss(0.7, 0.75, g); if (sv > 0 && !mini) this.shimenawa(c, cam, X, Y, sv);
+    if (!mini) this.keystones(c, cam, X, Y);
+    this.nodes(c, cam, X, Y, front, 1, detail);
+    for (const i of front) out.cl.push(X(P.cx[i]), Y(P.cy[i]), P.cr[i] * k);
+    const wv = this.ss(0.3, 0.36, g);
+    if (!mini && front.length && wv > 0) { c.globalAlpha = wv; this.words(c, cam, X, Y, front, st, out, wv, detail); }
+    c.globalAlpha = 1;
+    return out;
+  },
+  /** The skill-tree view of the tree: every path from limb to node as a line of light in its path's colour. Shown in the
+      nodes view, and faintly on the world tree at night. */
+  paths(c, cam, X, Y, detail) {
+    const { P, sk, g } = cam, N = sk.N, xr = cam.xray || 0, a = Math.max(xr, 0.35 * this.ss(0.86, 0.96, g));
+    if (a <= 0.01 || detail === 'mini') return;
+    c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    for (const L of sk.limbs) {
+      if (!(P.f[L.a] > 0)) continue;
+      c.strokeStyle = 'hsla(' + L.hue + ',95%,' + (62 + 14 * xr).toFixed(0) + '%,' + (0.55 * a).toFixed(3) + ')';
+      c.lineWidth = 1 + 0.6 * xr;
+      c.beginPath();
+      for (const q of [L.a, L.b]) { if (P.f[q] > 0) { c.moveTo(X(P.x0[q]), Y(P.y0[q])); c.lineTo(X(P.x1[q]), Y(P.y1[q])); } }
+      for (const nq of L.nodes) { const i = nq.seg; if (!(P.f[i] > 0)) continue; c.moveTo(X(P.x0[i]), Y(P.y0[i])); c.lineTo(X(P.x1[i]), Y(P.y1[i])); }
+      c.stroke();
+    }
+    c.restore();
+  },
+  /** A foliage cluster as a few balls of leaves. grow (0…1): while the seedling's single leaves give way to clusters,
+      the clusters swell from small and solid rather than fading in as a haze. */
+  puffs(c, cam, i, X, Y, pad, col, dx, dy, alpha, mini, grow) {
+    grow = grow == null ? 1 : grow;
+    const { P, sk, k } = cam, R = P.cr[i] * k * (0.3 + 0.7 * grow) * (cam.ball || 1); if (R < 0.4) return;
+    const nd = sk.N[i], m = mini || R < 9 ? 1 : R < 16 ? 2 : 3, sy = 1 - 0.34 * pad, dev = 2 * R * (cam.dpr || 1);
+    const cx = X(P.cx[i]) + dx * R, cy = Y(P.cy[i]) + dy * R, sp = this.puff(col[0], col[1], col[2], dev > 300 ? 256 : dev > 140 ? 128 : 64);
+    c.globalAlpha = alpha * Math.min(1, P.fw[i] * 4) * Math.min(1, grow * 2.5);   // fading foliage shrinks (cr) rather than turning to haze
+    for (let j = 0; j < m; j++) {
+      const a = (nd.r1 + j * 0.37) * 6.283, d = j ? R * 0.45 : 0, w = R * (j ? 0.74 : 0.92) * 2.1;
+      c.drawImage(sp, cx + Math.cos(a) * d - w / 2, cy + Math.sin(a) * d * sy - w * sy / 2, w, w * sy);
+    }
+    c.globalAlpha = 1;
+  },
+  /** Branches as tapered, gently curved strokes, lit from the upper left. */
+  wood(c, cam, X, Y, zs) {
+    const { P, sk, k, T } = cam, N = sk.N, n = N.length, ord = sk.order;
+    const young = 1 - this.ss(0.16, 0.34, cam.g);
+    const bc0 = this.lerpC(T.bark, [104, 150, 70], young), bc = zs < 0 ? this.lerpC(bc0, [14, 12, 22], 0.3) : bc0;
+    const bark = this.rgba(bc), dark = this.rgba(this.lerpC(bc, [8, 6, 14], 0.4), 0.55), hi = this.rgba(this.lerpC(T.barkHi, [200, 236, 150], young), (0.3 + 0.3 * T.wn) * (zs < 0 ? 0.5 : 1));
+    const thin = new Map();                                              // twigs, drawn together by width
+    for (let q = 0; q < n; q++) {
+      const i = ord ? ord[q] : q, f = P.f[i]; if (!(f > 0)) continue;
+      const nd = N[i]; if (zs != null && (zs < 0 ? nd.z >= 0 : nd.z < 0)) continue;   // behind the trunk, or the rest
+      const x0 = X(P.x0[i]), y0 = Y(P.y0[i]), x1 = X(P.x1[i]), y1 = Y(P.y1[i]);
+      const r0 = P.r[i] * k, r1 = nd.c >= 0 && P.f[nd.c] > 0 ? P.r[nd.c] * k : r0 * 0.6;
+      const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 0.2) continue;
+      const nx = -dy / L, ny = dx / L, b = nd.bend * L * (nd.o ? 0.1 : 0.05), mx = (x0 + x1) / 2 + nx * b, my = (y0 + y1) / 2 + ny * b;
+      if (r0 < 0.9) {
+        if (f < 0.6) { c.strokeStyle = bark; c.lineWidth = Math.max(0.5, r0 * 2); c.globalAlpha = 0.4 + f; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx, my, x1, y1); c.stroke(); c.globalAlpha = 1; continue; }
+        const w = Math.max(2, Math.round(r0 * 8)); let a = thin.get(w); if (!a) thin.set(w, a = []); a.push(x0, y0, mx, my, x1, y1);
+        continue;
+      }
+      const rm = (r0 + r1) / 2;
+      c.fillStyle = bark;
+      c.beginPath(); c.moveTo(x0 + nx * r0, y0 + ny * r0); c.quadraticCurveTo(mx + nx * rm, my + ny * rm, x1 + nx * r1, y1 + ny * r1);
+      c.lineTo(x1 - nx * r1, y1 - ny * r1); c.quadraticCurveTo(mx - nx * rm, my - ny * rm, x0 - nx * r0, y0 - ny * r0); c.closePath(); c.fill();
+      if (nd.p >= 0) { c.beginPath(); c.arc(x0, y0, r0, 0, 6.283); c.fill(); }   // (the trunk's foot stands on the ground, not on a round end)
+      if (r1 > 0.9) { c.beginPath(); c.arc(x1, y1, r1, 0, 6.283); c.fill(); }
+      if (r0 > 2.5) {
+        const s = nx < 0 ? 1 : -1, e = (q, r) => q * r;
+        c.strokeStyle = hi; c.lineWidth = Math.max(0.8, rm * 0.34);
+        c.beginPath(); c.moveTo(x0 + s * nx * e(0.55, r0), y0 + s * ny * e(0.55, r0)); c.quadraticCurveTo(mx + s * nx * e(0.55, rm), my + s * ny * e(0.55, rm), x1 + s * nx * e(0.55, r1), y1 + s * ny * e(0.55, r1)); c.stroke();
+        c.strokeStyle = dark; c.lineWidth = Math.max(0.8, rm * 0.3);
+        c.beginPath(); c.moveTo(x0 - s * nx * e(0.62, r0), y0 - s * ny * e(0.62, r0)); c.quadraticCurveTo(mx - s * nx * e(0.62, rm), my - s * ny * e(0.62, rm), x1 - s * nx * e(0.62, r1), y1 - s * ny * e(0.62, r1)); c.stroke();
+      }
+    }
+    c.strokeStyle = bark;
+    for (const [w, a] of thin) {
+      c.lineWidth = w / 4; c.beginPath();
+      for (let j = 0; j < a.length; j += 6) { c.moveTo(a[j], a[j + 1]); c.quadraticCurveTo(a[j + 2], a[j + 3], a[j + 4], a[j + 5]); }
+      c.stroke();
+    }
+  },
+  leaves(c, cam, X, Y, cl, a, colour) {
+    const { P, sk, k } = cam, N = sk.N;
+    for (const i of cl) {
+      const nd = N[i], f = P.fw[i]; if (nd.kind !== 'N' || f < 0.05) continue;
+      const q = colour(i), len = P.cr[i] * k * 1.05 * Math.sqrt(f), w = len * 0.42, x = X(P.x1[i]), y = Y(P.y1[i]);
+      c.globalAlpha = a * Math.min(1, f * 1.5);
+      for (const s of [-1, 1]) this.leaf(c, x, y, P.a[i] + s * (0.85 + 0.3 * nd.r2), len, w, q[0], q[1] + 8, q[2] + 10);
+      if (!nd.kids.some(j => P.f[j] > 0.3)) this.leaf(c, x, y, P.a[i], len * 0.9, w * 0.9, q[0], q[1] + 8, q[2] + 14);
+    }
+    c.globalAlpha = 1;
+  },
+  leaf(c, x, y, ang, len, w, hu, sa, li) {
+    if (len < 1) return;
+    c.save(); c.translate(x, y); c.rotate(ang);
+    const gr = c.createLinearGradient(-w, 0, w, 0);
+    gr.addColorStop(0, 'hsl(' + hu.toFixed(0) + ',' + sa.toFixed(0) + '%,' + (li + 8).toFixed(0) + '%)'); gr.addColorStop(1, 'hsl(' + hu.toFixed(0) + ',' + sa.toFixed(0) + '%,' + (li - 6).toFixed(0) + '%)');
+    c.fillStyle = gr; c.beginPath(); c.moveTo(0, 0);
+    c.bezierCurveTo(w * 1.1, -len * 0.25, w * 0.6, -len * 0.8, 0, -len); c.bezierCurveTo(-w * 0.6, -len * 0.8, -w * 1.1, -len * 0.25, 0, 0); c.fill();
+    c.strokeStyle = 'hsla(' + hu.toFixed(0) + ',' + sa.toFixed(0) + '%,' + (li - 14).toFixed(0) + '%,0.6)'; c.lineWidth = Math.max(0.5, w * 0.08);
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -len * 0.92); c.stroke();
+    c.restore();
+  },
+  /** The sprout's first two leaves; they fall once the true leaves have come. */
+  cotyledons(c, cam, X, Y) {
+    const { P, k, g } = cam, t = P.tip; if (!(t >= 0) || !(P.f[t] > 0)) return;
+    const a = 1 - this.ss(0.28, 0.36, g), open = this.ss(0.11, 0.17, g); if (a <= 0) return;
+    const len = Math.max(2, Math.min(P.top * 0.34, 0.24) * k);
+    c.globalAlpha = a;
+    for (const s of [-1, 1]) this.leaf(c, X(P.x1[t]), Y(P.y1[t]), P.a[t] + s * (0.15 + 1.05 * open), len, len * 0.62, 92, 52, 50);
+    c.globalAlpha = 1;
+  },
+  /** The sacred tree's shimenawa: a straw rope around the trunk with zigzag paper streamers (shide). */
+  shimenawa(c, cam, X, Y, a) {
+    const { P, sk, k } = cam, N = sk.N, yt = 0.14 * P.top;
+    let i = 0;
+    while (!(P.y1[i] >= yt)) { i = N[i].c; if (i < 0 || !(P.f[i] > 0)) return; }
+    const u = Math.max(0, Math.min(1, (yt - P.y0[i]) / Math.max(1e-6, P.y1[i] - P.y0[i]))), j = N[i].c;
+    const r0 = P.r[i] * k, rc = j >= 0 && P.f[j] > 0 ? P.r[j] * k : r0, R = (r0 + (rc - r0) * u) * 1.12;
+    if (R < 3) return;
+    const x = X(P.x0[i] + (P.x1[i] - P.x0[i]) * u), y = Y(yt), th = Math.max(1.5, R * 0.2), dim = cam.T.leafL;
+    c.save(); c.globalAlpha = a; c.lineCap = 'round';
+    c.strokeStyle = this.rgba(this.lerpC([70, 62, 50], [214, 190, 128], dim)); c.lineWidth = th;
+    c.beginPath(); c.ellipse(x, y, R, R * 0.24, 0, 0.05, Math.PI - 0.05); c.stroke();
+    c.strokeStyle = 'rgba(110,86,44,0.8)'; c.lineWidth = th * 0.35; c.setLineDash([th * 0.7, th * 0.55]);
+    c.beginPath(); c.ellipse(x, y, R, R * 0.24, 0, 0.05, Math.PI - 0.05); c.stroke(); c.setLineDash([]);
+    const T = cam.T, pale = T.wy + 0.75 * T.wd + 0.5 * T.wn;
+    c.strokeStyle = this.rgba(this.lerpC([120, 130, 170], [252, 252, 246], pale)); c.lineWidth = Math.max(1, th * 0.42); c.lineJoin = 'miter'; c.lineCap = 'butt';
+    for (const q of [-0.6, -0.2, 0.2, 0.6]) {                          // zigzags of folded paper
+      const sx = x + q * R, sy = y + Math.sqrt(1 - q * q) * R * 0.24 + th * 0.3, hh = th * 0.62, j = th * 0.5;
+      c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + j, sy + hh); c.lineTo(sx, sy + 2 * hh); c.lineTo(sx + j, sy + 3 * hh); c.lineTo(sx, sy + 4 * hh); c.stroke();
+    }
+    c.restore();
+  },
+  /** The word garden on the tree, three places per foliage cluster spread over the whole crown: blossoms for words at
+      花 Flower, fruit for 実 Fruit, then buds for words just planted. Glowing at night. */
+  words(c, cam, X, Y, cl, st, out, wv, detail) {
+    const { P, sk, k, g } = cam, N = sk.N;
+    const order = cl.slice().sort((a, b) => N[a].r3 - N[b].r3), slots = [];
+    for (let j = 0; j < 3; j++) for (const i of order) slots.push([i, j]);
+    const S = slots.length, nb = Math.min(st.flowers || 0, S), nf = Math.min(st.fruit || 0, S - nb), nu = Math.min(st.buds || 0, S - nb - nf);
+    const night = this.ss(0.8, 0.9, g);
+    const pos = s => { const [i, j] = slots[s], nd = N[i], R = P.cr[i] * k, a = (nd.r2 + j * 0.31) * 6.283, d = R * (0.25 + 0.5 * ((nd.r0 + j * 0.43) % 1)); return [X(P.cx[i]) + Math.cos(a) * d, Y(P.cy[i]) + Math.sin(a) * d * 0.8, R]; };
+    const shine = (x, y, r, hu, a) => { if (night <= 0 || detail === 'draft') return; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a * night * wv; c.drawImage(this.glow(hu), x - r, y - r, 2 * r, 2 * r); c.restore(); };
+    let s = 0;
+    for (let q = 0; q < nb; q++, s++) {
+      const [x, y, R] = pos(s), hu = this.bloomHue(g, q), r = Math.max(2, Math.min(9, R * 0.3));
+      shine(x, y, r * 3, hu, 0.55); c.drawImage(this.bloom(hu), x - r, y - r, 2 * r, 2 * r); out.blooms.push(x, y, hu);
+    }
+    for (let q = 0; q < nf; q++, s++) {
+      const [x, y, R] = pos(s), hu = g < 0.7 ? 32 + (q % 3) * 8 : g < 0.84 ? 14 + (q % 2) * 22 : (q * 137.5 + 40) % 360, r = Math.max(2, Math.min(8, R * 0.24));
+      shine(x, y + r, r * 3.4, hu, 0.8); c.drawImage(this.fruit(hu), x - r, y, 2 * r, 2 * r);
+    }
+    c.fillStyle = night > 0.5 ? 'rgba(180,255,220,0.95)' : 'rgba(214,255,140,0.95)';
+    for (let q = 0; q < nu; q++, s++) { const [x, y, R] = pos(s); c.beginPath(); c.arc(x, y, Math.max(1, Math.min(2.6, R * 0.09)), 0, 6.283); c.fill(); }
+  },
+  /** Blossom colours: sakura and ume at first, then wisteria, yamabuki, hydrangea…, and on the world tree every colour. */
+  bloomHue(g, q) {
+    if (g < 0.6) return [345, 352, 338, 0, 330][q % 5];
+    if (g < 0.84) return [345, 280, 48, 205, 322, 12, 160][q % 7];
+    return (q * 137.5) % 360;
+  },
+  /** A node: a bead in its path's colour with a dark rim, as on a skill tree; a milestone's is ringed in gold. */
+  bead(hu, notable) {
+    hu = ((Math.round(hu / 10) * 10) % 360 + 360) % 360;
+    return this.sprite('n' + hu + (notable ? 'N' : ''), 32, 32, x => {
+      if (notable) { const gr0 = x.createLinearGradient(0, 2, 0, 30); gr0.addColorStop(0, '#fff3c4'); gr0.addColorStop(0.5, '#d9a441'); gr0.addColorStop(1, '#7a5418'); x.fillStyle = gr0; x.beginPath(); x.arc(16, 16, 15.5, 0, 6.283); x.fill(); }
+      const R = notable ? 11 : 13;
+      if (notable) { x.fillStyle = 'rgba(40,26,8,0.85)'; x.beginPath(); x.arc(16, 16, R + 2.2, 0, 6.283); x.fill(); }
+      const gr = x.createRadialGradient(12.5, 11.5, 1, 16, 16, R);
+      gr.addColorStop(0, 'hsl(' + hu + ',100%,93%)'); gr.addColorStop(0.38, 'hsl(' + hu + ',88%,66%)'); gr.addColorStop(1, 'hsl(' + hu + ',82%,32%)');
+      x.fillStyle = gr; x.beginPath(); x.arc(16, 16, R, 0, 6.283); x.fill();
+    });
+  },
+  /** The nodes on the branches: what was learned, each bead in its path's colour. They glow from dusk on. */
+  nodes(c, cam, X, Y, list, dim, detail) {
+    if (detail === 'mini') return;
+    const { P, sk, k, g } = cam, N = sk.N, night = this.ss(0.62, 0.86, g), vis = this.ss(0.2, 0.3, g), xr = cam.xray || 0, big = 1 - this.ss(160, 420, P.total || 0);   // the first are the seedling's leaves
+    if (vis <= 0) return;
+    c.save();
+    for (const i of list) {
+      const nd = N[i]; if (nd.kind !== 'N') continue;
+      const f = P.f[i]; if (f < 0.05) continue;
+      const px = P.cr[i] * k, crowd = nd.notable ? 1 : Math.max(xr, this.ss(7, 13, px) * big); if (crowd <= 0.02) continue;   // on a big tree the small nodes give way to leaves, unless the nodes are asked for
+      const x = X(P.x1[i]), y = Y(P.y1[i]), hu = nd.L.hue, s = Math.max(1, Math.min(4.4, px * 0.19)) * (nd.notable ? 1.75 : 1) * (0.35 + 0.65 * f);
+      if (night > 0 && detail !== 'draft') { const r = s * (3 + 1.6 * night); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5 * night * f * dim * vis * crowd; c.drawImage(this.glow(hu), x - r, y - r, 2 * r, 2 * r); }
+      c.globalCompositeOperation = 'source-over'; c.globalAlpha = Math.min(1, f * 1.4) * dim * vis * (0.78 + 0.22 * night) * crowd;
+      c.drawImage(this.bead(hu, nd.notable), x - s * 1.2, y - s * 1.2, s * 2.4, s * 2.4);
+    }
+    c.restore();
+  },
+  /** A keystone: where a level begins on the trunk, a small knot rimmed in gold once that level's stage is reached
+      (silver until then), glowing from dusk on. */
+  keystone(lit) {
+    return this.sprite('ks' + (lit ? 'L' : ''), 32, 32, x => {
+      const ring = x.createLinearGradient(0, 2, 0, 30);
+      if (lit) { ring.addColorStop(0, '#fff4c8'); ring.addColorStop(0.5, '#d8a23e'); ring.addColorStop(1, '#6f4a12'); }
+      else { ring.addColorStop(0, '#eef1f6'); ring.addColorStop(0.5, '#a3abbd'); ring.addColorStop(1, '#4a5163'); }
+      x.fillStyle = ring; x.beginPath(); x.arc(16, 16, 14, 0, 6.283); x.fill();
+      const gr = x.createRadialGradient(13, 12, 1, 16, 16, 10);
+      gr.addColorStop(0, lit ? '#fffbe8' : '#f4f6fb'); gr.addColorStop(1, lit ? '#b97f22' : '#6d7487');
+      x.fillStyle = gr; x.beginPath(); x.arc(16, 16, 10, 0, 6.283); x.fill();
+    });
+  },
+  keystones(c, cam, X, Y) {
+    const { P, k, g } = cam; if (!P.nt) return;
+    const start = [1, 7, 13, 19, 25], stage = cam.stage || 0, night = this.ss(0.62, 0.86, g);
+    for (let t = 0; t < 5; t++) {
+      if (!(P.nt[t] > 0.5)) continue;
+      const i = start[t]; if (!(P.f[i] > 0)) continue;
+      const r = Math.max(cam.xray > 0.05 ? 3.5 : 0, Math.min(6, P.r[i] * k * 0.32)); if (r < 1.8) continue;
+      const x = X(P.x1[i]), y = Y(P.y1[i]), lit = stage >= t + 3;
+      if (lit && night > 0) { const R = r * 4; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6 * night; c.drawImage(this.glow(44), x - R, y - R, 2 * R, 2 * R); c.restore(); }
+      c.globalAlpha = 0.75 + 0.25 * night; c.drawImage(this.keystone(lit), x - r, y - r, 2 * r, 2 * r); c.globalAlpha = 1;
+      if (cam.xray > 0.05) {                                              // the nodes view names each level where it begins
+        c.save(); c.globalAlpha = cam.xray; c.font = '700 11px system-ui, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'middle';
+        c.fillStyle = lit ? '#ffe3a1' : '#cfd6e6'; c.fillText('N' + (5 - t), x - r - 5, y); c.restore();
+      }
+    }
+  },
+  /** Today's light: from the roots up through the wood, as far as today's share of the goal; at the goal it reaches
+      every tip. Drawn additively over the tree. */
+  sap(c, cam, fill) {
+    const { P, sk, k, T, bx, by } = cam; if (!P || fill <= 0) return;
+    const N = sk.N, n = N.length, D = fill * P.maxD, X = x => bx + x * k, Y = y => by - y * k;
+    c.save(); c.beginPath(); c.rect(0, 0, cam.W, by); c.clip();     // the light stays in the wood, above the ground
+    const minR = 0.45 + 1.4 * this.ss(0.84, 0.96, cam.g);
+    c.lineCap = 'round';
+    for (const [wm, al, mn] of [[1.5, 0.1 - 0.04 * T.wn, 1.6], [0.28 - 0.12 * T.wn, 0.85 - 0.5 * T.wn, 0.7]]) {
+      c.strokeStyle = this.rgba(T.sap, al);
+      for (let i = 0; i < n; i++) {
+        if (!(P.f[i] > 0) || N[i].kind !== 'T' || P.r[i] * k < minR) continue;   // up the trunk: on the limbs it reads as lightning
+        const s0 = P.d[i] - P.L[i]; if (s0 >= D) continue;
+        const u = Math.min(1, (D - s0) / Math.max(1e-6, P.L[i])), x0 = X(P.x0[i]), y0 = Y(P.y0[i]);
+        c.lineWidth = Math.max(mn, P.r[i] * k * wm); c.globalAlpha = N[i].kind === 'T' ? 1 : 0.6;
+        c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + (X(P.x1[i]) - x0) * u, y0 + (Y(P.y1[i]) - y0) * u); c.stroke();
+      }
+    }
+    c.restore();
+  },
+  /** In front of the world tree: a sea of clouds around its trunk, the crown above it among the stars. */
+  front(c, cam, t) {
+    const v = this.ss(0.84, 0.93, cam.g); if (v <= 0 || !cam.P) return;
+    const { W, H, by, P, k } = cam, y = by - P.top * k * 0.3, sp = this.cloudSprite(true);
+    for (let i = 0; i < 11; i++) {
+      const w = W * (0.22 + 0.04 * (i % 4)), span = W + w, x = ((i / 11) * span + t * (3 + (i % 3) * 2)) % span - w * 0.5, yy = y + Math.sin(i * 1.7) * H * 0.025;
+      c.globalAlpha = v * 0.42; c.drawImage(sp, x, yy - w * 0.12, w, w * 0.26);
+    }
+    c.globalAlpha = 1;
+  },
+  /** One whole picture of the tree when `prog` nodes have grown, at growth g (the top bar's small tree; tests). */
+  still(c, W, H, sk, prog, g, st, o) {
+    o = o || {};
+    const P = this.shape(sk, prog, g), cam = this.camera(sk, P, g, W, H, o.mini), t = o.t || 0, d = o.mini ? 'mini' : (o.detail || 'hero');
+    cam.stage = st.stage || 0; cam.xray = o.xray || 0;
+    this.back(c, cam, t, d);
+    if (cam.xray) { c.fillStyle = 'rgba(6,8,22,' + (0.55 * cam.xray).toFixed(3) + ')'; c.fillRect(0, 0, W, H); }
+    if ((st.fill || 0) >= 1 && cam.P) this.halo(c, cam, t);
+    this.ground(c, cam, t, st, d);
+    this.roots(c, cam);
+    this.tree(c, cam, st, d);
+    if (st.fill > 0) { c.save(); c.globalCompositeOperation = 'lighter'; this.sap(c, cam, st.fill); c.restore(); }
+    if (!o.mini) this.front(c, cam, t);
+    return cam;
+  }
+};
+
+const Tree = {
+  /** The eight stages. From the bonsai on, each is a JLPT level taking hold (TG.NEED says what each asks). */
+  STAGES: [
+    { id: 'seed', jp: '種', kana: 'たね', en: 'Seed', line: 'A seed holds everything it will become. This one is your wish to understand.' },
+    { id: 'sprout', jp: '芽', kana: 'め', en: 'Sprout', line: 'Two first leaves open: the first words have taken root.' },
+    { id: 'seedling', jp: '苗', kana: 'なえ', en: 'Seedling', line: 'A stem, true leaves, and roots finding their way through the soil.' },
+    { id: 'bonsai', jp: '盆栽', kana: 'ぼんさい', en: 'Bonsai', line: 'Shaped by daily care: small, but full of character. Its first pads are your N5.' },
+    { id: 'young', jp: '若木', kana: 'わかぎ', en: 'Young tree', line: 'N4 has given it a second tier. It has outgrown its pot and taken root in the hillside.' },
+    { id: 'great', jp: '大樹', kana: 'たいじゅ', en: 'Great tree', line: 'With N3 it is broad enough to shade a traveller. Real Japanese can rest under it now.' },
+    { id: 'sacred', jp: '神木', kana: 'しんぼく', en: 'Sacred tree', line: 'N2 makes it old enough to be revered: shrines tie a 注連縄 (shimenawa) rope around trees like this, where kami are said to dwell.' },
+    { id: 'world', jp: '世界樹', kana: 'せかいじゅ', en: 'World tree', line: 'N1 crowns it. Its roots hold a world and its crown holds the stars, like Yggdrasil of the Norse sagas. Its leaves take on every colour there is, and it blooms on for as long as you keep learning.' }
+  ],
+  /** What stage s asks, in words (8: full bloom). */
+  needText(s) {
+    const q = TG.NEED[s]; if (!q) return '';
+    if (q.n) return q.n === 1 ? 'a first node (20 XP)' : q.n + ' nodes (about ' + q.n * 20 + ' XP)';
+    return q.x.toLocaleString() + ' XP' + (q.m === 0 ? ' in all' : q.m === 4 ? ' from N1 material' : ' from N' + (5 - q.m) + ' material or harder');
+  },
+  /** What is still missing for the next stage, in words. */
+  leftText(sg) {
+    const q = TG.NEED[sg.i + 1]; if (!q) return '';
+    if (q.n) return sg.left + ' more ' + (sg.left === 1 ? 'node' : 'nodes');
+    return sg.left.toLocaleString() + ' more XP' + (q.m === 0 ? '' : q.m === 4 ? ' from N1 material' : ' from N' + (5 - q.m) + ' material or harder');
+  },
+  seed() { return hashStr('kotonoha-tree:' + ((Game.p && Game.p.created) || 1)); },
+  /** The record's tree, rebuilt only when the record has grown. */
+  view() {
+    const T = TG.st(); if (!T) return null;
+    const seed = this.seed();
+    if (!this._v || this._v.seq !== T.seq || this._v.seed !== seed) {
+      const pre = TG.prefix(T.seq), N = T.seq.length >> 1, v = new Float32Array(N + 1), gN = pre.g[N] || 1;
+      for (let i = 0; i <= N; i++) v[i] = 0.75 * pre.g[i] / gN + 0.25 * (N ? i / N : 1);   // replay pace: mostly by stage, always moving
+      pre.v = v; this._v = { seq: T.seq, seed, sk: TG.build(seed, T.seq), pre, N };
+    }
+    this._v.T = T;
+    return this._v;
+  },
+  gAt(prog) { const V = this.view(); if (!V) return 0; const G = V.pre.g, N = V.N; if (prog >= N) return G[N]; if (prog <= 0) return G[0]; const i = Math.floor(prog); return G[i] + (G[i + 1] - G[i]) * (prog - i); },
+  /** How many nodes it takes to get a share e of the way through the replay. */
+  progAtV(e) { return this.progAtG(e, this.view().pre.v); },
+  /** How many nodes it takes to reach growth g (or a value of another rising track G). */
+  progAtG(g, G) {
+    G = G || this.view().pre.g; const N = G.length - 1; if (g <= G[0]) return 0; if (g >= G[N]) return N;
+    let lo = 0, hi = N; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (G[m] < g) lo = m; else hi = m; }
+    return lo + (G[hi] > G[lo] ? (g - G[lo]) / (G[hi] - G[lo]) : 1);
+  },
+  stageAt(prog) { const V = this.view(); return V ? V.pre.s[Math.max(0, Math.min(V.N, Math.floor(prog + 1e-6)))] : 0; },
+  stage() {
+    const V = this.view(), T = V && V.T, n = V ? V.N : 0, i = V ? V.pre.s[n] : 0, q = TG.NEED[i + 1];
+    const tx = T ? TG.tierXp(T.nt) : [0, 0, 0, 0, 0], have = !q ? 0 : q.n ? n : TG.atLeast(tx, q.m);
+    return { i, s: this.STAGES[i], next: this.STAGES[i + 1] || null, need: this.needText(i + 1), left: q ? Math.max(0, Math.ceil((q.n || q.x) - have)) : 0, unit: q && q.n ? 'nodes' : 'XP', tx, n };
+  },
+  /** What the tree shows: today's light, the word garden by phase, the stage. */
+  state() {
+    const p = Game.p, d = Game.day(), c = Srs.counts(), goal = Math.max(1, (p.settings && p.settings.goal) || 60), V = this.view();
+    return { xp: p.xp || 0, today: d.x || 0, goal, fill: Math.min(1, (d.x || 0) / goal), buds: c.seed + c.sprout, leaves: c.leaf, flowers: c.flower, fruit: c.fruit,
+      nodes: V ? V.N : 0, stage: V ? V.pre.s[V.N] : 0 };
+  },
+  seenN() { const T = TG.st(); return T ? (T.seenN || 0) : 0; },
+  markSeen(n) { const T = TG.st(); if (!T || T.seenN === n) return; T.seenN = n; T.seen = (Game.p && Game.p.xp) || 0; Game.touch(); },
+  /** The days studied, with how many nodes the tree had at the end of each (for the replay's day counter). */
+  history() {
+    const days = (Game.p && Game.p.days) || {}, keys = Object.keys(days).filter(k => days[k].tn > 0).sort();
+    let n = 0; return keys.map(k => ({ k, tn: days[k].tn, n: ++n }));
+  },
+  /** Where today's nodes start: the nodes the tree had before today. */
+  todayFrom() {
+    const days = (Game.p && Game.p.days) || {}, today = dayKey(), keys = Object.keys(days).filter(k => k < today && days[k].tn > 0).sort();
+    return keys.length ? days[keys[keys.length - 1]].tn : 0;
+  },
+  reduced() { try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } },
+
+  /** A living picture of the tree: grows by time-lapse from where it was last seen, sways, and shows today's light
+      rising and the particles of its stage. kind: 'card' (Today) or 'hero' (Progress). */
+  scene(o) {
+    o = o || {};
+    const kind = o.kind || 'card', st = this.state(), V = this.view(), N = V ? V.N : 0;
+    const cv = h('canvas.tree-cv'), cap = h('div.tree-cap', { 'aria-live': 'polite' }), hud = h('div.tree-hud'), ffDay = h('span.tf-day'), ff = h('div.tree-ff', { 'aria-hidden': 'true' }, '▶▶ ', h('span', { lang: 'ja' }, '早送り'), ffDay);
+    const el = h('div.tree-scene.tree-' + kind, { role: 'img' }, cv, hud, ff, cap);
+    const S = { el, cv, cap, hud, ff, ffDay, kind, st, ctx: cv.getContext('2d'), W: 0, H: 0, dpr: 1, layer: document.createElement('canvas'), sap: document.createElement('canvas'), bk: document.createElement('canvas'),
+      prog: o.still ? N : Math.min(this.seenN(), N), g: null, fill: 0, key: '', skey: '', parts: [], beads: [], acc: {}, anim: null, raf: 0, last: 0, vis: true, reduce: this.reduced(), nf: 0, from: this.todayFrom(), xr: 0, xrT: 0 };
+    if (!S.ctx) return S;
+    this.label(S);
+    S.tag = h('div.tree-tag');
+    this.tagText(S);
+    const play = btn('', { cls: 'icon-btn tree-play', icon: 'play', aria: 'Watch your tree grow from the seed', title: 'Watch it grow: a time-lapse from the seed to today', onclick: e => { e.stopPropagation(); this.replay(S); } });
+    const xray = h('button.icon-btn.tree-x', { type: 'button', 'aria-pressed': 'false', 'aria-label': 'Show the nodes: your skill tree', title: 'Nodes: your learning as a skill tree, each path in its colour',
+      onclick: e => { e.stopPropagation(); S.xrT = S.xrT ? 0 : 1; xray.setAttribute('aria-pressed', S.xrT ? 'true' : 'false'); xray.classList.toggle('on', !!S.xrT); this.kick(S); } }, h('span', { lang: 'ja' }, '節'));
+    hud.append(S.tag, h('div.tree-btns', xray, play, kind === 'hero' ? btn('', { cls: 'icon-btn', icon: 'help', aria: 'About the tree', title: 'About the tree', onclick: e => { e.stopPropagation(); this.about(); } }) : null));
+    el.addEventListener('click', e => {
+      if (e.target.closest('button')) return;
+      if (S.anim) { S.anim.skip = true; this.kick(S); return; }        // a tap skips a time-lapse
+      if (kind === 'card') App.go('progress');
+    });
+    const size = () => {
+      const r = el.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height);
+      if (!W || !H || (W === S.W && H === S.H)) return;
+      S.W = W; S.H = H; S.dpr = Math.min(2, window.devicePixelRatio || 1);
+      for (const c of [cv, S.layer, S.sap, S.bk]) { c.width = Math.round(W * S.dpr); c.height = Math.round(H * S.dpr); }
+      S.key = S.skey = S.bkey = ''; S.parts.length = 0; S.beads.length = 0; this.kick(S);
+    };
+    S.size = size;
+    if (window.ResizeObserver) { S.ro = new ResizeObserver(size); S.ro.observe(el); }
+    if (window.IntersectionObserver) { S.io = new IntersectionObserver(es => { S.vis = es.some(x => x.isIntersecting); if (S.vis) this.kick(S); }); S.io.observe(el); }
+    S.onvis = () => { if (!document.hidden) this.kick(S); };
+    document.addEventListener('visibilitychange', S.onvis);
+    requestAnimationFrame(() => {
+      if (!el.isConnected) return this.stop(S);
+      size();
+      if (S.prog < N) this.grow(S, N); else if (!o.still) this.markSeen(N);
+      if (this.gAt(N) > 0.8) this.warm();
+      this.kick(S);
+    });
+    return S;
+  },
+  label(S) {
+    const st = S.st, sg = this.stage();
+    S.el.setAttribute('aria-label', 'Your tree of words: ' + sg.s.en + ' (' + sg.s.jp + '), ' + st.nodes + ' nodes from ' + st.xp.toLocaleString() + ' XP. Today’s light: ' + st.today + ' of ' + st.goal + ' XP.');
+  },
+  tagText(S) {
+    const i = this.stageAt(S.prog), s = this.STAGES[i];
+    if (S.tagI === i) return; S.tagI = i;
+    mount(S.tag, h('b', { lang: 'ja' }, s.jp), h('span', { lang: 'ja' }, s.kana), h('span', s.en));
+  },
+  kick(S) { if (!S.raf && !S.dead) S.raf = requestAnimationFrame(ts => this.tick(S, ts)); },
+  stop(S) {
+    S.dead = true; if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0;
+    if (S.ro) S.ro.disconnect(); if (S.io) S.io.disconnect(); document.removeEventListener('visibilitychange', S.onvis);
+  },
+  tick(S, ts) {
+    S.raf = 0;
+    if (!S.cv.isConnected) return this.stop(S);
+    if (document.hidden || !S.vis || !S.W) return;                     // the observers start it again
+    const t = ts / 1000;
+    if (!S.anim && S.last && t - S.last < 1 / 30) { S.raf = requestAnimationFrame(x => this.tick(S, x)); return; }   // 30 frames a second when idle
+    const dt = S.last ? Math.min(0.1, t - S.last) : 1 / 60;
+    S.last = t;
+    const t0 = performance.now();
+    this.step(S, t, dt);
+    this.frame(S, t, dt);
+    if (!S.heavy && !S.anim) {                                          // idle frames that only put the cached pictures together
+      const ms = performance.now() - t0; S.ft = S.ft == null ? ms : S.ft * 0.9 + ms * 0.1;
+      if (++S.nf > 20 && S.ft > 26) S.slow = true;                     // a slow device: leave out the extras
+    }
+    if (S.anim || !S.reduce || Math.abs(S.fill - S.st.fill) > 0.002 || Math.abs(S.xr - S.xrT) > 0.004 || (S.g != null && Math.abs(S.g - this.gAt(S.prog)) > 1e-4)) S.raf = requestAnimationFrame(x => this.tick(S, x));
+  },
+  /** Grow the picture to `to` nodes as a time-lapse. */
+  grow(S, to) {
+    const from = S.prog;
+    if (to - from < 1e-3) { S.prog = to; if (S.kind !== 'mini') this.markSeen(to); return; }
+    const dg = this.gAt(to) - this.gAt(from);
+    S.anim = { kind: 'grow', from, to, t0: 0, dur: S.reduce ? 0.01 : Math.min(7, Math.max(1.8, 1.4 + dg * 24 + Math.sqrt(to - from) * 0.22)) };
+    this.kick(S);
+  },
+  /** The whole history from the seed, each stage in turn, with the day it happened. */
+  replay(S) {
+    const V = this.view(), N = V ? V.N : 0;
+    S.anim = { kind: 'replay', from: 0, to: N, t0: 0, dur: S.reduce ? 3 : Math.min(13, Math.max(4.5, 3 + 9.5 * this.gAt(N))), day: null, j: 0, days: this.history(), gN: this.gAt(N) };
+    S.prog = 0; S.g = null; S.fill = 0; S.tagI = -1; S.parts.length = 0;
+    this.caption(S, this.STAGES[0], 'Day 1', 2200);
+    this.kick(S);
+  },
+  step(S, t, dt) {
+    const A = S.anim, st = S.st;
+    if (A) {
+      if (!A.t0) A.t0 = t;
+      const u = A.skip ? 1 : Math.min(1, (t - A.t0) / A.dur);
+      const before = this.stageAt(S.prog);
+      if (A.kind === 'replay') {
+        // an even pace through the stages, still moving on through the long ones
+        const e = 0.3 * u * u * (3 - 2 * u) + 0.7 * u;
+        S.prog = Math.min(A.to, this.progAtV(e));
+        const D = A.days; while (A.j < D.length - 1 && D[A.j].tn < S.prog - 1e-6) A.j++;
+        const d = D[A.j];
+        if (d && d !== A.day) { A.day = d; S.dayText = jpDate(new Date(d.k + 'T12:00:00')) + ' · day ' + d.n; S.ffDay.textContent = ' · ' + S.dayText; }
+      } else {
+        const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        S.prog = A.from + (A.to - A.from) * e;
+      }
+      const after = this.stageAt(S.prog);
+      if (after > before) { this.caption(S, this.STAGES[after], S.dayText || '', 2600); this.burst(S, 46); }
+      this.tagText(S);
+      S.ff.classList.toggle('on', u < 1);
+      if (u >= 1) {
+        S.anim = null; S.prog = A.to; S.dayText = ''; S.ffDay.textContent = ''; this.tagText(S); S.ff.classList.remove('on');
+        this.burst(S, 28);
+        if (S.kind !== 'mini') this.markSeen(A.to);
+      }
+    }
+    const want = A && A.kind === 'replay' ? 0 : st.fill;               // today's light rises once the time-lapse is over
+    S.fill += (want - S.fill) * (S.reduce ? 1 : Math.min(1, dt * 1.6));
+    if (Math.abs(want - S.fill) < 0.002) S.fill = want;
+    if (!S.reduce) this.particles(S, t, dt);
+  },
+  caption(S, s, sub, ms) {
+    mount(S.cap, h('b', { lang: 'ja' }, s.jp), h('span.tc-kana', { lang: 'ja' }, s.kana), h('span.tc-en', s.en), sub ? h('span.tc-sub', sub) : null);
+    S.cap.classList.add('on'); clearTimeout(S.capT); S.capT = setTimeout(() => S.cap.classList.remove('on'), ms || 2400);
+  },
+  frame(S, t, dt) {
+    const c = S.ctx, W = S.W, H = S.H, dpr = S.dpr, A = TreeArt, V = this.view(); if (!V) return;
+    const gT = this.gAt(S.prog);
+    S.g = S.g == null || S.reduce ? gT : S.g + (gT - S.g) * Math.min(1, dt * 3);   // the scene eases into a new stage
+    if (Math.abs(gT - S.g) < 1e-4) S.g = gT;
+    const g = S.g, P = A.shape(V.sk, S.prog, g), cam = A.camera(V.sk, P, g, W, H);
+    S.xr = S.reduce ? S.xrT : S.xr + (S.xrT - S.xr) * Math.min(1, dt * 5); if (Math.abs(S.xr - S.xrT) < 0.004) S.xr = S.xrT;   // the nodes view fades in and out
+    cam.stage = this.stageAt(S.prog); cam.xray = S.xr; S.cam = cam;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    const bkey = g.toFixed(5) + '|' + W + 'x' + H + (g < 0.16 ? '|' + S.fill.toFixed(2) : '');
+    S.heavy = bkey !== S.bkey;
+    if (bkey !== S.bkey) {                                                // sky, mountains and ground change only as the tree grows
+      const l = S.bk.getContext('2d'); l.setTransform(dpr, 0, 0, dpr, 0, 0); l.globalAlpha = 1;
+      A.back(l, cam, t, S.kind, 'still'); A.ground(l, cam, 0, { fill: S.fill }, S.kind); S.bkey = bkey;
+    }
+    c.drawImage(S.bk, 0, 0, W, H);
+    A.back(c, cam, t, S.kind, 'live');
+    if (S.xr > 0.004) { c.fillStyle = 'rgba(6,8,22,' + (0.55 * S.xr).toFixed(3) + ')'; c.fillRect(0, 0, W, H); }
+    if (S.fill >= 0.999 && cam.P) A.halo(c, cam, t);
+    const key = S.prog.toFixed(3) + '|' + g.toFixed(5) + '|' + W + 'x' + H + '|' + [S.st.buds, S.st.flowers, S.st.fruit, cam.stage, S.xr.toFixed(3)].join();
+    // during a time-lapse the tree is redrawn at most 30 times a second (less if a drawing takes long), so the rest stays smooth
+    const due = !S.anim || !S.layerT || t - S.layerT >= Math.max(1 / 30, (S.layerMs || 0) * 1.6 / 1000);
+    if (key !== S.key && due) {
+      S.heavy = true;
+      const t1 = performance.now(), l = S.layer.getContext('2d'); l.setTransform(dpr, 0, 0, dpr, 0, 0); l.clearRect(0, 0, W, H);
+      A.roots(l, cam); const out = A.tree(l, cam, Object.assign({}, S.st, { stage: cam.stage }), S.kind);
+      S.cl = out.cl; S.blooms = out.blooms; S.key = key; S.skey = ''; S.paths = null; S.layerT = t; S.layerMs = performance.now() - t1;
+    }
+    const skey = key + '|' + S.fill.toFixed(3);
+    if (S.fill > 0.004 && skey !== S.skey && cam.P) { const l = S.sap.getContext('2d'); l.setTransform(dpr, 0, 0, dpr, 0, 0); l.clearRect(0, 0, W, H); A.sap(l, cam, S.fill); S.skey = skey; }
+    const sw = S.reduce ? 0 : (0.005 * Math.sin(t * 0.7) + 0.002 * Math.sin(t * 1.9 + 1)) * (1 - 0.6 * A.ss(0.8, 1, g)) * A.ss(0.12, 0.2, g);
+    c.save(); c.setTransform(dpr, 0, -sw * dpr, dpr, sw * cam.by * dpr, 0);
+    const hs = S.reduce || S.slow ? 0 : A.ss(0.84, 0.96, g);             // the world tree's colours drift slowly through the crown
+    if (hs > 0) c.filter = 'hue-rotate(' + (hs * 30 * Math.sin(t * 0.22)).toFixed(1) + 'deg)';
+    c.drawImage(S.layer, 0, 0, W, H);
+    if (hs > 0) c.filter = 'none';
+    if (cam.P && !S.anim) this.today(S, c, cam, t);
+    if (S.fill > 0.004 && cam.P) {
+      c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.75 + 0.25 * Math.sin(t * 2.1); c.drawImage(S.sap, 0, 0, W, H); c.globalAlpha = 1;
+      if (!S.reduce) this.beads(S, c, cam, dt);
+      c.globalCompositeOperation = 'source-over';
+    }
+    c.restore();
+    A.front(c, cam, t);
+    this.drawParts(S, c);
+    if (S.anim && !S.reduce) {                                          // the time-lapse's days and nights, slow and soft
+      const fl = 0.2 * (0.5 - 0.5 * Math.cos(6.283 * (t - (S.anim.t0 || t)) / 1.2));
+      c.fillStyle = 'rgba(10,14,40,' + fl.toFixed(3) + ')'; c.fillRect(0, 0, W, H);
+    }
+  },
+  /** Today's new nodes breathe with light, so the day's growth is easy to find. */
+  today(S, c, cam, t) {
+    const P = cam.P, N = cam.sk.N, k = cam.k, X = x => cam.bx + x * k, Y = y => cam.by - y * k;
+    if (S.reduce || TreeArt.ss(0.2, 0.3, cam.g) <= 0) return;
+    let n = 0;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (let i = N.length - 1; i >= 0 && n < 80; i--) {
+      const nd = N[i]; if (nd.kind !== 'N' || nd.born < S.from || !(P.f[i] > 0.5)) continue; n++;
+      const r = Math.max(4, Math.min(14, P.cr[i] * k * 0.9)) * (1 + 0.15 * Math.sin(t * 2.4 + i));
+      c.globalAlpha = 0.32 + 0.18 * Math.sin(t * 2.4 + i); c.drawImage(TreeArt.glow(nd.L.hue), X(P.x1[i]) - r, Y(P.y1[i]) - r, 2 * r, 2 * r);
+    }
+    c.restore();
+  },
+  /** Lights travelling up the wood from the roots, as far as today's light has reached. */
+  beads(S, c, cam, dt) {
+    const P = cam.P, N = cam.sk.N, k = cam.k, X = x => cam.bx + x * k, Y = y => cam.by - y * k;
+    if (!S.paths) {
+      const tips = [];
+      for (let i = 0; i < N.length; i++) if (P.f[i] > 0.5 && !N[i].kids.some(q => P.f[q] > 0)) tips.push(i);
+      tips.sort((a, b) => (N[b].born >= S.from) - (N[a].born >= S.from) || N[a].r3 - N[b].r3);   // today's tips first
+      S.paths = tips.slice(0, 18).map(i => { const p = []; for (let j = i; j >= 0; j = N[j].p) p.unshift(j); return p; });
+      S.beads.length = 0;
+    }
+    if (!S.paths.length) return;
+    const lim = S.fill * P.maxD, rate = 1.2 + 6 * S.fill;
+    S.acc.b = (S.acc.b || 0) + rate * dt;
+    while (S.acc.b >= 1) { S.acc.b--; S.beads.push({ p: (Math.random() * S.paths.length) | 0, s: 0, v: P.maxD * (0.18 + Math.random() * 0.14) }); }
+    const sp = TreeArt.glow(44);
+    for (let i = S.beads.length - 1; i >= 0; i--) {
+      const b = S.beads[i], path = S.paths[b.p]; b.s += b.v * dt;
+      const end = Math.min(lim, P.d[path[path.length - 1]]);
+      if (b.s >= end) { S.beads.splice(i, 1); continue; }
+      let j = 0; while (j < path.length - 1 && P.d[path[j]] < b.s) j++;
+      const q = path[j], u = Math.max(0, Math.min(1, 1 - (P.d[q] - b.s) / Math.max(1e-6, P.L[q])));
+      const x = X(P.x0[q] + (P.x1[q] - P.x0[q]) * u), y = Y(P.y0[q] + (P.y1[q] - P.y0[q]) * u), r = Math.max(2.5, Math.min(8, P.r[q] * k * 0.9));
+      c.globalAlpha = Math.min(1, (end - b.s) / (P.maxD * 0.08)); c.drawImage(sp, x - r, y - r, 2 * r, 2 * r);
+    }
+    c.globalAlpha = 1;
+  },
+  /** Pollen by day, fireflies at dusk, lights of every colour around the world tree, petals from the blossoms, and a
+      burst of sparkles when the tree grows. */
+  particles(S, t, dt) {
+    const cam = S.cam; if (!cam || !S.cl) return;
+    const g = cam.g, A = TreeArt, arr = S.parts, cl = S.cl, R = Math.random;
+    const spawn = (key, rate) => { S.acc[key] = (S.acc[key] || 0) + rate * dt; const n = Math.floor(S.acc[key]); S.acc[key] -= n; return n; };
+    const near = () => { const j = ((R() * cl.length / 3) | 0) * 3; return [cl[j] + (R() - 0.5) * cl[j + 2] * 1.6, cl[j + 1] + (R() - 0.5) * cl[j + 2] * 1.2]; };
+    if (cl.length) {
+      const night = A.ss(0.8, 0.9, g);
+      for (let n = spawn('m', (0.4 + 3 * A.ss(0.3, 0.6, g) + 26 * A.ss(0.84, 1, g)) * (0.7 + 0.6 * S.fill)); n-- > 0;) {
+        const [x, y] = near();
+        arr.push({ k: 'm', x, y, vx: (R() - 0.5) * 8, vy: -(5 + R() * 14) * (night ? 1.3 : 0.6), life: 3 + R() * 4, age: 0, s: (night ? 1.5 : 1) * (0.8 + R() * 1.6), hu: night ? (R() * 360) | 0 : 48 + (R() * 20) | 0, ph: R() * 6.283 });
+      }
+      const ffr = 3 * A.ss(0.66, 0.74, g) * (1 - A.ss(0.86, 0.92, g));
+      for (let n = spawn('f', ffr); n-- > 0;) arr.push({ k: 'm', x: R() * S.W, y: cam.by - R() * S.H * 0.35, vx: (R() - 0.5) * 12, vy: (R() - 0.5) * 6, life: 4 + R() * 4, age: 0, s: 1.6, hu: 70, ph: R() * 6.283 });
+    }
+    if (S.blooms && S.blooms.length) {
+      for (let n = spawn('p', Math.min(3, S.blooms.length / 3 / 12)); n-- > 0;) {
+        const j = ((R() * S.blooms.length / 3) | 0) * 3;
+        arr.push({ k: 'p', x: S.blooms[j], y: S.blooms[j + 1], vx: 6 + R() * 10, vy: 10 + R() * 12, life: 5 + R() * 3, age: 0, s: 2 + R() * 2, hu: S.blooms[j + 2], rot: R() * 6.283, vr: (R() - 0.5) * 4, ph: R() * 6.283 });
+      }
+    }
+    for (let i = arr.length - 1; i >= 0; i--) {
+      const q = arr[i]; q.age += dt;
+      if (q.age > q.life || q.y < -10 || q.y > S.H + 10) { arr.splice(i, 1); continue; }
+      if (q.k === 'p') { q.vx += Math.sin(t * 1.3 + q.ph) * 10 * dt; q.rot += q.vr * dt; }
+      else if (q.k === 'm') q.vx += Math.sin(t * 0.9 + q.ph) * 4 * dt;
+      else if (q.k === 's') { q.vx *= 0.96; q.vy = q.vy * 0.96 + 4 * dt; }
+      q.x += q.vx * dt; q.y += q.vy * dt;
+    }
+    if (arr.length > 420) arr.splice(0, arr.length - 420);
+  },
+  burst(S, n) {
+    if (S.reduce || !S.cam || !S.cl || !S.cl.length) return;
+    const cl = S.cl, R = Math.random;
+    for (let i = 0; i < n; i++) {
+      const j = ((R() * cl.length / 3) | 0) * 3, a = R() * 6.283, v = 20 + R() * 60;
+      S.parts.push({ k: 's', x: cl[j], y: cl[j + 1], vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, life: 0.9 + R() * 0.9, age: 0, s: 1.5 + R() * 2, hu: (R() * 360) | 0 });
+    }
+  },
+  drawParts(S, c) {
+    if (!S.parts.length) return;
+    c.save();
+    for (const q of S.parts) {
+      const a = Math.min(1, q.age / 0.5) * Math.min(1, (q.life - q.age) / 0.8);
+      if (q.k === 'p') {
+        c.globalCompositeOperation = 'source-over'; c.globalAlpha = a * 0.9; c.fillStyle = 'hsl(' + q.hu + ',72%,86%)';
+        c.translate(q.x, q.y); c.rotate(q.rot); c.beginPath(); c.ellipse(0, 0, q.s, q.s * 0.6, 0, 0, 6.283); c.fill(); c.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
+      } else {
+        c.globalCompositeOperation = 'lighter'; c.globalAlpha = a * (q.k === 's' ? 1 : 0.8) * (0.7 + 0.3 * Math.sin(q.age * 5 + (q.ph || 0)));
+        const r = q.s * (q.k === 's' ? 3 : 3.4); c.drawImage(TreeArt.glow(q.hu), q.x - r, q.y - r, 2 * r, 2 * r);
+      }
+    }
+    c.restore();
+  },
+  /** Make the world tree's many-coloured foliage ahead of time, a little at a time, so its time-lapse runs smoothly. */
+  warm() {
+    if (this._warmed) return; this._warmed = true;
+    const jobs = [];
+    for (let hu = 0; hu < 360; hu += 8) for (const li of [56, 60, 64, 68]) jobs.push(() => { TreeArt.puff(hu, 80, li); TreeArt.puff(hu, 60, li * 0.55); });
+    const run = () => { const t0 = performance.now(); while (jobs.length && performance.now() - t0 < 8) jobs.shift()(); if (jobs.length) setTimeout(run, 30); };
+    setTimeout(run, 400);
+  },
+
+  /* ----- the parts the screens use ----- */
+  /** Today: the tree in place of the goal's bar. A tap opens it on the Progress page. */
+  card() { const S = this.scene({ kind: 'card' }); S.el.title = 'Your tree of words. Tap to open it on the Progress page.'; return S.el; },
+  /** Progress: the tree large, with its stage, what the next one asks, its five levels and six paths. */
+  hero() {
+    const st = this.state(), sg = this.stage(), S = this.scene({ kind: 'hero' }), V = this.view(), T = V && V.T;
+    const fact = (jp, txt) => h('li', h('b', { lang: 'ja' }, jp), ' ', txt);
+    const paths = TG.CATS.map(c => { let n = 0; if (V) for (let i = 0; i < V.N; i++) if (V.seq[i * 2].toLowerCase() === c.id) n++; return h('li.tp', { style: { '--hue': c.hue } }, h('i'), h('b', { lang: 'ja' }, c.jp), ' ' + c.en + ' ', h('span.num', String(n))); });
+    const tiers = [0, 1, 2, 3, 4].map(t => h('li.tt' + (sg.i >= t + 3 ? '.lit' : ''), h('b', 'N' + (5 - t)), ' ' + Math.round(sg.tx[t]).toLocaleString() + ' XP'));
+    return h('section.tree-hero',
+      h('div.tree-hero-head', h('h2', duo('言の葉の樹', 'Tree of words')),
+        btn('About the tree', { cls: 'small ghost', icon: 'help', onclick: () => this.about() })),
+      S.el,
+      h('ul.tree-facts',
+        h('li.tf-stage', h('b', { lang: 'ja' }, sg.s.jp), ' ', h('span', { lang: 'ja' }, sg.s.kana), ' · ', sg.s.en,
+          h('span.tf-next', sg.next ? ' · ' + this.leftText(sg) + ' to ' : (sg.left ? ' · full bloom in ' + sg.left.toLocaleString() + ' XP from N1 material' : ' · in full bloom'), sg.next ? h('span', { lang: 'ja' }, sg.next.jp) : null, sg.next ? ' ' + sg.next.en : null)),
+        fact('光', 'today ' + st.today + ' / ' + st.goal + ' XP' + (st.fill >= 1 ? ', up to the crown' : '')),
+        fact('芽', plural(st.buds, 'bud')), fact('花', plural(st.flowers, 'blossom')), fact('実', st.fruit + ' fruit')),
+      h('ul.tree-tiers', { 'aria-label': 'XP that has become wood, by JLPT level of the material' }, tiers),
+      h('ul.tree-paths', { 'aria-label': 'Nodes on each path' }, paths),
+      h('p.sub.tree-line', sg.s.line));
+  },
+  /** The top bar's small tree, in place of today's bar: it pulses when XP comes in. */
+  mini() {
+    if (!this._mini) { const cv = h('canvas'); this._mini = { cv, el: h('span.tree-mini', { 'aria-hidden': 'true' }, cv), xp: null }; }
+    const M = this._mini;
+    requestAnimationFrame(() => this.drawMini());
+    return M.el;
+  },
+  drawMini() {
+    const M = this._mini; if (!M || !M.el.isConnected || !Game.p) return;
+    const st = this.state(), dpr = Math.min(3, window.devicePixelRatio || 1), W = 30, H = 30, V = this.view(); if (!V) return;
+    if (M.xp != null && st.xp > M.xp && !this.reduced()) { M.el.classList.remove('pulse'); void M.el.offsetWidth; M.el.classList.add('pulse'); }
+    if (M.xp === st.xp && M.fill === st.fill && M.dpr === dpr && M.n === V.N) return;
+    M.xp = st.xp; M.fill = st.fill; M.dpr = dpr; M.n = V.N;
+    M.cv.width = W * dpr; M.cv.height = H * dpr;
+    const c = M.cv.getContext('2d'); if (!c) return;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    TreeArt.still(c, W, H, V.sk, V.N, this.gAt(V.N), st, { mini: true });
+  },
+  /** The lore, how the tree grows, its five levels, six paths and eight stages. */
+  about() {
+    const st = this.state(), sg = this.stage();
+    const kan = w => Array.from(w).filter(ch => /[一-龯]/.test(ch)).map(ch => { let k = null; try { k = Dict.kanji(ch); } catch (e) {} return k && k.meanings && k.meanings.length ? [h('b', { lang: 'ja' }, ch), ' ' + k.meanings.slice(0, 2).join(', ')] : null; }).filter(Boolean);
+    openModal({ title: '言の葉の樹 · Tree of words', wide: true, body: [
+      h('figure.tree-quote',
+        h('blockquote', h('p.jp', { lang: 'ja' }, 'やまとうたは、人の心を種として、よろづの言の葉とぞなれりける。'),
+          h('p', '“The songs of Yamato sprang from the human heart and became the myriad words of the world.”')),
+        h('figcaption.fine', 'Ki no Tsurayuki, opening the preface to the Kokinshū (905). Word by word: 種 (たね) is a seed, and 言の葉 (ことのは), “leaves of words”, is where Kotonoha’s name comes from.')),
+      h('p', 'This tree is yours, and knowledge is what it drinks. It never wilts while you rest, but only what you learn makes it grow, and no two learners grow the same tree: its shape is your own record of how you learned, and the further it grows, the more colour it holds.'),
+      h('h3', 'How it grows'),
+      h('ul.tree-keys',
+        h('li', h('b', { lang: 'ja' }, '節'), ' Every 20 XP or so becomes a node (a little more as a level fills). Each node is filed by how you earned it and by how hard the material was.'),
+        h('li', h('b', 'N5→N1'), ' Five levels stacked on one trunk: N5 at the foot, N1 at the crown. Material is rated by the JLPT levels of its words, kanji and grammar, so the hardest points grow highest.'),
+        h('li', h('b', { lang: 'ja' }, '枝'), ' Each kind of practice puts out its own limb at each level, in its own colour, the first one you practised there lowest. Limbs alternate left, right and back, longer below and rising higher up, as a bonsai’s do.'),
+        h('li', h('b', { lang: 'ja' }, '葉'), ' On each limb, nodes are laid out like the seeds of a sunflower (the golden angle, 137.5°), so a pad fills evenly however big it grows. Each node grows from the nearest one before it, so branches spread outward and never cross back. Branches thicken by Leonardo da Vinci’s rule: a branch is as thick as all the branches it carries together.'),
+        h('li', h('b', { lang: 'ja' }, '要'), ' Milestones, such as a stage test with two stars or more, a full 模試 paper or every tenth word grown to 実, are larger notable nodes ringed in gold. Each level’s keystone on the trunk lights gold when its stage is reached.'),
+        h('li', h('b', { lang: 'ja' }, '光'), ' Today’s XP rises through the trunk as light and today’s new nodes shine. Fill the light to the crown to reach your daily goal.'),
+        h('li', h('b', { lang: 'ja' }, '花'), ' Words in your garden show too: new ones as buds, 花 Flower as blossoms, 実 Fruit as fruit that glows at night.'),
+        h('li', h('b', '▶'), ' The play button replays its whole life as a time-lapse, stage by stage, with the day each was reached.')),
+      h('ul.tree-paths', TG.CATS.map(c => h('li.tp', { style: { '--hue': c.hue } }, h('i'), h('b', { lang: 'ja' }, c.jp), ' ' + c.en))),
+      h('ol.tree-stages', this.STAGES.map((s, i) => h('li' + (i < sg.i ? '.done' : i === sg.i ? '.here' : ''),
+        h('div.ts-name', h('b', { lang: 'ja' }, s.jp), h('span', { lang: 'ja' }, s.kana), h('span', s.en)),
+        h('div.ts-xp', i < sg.i ? 'Reached' : i === sg.i ? 'Your tree now' : 'Needs ' + this.needText(i)),
+        h('p', s.line), kan(s.jp).length ? h('p.fine.ts-kanji', kan(s.jp).map((x, j) => j ? [' · ', x] : x)) : null)))
+    ] });
+  }
+};
+
+// a new stage reached: say so wherever the learner is
+Bus.on('tree-grow', e => {
+  const V = Game.p && Tree.view(); if (!V) return;
+  const a = V.pre.s[Math.max(0, V.N - ((e && e.n) || 1))], b = V.pre.s[V.N];
+  if (b > a) { const x = Tree.STAGES[b]; toast('言の葉の樹 Your tree grew: ' + x.jp + ' (' + x.kana + ') · ' + x.en + '. Watch it on Today.', 'good'); }
+});
+
 /* ===== 65-player.js ===== */
 /* ---------- 65-player: plays the learner's own audio or video file, one line at a time ----------
    Player.el is a stand-in for a <video> element. Behind it is either the real <video> (the learner's files) or a
@@ -21724,7 +23447,7 @@ const App = {
       this.wordmark(),
       h('div.top-stats',
         h('div.top-goal', { title: 'Today’s effort: ' + d.x + ' of ' + goal + ' XP' },
-          h('span.top-label', { lang: 'ja' }, '今日'), meter(d.x / goal, d.g ? 'done' : ''), h('span.top-num', { id: 'top-xp' }, d.x + ' / ' + goal)),
+          h('span.top-label', { lang: 'ja' }, '今日'), Tree.mini(), h('span.top-num', { id: 'top-xp' }, d.x + ' / ' + goal)),
         h('div.top-chip', { title: streak + '-day streak of stamped days' }, h('span.top-label', { lang: 'ja' }, '連続'), h('b', streak + '日')),
         h('div.top-chip.rank', { title: 'Rank ' + r.name + ' (' + r.reading + '), ' + Game.p.xp + ' XP in total' }, h('b', { lang: 'ja' }, r.name)),
         h('span.save-state.s-' + Store.status, { title: Store.mode === 'db' ? 'Saved to your Claude account for this page' : 'Saved in this browser only' }, saveLabel),
@@ -21949,8 +23672,8 @@ Views.today = {
       h('div.goal-main',
         h('h2', duo('今日の目標', 'Today’s goal')),
         h('div.goal-num', h('b', String(d.x)), h('span', ' / ' + goal + ' XP')),
-        meter(d.x / goal, d.g ? 'done big' : 'big'),
-        h('p.sub', d.g ? 'Stamped. Anything more today is a bonus.' : left + ' XP to go. Every answer, every line and every listen counts, right or wrong.')),
+        Tree.card(),
+        h('p.sub', d.g ? 'Stamped: today’s light has reached the crown. Anything more is a bonus.' : left + ' XP to go. What you learn rises through your tree as light: every answer, line and listen counts, right or wrong.')),
       h('div.goal-week',
         h('div.week', week),
         h('p.sub', streak ? streak + '-day streak. ' + (d.g ? 'Kept alive today.' : 'Reach today’s goal to keep it.') : ['Reach the goal to earn the day’s ', h('span.nowrap', { lang: 'ja' }, '花丸'), ' stamp.'])));
@@ -22754,7 +24477,7 @@ Views.study = {
     S.plays = 0; S.says = 0; S.t0 = now();
     Lib.save(S.m);
   },
-  A(li) { const d = this.S.doc; return d ? (d.lines.find(l => l.i === li) || null) : null; },
+  A(li) { const d = this.S.doc, a = d ? (d.lines.find(l => l.i === li) || null) : null; if (a) TG.useMat(TG.lineMix(a)); return a; },
   len() { return this.S.st.to - this.S.st.from + 1; },
   canHear() { const S = this.S; return lineHasClip(S.m, S.st.from) || Voice.available(); },
   /** Decide where to start once an analysis exists. */
@@ -23257,7 +24980,7 @@ Views.theater = {
     return ans < 0 ? -1 : S[ans].i;
   },
   stageOf(li) { return this.T.m.stages.findIndex(s => li >= s.from && li <= s.to); },
-  A(li) { const n = this.stageOf(li), d = n >= 0 ? this.T.docs[n] : null; return d ? (d.lines.find(l => l.i === li) || null) : null; },
+  A(li) { const n = this.stageOf(li), d = n >= 0 ? this.T.docs[n] : null, a = d ? (d.lines.find(l => l.i === li) || null) : null; if (a) TG.useMat(TG.lineMix(a)); return a; },
   off() { return Lib.off(this.T.m); },
   t() { return Player.time() - this.off(); },
   hasMedia() { const m = this.T.m; return Player.has(m.id) && !Player.broken.has(m.id); },
@@ -24733,7 +26456,7 @@ Views.test = {
       st.tries = (st.tries || 0) + 1; st.best = Math.max(st.best == null ? 0 : st.best, score); st.stars = Math.max(st.stars || 0, v.stars); st.st = 3;
       bonus = 10 + v.stars * 5;
     }
-    Game.addXp(bonus, 'test');
+    Game.addXp(bonus, 'test'); if (v.stars >= 2) TG.notable('test');
     Game.log('q', counted.length); Game.log('t', 1);
     Lib.save(m);
     const xp = counted.reduce((a, r) => a + (r.ok ? 4 : 2), 0) + bonus;
@@ -25497,7 +27220,7 @@ Views.cards = {
     const xp = c.retry ? 1 : how === 'knew' ? (c.used ? 2 : 3) : how === 'hint' ? 2 : 1;
     if (!c.retry) c.next = Cards.mark(c, how); else c.next = how === 'no' ? 'It will come back in your next round.' : 'Good: it stuck this time.';
     if (how === 'knew' && !c.used) { R.knew++; R.run++; } else if (how === 'no') { R.no++; R.run = 0; } else { R.hint++; R.run = 0; }
-    R.xp += xp; Game.addXp(xp, 'cards'); Game.log('fc');
+    R.xp += xp; Game.addXp(xp, c.kind === 'k' ? 'cards-k' : c.kind === 's' ? 'cards-s' : 'cards', c.kind === 'k' ? TG.kanjiLv(c.ch) : c.kind === 's' ? TG.lineMix(c.A) : (c.it && c.it.lv) || null); Game.log('fc');
     if (how === 'no' && !c.retry) R.cards.push({ kind: c.kind, id: c.id, ch: c.ch, it: c.it, srs: c.srs, m: c.m, A: c.A, doc: c.doc, retry: true });
     const line = Cards.react(how, R);
     c.say.push(Object.assign({ kind: 'react' }, line));
@@ -25746,14 +27469,15 @@ Views.review = {
     const pass = S.pass = (S.needRead ? !!S.readOk : true) && !!S.meanOk;
     Game.skill('vocab', !!S.meanOk);
     R.answered++; if (pass) R.right++;
-    Game.addXp(pass ? 4 : 3, 'review'); Game.log('r'); if (pass) Game.log('k');
+    Game.addXp(pass ? 4 : 3, 'review', it.lv || null); Game.log('r'); if (pass) Game.log('k');
     if (c.mode === 'review') {
       const mv = Srs.answer(it, pass);
+      if (mv.to >= 9 && mv.from < 9) { const T = TG.st(); if (T) { T.ms = (T.ms || 0) + 1; if (T.ms % 10 === 0) TG.notable('review', it.lv || null); } }   // every tenth word grown to 実: a notable
       const a = phaseOf(mv.from), b = mv.to >= 9 ? SRS_PHASES[4] : phaseOf(mv.to);
       if (pass) { if (a && b && a.id !== b.id) { S.note = 'Grown from ' + a.jp + ' ' + a.en + ' to ' + b.jp + ' ' + b.en + '.'; R.moved.push(it.w); } else S.note = 'Next check ' + (it.due ? fmtDue(it.due) : 'never: mastered') + '.'; }
       else { S.note = 'It comes back later in this session, and again soon after.'; R.queue.push({ it, mode: 'retry' }); }
     } else if (c.mode === 'check') {
-      if (pass) { Srs.learn(it); Game.log('n'); Game.addXp(4, 'planted'); R.planted++; S.note = 'Planted as a 種 seed. First check ' + fmtDue(it.due) + '.'; }
+      if (pass) { Srs.learn(it); Game.log('n'); Game.addXp(4, 'planted', it.lv || null); R.planted++; S.note = 'Planted as a 種 seed. First check ' + fmtDue(it.due) + '.'; }
       else { S.note = 'No problem. You will see the card again in a moment.'; R.queue.push({ it, mode: 'learn' }); }
     } else if (c.mode === 'retry') {
       if (!pass) R.queue.push({ it, mode: 'retry' });
@@ -25913,7 +27637,7 @@ Views.kana = {
     const D = this.K.drill; if (!D || D.answered) return;
     const q = D.qs[D.k], ok = D.opts[i].ch === q.ch;
     D.answered = true; D.pickedI = i; D.lastOk = ok;
-    Game.kanaStat(q.ch, ok); Game.addXp(1, 'kana');
+    Game.kanaStat(q.ch, ok); Game.addXp(1, 'kana', 5);
     if (ok) D.right++; else D.misses.push(q);
     this.draw();
     if (ok) { if (D.kind === 'read' && Voice.available()) Voice.speak(q.ch, { auto: true }); setTimeout(() => { if (this.K.drill === D && D.answered && D.qs[D.k] === q) this.nextQ(); }, 650); }
@@ -25922,7 +27646,7 @@ Views.kana = {
     const D = this.K.drill; if (!D) return;
     D.answered = false; D.opts = null; D.pickedI = null;
     if (D.k < 19) { D.k++; this.draw(); if (D.kind === 'listen') Voice.speak(D.qs[D.k].ch); }
-    else { D.done = true; Game.addXp(5, 'kana-round'); Game.flush(); this.draw(); }
+    else { D.done = true; Game.addXp(5, 'kana-round', 5); Game.flush(); this.draw(); }
   },
   onKey(e) {
     const D = this.K && this.K.drill; if (!D || D.done || App.cur !== 'kana' || document.querySelector('dialog[open]')) return;
@@ -26484,7 +28208,7 @@ Views.write = {
     const { clean, okish } = this.grade(r);
     const lv = clean ? Math.min(6, cur.lv + 1) : okish ? Math.max(1, cur.lv) : Math.max(0, cur.lv - 1);
     w[ch] = { lv, n: cur.n + 1, last: now(), due: now() + (lv ? WRITE_DAYS[lv] * DAY : 4 * HOUR), m: r.mistakes };
-    Game.addXp(clean ? 4 : okish ? 3 : 2, 'write'); Game.skill('kanji', okish);
+    Game.addXp(clean ? 4 : okish ? 3 : 2, 'write', TG.kanjiLv(ch)); Game.skill('kanji', okish);
     Game.touch();
     return { clean, okish, lv };
   },
@@ -26572,7 +28296,7 @@ Views.write = {
       return;
     }
     const pad = kanjiPad(ch, { mode: item.step, onDone: r => {
-      if (item.step === 'trace') { Game.addXp(1, 'trace'); setTimeout(() => { if (this.W === W && W.queue[W.k] === item && App.cur === 'write') { item.step = 'recall'; this.drawSession(); } }, 900); return; }
+      if (item.step === 'trace') { Game.addXp(1, 'trace', TG.kanjiLv(ch)); setTimeout(() => { if (this.W === W && W.queue[W.k] === item && App.cur === 'write') { item.step = 'recall'; this.drawSession(); } }, 900); return; }
       const g = item.saved ? this.grade(r) : this.save(ch, r);
       if (!item.saved) { item.saved = true; W.results.push({ ch, r, g }); }
       after.hidden = false;
@@ -26611,13 +28335,13 @@ Views.progress = {
     const p = Game.p, t = Game.totals(), r = rankFor(p.xp), c = Srs.counts();
     const page = h('div.page');
     page.appendChild(pageHead('成長', 'Progress', 'The effort you have put in, and what it has grown into.'));
+    page.appendChild(Tree.hero());
 
     // rank and lifetime effort
     const fig = (n, label) => h('div.fig', h('b', String(n)), h('span', label));
     page.appendChild(h('section.rank-row',
       h('div.rank-card',
         h('div.rank-name', { lang: 'ja' }, r.name), h('div.rank-meta', h('span', r.reading), h('b', p.xp.toLocaleString() + ' XP')),
-        meter(r.progress, 'big'),
         h('p.sub', r.next != null ? (r.next - p.xp).toLocaleString() + ' XP to ' + r.nextName + '. Ranks follow the 級 and 段 ladder used for calligraphy and martial arts.' : 'Top of the ladder.')),
       h('div.totals',
         fig(t.days, 'days studied'), fig(t.stamps, 'daily stamps'), fig(Game.streak(), 'day streak'),
@@ -27145,7 +28869,7 @@ Views.jlpt = {
     if (R.mode === 'exam') { R.ans[it.id] = R.ans[it.id] === i ? null : i; draw(); const d = $$('.jl-dot')[this.cur().ids.indexOf(it.id)]; if (d) d.classList.toggle('on', R.ans[it.id] != null); return; }
     if (R.ans[it.id] != null) return;
     R.ans[it.id] = i;
-    const ok = i === it.a; JLPT.record(it, ok, R.sure[it.id] !== false); Game.addXp(1, 'jlpt');
+    const ok = i === it.a; JLPT.record(it, ok, R.sure[it.id] !== false); Game.addXp(1, 'jlpt', it.lv || R.lv);
     if (R.kind === 'check') R.rows.push([it.lv, it.t, ok ? 1 : 0]);
     if (R.kind !== 'mock') { R.done = (R.done || 0) + 1; if (ok) R.ok = (R.ok || 0) + 1; }
     draw();
@@ -27238,11 +28962,11 @@ Views.jlpt = {
   results() {
     const R = this.run, p = this.body(), s = JLPT.st(), items = R.secs.flatMap(S => S.ids).map(id => this.item(id));
     const sc = JLPT.score(R.lv, items, R.ans);
-    if (R.mode === 'exam') { for (const it of items) JLPT.record(it, R.ans[it.id] === it.a, true); Game.addXp(items.filter(it => R.ans[it.id] != null).length, 'jlpt'); }
+    if (R.mode === 'exam') { for (const it of items) JLPT.record(it, R.ans[it.id] === it.a, true); Game.addXp(items.filter(it => R.ans[it.id] != null).length, 'jlpt', R.lv); }
     const prev = s.mocks.filter(m => m.lv === R.lv).slice(-1)[0];
     s.mocks.push({ at: now(), lv: R.lv, fid: R.fid, mode: R.mode, total: sc.total, pass: sc.pass, prob: Math.round(sc.prob * 100), secs: sc.secs.map(x => ({ id: x.id, score: x.score, ok: x.ok, n: x.n })), ms: now() - R.start, rt: R.retake ? 1 : 0 });
     if (s.mocks.length > 100) s.mocks.splice(0, s.mocks.length - 100);
-    Game.addXp(10, 'jlpt'); Game.touch();
+    Game.addXp(10, 'jlpt', R.lv); if (R.mode === 'exam') TG.notable('jlpt', R.lv); Game.touch();
     R.live = false;
     const answered = items.filter(it => R.ans[it.id] != null).length, mins = Math.round((now() - R.start) / 60000);
     const weak = Object.entries(sc.types).filter(([t, v]) => v.n && v.ok / v.n < 0.6).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n);
