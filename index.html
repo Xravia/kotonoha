@@ -1379,6 +1379,58 @@ body.drop-on::after { content: 'Drop your songs: each becomes a lesson'; positio
 .dl-job.fail .dl-state { color: var(--bad, #b33); white-space: normal; grid-column: 1 / -1; }
 .dl-job .dl-bar { grid-column: 1 / -1; height: 3px; background: var(--line, rgba(0,0,0,.08)); border-radius: 2px; overflow: hidden; }
 .dl-job .dl-bar span { display: block; height: 100%; background: var(--accent, #3b5bdb); transition: width .4s; }
+.vb-row { display: flex; flex-direction: column; gap: 4px; padding-top: 6px; }
+.vb-row + .vb-row { border-top: 1px solid var(--line, rgba(0, 0, 0, .08)); }
+.vb-row p { margin: 0; }
+#set-elkey { flex: 1; min-width: 12em; }
+/* Settings › Voice: one card per voice (71-ui-voice) */
+.vpick { display: flex; flex-direction: column; gap: 6px; }
+.vcard { border: 1px solid var(--rule); border-radius: var(--r, 12px); background: var(--surface); }
+.vcard.on { border-color: var(--ai); box-shadow: 0 0 0 2px var(--ai-soft); }
+.vcard-head { display: flex; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; margin: 0; }
+.vcard-head input { margin: 0; flex: none; accent-color: var(--ai); }
+.vcard-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.vcard-name { font-weight: 600; color: var(--ink); font-size: 15px; }
+.vcard-desc { color: var(--ink-3); font-size: 13px; }
+.vchip { margin-left: auto; flex: none; font-size: 12px; padding: 2px 9px; border-radius: 999px; white-space: nowrap; background: var(--well); color: var(--ink-2); }
+.vchip.ok { background: var(--good-soft); color: var(--good); }
+.vchip.warn { background: var(--warn-soft); color: var(--warn); }
+.vcard-body { padding: 4px 12px 12px 38px; }
+.vcard-body .field { margin: 6px 0 0; }
+.vpick-foot { align-items: center; margin-top: 10px; }
+.vpick-now { margin-left: 4px; }
+
+/* Kotohana's pictures in Talk (63-kotohana, 78-ui-talk): her face beside the conversation, a chibi beside each line */
+.page.talk.kh-wide { max-width: 980px; }
+.kh-wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 26px; align-items: start; }
+.kh-stage { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.kh-frame { position: relative; aspect-ratio: 330 / 339; border-radius: var(--r); border: 1px solid var(--rule); background: linear-gradient(180deg, var(--surface), var(--paper)); overflow: hidden; }
+.kh-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transition: opacity .35s ease; }
+.kh-frame img.off { opacity: 0; }
+.kh-cap { text-align: center; line-height: 1.35; }
+.kh-cap b { display: block; font-family: var(--f-jp); font-size: 17px; font-weight: 600; }
+.kh-cap span { font-size: 13px; color: var(--ink-2); }
+.kh-chibi { flex: none; width: 34px; height: auto; aspect-ratio: 165 / 336; object-fit: contain; margin-top: -6px; }
+.kh-portrait { display: block; width: 180px; height: auto; aspect-ratio: 330 / 339; object-fit: contain; }
+.kh-portrait.big { width: 220px; margin: 0 auto; }
+.kh-portrait.intro { width: 92px; flex: none; }
+.kh-outfits { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.kh-out { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 4px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); text-align: left; line-height: 1.15; color: var(--ink); }
+.kh-out img { width: 24px; height: 48px; object-fit: contain; }
+.kh-out b { display: block; font-family: var(--f-jp); font-size: 14px; font-weight: 600; }
+.kh-out small { font-size: 11.5px; color: var(--ink-2); }
+.kh-out:hover:not(:disabled) { border-color: var(--ink-3); }
+.kh-out.on { border-color: var(--shu); box-shadow: inset 0 0 0 1px var(--shu); }
+.kh-out:disabled { cursor: default; }
+.kh-out:disabled:not(.on) img { filter: grayscale(1); opacity: .45; }
+@media (max-width: 900px) {
+  .kh-wrap { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .kh-stage { top: var(--kh-top, 50px); z-index: 5; flex-direction: row; align-items: center; gap: 14px; padding: 6px 0; background: var(--paper); border-bottom: 1px solid var(--rule); }
+  .kh-frame { flex: none; width: 92px; height: 96px; aspect-ratio: auto; }
+  .kh-frame img { object-fit: cover; object-position: 50% 0; }
+  .kh-cap { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) { .kh-frame img { transition: none; } }
 
 </style>
 </head>
@@ -12079,7 +12131,7 @@ body.drop-on::after { content: 'Drop your songs: each becomes a lesson'; positio
 比率	ひりつ	ratio, proportion, percentage	1	0
 </script>
 <script>
-window.KTN_BUILD = {"target":"local","v":"2.0","built":"2026-11-26","hosted":true,"web":"https://xravia.github.io/kotonoha/"};
+window.KTN_BUILD = {"target":"local","v":"2.0","built":"2026-12-05","hosted":true,"web":"https://xravia.github.io/kotonoha/"};
 </script>
 <script>
 /* ===== 00-util.js ===== */
@@ -15323,12 +15375,16 @@ const Voice = {
     try { this.voices = (this.synth.getVoices() || []).filter(v => /^ja/i.test(v.lang)); } catch (e) { this.voices = []; }
     Bus.emit('voice-ready');
   },
-  engine() {
-    const pref = (Game.p && Game.p.settings.voice) || 'auto';
+  /** The voice that speaks now: the chosen one when it can, otherwise the best that can (or null). */
+  engine(prefArg) {
+    const pref = prefArg || (Game.p && Game.p.settings.voice) || 'auto';
     if (pref === 'off' || this.ttsOff) return null;     // the viewer switched reading aloud off: stay silent
     const claudeOk = !!this.tts && this.ttsJa;
     const browserOk = this.browserOk();
     const kokoroOk = typeof Kokoro !== 'undefined' && Kokoro.installed;
+    // the free apps on this computer and ElevenLabs (51-voicebox): when chosen and reachable; otherwise as Automatic
+    if ((pref === 'aivis' || pref === 'voicevox') && typeof VoiceBox !== 'undefined' && VoiceBox.ready(pref)) return pref;
+    if (pref === 'eleven' && typeof Eleven !== 'undefined' && Eleven.ready()) return 'eleven';
     if (pref === 'kokoro') return kokoroOk ? 'kokoro' : browserOk ? 'browser' : (claudeOk ? 'claude' : null);
     if (pref === 'browser') return browserOk ? 'browser' : (claudeOk ? 'claude' : kokoroOk ? 'kokoro' : null);
     return claudeOk ? 'claude' : browserOk ? 'browser' : kokoroOk ? 'kokoro' : null;
@@ -15381,9 +15437,15 @@ const Voice = {
   async _speak(text, opts) {
     opts = opts || {};
     text = (text || '').trim();
+    await this._prepare();
     const eng = this.engine();
     if (!text || !eng) return false;
     const rate = clamp((opts.rate || 1) * this.rate(), 0.7, 1.5);
+    if (this.isClip(eng)) {
+      this._seq = null;
+      const ok = eng === 'eleven' ? await Eleven.speak(text, rate) : await VoiceBox.speak(eng, text, rate);
+      return ok === null ? this._fallback(text, rate) : ok;
+    }
     if (eng === 'claude') {
       if (opts.auto && now() < (this.coolUntil || 0)) return false;       // unrequested speech waits out a rate limit
       try { await this.tts.speak(text.slice(0, 1900), { language: 'ja', rate }); return true; }
@@ -15399,6 +15461,7 @@ const Voice = {
   },
   async _speakLines(texts, opts) {
     opts = opts || {};
+    await this._prepare();
     const eng = this.engine();
     texts = texts.map(t => (t || '').trim()).filter(Boolean).slice(0, 100);
     if (!texts.length || !eng) return false;
@@ -15415,6 +15478,21 @@ const Voice = {
     }
     this._seq = {};
     const token = this._seq;
+    if (this.isClip(eng)) {
+      // each line is a clip made by the app or by ElevenLabs; the next one is made while this one plays
+      const make = t => (eng === 'eleven' ? Eleven.clip(t, rate) : VoiceBox.clip(eng, t, rate)).catch(e => { if (eng === 'eleven') Eleven.fail(e); return null; });
+      let next = make(texts[0]);
+      for (let k = 0; k < texts.length; k++) {
+        const b = await next;
+        if (this._seq !== token) return false;
+        next = k + 1 < texts.length ? make(texts[k + 1]) : null;
+        if (opts.onLine) opts.onLine(k);
+        const ok = b ? await ClipPlayer.play(b) : await this._fallback(texts[k], rate, true);
+        if (!ok || this._seq !== token) return false;
+        await sleep(250);
+      }
+      return true;
+    }
     if (eng === 'kokoro') {
       Kokoro.ctx();                                             // inside the click, so the browser lets it play
       let next = Kokoro.audio(texts[0], rate).catch(() => null);
@@ -15483,8 +15561,22 @@ const Voice = {
       } catch (e) { res(false); }
     });
   },
+  /** The voice apps on this computer and ElevenLabs make a clip of each line (51-voicebox). */
+  isClip(eng) { return eng === 'aivis' || eng === 'voicevox' || eng === 'eleven'; },
+  /** Before the first line with a voice app nobody has looked for yet, look for it. */
+  async _prepare() {
+    const pref = (Game.p && Game.p.settings.voice) || 'auto';
+    if (typeof VoiceBox !== 'undefined') { try { await VoiceBox.ensure(pref); } catch (e) {} }
+  },
+  /** A clip could not be made (the app closed, no credits, no connection): say it with the browser's voice or Kokoro. */
+  _fallback(text, rate, keepSeq) {
+    if (this.browserOk()) return this._browserSpeak(text, rate, keepSeq);
+    if (typeof Kokoro !== 'undefined' && Kokoro.installed) return Kokoro.speak(text, rate);
+    return Promise.resolve(false);
+  },
   stop() {
     this._seq = null;
+    try { if (typeof ClipPlayer !== 'undefined') ClipPlayer.stop(); } catch (e) {}
     try { if (typeof Kokoro !== 'undefined') Kokoro.stop(); } catch (e) {}
     try { if (this.tts && this.tts.active && this.tts.active()) this.tts.stop().catch(() => {}); } catch (e) {}
     try { if (this.synth) this.synth.cancel(); } catch (e) {}
@@ -15867,12 +15959,13 @@ const Kokoro = {
   },
   stop() { this._gen++; const s = this._src, f = this._fin; this._src = null; try { if (s) s.stop(); } catch (e) {} if (f) f(false); },
 
-  section() {
+  /** Kokoro's part of Settings › Voice; bare: without its heading (inside the voice list). */
+  section(bare) {
     if (!this.allowed()) return null;
     const box = h('div.kokoro-box');
     const draw = () => {
-      if (!box.isConnected && box._drawn) { off(); return; }
-      box._drawn = true;
+      if (box._shown && !box.isConnected) { off(); return; }      // Settings closed or redrawn
+      box._shown = box._shown || box.isConnected;
       const st = this.state;
       // the Voice list above follows: Kokoro can be chosen once it is here
       const sel = document.getElementById('set-voice'), has = sel && Array.from(sel.options).find(o => o.value === 'kokoro');
@@ -15893,7 +15986,294 @@ const Kokoro = {
     };
     const off = Bus.on('kokoro', draw);
     draw();
-    return h('div.field-block', h('h4', duo('声', 'Kokoro, a voice on this device')), box);
+    return bare ? box : h('div.field-block', h('h4', duo('声', 'Kokoro, a voice on this device')), box);
+  }
+};
+
+/* ===== 51-voicebox.js ===== */
+/* ---------- 51-voicebox: more voices. AivisSpeech and VOICEVOX (free apps on this computer) and ElevenLabs ---------- */
+'use strict';
+
+/* Added 5 Dec 2026 ("add all voice options"). The folder version and the phone app can use these; the online copy's
+   frame blocks other sites, so there it keeps the Claude voice and the browser's. */
+
+/** Plays one finished clip (a Blob). play() resolves true when it played to the end, false when stopped, null when it
+ *  could not play. A new play() or stop() ends the one playing. */
+const ClipPlayer = {
+  audio: null, _fin: null,
+  play(blob) {
+    this.stop();
+    return new Promise(res => {
+      const a = new Audio(); let url = null, done = false;
+      const fin = v => {
+        if (done) return; done = true;
+        if (this._fin === fin) this._fin = null;
+        if (this.audio === a) this.audio = null;
+        try { a.pause(); } catch (e) {}
+        if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
+        res(v);
+      };
+      this.audio = a; this._fin = fin;
+      try { url = URL.createObjectURL(blob); a.src = url; } catch (e) { fin(null); return; }
+      a.onended = () => fin(true);
+      a.onerror = () => fin(null);
+      try { const p = a.play(); if (p && p.catch) p.catch(() => fin(null)); } catch (e) { fin(null); }
+    });
+  },
+  stop() { if (this._fin) this._fin(false); }
+};
+
+/** fetch with a time limit, so a port where nothing answers never holds the voice up. */
+function fetchWithin(url, opts, ms) {
+  const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const t = ac ? setTimeout(() => ac.abort(), ms) : null;
+  return fetch(url, Object.assign({}, opts || {}, ac ? { signal: ac.signal } : {})).finally(() => { if (t) clearTimeout(t); });
+}
+
+/** Free Japanese voice apps that run on this computer. Both answer at 127.0.0.1 with the same interface (VOICEVOX's
+ *  engine; AivisSpeech is built on it), so one client serves both: /speakers lists the voices, /audio_query and
+ *  /synthesis make a WAV clip. Free and unlimited, and no internet needed. The folder version is a file on disk,
+ *  which browsers present as the origin "null", so each app has to let it in once (see row()). */
+const VoiceBox = {
+  APPS: {
+    aivis: { name: 'AivisSpeech', base: 'http://127.0.0.1:10101', site: 'https://aivis-project.com/', key: 'aivisStyle' },
+    voicevox: { name: 'VOICEVOX', base: 'http://127.0.0.1:50021', site: 'https://voicevox.hiroshiba.jp/', key: 'vvStyle' }
+  },
+  KINDS: ['aivis', 'voicevox'],
+  state: { aivis: 'unknown', voicevox: 'unknown' },   // unknown | checking | ok | off (not open) | blocked (open, not letting this page in)
+  styles: { aivis: [], voicevox: [] },               // [{ id, label }]
+  _cache: new Map(), _checks: {},
+
+  allowed() {
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+    return !!BUILD.local && typeof fetch === 'function' && !/Android|iPhone|iPad/i.test(ua);
+  },
+  ready(k) { return this.allowed() && this.state[k] === 'ok' && this.styles[k].length > 0; },
+  /** The chosen voice (speaker style) of an app, else its first. */
+  style(k) {
+    const want = Game.p && Game.p.settings[this.APPS[k].key], s = this.styles[k];
+    const hit = want != null && s.find(x => String(x.id) === String(want));
+    return hit ? hit.id : (s[0] ? s[0].id : null);
+  },
+  /** Look for the app (once at a time) and read its voices. */
+  check(k) {
+    if (!this.allowed()) return Promise.resolve('off');
+    if (this._checks[k]) return this._checks[k];
+    const A = this.APPS[k];
+    this.state[k] = 'checking'; Bus.emit('voicebox');
+    return (this._checks[k] = (async () => {
+      try {
+        const r = await fetchWithin(A.base + '/speakers', { cache: 'no-store' }, 5000);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const list = await r.json(), out = [];
+        for (const sp of Array.isArray(list) ? list : []) for (const st of sp.styles || []) {
+          if (st.type && st.type !== 'talk') continue;      // singing styles cannot read text
+          out.push({ id: st.id, label: sp.name + (st.name ? '（' + st.name + '）' : '') });
+        }
+        this.styles[k] = out; this.state[k] = 'ok';
+      } catch (e) {
+        // an answer this page may not read (no-cors) means the app is open but not letting Kotonoha in; none means not open
+        let open = false;
+        try { await fetchWithin(A.base + '/version', { mode: 'no-cors', cache: 'no-store' }, 3000); open = true; } catch (x) {}
+        this.state[k] = open ? 'blocked' : 'off';
+      }
+      this._checks[k] = null;
+      Bus.emit('voicebox'); Bus.emit('voice-ready');
+      return this.state[k];
+    })());
+  },
+  /** Before speaking with an app nobody has looked for yet. */
+  async ensure(k) { if (this.KINDS.includes(k) && this.state[k] === 'unknown') await this.check(k); },
+  /** A WAV clip of the text in the chosen voice. Throws when the app cannot make it. */
+  async clip(k, text, rate) {
+    const A = this.APPS[k], id = this.style(k);
+    if (id == null) throw new Error('no voice');
+    const key = k + '|' + id + '|' + rate.toFixed(2) + '|' + text;
+    if (this._cache.has(key)) return this._cache.get(key);
+    const qr = await fetchWithin(A.base + '/audio_query?speaker=' + encodeURIComponent(id) + '&text=' + encodeURIComponent(text), { method: 'POST' }, 30000);
+    if (!qr.ok) throw new Error('HTTP ' + qr.status);
+    const q = await qr.json();
+    q.speedScale = rate;
+    const sr = await fetchWithin(A.base + '/synthesis?speaker=' + encodeURIComponent(id), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q) }, 60000);
+    if (!sr.ok) throw new Error('HTTP ' + sr.status);
+    const blob = await sr.blob();
+    this._cache.set(key, blob);
+    if (this._cache.size > 40) this._cache.delete(this._cache.keys().next().value);
+    return blob;
+  },
+  /** Speak with an app: true / false (stopped) as ClipPlayer, null when the app could not make the clip. */
+  async speak(k, text, rate) {
+    let b;
+    try { b = await this.clip(k, text, rate); }
+    catch (e) { if (this.state[k] === 'ok') { this.state[k] = 'unknown'; this.check(k); } return null; }   // closed meanwhile: look again
+    return ClipPlayer.play(b);
+  },
+  async test(k) {
+    Voice.stop(); Bus.emit('speaking', true);
+    try { const ok = await this.speak(k, 'こんにちは。コトハナです。今日も一緒に、ゆっくり頑張りましょう。', 0.95); if (ok === null) toast(this.APPS[k].name + ' could not make the clip.'); }
+    finally { Bus.emit('speaking', false); }
+  },
+
+  section() {
+    if (!this.allowed()) return null;
+    const box = h('div.kokoro-box');
+    const draw = () => {
+      if (box._shown && !box.isConnected) { off(); return; }      // Settings closed
+      box._shown = box._shown || box.isConnected;
+      mount(box,
+        h('p.fine', 'Free Japanese voices that run on this computer: as many lines as you like, no credits and no internet. Install one, keep it open while you play, and choose it under Voice above. AivisSpeech sounds the most natural; VOICEVOX has many anime-style characters (credit them as “VOICEVOX: name” if you share what you make).'),
+        ...this.KINDS.map(k => this.row(k)));
+    };
+    const off = Bus.on('voicebox', draw);
+    draw();
+    this.KINDS.forEach(k => { if (this.state[k] !== 'checking') this.check(k); });
+    return h('div.field-block', h('h4', duo('声', 'AivisSpeech and VOICEVOX, free voices on this computer')), box);
+  },
+  /** One app's status and settings; bare: without the name and status line (inside the voice list, which shows them). */
+  row(k, bare) {
+    const A = this.APPS[k], st = this.state[k];
+    const status = st === 'ok' ? (this.styles[k].length ? 'open, ' + this.styles[k].length + ' voices.' : 'open, but it has no talking voices installed yet.')
+      : st === 'blocked' ? 'open, but not letting Kotonoha in yet.'
+      : st === 'off' ? 'not open.' : 'looking…';
+    return h('div.vb-row',
+      bare ? null : h('p', h('b', A.name), ': ', status),
+      st === 'off' ? h('p.fine', 'Install it free from ', h('a', { href: A.site, target: '_blank', rel: 'noopener' }, A.site), ', open it, then press Look again.') : null,
+      st === 'blocked' ? h('p.fine', 'Once only: open ', h('a', { href: A.base + '/setting', target: '_blank', rel: 'noopener' }, A.base + '/setting'),
+        ', type ', h('code', 'null'), ' under Allow Origin (or set CORS Policy Mode to all), then close and reopen ' + A.name + '.') : null,
+      st === 'ok' && this.styles[k].length ? h('div.field', h('label', { for: 'set-' + k }, A.name + ' voice'),
+        h('select', { id: 'set-' + k, onchange: e => { Game.p.settings[A.key] = Number(e.target.value); Game.touch(); this._cache.clear(); } },
+          this.styles[k].map(s => h('option', { value: String(s.id), selected: String(this.style(k)) === String(s.id) }, s.label)))) : null,
+      h('div.btn-row',
+        st === 'ok' && this.styles[k].length && !bare ? btn('Listen', { cls: 'small', icon: 'speaker', onclick: () => this.test(k) }) : null,
+        st !== 'checking' ? btn('Look again', { cls: 'small ghost', onclick: () => this.check(k) }) : null));
+  }
+};
+
+/** ElevenLabs: studio voices online, with the learner's own API key (kept in this browser only, never in the save
+ *  or its exports). Each new line costs credits (about one per character; Flash about half), so every clip it makes
+ *  is kept in this browser (IndexedDB, kotonoha-clips) and a line heard again is free. */
+const Eleven = {
+  KEY: 'kotonoha.elevenKey', API: 'https://api.elevenlabs.io/v1',
+  NAGISA: 'YrjQzSff84xpF7UDKIVg',     // Nagisa, the adult Japanese voice chosen for Kotohana on 2 Dec
+  MODELS: [['eleven_multilingual_v2', 'Multilingual v2 (most natural)'], ['eleven_flash_v2_5', 'Flash v2.5 (quicker, about half the credits)']],
+  voices: [], status: 'idle', err: '', _db: null,
+
+  allowed() { return !!BUILD.local && typeof fetch === 'function'; },
+  key() { try { return localStorage.getItem(this.KEY) || ''; } catch (e) { return ''; } },
+  setKey(v) {
+    try { if (v) localStorage.setItem(this.KEY, v); else localStorage.removeItem(this.KEY); } catch (e) {}
+    this.voices = []; this.status = 'idle'; this.err = ''; this._asked = false;
+    Bus.emit('eleven'); Bus.emit('voice-ready');
+  },
+  ready() { return this.allowed() && !!this.key() && this.status !== 'bad'; },
+  voice() { return (Game.p && Game.p.settings.elVoice) || this.NAGISA; },
+  model() { return (Game.p && Game.p.settings.elModel) || 'eleven_multilingual_v2'; },
+  /** The voices in the learner's ElevenLabs account ("My voices"). A key without that permission can still speak. */
+  async loadVoices() {
+    if (!this.key()) return;
+    this.status = 'checking'; Bus.emit('eleven');
+    try {
+      const r = await fetchWithin(this.API + '/voices', { headers: { 'xi-api-key': this.key() } }, 15000);
+      if (r.ok) { const j = await r.json(); this.voices = (j.voices || []).map(v => ({ id: v.voice_id, name: v.name })); this.status = 'ok'; }
+      else if (r.status === 401) { this.status = 'ok'; this.err = ''; this.voices = []; }   // a key limited to speech: the voice list stays the default
+      else throw new Error('HTTP ' + r.status);
+    } catch (e) { this.status = 'error'; this.err = 'ElevenLabs could not be reached (' + (e.message || e) + ').'; }
+    Bus.emit('eleven');
+  },
+
+  db() {
+    if (!this._db) this._db = new Promise((res, rej) => {
+      const o = indexedDB.open('kotonoha-clips', 1);
+      o.onupgradeneeded = () => o.result.createObjectStore('clips');
+      o.onsuccess = () => res(o.result); o.onerror = () => rej(o.error);
+    }).catch(() => null);
+    return this._db;
+  },
+  async cacheGet(k) {
+    const d = await this.db(); if (!d) return null;
+    return new Promise(res => { try { const q = d.transaction('clips').objectStore('clips').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch (e) { res(null); } });
+  },
+  async cachePut(k, v) { const d = await this.db(); if (!d) return; try { d.transaction('clips', 'readwrite').objectStore('clips').put(v, k); } catch (e) {} },
+  async clearSaved() {
+    const d = await this.db();
+    if (d) { try { d.transaction('clips', 'readwrite').objectStore('clips').clear(); } catch (e) {} }
+    toast('Saved ElevenLabs lines removed from this browser.');
+  },
+
+  /** An MP3 clip of the text: from this browser's store, or made by ElevenLabs (credits). Throws { status, msg }. */
+  async clip(text, rate) {
+    const r0 = clamp(rate, 0.7, 1.2), key = [this.voice(), this.model(), r0.toFixed(2), text].join('|');
+    const hit = await this.cacheGet(key);
+    if (hit && hit.blob) return hit.blob;
+    const body = { text, model_id: this.model(), voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: r0 } };
+    if (/flash|turbo/.test(this.model())) body.language_code = 'ja';      // only these models take a language
+    let r;
+    try {
+      r = await fetchWithin(this.API + '/text-to-speech/' + encodeURIComponent(this.voice()) + '?output_format=mp3_44100_128',
+        { method: 'POST', headers: { 'xi-api-key': this.key(), 'Content-Type': 'application/json', Accept: 'audio/mpeg' }, body: JSON.stringify(body) }, 60000);
+    } catch (e) { throw { status: 0, msg: e && e.message }; }
+    if (!r.ok) {
+      let msg = '';
+      try { const j = await r.json(); const d = j && j.detail; msg = typeof d === 'string' ? d : d ? [d.status, d.message].filter(Boolean).join(': ') : ''; } catch (e) {}
+      throw { status: r.status, msg };
+    }
+    const blob = await r.blob();
+    this.cachePut(key, { blob, at: Date.now() });
+    return blob;
+  },
+  fail(e) {
+    const st = e && e.status, msg = (e && e.msg) || '';
+    if (st === 402 || /quota|credits/i.test(msg)) this.err = 'Your ElevenLabs credits have run out for this month.';   // ElevenLabs answers 401 for this too
+    else if (st === 401 && /permission/i.test(msg)) this.err = 'This API key is not allowed to make speech (turn on Text to Speech for it at elevenlabs.io).';
+    else if (st === 401) { this.status = 'bad'; this.err = 'ElevenLabs did not accept the API key.'; }
+    else if (st === 0) this.err = 'ElevenLabs could not be reached.';
+    else this.err = 'ElevenLabs could not speak this line' + (msg ? ': ' + msg : ' (' + st + ')') + '.';
+    if (!this._toldAt || now() - this._toldAt > 20000) { this._toldAt = now(); toast(this.err + ' Another voice is used instead.'); }
+    Bus.emit('eleven'); Bus.emit('voice-ready');
+  },
+  async speak(text, rate) {
+    let b;
+    try { b = await this.clip(text, rate); } catch (e) { this.fail(e); return null; }
+    return ClipPlayer.play(b);
+  },
+  async test() {
+    Voice.stop(); Bus.emit('speaking', true);
+    try { await this.speak('こんにちは。コトハナです。今日も一緒に、ゆっくり頑張りましょう。', 0.95); }
+    finally { Bus.emit('speaking', false); }
+  },
+
+  /** ElevenLabs' part of Settings › Voice; bare: without its heading (inside the voice list). */
+  section(bare) {
+    if (!this.allowed()) return null;
+    const box = h('div.kokoro-box');
+    const draw = () => {
+      if (box._shown && !box.isConnected) { off(); return; }      // Settings closed or redrawn
+      box._shown = box._shown || box.isConnected;
+      const has = !!this.key();
+      const keyIn = h('input#set-elkey', { type: 'password', autocomplete: 'off', spellcheck: false, placeholder: has ? 'A key is saved in this browser' : 'Paste your ElevenLabs API key' });
+      const list = this.voices.length ? this.voices.slice() : [];
+      if (!list.some(v => v.id === this.voice())) list.unshift({ id: this.voice(), name: this.voice() === this.NAGISA ? 'Nagisa' : this.voice() });
+      mount(box,
+        h('p.fine', bare ? 'Each new line uses about one credit per character; a line it has made before replays free from this browser. Your key stays in this browser and is never part of your save.'
+          : 'Studio-quality voices online, with your own ElevenLabs account. Each new line uses your ElevenLabs credits (about one per character); every line it makes is kept in this browser, so hearing it again is free. Your key stays in this browser and is never part of your save.'),
+        h('div.field', h('label', { for: 'set-elkey' }, 'API key', h('small', 'From elevenlabs.io: Developers > API keys.')),
+          h('div.btn-row', keyIn,
+            btn(has ? 'Replace' : 'Save', { cls: 'small', onclick: () => { const v = keyIn.value.trim(); if (v) { this.setKey(v); this.loadVoices(); } } }),
+            has ? btn('Forget the key', { cls: 'small ghost', onclick: () => this.setKey('') }) : null)),
+        this.err ? h('p.notice.bad', this.err) : null,
+        this.status === 'checking' ? h('p.fine', h('span.spin'), ' Reading your voices…') : null,
+        has ? h('div.field', h('label', { for: 'set-elvoice' }, 'ElevenLabs voice', h('small', 'The voices in your ElevenLabs account (My voices).')),
+          h('select#set-elvoice', { onchange: e => { Game.p.settings.elVoice = e.target.value; Game.touch(); } },
+            list.map(v => h('option', { value: v.id, selected: this.voice() === v.id }, v.name)))) : null,
+        has ? h('div.field', h('label', { for: 'set-elmodel' }, 'Model'),
+          h('select#set-elmodel', { onchange: e => { Game.p.settings.elModel = e.target.value; Game.touch(); } },
+            this.MODELS.map(m => h('option', { value: m[0], selected: this.model() === m[0] }, m[1])))) : null,
+        has ? h('div.btn-row', bare ? null : btn('Listen', { cls: 'small', icon: 'speaker', onclick: () => this.test() }), btn('Forget saved lines', { cls: 'small ghost', onclick: () => this.clearSaved() })) : null);
+    };
+    const off = Bus.on('eleven', draw);
+    draw();
+    if (this.key() && !this._asked && this.status !== 'checking') { this._asked = true; this.loadVoices(); }     // once per key
+    return bare ? box : h('div.field-block', h('h4', duo('声', 'ElevenLabs, studio voices online')), box);
   }
 };
 
@@ -19113,6 +19493,145 @@ function diffMarks(a, b) {
   return out;
 }
 
+/* ===== 63-kotohana.js ===== */
+/* ---------- 63-kotohana: Kotohana's pictures in the game ----------
+   Her face for each mood and a small chibi beside each of her lines in Talk, from the art of her gallery: one script per
+   outfit beside the page (data/kotohana/<outfit>.js: 36 faces and 36 chibis) and data/kotohana/index.js (the outfits, the
+   XP that unlocks each, a thumbnail each; tools/kotohana-art.py makes them). Nothing loads until it is needed, and
+   without the files Talk shows her name as before. A line's mood comes from what it says (the cues of her own Talk page,
+   with a few for everyday conversation first); the game's moments (a natural sentence, a recast, a hint, shadowing) pick
+   theirs. */
+'use strict';
+
+const KH = {
+  /** The 36 moods her sheets draw: [Japanese, English]. */
+  MOODS: {
+    neutral: ['落ち着き', 'Composed'], welcome: ['いらっしゃい', 'Welcoming'], happy: ['満足', 'Pleased'], proud: ['誇らしい', 'Proud of you'],
+    celebrate: ['お祝い', 'Celebrating'], laugh: ['大笑い', 'Laughing'], explain: ['説明', 'Explaining'], thinking: ['考え中', 'Thinking'],
+    curious: ['興味津々', 'Curious'], impressed: ['感心', 'Impressed'], surprised: ['びっくり', 'Startled'], embarrassed: ['照れ', 'Flustered'],
+    encouraging: ['応援', 'Cheering you on'], strict: ['叱咤激励', 'Pushing you'], worried: ['心配', 'Concerned'], comfort: ['なぐさめ', 'Comforting'],
+    sad: ['がっかり', 'Disappointed'], sorry: ['ごめんね', 'Apologetic'], excited: ['ワクワク', 'Excited'], teasing: ['からかい', 'Teasing'],
+    smug: ['得意げ', 'Smug'], pouting: ['ふくれっ面', 'Pouting'], exasperated: ['うんざり', 'Exasperated'], confused: ['戸惑い', 'Puzzled'],
+    relieved: ['ほっとした', 'Relieved'], shy: ['内気', 'Shy'], determined: ['やる気満々', 'Fired up'], moved: ['感動', 'Moved'],
+    crying: ['泣く', 'Crying'], shocked: ['衝撃', 'Shocked'], nervous: ['緊張', 'Nervous'], correct: ['その通り！', 'Correct!'],
+    wrong: ['ほぼ正解', 'Almost right'], listening: ['耳を傾ける', 'Listening'], secret: ['私たちの秘密', 'Our secret'], grateful: ['感謝', 'Grateful']
+  },
+  /** The nearest mood, for a sheet that has no picture of one. */
+  NEAR: { excited: 'celebrate', teasing: 'laugh', smug: 'proud', pouting: 'strict', exasperated: 'sad', confused: 'thinking', relieved: 'happy', shy: 'embarrassed',
+    determined: 'encouraging', moved: 'proud', crying: 'sad', shocked: 'surprised', nervous: 'worried', correct: 'celebrate', wrong: 'strict', listening: 'curious',
+    secret: 'curious', grateful: 'happy', impressed: 'curious', surprised: 'curious', embarrassed: 'laugh', encouraging: 'celebrate', strict: 'explain',
+    worried: 'thinking', comfort: 'welcome', sad: 'thinking', sorry: 'neutral' },
+  /** What a line says → the mood it shows; the first match wins. */
+  CUES: [
+    ['welcome', /いらっしゃいませ|お疲れ様|おつかれ/],
+    ['happy', /いいですね|いいですよ|いいね|素敵|すてき|楽しそう|おいしそう|美味しそう/],
+    ['impressed', /なるほど|そうなんですね|そうなんだ/],
+    ['celebrate', /おめでとう|昇格|お祝い|達成|congrat|promoted|levell?ed up|milestone/i],
+    ['welcome', /いらっしゃい|ようこそ|おかえり|こんにちは|こんばんは|おはよう|はじめまして|welcome|hello|good (morning|afternoon|evening)/i],
+    ['excited', /ねえねえ|わくわく|ワクワク|楽しみ|いよいよ|待ちきれ|can.t wait|excited/i],
+    ['grateful', /ありがとうございま|感謝|お礼|thank you (very|so) much|grateful|appreciate/i],
+    ['sorry', /ごめん|すみません|申し訳|間違えていた|sorry|apolog|my mistake/i],
+    ['shocked', /うそ[でっ！!]|嘘|信じられない|you.re joking|you.re kidding|can.t believe|oh no/i],
+    ['worried', /大丈夫[？?]|心配|無理しないで|疲れ|are you (ok|okay|all right)|worried/i],
+    ['moved', /胸がいっぱい|感動|涙が出そう|心に響|touched my heart|moved/i],
+    ['crying', /泣|うぅ|ぐすっ|ぐすん|makes? me cry|crying|in tears|sob/i],
+    ['nervous', /緊張|ドキドキ|どきどき|nervous/i],
+    ['embarrassed', /照れ|てれ|恥ずかし|はずかし|褒め|ほめ|blush|embarrass|flatter/i],
+    ['shy', /実は私|苦手だった|内気|shy|bashful|i used to find/i],
+    ['secret', /ここだけの話|内緒|ないしょ|秘密|between you and me|secret|don.t tell/i],
+    ['smug', /ほらね|言った通り|言ったとおり|予想通り|told you|just as i said|as expected/i],
+    ['teasing', /でしょ[？?]|もしかして|ふふ[、,]|i bet|sneak peek|hehe/i],
+    ['surprised', /えっ|ええ[っ！!]|まさか|びっくり|驚|[！!][？?]|[？?][！!]|really\?|no way|wow/i],
+    ['laugh', /あはは|ははは|ふふっ|笑|面白|おもしろ|haha|funny|lol/i],
+    ['wrong', /ブブー|ぶぶー|不正解|惜しい|おしい|ほぼ正解|not quite|almost right|wrong|boo!/i],
+    ['correct', /ピンポン|ピンポーン|正解|その通り|correct|that.s right|spot on|ding-dong/i],
+    ['sad', /がっかり|残念|はあ[…。、]|disappoint|unfortunately|sigh/i],
+    ['exasperated', /また同じ|何度も|やれやれ|しょうがない|うんざり|come on|not again|same mistake/i],
+    ['pouting', /むー|むぅ|ぷんぷん|ぷくー|聞いてた[？?]|hmph|pout|were you (even |actually )?listening/i],
+    ['strict', /もう一回|もう一度|気をつけて|集中|手加減|once more|focus|be careful/i],
+    ['determined', /よし[、,！!]|やり切|やりきる|絶対に|負けない|気合|let.s do this|fired up/i],
+    ['encouraging', /頑張|がんば|その調子|できる|ファイト|you can do|keep going|the spirit|go for it/i],
+    ['proud', /誇らし|成長|上達|自然になった|立派|さすが|proud|improved|grown/i],
+    ['relieved', /ふう[…、。]|ほっと|ホッと|安心|助かった|無事|phew|relieved|thank goodness/i],
+    ['happy', /よくでき|満点|嬉し|うれし|よかった|良かった|ありがと|well done|great|glad|thank/i],
+    ['impressed', /あら、|へえ|すごい|上手|悪くない|使いこなせ|感心|impressive|not bad|nice work|you can already/i],
+    ['comfort', /大丈夫|気にしないで|平気|少しずつ|it.s (ok|okay|fine)|that.s fine|don.t worry|no worries|take your time/i],
+    ['listening', /聞いてる|声に出して|読んでみて|言ってみて|i.m listening|out loud|read it aloud/i],
+    ['curious', /どこが好き|聞かせて|教えて|どんな|気になる|tell me|what do you|curious/i],
+    ['confused', /あれ[？?]|どういう意味|どういうこと|よく分から|戸惑|huh\?|eh\?|what did you mean|confus/i],
+    ['explain', /のよ[。！]|というのは|つまり|例えば|意味は|示す|文法|means|for example|in other words/i],
+    ['thinking', /うーん|かしら|かな[？?。…]?$|どう訳|hmm|i wonder|let me think/i]
+  ],
+  list: [], _idx: null, _packs: {},
+  /** Her pictures show unless the learner turned them off (Talk > Show Kotohana's pictures). */
+  wanted() { return Game.p.settings.khPics !== false; },
+  _script(src, ms) {
+    return new Promise(res => {
+      const s = document.createElement('script');
+      let done = false; const end = v => { if (!done) { done = true; res(v); } };
+      s.src = src; s.async = true;
+      s.onload = () => end(true); s.onerror = () => { s.remove(); end(false); };
+      setTimeout(() => end(false), ms);
+      document.head.appendChild(s);
+    });
+  },
+  /** The outfit list, loaded once. Resolves true when this copy of the game has her pictures. */
+  index() {
+    if (!this._idx) this._idx = this._script(Offline.BASE + 'kotohana/index.js', 10000).then(() => {
+      const I = window.KH_INDEX; this.list = I && Array.isArray(I.outfits) ? I.outfits.filter(o => o && o.id) : [];
+      return this.list.length > 0;
+    });
+    return this._idx;
+  },
+  unlocked(o) { return (Game.p.xp || 0) >= (o.at || 0); },
+  /** The outfit she wears: the learner's choice once it is unlocked, otherwise the first one. */
+  outfit() { const c = Game.p.settings.khOutfit; return this.list.find(o => o.id === c && this.unlocked(o)) || this.list[0] || null; },
+  has(id) { const P = (window.KPACK || {})[id]; return !!(P && P['face-neutral']); },
+  /** Load the outfit she wears (once). Resolves true when her pictures can be shown. */
+  async load() {
+    if (!this.wanted() || !(await this.index())) return false;
+    const o = this.outfit(); if (!o) return false;
+    if (this.has(o.id)) return true;
+    if (!this._packs[o.id]) this._packs[o.id] = this._script(Offline.BASE + 'kotohana/' + o.id + '.js?v=' + (o.v || ''), 60000)
+      .then(() => { if (!this.has(o.id)) delete this._packs[o.id]; return this.has(o.id); });
+    return this._packs[o.id];
+  },
+  /** Whether her pictures can be shown now. */
+  ready() { const o = this.wanted() && this.outfit(); return !!(o && this.has(o.id)); },
+  /** A picture ('face' or 'chibi') for a mood, or the nearest one the sheet has; '' when there is none. */
+  pic(kind, mood) {
+    const o = this.wanted() && this.outfit(), P = o && (window.KPACK || {})[o.id]; if (!P) return '';
+    let k = this.MOODS[mood] ? mood : 'neutral';
+    for (let n = 0; n < 4 && !P[kind + '-' + k]; n++) k = this.NEAR[k] || 'neutral';
+    return P[kind + '-' + k] || P[kind + '-neutral'] || '';
+  },
+  /** The mood one of her lines shows: from what it says (the Japanese, then its English); a question she asks looks
+      curious (what, where, how…) or listening (yes or no); anything else, composed. */
+  lineMood(ja, en) {
+    for (const t of [ja, en]) if (t) for (const [m, re] of this.CUES) if (re.test(t)) return m;
+    if (/[？?]\s*$/.test(ja || '')) return /何|なに|なん|どう|どこ|どれ|どの|どんな|いつ|だれ|誰|なぜ|いくら|いくつ/.test(ja) ? 'curious' : 'listening';
+    return 'neutral';
+  },
+  /** How she takes a sentence the learner wrote: natural (a different happy face each time), a recast, English, an error. */
+  reaction(t, s) {
+    if (!t) return 'neutral';
+    if (t.err) return 'sorry';
+    if (t.say && t.say.ja) return 'explain';
+    if (t.nat === true) return ['happy', 'impressed', 'correct', 'proud'][(((s && s.nat) || 1) - 1) % 4];
+    if (t.ja) return ((s && s.n) || 0) % 2 ? 'encouraging' : 'explain';
+    return 'listening';
+  }
+};
+
+// a new outfit unlocked by the XP just earned: tell the learner where to find it
+Bus.on('xp', async e => {
+  if (!e || !(e.n > 0) || !KH.wanted() || !(KH._idx || BUILD.local)) return;     // the folder and phone versions carry her pictures
+  const x = Game.p.xp || 0, before = x - e.n;
+  if (!(await KH.index())) return;
+  const os = KH.list.filter(o => o.at > before && o.at <= x);
+  if (os.length) toast('Kotohana has ' + (os.length > 1 ? 'new outfits: ' : 'a new outfit: ') + os.map(o => o.jp + ' (' + o.en + ')').join(', ') + (os.length > 1 ? '. Choose one' : '. Choose it') + ' on the Talk screen.', 'good');
+});
+
 /* ===== 65-player.js ===== */
 /* ---------- 65-player: plays the learner's own audio or video file, one line at a time ----------
    Player.el is a stand-in for a <video> element. Behind it is either the real <video> (the learner's files) or a
@@ -20538,7 +21057,6 @@ function openSettings() {
     return el;
   };
   const check = (id, key) => h('input', { type: 'checkbox', id, checked: !!s[key], onchange: e => set(key, e.target.checked) });
-  const voiceOpts = [['auto', 'Automatic']].concat(Voice.tts ? [['claude', 'Claude voice']] : [], Voice.voices.length ? [['browser', 'Browser voice']] : [], typeof Kokoro !== 'undefined' && Kokoro.installed ? [['kokoro', 'Kokoro (on this device)']] : [], [['off', 'Off']]);
   const lvSel = h('select', { id: 'set-level', onchange: e => { Game.p.level = e.target.value; Game.touch(); } }, LEVELS.map(l => h('option', { value: l.id, selected: Game.p.level === l.id }, l.label)));
   const body = [
     h('section', h('h3', 'Learning'),
@@ -20557,14 +21075,11 @@ function openSettings() {
     Backdrop.section(),
     Bgm.section(),
     h('section', h('h3', 'Voice'),
-      field('Voice', Voice.available() ? 'Used for words, and for lines that have no audio clip.' : 'No Japanese voice is available in this view.', select('set-voice', 'voice', voiceOpts)),
-      Voice.voices.length ? field('Browser voice', 'The natural ones sound best. Kotohana uses this voice too.', select('set-voiceuri', 'voiceURI', [['', 'The most natural here (' + Voice.label(Voice.sorted()[0]) + ')']].concat(Voice.sorted().map(v => [v.voiceURI, Voice.label(v)])))) : null,
-      !Voice.voices.length && !Voice.available() ? h('p.notice', Voice.help()) : null,
-      typeof Kokoro !== 'undefined' ? Kokoro.section() : null,
+      VoicePicker.render(),
       field('Speed', null, select('set-rate', 'rate', [[0.8, 'Slow'], [0.9, 'A little slow'], [1, 'Natural'], [1.1, 'A little fast']], Number)),
       field('Play the word after each review answer', 'The line from your song when there is one, otherwise the voice reads the word.', check('set-auto', 'autoSpeak')),
       field('Game sounds', 'Little chimes for right and wrong answers in Play mode.', check('set-sfx', 'sfx')),
-      Voice.available() ? h('div.btn-row', btn('Test the voice', { cls: 'small', icon: 'speaker', onclick: () => Voice.speak('こんにちは。コトハナです。今日も一緒に、ゆっくり頑張りましょう。', { rate: 0.9 }) })) : null),
+      null),
     PhoneApp.section(),
     h('section', h('h3', 'Your save'),
       h('p.fine', Store.mode === 'db' ? 'Progress is saved to your Claude account for this page and follows you across devices.'
@@ -20761,6 +21276,100 @@ async function readTextFile(file) {
   for (const enc of ['shift_jis', 'euc-jp']) { try { return dec(enc, true); } catch (e) {} }
   return dec('utf-8');
 }
+
+/* ===== 71-ui-voice.js ===== */
+/* ---------- 71-ui-voice: choosing a voice in Settings ---------- */
+'use strict';
+
+/* 5 Dec 2026 ("clean up the UI for selecting voices and make it more clear"): one list instead of a drop-down and a
+   box per voice. Each voice is a card with what it is and how it is doing now (ready, not open, needs a key…); the
+   chosen one opens to show its own settings. Under the list: which voice will actually speak, and Listen. */
+const VoicePicker = {
+  NAMES: { auto: 'Automatic', claude: 'Claude voice', browser: 'Browser voice', kokoro: 'Kokoro', aivis: 'AivisSpeech', voicevox: 'VOICEVOX', eleven: 'ElevenLabs', off: 'Off' },
+  SAMPLE: 'こんにちは。コトハナです。今日も一緒に、ゆっくり頑張りましょう。',
+  name(id) { return this.NAMES[id] || id; },
+
+  /** The voices this copy can offer, in order. */
+  list() {
+    const L = [['auto', 'Picks the best voice that works right now.']];
+    if (Voice.tts) L.push(['claude', 'Natural Japanese from Claude, online.']);
+    L.push(['browser', 'Built into this browser.']);
+    if (typeof Kokoro !== 'undefined' && Kokoro.allowed()) L.push(['kokoro', 'Runs on this device, also offline (one download).']);
+    if (typeof VoiceBox !== 'undefined' && VoiceBox.allowed()) {
+      L.push(['aivis', 'Free app for your computer: the most natural free voice.']);
+      L.push(['voicevox', 'Free app for your computer: many anime-style characters.']);
+    }
+    if (typeof Eleven !== 'undefined' && Eleven.allowed()) L.push(['eleven', 'Studio voices online. New lines use your ElevenLabs credits.']);
+    L.push(['off', 'No voice; text only.']);
+    return L;
+  },
+  /** How a voice is doing: [text, 'ok' | 'warn' | 'off']. */
+  status(id) {
+    switch (id) {
+      case 'auto': { const e = Voice.engine('auto'); return e ? ['Now: ' + this.name(e), 'ok'] : ['Nothing can speak yet', 'warn']; }
+      case 'claude': return Voice.ttsOff ? ['Switched off', 'off'] : Voice.ttsJa ? ['Ready', 'ok'] : ['No Japanese', 'warn'];
+      case 'browser': { const n = Voice.voices.length; return n ? [n + ' Japanese voice' + (n > 1 ? 's' : ''), 'ok'] : ['None in this browser', 'warn']; }
+      case 'kokoro': return Kokoro.installed ? ['Ready', 'ok'] : Kokoro.state === 'downloading' ? ['Downloading…', 'warn'] : ['Not downloaded', 'off'];
+      case 'aivis': case 'voicevox': {
+        const st = VoiceBox.state[id], n = VoiceBox.styles[id].length;
+        return st === 'ok' ? (n ? ['Ready · ' + n + ' voices', 'ok'] : ['Open, no voices', 'warn']) : st === 'blocked' ? ['Needs one setting', 'warn'] : st === 'off' ? ['Not open', 'off'] : ['Looking…', 'off'];
+      }
+      case 'eleven': return !Eleven.key() ? ['Needs your API key', 'off'] : Eleven.status === 'bad' ? ['Key not accepted', 'warn'] : ['Ready', 'ok'];
+    }
+    return ['', 'off'];
+  },
+  /** The chosen voice's own settings, shown inside its card. */
+  details(id) {
+    const s = Game.p.settings;
+    const browserPick = label => h('div.field', h('label', { for: 'set-voiceuri' }, label, h('small', 'The “natural” ones sound best.')),
+      h('select#set-voiceuri', { onchange: e => { s.voiceURI = e.target.value; Game.touch(); } },
+        [['', 'The most natural here (' + Voice.label(Voice.sorted()[0]) + ')']].concat(Voice.sorted().map(v => [v.voiceURI, Voice.label(v)]))
+          .map(o => h('option', { value: o[0], selected: (s.voiceURI || '') === o[0] }, o[1]))));
+    if (id === 'browser') return Voice.voices.length ? browserPick('Which voice') : h('p.fine', Voice._help());
+    if (id === 'kokoro') return Kokoro.section(true);
+    if (id === 'aivis' || id === 'voicevox') return VoiceBox.row(id, true);
+    if (id === 'eleven') return Eleven.section(true);
+    if (id === 'claude') return h('p.fine', 'Claude’s own voice, here in the online copy. It needs the internet.');
+    if (id === 'auto') return h('div', h('p.fine', 'Order: Claude voice (online copy), then this browser’s voice, then Kokoro. AivisSpeech, VOICEVOX and ElevenLabs speak only when you choose them.'),
+      Voice.voices.length ? browserPick('Browser voice') : null);
+    return null;
+  },
+  /** What will actually speak, said plainly. */
+  summary() {
+    const want = Game.p.settings.voice || 'auto', e = Voice.engine();
+    if (want === 'off') return 'She stays silent; lines are shown as text.';
+    if (!e) return want !== 'auto' ? this.name(want) + ' is not ready yet, and no other voice can speak here.' : 'No voice can speak right now: choose one above and follow its steps.';
+    if (want !== 'auto' && e !== want) return this.name(want) + ' is not ready yet, so ' + this.name(e) + ' speaks for now.';
+    return 'Speaking with ' + this.name(e) + '.';
+  },
+
+  render() {
+    const s = Game.p.settings;
+    const box = h('div.vpick', { role: 'radiogroup', 'aria-label': 'Voice' }), note = h('span.fine.vpick-now');
+    const choose = id => { if ((s.voice || 'auto') === id) return; Voice.stop(); s.voice = id; Game.touch(); Bus.emit('settings', 'voice'); draw(); };
+    const draw = () => {
+      if (box._shown && !box.isConnected) { offs.forEach(f => f()); return; }   // Settings closed
+      box._shown = box._shown || box.isConnected;
+      const cur = s.voice || 'auto';
+      mount(box, ...this.list().map(([id, desc]) => {
+        const [txt, kind] = this.status(id), on = cur === id, det = on ? this.details(id) : null;
+        return h('div.vcard' + (on ? '.on' : ''),
+          h('label.vcard-head',
+            h('input', { type: 'radio', name: 'set-voice', value: id, checked: on, onchange: () => choose(id) }),
+            h('span.vcard-text', h('span.vcard-name', this.name(id)), h('span.vcard-desc', desc)),
+            txt ? h('span.vchip.' + kind, txt) : null),
+          det ? h('div.vcard-body', det) : null);
+      }));
+      note.textContent = this.summary();
+    };
+    const offs = ['voicebox', 'eleven', 'kokoro', 'voice-ready'].map(ev => Bus.on(ev, draw));
+    draw();
+    // look for the two apps once, so their cards can say whether they are open
+    if (typeof VoiceBox !== 'undefined' && VoiceBox.allowed()) VoiceBox.KINDS.forEach(k => { if (VoiceBox.state[k] === 'unknown') VoiceBox.check(k); });
+    return h('div.vpick-wrap', box,
+      h('div.btn-row.vpick-foot', btn('Listen', { cls: 'small', icon: 'speaker', onclick: () => Voice.speak(this.SAMPLE, { rate: 0.9 }) }), note));
+  }
+};
 
 /* ===== 72-ui-home.js ===== */
 /* ---------- 72-ui-home: Today, Library, adding media, the stage map, timing tool, listen-through ---------- */
@@ -24373,19 +24982,52 @@ Views.talk = {
     this.page = page;
     this.offs.forEach(f => f()); this.offs = [];
     this.offs.push(Bus.on('local', () => { if (App.cur === 'talk' && !Talk.cur) this.draw(); }));
+    this._drawn = false;
+    // her pictures (63-kotohana): drawn with the screen when they come quickly, otherwise as soon as they arrive
+    const pics = KH.load().then(ok => {
+      if (App.cur === 'talk' && this.page === page && this._drawn && KH.ready() !== this._kh && !Talk.busy && !(this.els && this.els.input && this.els.input.isConnected && this.els.input.value)) this.draw();
+      return ok;
+    });
     if (!Talk.available()) { this.drawSetup(); return; }
     page.appendChild(h('p.sub', 'Opening…'));
-    Talk.load().then(() => { if (App.cur === 'talk' && this.page === page) this.draw(); });
+    Promise.all([Talk.load(), Promise.race([pics, sleep(1500)])]).then(() => { if (App.cur === 'talk' && this.page === page) this.draw(); });
   },
   leave() { if (this.ctl) { try { this.ctl.abort(); } catch (e) {} this.ctl = null; } Mic.stop(); this.offs.forEach(f => f()); this.offs = []; },
-  body() { const p = this.page; while (p.childNodes.length > 1) p.removeChild(p.lastChild); return p; },
+  body() { const p = this.page; while (p.childNodes.length > 1) p.removeChild(p.lastChild); p.classList.remove('kh-wide'); this.kh = null; this._drawn = true; this._kh = KH.ready(); return p; },
   draw() { if (!Talk.available()) this.drawSetup(); else if (Talk.cur) this.drawChat(); else this.drawStart(); },
+
+  /* ----- Kotohana herself (63-kotohana): her face for a mood, a chibi beside each of her lines; her name without them ----- */
+  face(mood, cls) {
+    const u = KH.pic('face', mood);
+    return u ? h('img.kh-portrait' + (cls ? '.' + cls : ''), { src: u, alt: '', 'aria-hidden': 'true', draggable: 'false' }) : h('div.talk-avatar' + (cls ? '.' + cls : ''), { lang: 'ja', 'aria-hidden': 'true' }, '言花');
+  },
+  av(mood) {
+    const u = KH.pic('chibi', mood);
+    return u ? h('img.kh-chibi', { src: u, alt: '', 'aria-hidden': 'true', draggable: 'false', title: (KH.MOODS[mood] || KH.MOODS.neutral)[1] }) : h('div.talk-avatar', { lang: 'ja', 'aria-hidden': 'true' }, '言');
+  },
+  /** Beside the conversation: her face, changing with her mood, and the mood's name in Japanese and English. */
+  stage(mood) {
+    if (!KH.ready()) return null;
+    const imgs = [h('img', { alt: '', draggable: 'false' }), h('img.off', { alt: '', draggable: 'false' })], cap = h('div.kh-cap');
+    const el = h('div.kh-stage', { 'aria-hidden': 'true' }, h('div.kh-frame', imgs), cap);
+    this.kh = { el, imgs, cap, front: 1, mood: '' };
+    this.mood(mood);
+    return el;
+  },
+  mood(m) {
+    const k = this.kh; if (!k) return;
+    m = KH.MOODS[m] ? m : 'neutral'; if (m === k.mood) return;
+    const url = KH.pic('face', m); if (!url) return;
+    k.mood = m;
+    const next = k.imgs[1 - k.front]; next.src = url; next.classList.remove('off'); k.imgs[k.front].classList.add('off'); k.front = 1 - k.front;
+    mount(k.cap, h('b', { lang: 'ja' }, KH.MOODS[m][0]), h('span', KH.MOODS[m][1]));
+  },
 
   /* ----- no AI yet ----- */
   drawSetup() {
     const p = this.body();
     p.appendChild(h('section.talk-setup',
-      h('div.talk-avatar.big', { lang: 'ja', 'aria-hidden': 'true' }, '言花'),
+      this.face('welcome', 'big'),
       h('h2', 'Meet Kotohana'),
       Local.allowed()
         ? [h('p', 'Kotohana is a small AI that runs on this device. It chats with you in Japanese at your level, about everyday scenes, your new words or your songs, and shows a natural way to say each thing you write. Set it up once in Settings: it downloads once (about 1 to 2.5 GB) and then works with no connection.'),
@@ -24411,7 +25053,7 @@ Views.talk = {
     const songs = Lib.list.filter(m => !m.sample || m.lines.length);
     const songSel = h('select', { id: 'talk-song', 'aria-label': 'Song or episode' }, songs.map(m => h('option', { value: m.id }, m.title)));
     p.appendChild(h('section.talk-start',
-      h('div.talk-intro', h('div.talk-avatar', { lang: 'ja', 'aria-hidden': 'true' }, '言花'),
+      h('div.talk-intro', this.face('welcome', 'intro'),
         h('p', 'Write in Japanese (or say it with the microphone). Stuck? Write it in English and Kotohana shows how to say it, then you try. ' + (AI.local() ? 'Kotohana is a small AI on this device: trust the dictionary over it when they disagree.' : ''))),
       Talk.corrects() ? null : notice('', h('b', 'With the Small model, Kotohana only chats. '), 'Its corrections were too often wrong to show. Choose the Japanese-tuned or Large model (Settings > Kotohana) to see a natural way to say each sentence you write.',
         btn('Settings', { cls: 'small ghost', icon: 'gear', onclick: () => { openSettings(); setTimeout(() => { const el = $('.local-set'); if (el) el.scrollIntoView({ block: 'start' }); }, 120); } })),
@@ -24425,6 +25067,14 @@ Views.talk = {
         Voice.available() ? h('label.check', h('input', { type: 'checkbox', checked: s.talkCheer !== false, onchange: e => { s.talkCheer = e.target.checked; Game.touch(); } }), 'Encouraging words') : null,
         Voice.available() ? h('label.check', 'Pace', h('select', { id: 'talk-rate', onchange: e => { s.talkRate = Number(e.target.value); Game.touch(); } },
           [[0.8, 'Gentle'], [0.9, 'Calm'], [1, 'Natural']].map(([v, l]) => h('option', { value: v, selected: Math.abs(Talk.rate() - v) < 0.01 }, l)))) : null),
+      KH.list.length ? h('div.kh-outfits',
+        h('label.check', h('input', { type: 'checkbox', checked: KH.wanted(), onchange: async e => { s.khPics = e.target.checked; Game.touch(); await KH.load(); if (App.cur === 'talk') this.draw(); } }), 'Show Kotohana’s pictures'),
+        KH.wanted() ? [h('span.label', 'She wears'), KH.list.map(o => {
+          const open = KH.unlocked(o), on = (KH.outfit() || {}).id === o.id;
+          return h('button.kh-out' + (on ? '.on' : ''), { type: 'button', disabled: !open, 'aria-pressed': on ? 'true' : 'false', title: o.en + (open ? '' : ': unlocks at ' + o.at + ' XP'),
+            onclick: async () => { s.khOutfit = o.id; Game.touch(); $$('.kh-out').forEach(b => { b.disabled = true; }); mount(note, h('p.sub', 'Kotohana is changing…')); await KH.load(); if (App.cur === 'talk') this.draw(); } },
+            o.thumb ? h('img', { src: o.thumb, alt: '' }) : null, h('span', h('b', { lang: 'ja' }, o.jp), h('small', open ? o.en : o.at + ' XP')));
+        })] : null) : null,
       Voice.available() ? null : notice('', h('b', 'Kotohana cannot speak in this browser. '), Voice.help()),
       h('h2', 'Choose a conversation'),
       h('div.talk-topics',
@@ -24460,13 +25110,16 @@ Views.talk = {
     const hint = btn('Hint', { cls: 'ghost', icon: 'help', onclick: () => this.hint(hint, hintBox, input) });
     input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); this.send(input); } });
     this.els = { log, input, send, hint, hintBox };
-    p.appendChild(h('section.talk-chat',
+    const lastK = s.turns.slice().reverse().find(t => t.who === 'k'), stage = this.stage(lastK ? KH.lineMood(lastK.ja, lastK.en) : 'welcome');
+    const chat = h('section.talk-chat',
       Voice.available() ? null : notice('', h('b', 'No Japanese voice here, so Kotohana is silent. '), Voice.help()),
       h('div.talk-head', h('div', h('b', { lang: 'ja' }, sc.jp), ' ', h('span.sub', sc.en + ' · ' + (Talk.polite(s) ? 'polite' : 'casual'))),
         h('div.talk-score', { id: 'talk-score' }), btn('End', { cls: 'small ghost', icon: 'stop', onclick: () => this.finish() })),
       log,
       h('div.talk-compose', input, h('div.btn-row', send, mic, hint)),
-      hintBox));
+      hintBox);
+    p.appendChild(stage ? h('div.kh-wrap', stage, chat) : chat);
+    if (stage) { p.classList.add('kh-wide'); const tb = $('.topbar'); if (tb) stage.style.setProperty('--kh-top', tb.offsetHeight + 'px'); }
     s.turns.forEach(t => log.appendChild(this.turnEl(t)));
     this.drawScore();
     if (Talk.busy) log.appendChild(this.typing());
@@ -24475,7 +25128,7 @@ Views.talk = {
   },
   drawScore() { const el = $('#talk-score'), s = Talk.cur; if (el && s) mount(el, s.n || s.sh ? h('span.fine', plural(s.n, 'sentence') + (s.chk ? ' · ' + s.nat + ' natural' : '') + (s.sh ? ' · ' + s.sh + ' shadowed' : '') + ' · +' + s.xp + ' XP') : null); },
   scroll() { const l = this.els && this.els.log; if (l && l.lastChild) try { l.lastChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} },
-  typing() { return h('li.k.typing', h('div.talk-avatar', { lang: 'ja', 'aria-hidden': 'true' }, '言'), h('div.bubble', h('span.dots', h('i'), h('i'), h('i')), h('span.visually-hidden', 'Kotohana is writing'))); },
+  typing() { return h('li.k.typing', this.av('thinking'), h('div.bubble', h('span.dots', h('i'), h('i'), h('i')), h('span.visually-hidden', 'Kotohana is writing'))); },
   /** A Japanese sentence with readings; every word opens its dictionary card. */
   jp(text, ctx, cls) {
     let toks = null;
@@ -24485,7 +25138,7 @@ Views.talk = {
   turnEl(t) {
     if (t.who === 'k') {
       const en = h('p.en', { hidden: !Game.p.settings.talkEn }, t.en || ''), sbox = h('div.shadow-box');
-      return h('li.k', h('div.talk-avatar', { lang: 'ja', 'aria-hidden': 'true' }, '言'),
+      return h('li.k', this.av(KH.lineMood(t.ja, t.en)),
         h('div.bubble', this.jp(t.ja, { jp: t.ja, en: t.en }), en,
           h('div.bubble-tools', speakBtn(t.ja, { rate: Talk.rate() }), t.en ? btn('English', { cls: 'small ghost', onclick: e => { en.hidden = !en.hidden; e.currentTarget.classList.toggle('on', !en.hidden); } }) : null,
             this.shadowBtn(t.ja, sbox)), sbox));
@@ -24526,12 +25179,14 @@ Views.talk = {
     this._shadowing = true;
     try {
       mount(box, h('p.sub.shadow-listen', icon('speaker', 14), ' Listen to how it sounds…'));
+      this._say = null;
       await Voice.speak(text, { rate: Talk.rate() });
       if (!box.isConnected) return;
       const again = btn('Hear it again', { cls: 'small ghost', icon: 'speaker', onclick: () => this.shadow(text, box) });
       if (Mic.available()) {
         const go = btn('Say it now', { cls: 'small primary', icon: 'mic', onclick: () => this.shadowListen(text, box, go) });
         mount(box, h('div.shadow-turn', h('span', 'Your turn: say it the same way, with the same rhythm.'), go, again));
+        this.mood('listening');
       } else {
         mount(box, h('div.shadow-turn', h('span', 'Your turn: say it aloud the same way. How close was it?'),
           btn('Close', { cls: 'small', onclick: () => this.shadowDone(text, box, 0.9) }), btn('Not yet', { cls: 'small ghost', onclick: () => this.shadowDone(text, box, 0.5) }), again));
@@ -24551,6 +25206,7 @@ Views.talk = {
   shadowDone(text, box, score, heard) {
     const level = score >= 0.85 ? 'great' : score >= 0.6 ? 'good' : 'again';
     const c = Talk.cheer(level), xp = Talk.shadowed(score);
+    this.mood(level === 'great' ? 'correct' : level === 'good' ? 'encouraging' : 'comfort');
     mount(box, h('div.shadow-result.' + level,
       heard != null ? h('b', Math.round(score * 100) + '%') : null,
       h('span', { lang: 'ja' }, c.ja), h('span.fine', c.en + ' · +' + xp + ' XP'),
@@ -24566,6 +25222,7 @@ Views.talk = {
     const log = this.els.log, n0 = Talk.cur.turns.length;
     log.appendChild(this.turnEl({ who: 'u', text }));
     const typing = this.typing(); log.appendChild(typing); this.scroll();
+    this._say = null; this.mood('thinking');
     this.els.send.disabled = true; this.els.hint.disabled = true;
     if (AI.local() && !Local.ready()) mount(typing.lastChild, h('span.sub', 'Starting Kotohana…'));
     this.ctl = new AbortController();
@@ -24578,29 +25235,38 @@ Views.talk = {
     turns.forEach(t => log.appendChild(this.turnEl(t)));
     this.drawScore(); this.scroll();
     this.els.send.disabled = false; this.els.hint.disabled = false;
-    const seq = Talk.speechFor(turns.find(t => t.who === 'u'), turns.find(t => t.who === 'k'));
-    if (seq.length && Voice.available()) Voice.speakLines(seq, { rate: Talk.rate() });
+    const u = turns.find(t => t.who === 'u'), k = turns.find(t => t.who === 'k');
+    const react = KH.reaction(u, Talk.cur), km = k ? KH.lineMood(k.ja, k.en) : react;
+    const tok = this._say = {}, say = m => { if (this._say === tok) this.mood(m); };      // a later moment (a new message, a hint) wins
+    say(react);
+    const seq = Talk.speechFor(u, k), last = k && k.ja && Game.p.settings.talkVoice !== false ? seq.length - 1 : -1;
+    if (seq.length && Voice.available()) Voice.speakLines(seq, { rate: Talk.rate(), onLine: i => say(i === last ? km : react) }).then(() => say(km), () => say(km));
+    else setTimeout(() => say(km), 1800);
     try { input.focus({ preventScroll: true }); } catch (e) {}
   },
   async hint(b, box, input) {
     if (Talk.busy) return;
     b.disabled = true; mount(box, h('p.sub', 'Kotohana is thinking of something you could say…'));
+    this._say = null; this.mood('thinking');
     try {
       const r = await Talk.hint();
       if (!r.ja) throw new Error('No hint came back. Try again.');
+      this.mood('secret');
       mount(box, h('div.talk-fb.say', h('span.tag', 'you could say'), this.jp(r.ja, { jp: r.ja, en: r.en }), r.en ? h('p.en', r.en) : null,
         h('div.bubble-tools', speakBtn(r.ja), btn('Use it', { cls: 'small', onclick: () => { input.value = r.ja; this.hinted = r.ja; mount(box); input.focus(); } }), h('span.fine', 'Better still: change it to say what you really think.'))));
-    } catch (e) { mount(box, h('p.sub', AI.errText(e))); }
+    } catch (e) { mount(box, h('p.sub', AI.errText(e))); this.mood('sorry'); }
     b.disabled = false;
   },
   listen(b, input) {
     if (b.classList.contains('on')) { Mic.stop(); return; }
     Voice.stop(); Bus.emit('listening', true);
     b.classList.add('on'); b.lastChild.textContent = 'Listening… tap to stop';
+    const was = this.kh && this.kh.mood; this._say = null; this.mood('listening');
     Mic.listen({ onPartial: t => { input.value = t; } }).then(text => {
       if (text) input.value = text;
     }, () => toast('The microphone did not start. Write it instead.')).finally(() => {
       b.classList.remove('on'); b.lastChild.textContent = 'Say it'; Bus.emit('listening', false);
+      if (was) this.mood(was);
       try { input.focus(); } catch (e) {}
     });
   },
@@ -24609,7 +25275,7 @@ Views.talk = {
     const p = this.body();
     if (!sum) { this.draw(); return; }
     p.appendChild(h('section.talk-done',
-      h('div.talk-avatar.big', { lang: 'ja', 'aria-hidden': 'true' }, '言花'),
+      this.face(sum.n ? (sum.chk && sum.nat / sum.chk >= 0.8 ? 'celebrate' : 'proud') : 'encouraging', 'big'),
       h('h2', { lang: 'ja' }, 'おつかれさま！'),
       sum.n ? h('div.figures', h('div.fig', h('b', String(sum.n)), h('span', 'sentences in Japanese')), sum.chk ? h('div.fig', h('b', String(sum.nat)), h('span', 'natural first time')) : null,
         h('div.fig', h('b', String(sum.used)), h('span', 'garden words used')), sum.sh ? h('div.fig', h('b', sum.shGood + '/' + sum.sh), h('span', 'shadowed closely')) : null, h('div.fig', h('b', '+' + sum.xp), h('span', 'XP'))) : h('p.sub', 'No Japanese sentences this time. Next time, try a few: short ones are perfect.'),
