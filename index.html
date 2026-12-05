@@ -1432,6 +1432,131 @@ body.drop-on::after { content: 'Drop your songs: each becomes a lesson'; positio
 }
 @media (prefers-reduced-motion: reduce) { .kh-frame img { transition: none; } }
 
+/* 模試: JLPT self-tests (57-jlpt, 81-ui-jlpt) */
+.jlpt.jl-running .page-head { display: none; }
+.jl-card { padding: 18px 20px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--surface); gap: 14px !important; }
+.jl-card-head, .jl-start { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.jl-start { flex-direction: row !important; align-items: center; }
+.jl-start > div { flex: 1 1 320px; }
+.jl-big { font-size: 20px; font-weight: 600; margin: 4px 0; }
+.jl-ruler { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; align-items: center; }
+.jl-ruler-label { display: flex; flex-direction: column; line-height: 1.25; font-size: 13px; color: var(--ink-2); }
+.jl-ruler-label b { font-family: var(--f-jp); font-size: 15px; color: var(--ink); }
+.jl-ruler-bar { position: relative; height: 30px; border-radius: 6px; background: linear-gradient(90deg, var(--well), var(--surface)); border: 1px solid var(--rule); }
+.jl-tick { position: absolute; bottom: -1px; transform: translateX(-50%); font-size: 10.5px; color: var(--ink-3); border-left: 1px solid var(--rule); padding-left: 2px; height: 30px; display: flex; align-items: flex-end; }
+.jl-band { position: absolute; top: 6px; height: 12px; border-radius: 6px; background: var(--ai-soft); }
+.jl-mark { position: absolute; top: 3px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--shu); }
+.jl-skills { display: flex; flex-direction: column; gap: 8px; }
+.jl-skill.none { display: flex; gap: 10px; align-items: baseline; font-size: 13px; }
+.jl-tabs { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.jl-forms { display: flex; flex-direction: column; gap: 10px; }
+.jl-form { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--surface); }
+.jl-drills { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.jl-drill { display: flex; flex-direction: column; gap: 1px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--surface); text-align: left; color: var(--ink); }
+.jl-drill b { font-family: var(--f-jp); font-size: 16px; font-weight: 600; }
+.jl-drill span { font-size: 13px; color: var(--ink-2); }
+.jl-drill:hover:not(:disabled) { border-color: var(--ink-3); }
+.jl-drill:disabled { opacity: .5; }
+.jl-due { flex-direction: row !important; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 16px; border-radius: var(--r); background: var(--warn-soft); }
+.jl-hist-list li { display: grid; grid-template-columns: 34px 92px minmax(80px, 1fr) 64px auto auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 14px; }
+.jl-hist-lv { font-weight: 700; }
+.jl-hist-bar, .jl-meter { position: relative; height: 10px; border-radius: 5px; background: var(--well); }
+.jl-hist-bar i, .jl-meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--ai); }
+.jl-hist-bar b, .jl-meter b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.jl-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.jl-chip.ok { background: var(--good-soft); color: var(--good); }
+.jl-chip.no { background: var(--warn-soft); color: var(--ink-2); }
+.jl-links { padding-left: 18px; }
+.jl-links li { margin: 3px 0; }
+.jl-tips ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; color: var(--ink-2); }
+.jl-tips b { color: var(--ink); }
+/* running a test */
+.jl-bar { position: sticky; top: 59px; z-index: 6; display: flex; gap: 12px; align-items: center; padding: 8px 0; background: var(--paper); border-bottom: 2px solid var(--ink); }
+.jl-bar-title { flex: 1; min-width: 0; font-size: 14px; }
+.jl-clock { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 18px; }
+.jl-clock.low { color: var(--shu); }
+.jl-clock.soft { font-weight: 500; font-size: 14px; color: var(--ink-2); }
+.jl-sheet { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 6px 0; }
+.jl-sheet-g { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.jl-sheet-g .fine { margin-right: 2px; }
+.jl-dot { min-width: 26px; height: 26px; padding: 0 4px; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); font-size: 12px; color: var(--ink-2); }
+.jl-dot.on { background: var(--ai-soft); color: var(--ink); border-color: transparent; }
+.jl-dot.here { box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.jl-intro, .jl-result { gap: 12px !important; padding: 8px 0; }
+.jl-kicker { font-size: 13px; color: var(--ink-2); text-transform: none; }
+.jl-mondai { font-family: var(--f-jp); font-size: 18px; }
+.jl-instr { font-family: var(--f-jp); font-size: 15px; padding: 8px 12px; border-left: 3px solid var(--ink); background: var(--well); }
+.jl-group { gap: 14px !important; }
+.jl-qs { display: flex; flex-direction: column; gap: 18px; }
+.jl-q { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; align-items: start; }
+.jl-qn { display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid var(--ink); border-radius: 4px; font-weight: 700; font-size: 14px; }
+.jl-q-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.jl-stem { font-family: var(--f-jp); font-size: 19px; line-height: 2; }
+.jl-stem.word { font-size: 22px; font-weight: 600; }
+.jl-stem p { margin: 0; }
+.jl-u { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.jl-blank { display: inline-block; min-width: 3.2em; margin: 0 3px; border-bottom: 2px solid var(--ink); text-align: center; line-height: 1.6; }
+.jl-blank.star { font-weight: 700; color: var(--shu); }
+.jl-sit { font-size: 16px; padding: 6px 10px; border-radius: 8px; background: var(--well); }
+.jl-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 10px; }
+.jl-opts.long { grid-template-columns: minmax(0, 1fr); }
+.jl-opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); text-align: left; color: var(--ink); font-size: 17px; line-height: 1.8; }
+.jl-opt:hover:not(:disabled) { border-color: var(--ink-3); }
+.jl-opt.on { border-color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.jl-opt.right { border-color: var(--good); background: var(--good-soft); }
+.jl-opt.wrong { border-color: var(--shu); background: var(--shu-soft); }
+.jl-opt:disabled { cursor: default; opacity: 1; }
+.jl-opt.static { cursor: default; }
+.jl-num { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 4px; border-radius: 50%; border: 1px solid var(--ink-3); font-size: 12px; font-weight: 700; line-height: 1; }
+.jl-o { min-width: 0; font-family: var(--f-jp); }
+.jl-sure { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-2); align-self: flex-start; cursor: pointer; }
+.jl-fb-in { padding: 10px 14px; border-radius: 10px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+.jl-fb-in.ok { background: var(--good-soft); }
+.jl-fb-in.no { background: var(--warn-soft); }
+.jl-fb-in p { margin: 0; }
+.jl-verdict { font-weight: 700; }
+.jl-verdict.ok { color: var(--good); }
+.jl-hyper { color: var(--ink); }
+.jl-script-wrap { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.jl-script { font-size: 15px; line-height: 1.9; padding: 8px 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--rule); }
+.jl-script p { margin: 0; }
+.jl-spoken { margin: 4px 0 0; padding-left: 26px; list-style: decimal; }
+.jl-spoken li::marker { color: var(--ai); font-weight: 600; }
+.jl-passage-wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; padding-bottom: 8px; }
+.jl-passage { position: sticky; top: 112px; max-height: calc(100vh - 130px); overflow: auto; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--surface); }
+.jl-text { font-family: var(--f-jp); font-size: 16px; line-height: 2; }
+.jl-text p { margin: 0; min-height: 1em; }
+.jl-table { border-collapse: collapse; margin: 6px 0; font-size: 14px; }
+.jl-table th, .jl-table td { border: 1px solid var(--rule); padding: 4px 8px; text-align: left; }
+.jl-table th { background: var(--well); }
+.jl-table-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+@media (max-width: 560px) { .jl-table-wrap .jl-table { font-size: 13px; } .jl-table-wrap .jl-table th, .jl-table-wrap .jl-table td { white-space: nowrap; padding: 4px 6px; } }
+.jl-pager { justify-content: space-between; padding: 10px 0 20px; }
+.jl-listen { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
+.jl-now { font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.jl-total { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.jl-total > b { font-size: 46px; line-height: 1; font-variant-numeric: tabular-nums; }
+.jl-total > span:first-of-type { font-size: 20px; color: var(--ink-2); }
+.jl-secs { display: flex; flex-direction: column; gap: 12px; }
+.jl-sec { display: flex; flex-direction: column; gap: 5px; }
+.jl-sec-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.jl-sec-head b { font-family: var(--f-jp); }
+.jl-praise { padding: 10px 14px; border-radius: 10px; background: var(--ai-soft); }
+.jl-q.review { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.jl-offrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.jl-offrow label { flex: 1 1 100%; font-family: var(--f-jp); }
+.jl-offrow input { width: 90px; }
+@media (max-width: 860px) {
+  .jl-bar { top: var(--kh-top, 47px); }
+  .jl-passage-wrap { grid-template-columns: minmax(0, 1fr); }
+  .jl-passage { position: static; max-height: none; }
+  .jl-hist-list li { grid-template-columns: 30px minmax(0, 1fr) 64px auto; }
+  .jl-hist-list li .jl-hist-bar, .jl-hist-list li > .fine { display: none; }
+  .jl-ruler { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .jl-stem { font-size: 18px; }
+}
+@media (max-width: 420px) { .tabbar .nav-en { font-size: 9.5px; } }
+
 </style>
 </head>
 <body>
@@ -15451,8 +15576,17 @@ const Voice = {
       try { await this.tts.speak(text.slice(0, 1900), { language: 'ja', rate }); return true; }
       catch (e) { return this._claudeFail(e, () => this._browserSpeak(text, rate), opts.auto); }
     }
-    if (eng === 'kokoro') { this._seq = null; return Kokoro.speak(text, rate); }
-    return this._browserSpeak(text, rate);
+    if (eng === 'kokoro') { this._seq = null; return Kokoro.speak(text, rate, opts.who === 'm' ? 'jm_kumo' : opts.who === 'f' ? 'jf_alpha' : null); }
+    return this._browserSpeak(text, rate, false, opts.who ? this.pickFor(opts.who) : null, false, opts.who);
+  },
+  /** A man's or a woman's voice for a speaker in a dialogue (listening tests), when this browser has one. */
+  MALE: /keita|ichiro|otoya|daichi|naoki|kenji|takumi|hattori|男性|\bmale\b/i,
+  pickFor(who) {
+    const ja = this.sorted(), mine = this.pick();
+    if (who !== 'm' && who !== 'f') return mine;
+    const male = ja.filter(v => this.MALE.test(v.name)), female = ja.filter(v => !this.MALE.test(v.name));
+    const want = who === 'm' ? male : female;
+    return (mine && want.includes(mine) ? mine : want[0]) || mine;
   },
   /** Speak several lines as one reading; onLine(k) fires as each begins. */
   async speakLines(texts, opts) {
@@ -15531,7 +15665,7 @@ const Voice = {
     if (!this._toldAt || now() - this._toldAt > 20000) { this._toldAt = now(); toast(code === 'rate_limited' ? 'The voice needs a short rest. Try again in a moment.' : 'The voice is not available right now.'); }
     return false;
   },
-  _browserSpeak(text, rate, keepSeq, voice, retried) {
+  _browserSpeak(text, rate, keepSeq, voice, retried, who) {
     if (!this.synth || !this.voices.length) return Promise.resolve(false);
     if (!keepSeq) this._seq = null;
     return new Promise(res => {
@@ -15542,7 +15676,7 @@ const Voice = {
         u.voice = v;
         u.lang = (v && v.lang) || 'ja-JP';
         u.rate = clamp(rate, 0.5, 1.6);
-        u.pitch = 1;
+        u.pitch = who === 'm' && !this.MALE.test((v && v.name) || '') ? 0.72 : who === 'f' && this.MALE.test((v && v.name) || '') ? 1.3 : 1;   // no voice of that kind: change the pitch
         let done = false;
         const fin = ok => { if (done) return; done = true; this.state = 'idle'; Bus.emit('voice-state', 'idle'); res(ok); };
         u.onend = () => fin(true);
@@ -15902,8 +16036,8 @@ const Kokoro = {
     return out;
   },
   /** The sound of a text: Float32Array at 24 kHz. Kept for a while, so a line heard again starts at once. */
-  async audio(text, speed) {
-    const v = this.voice(), sp = Math.round(clamp(speed || 1, 0.5, 2) * 100) / 100, key = v + '|' + sp + '|' + text;
+  async audio(text, speed, voice) {
+    const v = voice && this.VOICES.some(x => x[0] === voice) ? voice : this.voice(), sp = Math.round(clamp(speed || 1, 0.5, 2) * 100) / 100, key = v + '|' + sp + '|' + text;
     if (this._cache.has(key)) { const a = this._cache.get(key); this._cache.delete(key); this._cache.set(key, a); return a; }
     if (!Offline.ready()) await Offline.load();
     const [s, vd] = await Promise.all([this.load(), this.voiceData(v)]);
@@ -15929,16 +16063,16 @@ const Kokoro = {
   ctx() { if (!this._ctx) { const C = window.AudioContext || window.webkitAudioContext; this._ctx = new C(); } if (this._ctx.state === 'suspended') this._ctx.resume().catch(() => {}); return this._ctx; },
   sentences(text) { return String(text || '').split(/(?<=[。！？!?…])\s*/).map(x => x.trim()).filter(Boolean); },
   /** Say it, sentence by sentence: the first is heard while the next is being made. True when heard, false when stopped or failed. */
-  async speak(text, speed) {
+  async speak(text, speed, voice) {
     const my = ++this._gen;
     const ctx = this.ctx();                                   // made inside the click, so the browser lets it play
     const parts = this.sentences(text);
-    let next = parts.length ? this.audio(parts[0], speed) : null;
+    let next = parts.length ? this.audio(parts[0], speed, voice) : null;
     for (let i = 0; i < parts.length; i++) {
       let a;
       try { a = await next; } catch (e) { console.warn('Kokoro', e); if (!this._toldAt || now() - this._toldAt > 20000) { this._toldAt = now(); toast('The voice on this device could not speak: ' + String(e.message || e).slice(0, 80)); } return false; }
       if (my !== this._gen) return false;
-      next = i + 1 < parts.length ? this.audio(parts[i + 1], speed) : null;
+      next = i + 1 < parts.length ? this.audio(parts[i + 1], speed, voice) : null;
       if (next) next.catch(() => {});
       if (a.length && !(await this.play(a, ctx, my))) return false;
       if (my !== this._gen) return false;
@@ -18580,6 +18714,249 @@ const Dl = {
   }
 };
 
+/* ===== 57-jlpt.js ===== */
+/* ---------- 57-jlpt: JLPT self-tests (模試) ----------
+   Mock exams in the real JLPT's shape for N5–N1: the same sections in the same order, the same question types
+   (大問) with about the same number of questions, the same times, and scores on the same scales (0–60, or 0–120 for
+   N4/N5 language knowledge and reading), with the official pass marks and sectional minimums. Short drills by
+   question type, an adaptive level check, and spaced re-tests of every mistake. The questions are original, written
+   to test the points real papers test (src/jlpt/*.txt, built by tools/jlpt-build.py into data/jlpt/n<level>.js);
+   kanji-reading and spelling drills are also made from the level word lists. Every answer places the learner on one
+   scale across all five levels (a three-parameter Rasch-style model with difficulty set by level and question type).
+   Research behind the design: practice tests and spaced practice (Dunlosky et al. 2013), feedback after multiple
+   choice (Butler & Roediger 2008), confidence and hypercorrection (Butterfield & Metcalfe 2001), spacing as a share
+   of the time left (Cepeda et al. 2008), praise for effort and strategy (Mueller & Dweck 1998). */
+'use strict';
+
+const JLPT = {
+  BASE: { 5: -2, 4: -1, 3: 0, 2: 1, 1: 2 },
+  /** Question types: Japanese and English names, the skill, a difficulty adjustment and the option count. */
+  TYPES: {
+    kr: ['漢字読み', 'Kanji reading', 'vocab', -0.3], or: ['表記', 'Orthography', 'vocab', -0.2], wf: ['語形成', 'Word formation', 'vocab', 0.2],
+    cx: ['文脈規定', 'Words in context', 'vocab', 0], pp: ['言い換え類義', 'Paraphrases', 'vocab', 0], us: ['用法', 'Usage', 'vocab', 0.3],
+    g1: ['文法形式の判断', 'Grammar form', 'grammar', 0], g2: ['文の組み立て', 'Sentence building (★)', 'grammar', 0.2], g3: ['文章の文法', 'Grammar in a text', 'grammar', 0.1],
+    r1: ['内容理解（短文）', 'Short passages', 'reading', 0], r2: ['内容理解（中文）', 'Mid-size passages', 'reading', 0.1], r3: ['内容理解（長文）', 'Long passage', 'reading', 0.2],
+    ri: ['統合理解', 'Integrated reading', 'reading', 0.2], rt: ['主張理解（長文）', 'Thematic reading', 'reading', 0.3], rs: ['情報検索', 'Information retrieval', 'reading', -0.1],
+    l1: ['課題理解', 'Task-based listening', 'listen', 0], l2: ['ポイント理解', 'Listening for the point', 'listen', 0], l3: ['概要理解', 'Listening for the gist', 'listen', 0.2],
+    l4: ['発話表現', 'What would you say?', 'listen', -0.1], l5: ['即時応答', 'Quick response', 'listen', 0], l6: ['統合理解', 'Integrated listening', 'listen', 0.3]
+  },
+  SKILLS: { vocab: ['文字・語彙', 'Vocabulary'], grammar: ['文法', 'Grammar'], reading: ['読解', 'Reading'], listen: ['聴解', 'Listening'] },
+  /** The test as it is today (jlpt.jp; N4/N5 times from Dec 2020, N1 listening from Dec 2022). */
+  LV: {
+    5: { pass: 80, secs: [['v', '言語知識（文字・語彙）', 20, 'kr or cx pp'], ['g', '言語知識（文法）・読解', 40, 'g1 g2 g3 r1 r2 rs'], ['l', '聴解', 30, 'l1 l2 l4 l5']],
+      n: { kr: 7, or: 5, cx: 6, pp: 3, g1: 9, g2: 4, g3: 4, r1: 2, r2: 2, rs: 1, l1: 7, l2: 6, l4: 5, l5: 6 } },
+    4: { pass: 90, secs: [['v', '言語知識（文字・語彙）', 25, 'kr or cx pp us'], ['g', '言語知識（文法）・読解', 55, 'g1 g2 g3 r1 r2 rs'], ['l', '聴解', 35, 'l1 l2 l4 l5']],
+      n: { kr: 7, or: 5, cx: 8, pp: 4, us: 4, g1: 13, g2: 4, g3: 4, r1: 3, r2: 3, rs: 2, l1: 8, l2: 7, l4: 5, l5: 8 } },
+    3: { pass: 95, secs: [['v', '言語知識（文字・語彙）', 30, 'kr or cx pp us'], ['g', '言語知識（文法）・読解', 70, 'g1 g2 g3 r1 r2 r3 rs'], ['l', '聴解', 40, 'l1 l2 l3 l4 l5']],
+      n: { kr: 8, or: 6, cx: 11, pp: 5, us: 5, g1: 13, g2: 5, g3: 5, r1: 4, r2: 6, r3: 4, rs: 2, l1: 6, l2: 6, l3: 3, l4: 4, l5: 9 } },
+    2: { pass: 90, secs: [['v', '言語知識（文字・語彙・文法）・読解', 105, 'kr or wf cx pp us g1 g2 g3 r1 r2 ri rt rs'], ['l', '聴解', 50, 'l1 l2 l3 l5 l6']],
+      n: { kr: 5, or: 5, wf: 5, cx: 7, pp: 5, us: 5, g1: 12, g2: 5, g3: 5, r1: 5, r2: 9, ri: 2, rt: 3, rs: 2, l1: 5, l2: 6, l3: 5, l5: 12, l6: 4 } },
+    1: { pass: 100, secs: [['v', '言語知識（文字・語彙・文法）・読解', 110, 'kr cx pp us g1 g2 g3 r1 r2 r3 ri rt rs'], ['l', '聴解', 55, 'l1 l2 l3 l5 l6']],
+      n: { kr: 6, cx: 7, pp: 6, us: 6, g1: 10, g2: 5, g3: 5, r1: 4, r2: 9, r3: 4, ri: 2, rt: 4, rs: 2, l1: 5, l2: 6, l3: 5, l5: 11, l6: 3 } }
+  },
+  /** Scoring sections: N1–N3 vocabulary/grammar, reading, listening (0–60 each); N4/N5 the first two together (0–120). */
+  scoring(lv) {
+    const lk = ['言語知識（文字・語彙・文法）', 'Vocabulary · Grammar'], rd = ['読解', 'Reading'], li = ['聴解', 'Listening'];
+    if (lv >= 4) return [{ id: 'kr', jp: lk[0] + '・' + rd[0], en: lk[1] + ' · Reading', max: 120, min: 38, sk: ['vocab', 'grammar', 'reading'] }, { id: 'l', jp: li[0], en: li[1], max: 60, min: 19, sk: ['listen'] }];
+    return [{ id: 'k', jp: lk[0], en: lk[1], max: 60, min: 19, sk: ['vocab', 'grammar'] }, { id: 'r', jp: rd[0], en: rd[1], max: 60, min: 19, sk: ['reading'] }, { id: 'l', jp: li[0], en: li[1], max: 60, min: 19, sk: ['listen'] }];
+  },
+  /** Instructions in the style of the paper: easy Japanese with spaces for N5/N4, standard from N3. */
+  INSTR: {
+    kr: ['＿＿の ことばの よみかたとして いちばん いい ものを、1・2・3・4から ひとつ えらんで ください。', '＿＿の言葉の読み方として最も適切なものを、1・2・3・4から一つ選んでください。'],
+    or: ['＿＿の ことばは どう かきますか。1・2・3・4から いちばん いい ものを ひとつ えらんで ください。', '＿＿の言葉を漢字で書くとき、最も適切なものを1・2・3・4から一つ選んでください。'],
+    wf: ['', '（　）に入れるのに最も適切なものを1・2・3・4から一つ選んでください。'],
+    cx: ['（　）に なにが はいりますか。1・2・3・4から いちばん いい ものを ひとつ えらんで ください。', '（　）に入れるのに最も適切なものを1・2・3・4から一つ選んでください。'],
+    pp: ['＿＿の ぶんと だいたい おなじ いみの ぶんが あります。1・2・3・4から いちばん いい ものを ひとつ えらんで ください。', '＿＿の言葉に意味が最も近いものを1・2・3・4から一つ選んでください。'],
+    us: ['つぎの ことばの つかいかたで いちばん いい ものを 1・2・3・4から ひとつ えらんで ください。', '次の言葉の使い方として最も適切なものを1・2・3・4から一つ選んでください。'],
+    g1: ['（　）に 何を 入れますか。1・2・3・4から いちばん いい ものを 一つ えらんで ください。', '次の文の（　）に入れるのに最も適切なものを1・2・3・4から一つ選んでください。'],
+    g2: ['★に 入る ものは どれですか。1・2・3・4から いちばん いい ものを 一つ えらんで ください。', '次の文の★に入る最も適切なものを1・2・3・4から一つ選んでください。'],
+    g3: ['つぎの 文章を 読んで、文章の いみを かんがえて、（ ）に 入る いちばん いい ものを 1・2・3・4から 一つ えらんで ください。', '次の文章を読んで、文章全体の内容を考えて、空欄に入る最も適切なものを1・2・3・4から一つ選んでください。'],
+    r1: ['つぎの 文章を 読んで、しつもんに こたえて ください。こたえは 1・2・3・4から いちばん いい ものを 一つ えらんで ください。', '次の文章を読んで、後の問いに対する答えとして最も適切なものを1・2・3・4から一つ選んでください。'],
+    ri: ['', '次のAとBの文章を読んで、後の問いに対する答えとして最も適切なものを1・2・3・4から一つ選んでください。'],
+    rs: ['つぎの あんないを 見て、しつもんに こたえて ください。こたえは 1・2・3・4から いちばん いい ものを 一つ えらんで ください。', '次の案内を読んで、下の問いに対する答えとして最も適切なものを1・2・3・4から一つ選んでください。'],
+    l1: ['はじめに しつもんを 聞いて ください。それから 話を 聞いて、1から4の 中から いちばん いい ものを 一つ えらんで ください。', 'まず質問を聞いてください。それから話を聞いて、1から4の中から最も適切なものを一つ選んでください。'],
+    l2: ['はじめに しつもんを 聞いて ください。それから 話を 聞いて、1から4の 中から いちばん いい ものを 一つ えらんで ください。', 'まず質問を聞いてください。そのあと選択肢を読む時間があります。それから話を聞いて、1から4の中から最も適切なものを一つ選んでください。'],
+    l3: ['', '選択肢は印刷されていません。まず話を聞いてください。それから質問と選択肢を聞いて、1から4の中から最も適切なものを一つ選んでください。'],
+    l4: ['ばめんの せつめいを 読んで、しつもんを 聞いて ください。➡の 人は 何と 言いますか。1から3の 中から いちばん いい ものを 一つ えらんで ください。', '場面の説明を読んで、質問を聞いてください。➡の人は何と言いますか。1から3の中から最も適切なものを一つ選んでください。'],
+    l5: ['えらぶ ものは 書いて ありません。文を 聞いて、その へんじを 聞いて、1から3の 中から いちばん いい ものを 一つ えらんで ください。', '選択肢は印刷されていません。まず文を聞いてください。それから、それに対する返事を聞いて、1から3の中から最も適切なものを一つ選んでください。'],
+    l6: ['', '長めの話を聞きます。メモをとってもかまいません。質問と選択肢を聞いて、1から4の中から最も適切なものを一つ選んでください。']
+  },
+  instr(t, lv) { const k = t[0] === 'r' && !this.INSTR[t] ? 'r1' : t, I = this.INSTR[k] || ['', '']; return (lv >= 4 && I[0]) || I[1]; },
+  /** Options printed in the paper (the rest are only heard). */
+  printed(it) { return !(it.t === 'l3' || it.t === 'l4' || it.t === 'l5' || (it.t === 'l6' && !it.pr)); },
+
+  /* ----- the learner's record (in the save) ----- */
+  st() {
+    const p = Game.p;
+    if (!p.jlpt || p.jlpt.v !== 1) p.jlpt = { v: 1, mocks: [], log: [], rev: {}, off: [], checks: [], drills: {} };
+    if (!p.jlpt.seen) p.jlpt.seen = {};     // question id → times answered: a retaken paper measures memory too
+    return p.jlpt;
+  },
+  /** One answer: kept for the level estimate (newest 2,000) and the mistake re-tests. */
+  record(it, ok, sure) {
+    const s = this.st();
+    s.log.push([it.lv, it.t, ok ? 1 : 0, sure === false ? 0 : 1, Math.round(now() / 60000)]);
+    if (s.log.length > 2000) s.log.splice(0, s.log.length - 2000);
+    if (it.id && !it.gen) { this.reschedule(it, ok); s.seen[it.id] = (s.seen[it.id] || 0) + 1; }
+    if (!ok && it.w) this.toGarden(it);
+    Game.touch();
+  },
+  /* ----- spaced re-tests of mistakes: 1, 3, 7, 21 days, never longer than a fifth of the time left before the test ----- */
+  GAPS: [1, 3, 7, 21],
+  reschedule(it, ok) {
+    const s = this.st(), r = s.rev[it.id];
+    if (!ok) { s.rev[it.id] = { k: 0, due: now() + this.gap(0), lv: it.lv, t: it.t, n: ((r && r.n) || 0) + 1 }; return; }
+    if (!r) return;
+    if (r.k + 1 >= this.GAPS.length) { delete s.rev[it.id]; return; }
+    r.k++; r.due = now() + this.gap(r.k);
+  },
+  gap(k) { const left = this.daysToTest(), g = this.GAPS[k]; return Math.max(1, Math.min(g, Math.floor(left / 5) || 1)) * DAY; },
+  due(lv) { const s = this.st(), t = now(); return Object.entries(s.rev).filter(([id, r]) => r.due <= t && (!lv || r.lv === lv)).map(([id]) => id); },
+  /** A missed word goes to the word garden, to be learned with the rest. */
+  toGarden(it) {
+    try {
+      if (typeof Srs === 'undefined' || !Srs.add) return;
+      const e = Dict.find(it.w, it.r);
+      const id = Srs.idFor(it.w, it.r || (e && e.r) || '');
+      if (Srs.has(id)) return;
+      Srs.add({ id, w: it.w, r: it.r || (e && e.r) || '', sf: it.w, g: (e && e.g) || '', pos: '', lv: (e && e.lv) || it.lv, src: 'jlpt', li: -1, ctx: '', cen: '' });
+    } catch (e) {}
+  },
+  /** The next JLPT: the first Sunday of July and of December. */
+  nextTest(t) {
+    const d = new Date(t || now()), y = d.getFullYear();
+    const first = (yy, m) => { const x = new Date(yy, m, 1); x.setDate(1 + (7 - x.getDay()) % 7); return x; };
+    const today = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    for (const c of [first(y, 6), first(y, 11), first(y + 1, 6)]) if (c >= today) return c;
+    return first(y + 1, 11);
+  },
+  daysToTest() { const n = this.nextTest(), d = new Date(); d.setHours(0, 0, 0, 0); return Math.round((n - d) / DAY); },
+
+  /* ----- the level estimate: one scale for N5–N1 ----- */
+  diff(lv, t) { return this.BASE[lv] + ((this.TYPES[t] || [])[3] || 0); },
+  pCorrect(th, b, c) { return c + (1 - c) / (1 + Math.exp(-(th - b))); },
+  /** Ability from answers [lv, type, ok]: expected value over a grid, prior N(-1, 1.5²). Returns { th, se, n }. */
+  ability(rows) {
+    if (!rows.length) return null;
+    let sw = 0, sm = 0, s2 = 0;
+    for (let th = -4.5; th <= 4.5; th += 0.05) {
+      let ll = -((th + 1) * (th + 1)) / (2 * 2.25);
+      for (const r of rows) { const c = r[1] === 'l4' || r[1] === 'l5' ? 1 / 3 : 0.25, p = this.pCorrect(th, this.diff(r[0], r[1]), c); ll += Math.log(r[2] ? p : 1 - p); }
+      const w = Math.exp(ll); sw += w; sm += w * th; s2 += w * th * th;
+    }
+    const m = sm / sw; return { th: m, se: Math.sqrt(Math.max(0, s2 / sw - m * m)), n: rows.length };
+  },
+  /** Ability overall and by skill, from the last 90 days (or the last 400 answers). */
+  levels() {
+    const s = this.st(), since = Math.round((now() - 90 * DAY) / 60000);
+    let rows = s.log.filter(r => r[4] >= since); if (rows.length < 40) rows = s.log.slice(-400);
+    const out = { all: this.ability(rows) };
+    for (const sk of Object.keys(this.SKILLS)) out[sk] = this.ability(rows.filter(r => (this.TYPES[r[1]] || [])[2] === sk));
+    return out;
+  },
+  /** Where an ability sits: the highest level it is ready for, and how close it is to the next. */
+  band(th) {
+    if (th == null) return null;
+    let lv = null; for (const L of [5, 4, 3, 2, 1]) if (th >= this.BASE[L]) lv = L;
+    const next = lv == null ? 5 : lv > 1 ? lv - 1 : null, from = lv == null ? this.BASE[5] - 1 : this.BASE[lv];
+    return { lv, next, toward: next ? Math.max(0, Math.min(1, (th - from) / (this.BASE[next] - from))) : 1 };
+  },
+
+  /* ----- scoring a mock: the share right in each scoring section, on the JLPT's scale ----- */
+  score(lv, items, ans) {
+    const secs = this.scoring(lv), out = { secs: [], total: 0, pass: false, prob: 0, types: {} };
+    for (const S of secs) {
+      const its = items.filter(it => S.sk.includes(this.TYPES[it.t][2]));
+      const ok = its.filter(it => ans[it.id] === it.a).length, n = its.length || 1;
+      const p = ok / n, sc = Math.round(p * S.max), se = S.max * Math.sqrt(Math.max(p * (1 - p), 0.04) / n);
+      out.secs.push({ id: S.id, jp: S.jp, en: S.en, max: S.max, min: S.min, ok, n: its.length, score: sc, se, passed: sc >= S.min });
+      out.total += sc;
+    }
+    for (const it of items) { const T = out.types[it.t] || (out.types[it.t] = { ok: 0, n: 0 }); T.n++; if (ans[it.id] === it.a) T.ok++; }
+    out.passMark = this.LV[lv].pass;
+    out.pass = out.total >= out.passMark && out.secs.every(s => s.passed);
+    // chance of passing on the day: each section and the total, from the binomial error of this many questions
+    const phi = z => 1 / (1 + Math.exp(-1.702 * z));
+    const seT = Math.sqrt(out.secs.reduce((a, s) => a + s.se * s.se, 0));
+    out.prob = out.secs.reduce((a, s) => a * phi((s.score - s.min + 0.5) / Math.max(1, s.se)), phi((out.total - out.passMark + 0.5) / Math.max(1, seT)));
+    return out;
+  },
+
+  /* ----- the question banks (data/jlpt/n<level>.js) ----- */
+  _p: {},
+  load(lv) {
+    if (this.bank(lv)) return Promise.resolve(true);
+    if (!this._p[lv]) this._p[lv] = KH._script(Offline.BASE + 'jlpt/n' + lv + '.js', 20000).then(() => { if (!this.bank(lv)) delete this._p[lv]; return !!this.bank(lv); });
+    return this._p[lv];
+  },
+  bank(lv) { const B = (window.JLPT_BANK || {})['n' + lv]; return B && B.items ? B : null; },
+  item(id) { const lv = +String(id).slice(1, 2), B = this.bank(lv); return B ? B.items[id] || null : null; },
+  form(lv, fid) { const B = this.bank(lv); return B ? B.forms.find(f => f.id === fid) || null : null; },
+  /** Items of one type at one level: the written ones, then made ones for kanji reading and spelling. */
+  pool(lv, t) { const B = this.bank(lv); return B ? Object.values(B.items).filter(it => it.t === t && !it.sub) : []; },
+
+  /* ----- drills made from the level word lists: kanji reading and spelling ----- */
+  VOICED: { か: 'が', き: 'ぎ', く: 'ぐ', け: 'げ', こ: 'ご', さ: 'ざ', し: 'じ', す: 'ず', せ: 'ぜ', そ: 'ぞ', た: 'だ', て: 'で', と: 'ど', は: 'ば', ひ: 'び', ふ: 'ぶ', へ: 'べ', ほ: 'ぼ' },
+  _readingLures(r, real) {
+    const V = this.VOICED, U = {}; for (const [a, b] of Object.entries(V)) U[b] = a;
+    const O = /[こそとのほもよろごぞどぼぽょ]/, Uu = /[くすつぬふむゆるぐずぶぷゅ]/, E = /[けせてねへめれげぜでべぺ]/;
+    const cand = [];
+    for (let i = 0; i < r.length; i++) {
+      const ch = r[i];
+      if (V[ch]) cand.push(r.slice(0, i) + V[ch] + r.slice(i + 1));
+      else if (U[ch]) cand.push(r.slice(0, i) + U[ch] + r.slice(i + 1));
+      const nx = r[i + 1];
+      if ((O.test(ch) || Uu.test(ch)) && nx !== 'う' && i < r.length - 1) cand.push(r.slice(0, i + 1) + 'う' + r.slice(i + 1));
+      if ((O.test(ch) || Uu.test(ch)) && nx === 'う') cand.push(r.slice(0, i + 1) + r.slice(i + 2));
+      if (E.test(ch) && nx === 'い') cand.push(r.slice(0, i + 1) + r.slice(i + 2));
+      if (ch === 'っ') cand.push(r.slice(0, i) + r.slice(i + 1));
+      if (i > 0 && /[かきくけこさしすせそたちつてとぱぴぷぺぽ]/.test(nx || '') && /[^っんゃゅょ]/.test(ch) && i < r.length - 1) cand.push(r.slice(0, i + 1) + 'っ' + r.slice(i + 1));
+      if (ch === 'ゅ') cand.push(r.slice(0, i) + 'ょ' + r.slice(i + 1)); else if (ch === 'ょ') cand.push(r.slice(0, i) + 'ゅ' + r.slice(i + 1));
+    }
+    const seen = new Set([r].concat(real)), out = [];
+    for (const c of shuffle(cand)) { if (!seen.has(c) && !/^[っゃゅょう]/.test(c)) { seen.add(c); out.push(c); } if (out.length === 3) break; }
+    return out.length === 3 ? out : null;
+  },
+  _onIndex: null,
+  _homophoneKanji(ch, lvMin) {
+    if (!this._onIndex) {
+      Dict.load(); this._onIndex = new Map();
+      for (const k of Dict.kanjiMap.values()) for (const o of k.on) { const key = JP.toHira(o.replace(/[.-]/g, '')); if (!this._onIndex.has(key)) this._onIndex.set(key, []); this._onIndex.get(key).push(k); }
+    }
+    const k = Dict.kanji(ch); if (!k) return [];
+    const out = new Set();
+    for (const o of k.on) for (const x of this._onIndex.get(JP.toHira(o.replace(/[.-]/g, ''))) || []) if (x.c !== ch && x.lv >= lvMin) out.add(x.c);
+    return Array.from(out);
+  },
+  /** A made question: kanji reading ('kr') or spelling ('or') for a word of this level. */
+  make(lv, t) {
+    Dict.load();
+    const words = Dict.words.filter(w => w.lv === lv && !w.affix && /[一-鿿]/.test(w.w) && /^[ぁ-ゟ]+$/.test(w.r) && w.w.length <= 4);
+    for (let guard = 0; guard < 60; guard++) {
+      const w = words[Math.floor(Math.random() * words.length)]; if (!w) return null;
+      const real = (Dict.byExpr.get(w.w) || []).map(e => JP.toHira(e.r));
+      if (t === 'kr') {
+        const lures = this._readingLures(w.r, real); if (!lures) continue;
+        return this._mk(lv, t, '<u>' + w.w + '</u>', [w.r].concat(lures), w, 'Read ' + w.w + ' as ' + w.r + ' (' + w.g + ').');
+      }
+      const ks = Array.from(w.w).map((c, i) => [c, i]).filter(([c]) => /[一-鿿]/.test(c)); if (!ks.length) continue;
+      const lures = new Set();
+      for (const [c, i] of shuffle(ks)) for (const alt of shuffle(this._homophoneKanji(c, Math.max(1, lv - 1)))) {
+        const s = w.w.slice(0, i) + alt + w.w.slice(i + 1);
+        if (!Dict.byExpr.has(s)) lures.add(s);
+        if (lures.size >= 3) break;
+      }
+      if (lures.size < 3) continue;
+      return this._mk(lv, t, '<u>' + w.r + '</u>', [w.w].concat(Array.from(lures).slice(0, 3)), w, w.r + ' is written ' + w.w + ' (' + w.g + '). The others swap in a kanji with the same sound.');
+    }
+    return null;
+  },
+  _mk(lv, t, q, opts, w, x) {
+    const order = shuffle([0, 1, 2, 3]);
+    return { id: 'gen-' + t + '-' + Math.random().toString(36).slice(2, 8), gen: 1, lv, t, q, o: order.map(i => opts[i]), a: order.indexOf(0), x, w: w.w, r: w.r };
+  }
+};
+
 /* ===== 60-ai.js ===== */
 /* ---------- 60-ai: line-by-line analysis, tutoring and grading by Claude ----------
    When Claude is not there, the same jobs go to Kotohana, the AI on this device (61-local), with prompts sized for a small model. */
@@ -21183,7 +21560,7 @@ const SaveFile = {
 
 /* ----- shell and navigation ----- */
 const NAV = [
-  { id: 'today', jp: '今日', en: 'Today' }, { id: 'library', jp: '教材', en: 'Library' }, { id: 'review', jp: '復習', en: 'Review' },
+  { id: 'today', jp: '今日', en: 'Today' }, { id: 'library', jp: '教材', en: 'Library' }, { id: 'review', jp: '復習', en: 'Review' }, { id: 'jlpt', jp: '模試', en: 'JLPT' },
   { id: 'talk', jp: '話す', en: 'Talk' }, { id: 'write', jp: '書く', en: 'Writing' }, { id: 'kana', jp: 'かな', en: 'Kana' }, { id: 'progress', jp: '成長', en: 'Progress' }, { id: 'guide', jp: '学び方', en: 'Guide' }
 ];
 const Views = {};
@@ -25901,6 +26278,544 @@ Views.guide = {
         BUILD.local ? h('li', 'Word meanings: JMdict, © the Electronic Dictionary Research and Development Group, CC BY-SA 4.0. Word splitting: kuromoji.js (Apache 2.0) with IPADIC (© NAIST). Details in data/LICENSES.txt.') : null,
         h('li', BUILD.local ? 'The offline breakdown is worked out by rules and a dictionary and can pick the wrong sense of a word, especially in poetic lyrics. When something looks off, tap the word to see every meaning.' : 'Line analysis, tutoring answers and grading are generated by Claude and can contain mistakes. When something looks off, check a dictionary.'))));
     root.appendChild(page);
+  }
+};
+
+/* ===== 81-ui-jlpt.js ===== */
+/* ---------- 81-ui-jlpt: the 模試 screen (JLPT self-tests, 57-jlpt) ----------
+   Exam mode is the real test: sections in order with their times, no going back to a finished section, answers
+   marked only at the end, and listening played once at the test's pace with options printed only where the paper
+   prints them. Practice mode is untimed with the answer and why after every question. Drills run ten questions of
+   one type; the level check adapts to each answer; re-tests bring back every mistake on a spaced schedule. */
+'use strict';
+
+const STOP_AUDIO = { stop: 1 };
+
+Views.jlpt = {
+  run: null,
+  render(root) {
+    const page = h('div.page.jlpt');
+    page.appendChild(pageHead('模試', 'JLPT', 'Mock exams in the real JLPT format, drills for every question type, and your level on one scale from N5 to N1.'));
+    root.appendChild(page);
+    this.page = page;
+    if (this.run && this.run.live) { this.resume(); return; }
+    this.home();
+  },
+  leave() { this.stopAudio(); this.pauseClock(); },
+  /** App.refresh (a voice, the AI or the microphone arriving late, or Settings closing) redraws in place: a test in
+   *  progress is never skipped ahead, restarted or replayed, results are never scored twice, and the page keeps its place. */
+  soft() {
+    const R = this.run, y = window.scrollY;
+    if (!R) { this.home().then(() => window.scrollTo(0, y)); return; }
+    if (!R.live || R.kind !== 'mock') return;            // results, reviews, drills and the level check stay as they are
+    const S = this.cur();
+    if (!S.how) this.sectionIntro();                     // the listening intro says whether a voice is there
+    else if (S.how === 'paper') { this.paperSection(); window.scrollTo(0, y); }
+  },
+  body() { const p = this.page; while (p.childNodes.length > 1) p.removeChild(p.lastChild); p.classList.remove('jl-running'); window.scrollTo(0, 0); return p; },
+  lv() { const v = +Game.p.settings.jlptLv; return [1, 2, 3, 4, 5].includes(v) ? v : 5; },
+  typeName(t) { const T = JLPT.TYPES[t]; return duo(T[0], T[1]); },
+
+  /* ----- text: <u>underline</u>, 漢字{かな} furigana, table rows starting with | ----- */
+  rich(s, cls) {
+    const box = h('div.jl-text' + (cls ? '.' + cls : ''), { lang: 'ja' });
+    const lines = String(s || '').split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].startsWith('|')) {
+        const rows = []; while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++].split('|').slice(1));
+        i--;
+        box.appendChild(h('div.jl-table-wrap', h('table.jl-table', rows.map((r, k) => h('tr', r.map(c => h(k ? 'td' : 'th', this.inline(c.trim()))))))));
+      } else box.appendChild(h('p', this.inline(lines[i])));
+    }
+    return box;
+  },
+  inline(s) {
+    const out = [], re = /<u>(.*?)<\/u>|([一-鿿々〆ヵヶ]+)\{([^}]+)\}/g; let last = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > last) out.push(s.slice(last, m.index));
+      out.push(m[1] != null ? h('span.jl-u', this.inline(m[1])) : h('ruby', m[2], h('rt', m[3])));
+      last = re.lastIndex;
+    }
+    if (last < s.length) out.push(s.slice(last));
+    return out;
+  },
+  spoken(s) { return String(s || '').replace(/<\/?u>/g, '').replace(/([一-鿿々]+)\{([^}]+)\}/g, '$2'); },
+
+  /* ======================= home ======================= */
+  async home() {
+    this.run = null;
+    const p = this.body(), lv = this.lv(), s = JLPT.st();
+    p.appendChild(this.levelCard());
+    const box = h('div.jl-level', h('p.sub', 'Opening the N' + lv + ' questions…'));
+    p.appendChild(h('section.jl-bylevel', h('div.jl-tabs', h('h2', duo('レベル別', 'By level')),
+      h('div.seg', [5, 4, 3, 2, 1].map(n => h('button.seg-btn' + (n === lv ? '.on' : ''), { type: 'button', 'aria-pressed': n === lv ? 'true' : 'false',
+        onclick: () => { Game.p.settings.jlptLv = n; Game.touch(); this.home(); } }, 'N' + n)))), box));
+    const due = JLPT.due();
+    if (due.length) p.appendChild(h('section.jl-due', h('div', h('h3', duo('復習テスト', 'Re-test your mistakes')),
+      h('p.sub', plural(due.length, 'question') + ' you missed ' + (due.length === 1 ? 'is' : 'are') + ' due again. Trying them a few days later is what makes the fix stick.')),
+      btn('Re-test now', { cls: 'primary', icon: 'loop', onclick: () => this.startReview() })));
+    p.appendChild(this.historyEl());
+    p.appendChild(this.officialEl());
+    p.appendChild(this.tipsEl());
+    const ok = await JLPT.load(lv);
+    if (App.cur !== 'jlpt' || !box.isConnected) return;
+    mount(box, this.levelPanel(lv, ok));
+    if (!s.seen) { s.seen = 1; Game.touch(); }
+  },
+  levelCard() {
+    const L = JLPT.levels(), days = JLPT.daysToTest(), nt = JLPT.nextTest();
+    const when = h('p.fine', 'Next JLPT: ' + nt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + (days === 0 ? ' (today)' : days === 1 ? ' (tomorrow)' : ' (' + days + ' days)') + '. Mistakes come back for a re-test before then.');
+    if (!L.all || L.all.n < 12) return h('section.jl-card.jl-start', h('div', h('h2', duo('実力チェック', 'Where am I?')),
+      h('p', 'Twenty questions that adapt as you answer, from N5 up to N1: kanji, vocabulary, grammar and listening. About 12 minutes. Every answer after that keeps this estimate up to date.'), when),
+      btn('Start the level check', { cls: 'primary', icon: 'next', onclick: () => this.startCheck() }));
+    const B = JLPT.band(L.all.th);
+    const head = B.lv ? (B.next ? 'About N' + B.lv + ', ' + Math.round(B.toward * 100) + '% of the way to N' + B.next : 'N1 level') : 'On the way to N5: ' + Math.round(B.toward * 100) + '% there';
+    return h('section.jl-card', h('div.jl-card-head', h('div', h('h2', duo('いまの実力', 'Your level now')), h('p.jl-big', head), when),
+      btn('Level check', { cls: 'small ghost', icon: 'loop', onclick: () => this.startCheck() })),
+      this.ruler(L.all, 'All skills'),
+      h('div.jl-skills', Object.entries(JLPT.SKILLS).map(([k, n]) => L[k] && L[k].n >= 5 ? this.ruler(L[k], n[1], n[0]) : h('div.jl-skill.none', h('b', { lang: 'ja' }, n[0]), h('span.fine', n[1] + ': not enough answers yet')))),
+      h('p.fine', 'From your last ' + plural(L.all.n, 'answer') + '. Each JLPT level is a point on one scale; the band shows how sure the estimate is.'));
+  },
+  ruler(A, en, jp) {
+    const x = th => Math.max(0, Math.min(100, (th + 3) / 6 * 100));
+    return h('div.jl-ruler', h('div.jl-ruler-label', jp ? h('b', { lang: 'ja' }, jp) : null, h('span', en)),
+      h('div.jl-ruler-bar', [5, 4, 3, 2, 1].map(n => h('span.jl-tick', { style: 'left:' + x(JLPT.BASE[n]) + '%' }, 'N' + n)),
+        h('span.jl-band', { style: 'left:' + x(A.th - A.se) + '%;width:' + (x(A.th + A.se) - x(A.th - A.se)) + '%' }),
+        h('span.jl-mark', { style: 'left:' + x(A.th) + '%', title: A.th.toFixed(2) })));
+  },
+  levelPanel(lv, ok) {
+    const spec = JLPT.LV[lv], B = JLPT.bank(lv), s = JLPT.st();
+    const mins = spec.secs.reduce((a, x) => a + x[2], 0), nq = Object.values(spec.n).reduce((a, b) => a + b, 0);
+    const forms = B ? B.forms : [];
+    const out = [h('p.sub', 'The real N' + lv + ': ' + spec.secs.map(x => x[1] + ' ' + x[2] + ' min').join(' · ') + '. About ' + nq + ' questions. Pass: ' + spec.pass + '/180 overall and at least ' + (lv >= 4 ? '38/120 and 19/60' : '19/60 in every section') + '.')];
+    out.push(h('div.jl-forms', forms.length ? forms.map(F => {
+      const last = s.mocks.filter(m => m.lv === lv && m.fid === F.id).slice(-1)[0];
+      return h('div.jl-form', h('div', h('h3', duo('模試 ' + F.id.toUpperCase(), 'Full mock test ' + F.id.toUpperCase())),
+        h('p.sub', F.items.length + ' questions · ' + mins + ' minutes in exam mode'),
+        last ? h('p.fine', 'Last: ' + last.total + '/180 ' + (last.pass ? '(pass)' : '(not yet)') + ' on ' + new Date(last.at).toLocaleDateString()) : null),
+        h('div.btn-row', btn('Exam mode', { cls: 'primary', icon: 'play', onclick: () => this.startMock(lv, F.id, 'exam') }),
+          btn('Practice mode', { onclick: () => this.startMock(lv, F.id, 'practice') })));
+    }) : notice('', 'The N' + lv + ' mock test is being written. Drills made from the N' + lv + ' word lists work already.')));
+    out.push(h('h3', duo('問題別ドリル', 'Drills by question type')), h('p.sub', 'Ten questions of one kind, with the answer and why after each one.'));
+    out.push(h('div.jl-drills', Object.keys(spec.n).map(t => {
+      const n = ok ? JLPT.pool(lv, t).length : 0, made = t === 'kr' || t === 'or';
+      return h('button.jl-drill', { type: 'button', disabled: !n && !made, onclick: () => this.startDrill(lv, t) },
+        h('b', { lang: 'ja' }, JLPT.TYPES[t][0]), h('span', JLPT.TYPES[t][1]), h('span.fine', made ? (n ? n + ' + ' : '') + 'made from the N' + lv + ' word list' : plural(n, 'question')));
+    })));
+    return out;
+  },
+  historyEl() {
+    const s = JLPT.st(), all = s.mocks.concat(s.off.map(o => Object.assign({ off: 1 }, o))).sort((a, b) => b.at - a.at).slice(0, 12);
+    if (!all.length) return h('section.jl-hist', h('h2', duo('記録', 'Your results')), h('p.sub', 'Your mock test scores will appear here, so you can see them climb.'));
+    return h('section.jl-hist', h('h2', duo('記録', 'Your results')), h('ul.jl-hist-list', all.map(m => h('li',
+      h('span.jl-hist-lv', 'N' + m.lv), h('span.jl-hist-date', new Date(m.at).toLocaleDateString()),
+      h('span.jl-hist-bar', h('i', { style: 'width:' + (m.total / 180 * 100) + '%' }), h('b', { style: 'left:' + (JLPT.LV[m.lv].pass / 180 * 100) + '%' })),
+      h('span.jl-hist-score', m.total + '/180'), h('span.jl-chip' + (m.pass ? '.ok' : '.no'), m.pass ? '合格 pass' : 'not yet'),
+      h('span.fine', m.off ? 'official workbook' : ('模試 ' + String(m.fid || '').toUpperCase() + (m.mode === 'practice' ? ' · practice' : '') + (m.rt ? ' · retake' : '')))))));
+  },
+  officialEl() {
+    const links = [['Sample questions for every level (free)', 'https://www.jlpt.jp/e/samples/forlearners.html'],
+      ['Official Practice Workbooks (real past questions)', 'https://www.jlpt.jp/e/samples/sampleindex.html'],
+      ['Test sections and times', 'https://www.jlpt.jp/e/guideline/testsections.html'],
+      ['Can-do list: what passers say they can do', 'https://www.jlpt.jp/e/about/candolist.html']];
+    return h('section.jl-off', h('h2', duo('公式問題', 'Official practice')),
+      h('p.sub', 'The JLPT publishes sample questions and two Official Practice Workbooks made of real past questions. Take one on paper with the audio, mark it with its answer key, and record the result here next to your mock tests.'),
+      h('ul.jl-links', links.map(([t, u]) => h('li', h('a', { href: u, target: '_blank', rel: 'noopener' }, t)))),
+      btn('Record an official practice result', { cls: 'small', icon: 'plus', onclick: () => this.officialModal() }));
+  },
+  tipsEl() {
+    return h('section.jl-tips', h('h2', duo('使い方', 'Getting the most from it')), h('ul',
+      h('li', h('b', 'Test early, not only when ready. '), 'Trying questions before you feel ready, then reading why, teaches more than rereading.'),
+      h('li', h('b', 'Space it out. '), 'A full mock every two to four weeks and short drills in between beat one long cram. Missed questions come back after 1, 3, 7 and 21 days.'),
+      h('li', h('b', 'Say when you are guessing. '), 'Mistakes you were sure about are the ones you will fix best once you see why, so they are marked for you.'),
+      h('li', h('b', 'Mix the types. '), 'Re-tests mix kanji, grammar, reading and listening, which helps you tell similar things apart on the day.'),
+      h('li', h('b', 'Read and listen a lot. '), 'Reading flows when about 98 of every 100 words are known: your songs and episodes build exactly that.')));
+  },
+
+  /* ======================= full mock tests ======================= */
+  async startMock(lv, fid, mode) {
+    if (!(await JLPT.load(lv))) { toast('The N' + lv + ' questions could not be opened.', 'bad'); return; }
+    const B = JLPT.bank(lv), F = JLPT.form(lv, fid);
+    const secs = JLPT.LV[lv].secs.map(([id, jp, min, ty]) => {
+      const types = ty.split(' '), ids = F.items.filter(i => types.includes(B.items[i].t));
+      ids.sort((a, b) => types.indexOf(B.items[a].t) - types.indexOf(B.items[b].t) || F.items.indexOf(a) - F.items.indexOf(b));
+      const groups = []; for (const i of ids) { const t = B.items[i].t; if (!groups.length || groups[groups.length - 1].t !== t) groups.push({ t, ids: [] }); groups[groups.length - 1].ids.push(i); }
+      return { id, jp, min, groups, ids, used: 0 };
+    }).filter(S => S.ids.length);
+    const seen = JLPT.st().seen, seen0 = F.items.filter(id => seen[id]).length;
+    this.run = { kind: 'mock', lv, fid, mode, secs, si: 0, gi: 0, ans: {}, sure: {}, start: now(), live: true, seen0, retake: seen0 >= F.items.length / 5 };
+    this.sectionIntro();
+  },
+  cur() { return this.run.secs[this.run.si]; },
+  item(id) { return typeof id === 'object' ? id : JLPT.item(id); },
+  sectionIntro() {
+    const R = this.run, S = this.cur(), p = this.body(), listen = S.id === 'l';
+    const n = S.ids.length;
+    p.appendChild(h('section.jl-intro', h('p.jl-kicker', 'N' + R.lv + ' 模試 ' + R.fid.toUpperCase() + ' · ' + (R.mode === 'exam' ? 'exam mode' : 'practice mode') + ' · section ' + (R.si + 1) + ' of ' + R.secs.length),
+      h('h2', { lang: 'ja' }, S.jp), h('p', n + ' questions' + (R.mode === 'exam' ? ' · ' + S.min + ' minutes' : '')),
+      listen ? (Voice.available() ? h('p.sub', R.mode === 'exam' ? 'As on the day, each question plays once at the test\'s pace, with a few seconds to answer. Some options are only heard, not printed. Wear headphones if you can.' : 'Play each question as often as you like; the script is shown after you answer.')
+        : notice('', h('b', 'No Japanese voice in this browser. '), 'The listening questions will show their script to read instead. ', Voice.help ? Voice.help() : ''))
+        : h('p.sub', R.mode === 'exam' ? 'Move freely between the questions of this section. When time runs out, the section ends, as it does on the day.' : 'No timer. After each answer you will see the right one and why.'),
+      h('div.btn-row', btn(R.si ? 'Start this section' : 'Start', { cls: 'primary', icon: 'play', onclick: () => this.openSection() }), btn('Quit', { cls: 'ghost', onclick: () => confirmModal('Quit this mock test?', 'Your answers so far will not be scored.', 'Quit', () => this.home()) }))));
+  },
+  openSection() {
+    const R = this.run, S = this.cur();
+    S.t0 = now(); R.gi = 0;
+    S.how = S.id === 'l' && Voice.available() && R.mode === 'exam' ? 'listen' : 'paper';    // fixed for the section, whatever loads later
+    if (R.mode === 'exam') { R.left = S.min * 60000; this.startClock(); }
+    if (S.how === 'listen') this.listenSection(); else this.paperSection();
+  },
+  startClock() {
+    const R = this.run; this.pauseClock();
+    R.tickAt = now();
+    R.timer = setInterval(() => {
+      const t = now(); R.left -= t - R.tickAt; R.tickAt = t;
+      const el = $('#jl-clock'); if (el) { el.textContent = this.mmss(R.left); el.classList.toggle('low', R.left < 5 * 60000); }
+      if (R.left <= 0 && this.cur().id !== 'l') { this.pauseClock(); toast('Time is up for this section.'); this.finishSection(); }
+    }, 1000);
+  },
+  pauseClock() { const R = this.run; if (R && R.timer) { clearInterval(R.timer); R.timer = null; } },
+  resume() {
+    const R = this.run;
+    if (R.kind === 'mock') {
+      const S = this.cur();
+      if (!S.how) { this.sectionIntro(); return; }       // not started yet: back to its intro (its clock starts with it)
+      if (R.mode === 'exam' && R.left > 0) this.startClock();
+      if (S.how === 'listen') this.listenSection(true); else this.paperSection();
+    }
+    else if (R.kind === 'check') this.checkShow(R.items[R.k]); else this.drillStep();
+  },
+  mmss(ms) { ms = Math.max(0, ms); const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60; return m + ':' + String(s).padStart(2, '0'); },
+  bar(extra) {
+    const R = this.run, S = this.cur();
+    return h('div.jl-bar', h('span.jl-bar-title', h('b', 'N' + R.lv), ' ', h('span', { lang: 'ja' }, S.jp)),
+      R.mode === 'exam' ? h('span#jl-clock.jl-clock', this.mmss(R.left)) : h('span.jl-clock.soft', 'practice'), extra || null,
+      btn('Finish section', { cls: 'small ghost', onclick: () => this.confirmFinish() }));
+  },
+  confirmFinish() {
+    const R = this.run, S = this.cur(), open = S.ids.filter(i => R.ans[i] == null).length;
+    if (open && R.mode === 'exam') confirmModal('Finish this section?', open + ' question' + (open === 1 ? ' is' : 's are') + ' still blank. On the day, a guess is better than a blank: there is no penalty for a wrong answer.', 'Finish anyway', () => this.finishSection());
+    else this.finishSection();
+  },
+  /* ----- paper sections: one 問題 at a time, an answer sheet to jump around ----- */
+  paperSection() {
+    const R = this.run, S = this.cur(), p = this.body(); p.classList.add('jl-running');
+    const sheet = h('div.jl-sheet', S.groups.map((g, gi) => h('div.jl-sheet-g', h('span.fine', '問題' + (gi + 1)), g.ids.map(id => {
+      const k = S.ids.indexOf(id) + 1;
+      return h('button.jl-dot' + (R.ans[id] != null ? '.on' : '') + (gi === R.gi ? '.here' : ''), { type: 'button', title: 'Question ' + k, onclick: () => { R.gi = gi; this.paperSection(); setTimeout(() => { const el = $('#jlq-' + k); if (el) el.scrollIntoView({ block: 'center' }); }, 30); } }, String(k));
+    }))));
+    p.appendChild(this.bar());
+    p.appendChild(sheet);
+    const g = S.groups[R.gi];
+    p.appendChild(this.groupEl(g, R.gi, S));
+    p.appendChild(h('div.btn-row.jl-pager', R.gi > 0 ? btn('問題' + R.gi, { cls: 'ghost', icon: 'prev', onclick: () => { R.gi--; this.paperSection(); } }) : null,
+      R.gi < S.groups.length - 1 ? btn('問題' + (R.gi + 2), { cls: 'primary', icon: 'next', onclick: () => { R.gi++; this.paperSection(); } }) : btn('Finish section', { cls: 'primary', onclick: () => this.confirmFinish() })));
+  },
+  groupEl(g, gi, S) {
+    const R = this.run, first = this.item(g.ids[0]);
+    const box = h('section.jl-group', h('h3.jl-mondai', h('span', '問題' + (gi + 1)), ' ', h('span.fine', JLPT.TYPES[g.t][1])),
+      h('p.jl-instr', { lang: 'ja' }, JLPT.instr(g.t, R.lv)));
+    const B = JLPT.bank(R.lv);
+    if (first.p) {
+      const byP = []; for (const id of g.ids) { const it = this.item(id); if (!byP.length || byP[byP.length - 1].p !== it.p) byP.push({ p: it.p, ids: [] }); byP[byP.length - 1].ids.push(id); }
+      for (const P of byP) box.appendChild(h('div.jl-passage-wrap', h('div.jl-passage', this.rich(B.passages[P.p].text)), h('div.jl-qs', P.ids.map(id => this.qEl(id, S)))));
+    } else if (first.s) box.appendChild(h('div.jl-qs', g.ids.map(id => this.qEl(id, S, true))));
+    else box.appendChild(h('div.jl-qs', g.ids.map(id => this.qEl(id, S))));
+    return box;
+  },
+  /** One question as on the paper; in practice mode it is marked as soon as it is answered. */
+  qEl(id, S, script) {
+    const R = this.run, it = this.item(id), k = S ? S.ids.indexOf(id) + 1 : (R.k || 0) + 1, B = JLPT.bank(it.lv);
+    const opts = h('div.jl-opts' + (it.t === 'us' || (it.o.some(o => o.length > 14)) ? '.long' : ''));
+    const fb = h('div.jl-fb');
+    const draw = () => {
+      const chosen = R.ans[it.id], shown = R.mode !== 'exam' && chosen != null;
+      mount(opts, it.o.map((o, i) => h('button.jl-opt' + (chosen === i ? '.on' : '') + (shown && i === it.a ? '.right' : '') + (shown && chosen === i && i !== it.a ? '.wrong' : ''),
+        { type: 'button', 'aria-pressed': chosen === i ? 'true' : 'false', disabled: shown, onclick: () => this.answer(it, i, draw) },
+        h('span.jl-num', String(i + 1)), h('span.jl-o', { lang: 'ja' }, JLPT.printed(it) || shown ? this.inline(o) : ''))));
+      if (shown) mount(fb, this.feedback(it, chosen)); else mount(fb);
+    };
+    draw();
+    let stem;
+    if (it.t === 'g2') {
+      const blanks = [0, 1, 2, 3].map(i => h('span.jl-blank' + (i === it.star ? '.star' : ''), i === it.star ? '★' : ''));
+      const [a, b] = it.q.split('⟨⟩'); stem = h('div.jl-stem', { lang: 'ja' }, this.inline(a), blanks, this.inline(b || ''));
+    } else if (it.t === 'us') stem = h('div.jl-stem.word', { lang: 'ja' }, this.inline(it.q));
+    else if (it.s) {
+      const sc = B.scripts[it.s], voice = Voice.available();
+      stem = h('div.jl-stem', sc.sit ? h('p.jl-sit', { lang: 'ja' }, '➡ ' + sc.sit) : null,
+        voice && R.mode !== 'exam' && R.ans[it.id] == null ? btn('Play', { cls: 'small', icon: 'play', onclick: () => this.playItem(it) }) : null,
+        voice ? null : this.scriptEl(it));
+    } else stem = it.q ? h('div.jl-stem', { lang: 'ja' }, this.inline(it.q)) : null;
+    return h('div.jl-q', { id: 'jlq-' + k }, h('span.jl-qn', String(k)), h('div.jl-q-body', stem, R.mode !== 'exam' ? this.sureChip(it) : null, opts, fb));
+  },
+  /** "I'm guessing": low confidence, marked before answering (practice and drills). */
+  sureChip(it) {
+    const R = this.run; if (R.ans[it.id] != null) return null;
+    const c = h('label.jl-sure', h('input', { type: 'checkbox', checked: R.sure[it.id] === false, onchange: e => { R.sure[it.id] = e.target.checked ? false : true; } }), 'I\'m guessing');
+    return c;
+  },
+  answer(it, i, draw) {
+    const R = this.run;
+    if (R.mode === 'exam') { R.ans[it.id] = R.ans[it.id] === i ? null : i; draw(); const d = $$('.jl-dot')[this.cur().ids.indexOf(it.id)]; if (d) d.classList.toggle('on', R.ans[it.id] != null); return; }
+    if (R.ans[it.id] != null) return;
+    R.ans[it.id] = i;
+    const ok = i === it.a; JLPT.record(it, ok, R.sure[it.id] !== false); Game.addXp(1, 'jlpt');
+    if (R.kind === 'check') R.rows.push([it.lv, it.t, ok ? 1 : 0]);
+    if (R.kind !== 'mock') { R.done = (R.done || 0) + 1; if (ok) R.ok = (R.ok || 0) + 1; }
+    draw();
+    if (R.kind !== 'mock') this.drillNext();
+  },
+  feedback(it, chosen) {
+    const ok = chosen === it.a, R = this.run, sure = R.sure[it.id] !== false;
+    const kids = [h('p.jl-verdict' + (ok ? '.ok' : '.no'), ok ? '正解 Correct.' : 'Not this time. The answer is ' + (it.a + 1) + '.'),
+      it.t === 'g2' ? h('p', { lang: 'ja' }, 'Order: ' + it.ord.map(k => it.o[k]).join(' ＋ ')) : null,
+      h('p.jl-why', it.x)];
+    if (!ok && sure) kids.push(h('p.fine.jl-hyper', 'You were sure about this one. Mistakes made with confidence are the ones people correct best once they see why, so it will come back in a few days.'));
+    if (!ok && !sure) kids.push(h('p.fine', 'A guess that missed: it will come back in a few days.'));
+    if (it.s && Voice.available()) kids.push(this.scriptEl(it));
+    if (it.w) kids.push(h('p.fine', it.w + (it.r ? ' (' + it.r + ')' : '') + (!ok ? ' is in your word garden for review.' : '')));
+    return h('div.jl-fb-in' + (ok ? '.ok' : '.no'), kids);
+  },
+  scriptEl(it, hidden) {
+    const B = JLPT.bank(it.lv), sc = B && B.scripts[it.s]; if (!sc) return null;
+    const who = { F: '女', M: '男', N: '', F2: '女2', M2: '男2' };
+    const lines = h('div.jl-script', { lang: 'ja' }, sc.q && it.t !== 'l5' ? h('p.fine', '質問: ' + sc.q) : null, sc.lines.map(([w, t]) => h('p', who[w] ? h('b', who[w] + '：') : null, t)),
+      !JLPT.printed(it) ? h('ol.jl-spoken', it.o.map(o => h('li', o))) : null);
+    if (!hidden) return h('div.jl-script-wrap', Voice.available() ? btn('Play', { cls: 'small ghost', icon: 'play', onclick: () => this.playItem(it) }) : null, lines);
+    return null;
+  },
+  finishSection() {
+    const R = this.run, S = this.cur();
+    this.pauseClock(); this.stopAudio();
+    S.used = now() - S.t0;
+    if (R.si < R.secs.length - 1) { R.si++; this.sectionIntro(); return; }
+    this.results();
+  },
+  /* ----- listening: played once, at the test's pace ----- */
+  async listenSection(again) {
+    const R = this.run, S = this.cur(), p = this.body(); p.classList.add('jl-running');
+    const stage = h('div.jl-listen'); p.appendChild(this.bar()); p.appendChild(stage);
+    if (!again) R.li = 0;
+    const tok = this._tok = {};
+    try {
+      for (; R.li < S.ids.length; R.li++) {
+        const id = S.ids[R.li], it = this.item(id), g = S.groups.findIndex(x => x.ids.includes(id)), first = S.groups[g].ids[0] === id;
+        mount(stage, h('h3.jl-mondai', '問題' + (g + 1), ' ', h('span.fine', JLPT.TYPES[it.t][1])), first ? h('p.jl-instr', { lang: 'ja' }, JLPT.instr(it.t, R.lv)) : null,
+          this.qEl(id, S, false), h('p.jl-now#jl-now', 'Listen…'), h('div.btn-row', btn('Next question', { cls: 'small ghost', icon: 'next', onclick: () => { this.stopAudio(); R.li++; this.listenSection(true); } })));
+        if (first && R.lv) await this.say(JLPT.instr(it.t, R.lv), 'n', tok);
+        await this.playItem(it, tok, S.groups[g].ids.indexOf(id) + 1);
+        await this.answerWindow(it, tok);
+      }
+      this.finishSection();
+    } catch (e) { if (e !== STOP_AUDIO) throw e; }
+  },
+  async say(text, who, tok) {
+    if (tok && this._tok !== tok) throw STOP_AUDIO;
+    const now_ = $('#jl-now'); if (now_ && who !== 'n') now_.textContent = who === 'm' ? '男の人' : who === 'f' ? '女の人' : '…';
+    await Voice.speak(this.spoken(text), { who });
+    if (tok && this._tok !== tok) throw STOP_AUDIO;
+  },
+  speed: 1,   // tests run the listening pace faster
+  pause(ms, tok, label) {
+    ms = ms / (this.speed || 1);
+    return new Promise((res, rej) => {
+      const t0 = now(); const el = $('#jl-now');
+      const iv = setInterval(() => {
+        if (tok && this._tok !== tok) { clearInterval(iv); rej(STOP_AUDIO); return; }
+        const left = ms - (now() - t0); if (el && label) el.textContent = label + ' ' + Math.ceil(left / 1000);
+        if (left <= 0) { clearInterval(iv); res(); }
+      }, 200);
+    });
+  },
+  /** One question's audio: number, question, talk, question again, then spoken options where the paper has none. */
+  async playItem(it, tok, num) {
+    const own = !tok; if (own) tok = this._tok = {};
+    const B = JLPT.bank(it.lv), sc = B.scripts[it.s], who = w => w[0] === 'M' ? 'm' : w[0] === 'F' ? 'f' : 'n';
+    try {
+      if (num) await this.say(num + 'ばん', 'n', tok);
+      const q = it.q || sc.q;
+      if (it.t === 'l4' && sc.sit) await this.say(sc.sit, 'n', tok);
+      if ((it.t === 'l1' || it.t === 'l2') && q) { await this.say(q, 'n', tok); if (it.t === 'l2' && !own) await this.pause(5000, tok, 'Read the options'); }
+      const firstOfScript = !B.items[it.id] || Object.values(B.items).find(x => x.s === it.s).id === it.id;
+      if (it.t !== 'l4' && (firstOfScript || own)) for (const [w, t] of sc.lines) await this.say(t, who(w), tok);
+      if (q && it.t !== 'l5') await this.say(q, 'n', tok);
+      if (!JLPT.printed(it)) for (let i = 0; i < it.o.length; i++) await this.say((i + 1) + '。' + it.o[i], 'n', tok);
+    } catch (e) { if (e !== STOP_AUDIO || !own) throw e; }
+  },
+  async answerWindow(it, tok) {
+    const R = this.run, secs = it.t === 'l5' || it.t === 'l4' ? 5 : 8;
+    await this.pause(secs * 1000, tok, R.ans[it.id] != null ? 'Next in' : 'Answer:');
+  },
+  stopAudio() { this._tok = null; try { Voice.stop(); } catch (e) {} },
+
+  /* ----- results ----- */
+  results() {
+    const R = this.run, p = this.body(), s = JLPT.st(), items = R.secs.flatMap(S => S.ids).map(id => this.item(id));
+    const sc = JLPT.score(R.lv, items, R.ans);
+    if (R.mode === 'exam') { for (const it of items) JLPT.record(it, R.ans[it.id] === it.a, true); Game.addXp(items.filter(it => R.ans[it.id] != null).length, 'jlpt'); }
+    const prev = s.mocks.filter(m => m.lv === R.lv).slice(-1)[0];
+    s.mocks.push({ at: now(), lv: R.lv, fid: R.fid, mode: R.mode, total: sc.total, pass: sc.pass, prob: Math.round(sc.prob * 100), secs: sc.secs.map(x => ({ id: x.id, score: x.score, ok: x.ok, n: x.n })), ms: now() - R.start, rt: R.retake ? 1 : 0 });
+    if (s.mocks.length > 100) s.mocks.splice(0, s.mocks.length - 100);
+    Game.addXp(10, 'jlpt'); Game.touch();
+    R.live = false;
+    const answered = items.filter(it => R.ans[it.id] != null).length, mins = Math.round((now() - R.start) / 60000);
+    const weak = Object.entries(sc.types).filter(([t, v]) => v.n && v.ok / v.n < 0.6).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n);
+    p.appendChild(h('section.jl-result',
+      h('p.jl-kicker', 'N' + R.lv + ' 模試 ' + R.fid.toUpperCase() + ' · ' + (R.mode === 'exam' ? 'exam mode' : 'practice mode')),
+      h('div.jl-total', h('b', String(sc.total)), h('span', '/180'), h('span.jl-chip' + (sc.pass ? '.ok' : '.no'), sc.pass ? '合格 Pass' : '不合格 Not yet'),
+        h('span.fine', 'Pass mark ' + sc.passMark + ' · estimated chance on the day ' + Math.round(sc.prob * 100) + '%')),
+      R.retake ? notice('', h('b', 'A retake. '), 'You had answered ' + R.seen0 + ' of these ' + items.length + ' questions before, so this score also measures memory and reads high. For a fresh measure, take the level check: it picks questions you have not seen.') : null,
+      prev ? h('p.sub', 'Last N' + R.lv + ' result: ' + prev.total + '. ' + (sc.total > prev.total ? 'Up ' + (sc.total - prev.total) + ' points.' : sc.total === prev.total ? 'The same score.' : 'Down ' + (prev.total - sc.total) + ': one test is a small sample, so keep the trend in view.')) : null,
+      h('div.jl-secs', sc.secs.map(x => h('div.jl-sec', h('div.jl-sec-head', h('b', { lang: 'ja' }, x.jp), h('span', x.score + '/' + x.max), h('span.jl-chip' + (x.passed ? '.ok' : '.no'), x.passed ? 'above the minimum' : 'below the minimum ' + x.min)),
+        h('div.jl-meter', h('i', { style: 'width:' + (x.score / x.max * 100) + '%' }), h('b', { style: 'left:' + (x.min / x.max * 100) + '%', title: 'minimum ' + x.min })),
+        h('span.fine', x.ok + ' of ' + x.n + ' right · ± ' + Math.round(x.se) + ' points')))),
+      h('p.jl-praise', 'You answered ' + answered + ' of ' + items.length + ' questions in ' + mins + ' minutes. Sitting a whole paper is the habit that builds the score: the stamina, the pacing and the mistakes to learn from all come from doing exactly this.'),
+      weak.length ? h('div.jl-weak', h('h3', duo('弱点', 'Work on these next')), h('div.jl-drills', weak.slice(0, 4).map(([t, v]) => h('button.jl-drill', { type: 'button', onclick: () => this.startDrill(R.lv, t) },
+        h('b', { lang: 'ja' }, JLPT.TYPES[t][0]), h('span', JLPT.TYPES[t][1]), h('span.fine', v.ok + '/' + v.n + ' · drill it'))))) : null,
+      h('details.jl-types', h('summary', 'Every question type'), h('table.jl-table', h('tr', h('th', '問題'), h('th', 'Type'), h('th', 'Right')),
+        Object.entries(sc.types).map(([t, v]) => h('tr', h('td', { lang: 'ja' }, JLPT.TYPES[t][0]), h('td', JLPT.TYPES[t][1]), h('td', v.ok + '/' + v.n))))),
+      h('p.fine', 'Scores here are your share right in each section on the JLPT\'s scale. The real test weighs questions by difficulty, so treat it as an estimate within a few points. Missed questions come back for a re-test over the next weeks, and missed words are in your word garden.'),
+      h('div.btn-row', btn('Go through every answer', { cls: 'primary', icon: 'eye', onclick: () => this.reviewMock(items) }), btn('Back to 模試', { onclick: () => this.home() }))));
+  },
+  reviewMock(items) {
+    const R = this.run, p = this.body(); R.mode = 'review';
+    p.appendChild(h('div.btn-row', btn('Back to the results', { cls: 'ghost', icon: 'prev', onclick: () => { R.mode = 'exam'; this.home(); } })));
+    const B = JLPT.bank(R.lv);
+    let lastP = null;
+    for (const S of R.secs) {
+      p.appendChild(h('h2', { lang: 'ja' }, S.jp));
+      for (const id of S.ids) {
+        const it = this.item(id), k = S.ids.indexOf(id) + 1, chosen = R.ans[id];
+        if (it.p && it.p !== lastP) { lastP = it.p; p.appendChild(h('div.jl-passage', this.rich(B.passages[it.p].text))); }
+        p.appendChild(h('div.jl-q.review', h('span.jl-qn', String(k)), h('div.jl-q-body',
+          it.t === 'g2' ? h('div.jl-stem', { lang: 'ja' }, this.inline(it.q.replace('⟨⟩', ' ＿＿ ＿＿ ＿＿ ＿＿ '))) : it.q ? h('div.jl-stem', { lang: 'ja' }, this.inline(it.q)) : null,
+          h('div.jl-opts', it.o.map((o, i) => h('div.jl-opt.static' + (i === it.a ? '.right' : '') + (chosen === i && i !== it.a ? '.wrong' : ''), h('span.jl-num', String(i + 1)), h('span.jl-o', { lang: 'ja' }, this.inline(o))))),
+          chosen == null ? h('p.fine', 'Left blank.') : null, h('div.jl-fb', this.feedback(it, chosen)))));
+      }
+    }
+  },
+
+  /* ======================= drills and re-tests ======================= */
+  async startDrill(lv, t) {
+    if (!(await JLPT.load(lv)) && t !== 'kr' && t !== 'or') { toast('These questions could not be opened.', 'bad'); return; }
+    let items = shuffle(JLPT.pool(lv, t).slice());
+    if (items.length && items[0].p) {   // reading and text grammar: whole passages
+      const byP = {}; for (const it of items) (byP[it.p] = byP[it.p] || []).push(it);
+      items = []; for (const P of shuffle(Object.keys(byP))) { if (items.length >= 6) break; items.push(...byP[P].sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))); }
+    } else items = items.slice(0, t[0] === 'l' ? 6 : 10);
+    if (t === 'kr' || t === 'or') for (let g = 0; items.length < 10 && g < 20; g++) { const m = JLPT.make(lv, t); if (m) items.push(m); }
+    if (!items.length) { toast('No questions of this kind yet.'); return; }
+    this.run = { kind: 'drill', lv, t, items, k: 0, ans: {}, sure: {}, ok: 0, done: 0, live: true, mode: 'practice', start: now() };
+    this.drillStep();
+  },
+  async startReview() {
+    const ids = shuffle(JLPT.due()).slice(0, 15);
+    const lvs = Array.from(new Set(ids.map(id => +id.slice(1, 2))));
+    await Promise.all(lvs.map(l => JLPT.load(l)));
+    const items = ids.map(id => JLPT.item(id)).filter(Boolean);
+    if (!items.length) { toast('Nothing is due right now.'); return; }
+    this.run = { kind: 'review', lv: items[0].lv, items, k: 0, ans: {}, sure: {}, ok: 0, done: 0, live: true, mode: 'practice', start: now() };
+    this.drillStep();
+  },
+  drillStep() {
+    const R = this.run, p = this.body(), it = R.items[R.k]; p.classList.add('jl-running');
+    if (!it) { this.drillEnd(); return; }
+    const B = JLPT.bank(it.lv);
+    const head = h('div.jl-bar', h('span.jl-bar-title', R.kind === 'review' ? duo('復習テスト', 'Re-test') : h('span', h('b', 'N' + R.lv), ' ', this.typeName(R.t))),
+      h('span.jl-clock.soft', (R.k + 1) + ' / ' + R.items.length), btn('Stop', { cls: 'small ghost', onclick: () => this.drillEnd() }));
+    p.appendChild(head);
+    if (R.k === 0 || R.items[R.k - 1].t !== it.t || R.kind === 'review') p.appendChild(h('p.jl-instr', { lang: 'ja' }, JLPT.instr(it.t, it.lv)));
+    if (it.p && B) p.appendChild(h('div.jl-passage', this.rich(B.passages[it.p].text)));
+    p.appendChild(this.qEl(it, null, true));
+    p.appendChild(h('div.btn-row.jl-next#jl-next'));
+    if (it.s && Voice.available()) setTimeout(() => { if (this.run === R && R.items[R.k] === it) this.playItem(it); }, 300);
+  },
+  drillNext() {
+    const R = this.run, el = $('#jl-next'); if (!el) return;
+    if (R.kind === 'check') mount(el, btn(R.done < 20 ? 'Next' : 'See where you are', { cls: 'primary', icon: 'next', onclick: () => { this.stopAudio(); this.checkNext(); } }));
+    else mount(el, btn(R.k + 1 < R.items.length ? 'Next' : 'See how it went', { cls: 'primary', icon: 'next', onclick: () => { this.stopAudio(); R.k++; this.drillStep(); } }));
+    try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+  },
+  drillEnd() {
+    const R = this.run, p = this.body(); this.stopAudio(); R.live = false;
+    const unsureRight = R.items.filter(it => R.ans[it.id] === it.a && R.sure[it.id] === false).length;
+    p.appendChild(h('section.jl-result', h('p.jl-kicker', R.kind === 'review' ? '復習テスト · re-test' : 'N' + R.lv + ' · ' + JLPT.TYPES[R.t][0] + ' · ' + JLPT.TYPES[R.t][1]),
+      h('div.jl-total', h('b', String(R.ok)), h('span', '/' + R.done)),
+      h('p.jl-praise', R.done ? 'You worked through ' + plural(R.done, 'question') + '. ' + (R.ok === R.done ? 'Every one right: time to raise the level or try a full mock.' : 'Each miss now is one you are less likely to make on the day; they come back in a few days.') : 'Come back any time.'),
+      unsureRight ? h('p.fine', plural(unsureRight, 'guess', 'guesses') + ' turned out right. They are worth a second look so they become knowledge rather than luck.') : null,
+      h('div.btn-row', R.kind === 'drill' ? btn('Ten more', { cls: 'primary', icon: 'loop', onclick: () => this.startDrill(R.lv, R.t) }) : null, btn('Back to 模試', { onclick: () => this.home() }))));
+  },
+
+  /* ======================= level check (adaptive) ======================= */
+  async startCheck() {
+    await Promise.all([5, 4, 3, 2, 1].map(l => JLPT.load(l)));
+    this.run = { kind: 'check', items: [], k: 0, ans: {}, sure: {}, ok: 0, done: 0, live: true, mode: 'practice', rows: [], th: -1, start: now(), used: new Set() };
+    this.checkNext();
+  },
+  ROT: ['kr', 'g1', 'cx', 'l5', 'or', 'g1', 'pp', 'kr', 'g1', 'l4'],
+  checkNext() {
+    const R = this.run;
+    if (R.done >= 20) { this.checkEnd(); return; }
+    const est = R.rows.length ? JLPT.ability(R.rows).th : -1;
+    const lvAt = th => { let best = 5, d = 9; for (const L of [5, 4, 3, 2, 1]) { const x = Math.abs(JLPT.BASE[L] - th); if (x < d) { d = x; best = L; } } return best; };
+    let it = null;
+    const seen = JLPT.st().seen, pick = a => a[Math.floor(Math.random() * a.length)];
+    for (let tries = 0; tries < 12 && !it; tries++) {      // a question not seen before (a fair measure); a seen one only as a last resort
+      const t = this.ROT[(R.done + tries) % this.ROT.length], L = lvAt(est + (tries > 5 ? (tries % 2 ? 1 : -1) : 0));
+      const pool = JLPT.pool(L, t).filter(x => !R.used.has(x.id) && !x.p && !(x.s && !Voice.available())), fresh = pool.filter(x => !seen[x.id]);
+      if (fresh.length) it = pick(fresh);
+      else if (t === 'kr' || t === 'or') it = JLPT.make(L, t);
+      else if (pool.length && tries >= 8) { it = pick(pool); R.reused = (R.reused || 0) + 1; }
+    }
+    if (!it) it = JLPT.make(lvAt(est), 'kr');
+    if (!it) { this.checkEnd(); return; }
+    R.used.add(it.id); R.items.push(it); R.k = R.items.length - 1;
+    this.checkShow(it);
+  },
+  checkShow(it) {
+    const R = this.run, p = this.body(); p.classList.add('jl-running');
+    p.appendChild(h('div.jl-bar', h('span.jl-bar-title', duo('実力チェック', 'Level check')), h('span.jl-clock.soft', (R.done + 1) + ' / 20'), btn('Stop', { cls: 'small ghost', onclick: () => this.checkEnd() })));
+    p.appendChild(h('p.jl-instr', { lang: 'ja' }, JLPT.instr(it.t, it.lv)));
+    const q = this.qEl(it, null, true);
+    p.appendChild(q);
+    p.appendChild(h('div.btn-row.jl-next#jl-next'));
+    p.appendChild(h('p.fine', 'The questions adapt to your answers, so expect some to feel hard. Mark "I\'m guessing" when you are.'));
+    if (it.s && Voice.available()) setTimeout(() => { if (this.run === R) this.playItem(it); }, 300);
+  },
+  checkEnd() {
+    const R = this.run, s = JLPT.st(); this.stopAudio(); R.live = false;
+    const A = R.rows.length ? JLPT.ability(R.rows) : null;
+    if (A) { s.checks.push({ at: now(), th: Math.round(A.th * 100) / 100, se: Math.round(A.se * 100) / 100, n: A.n }); Game.touch(); }
+    const B = A && JLPT.band(A.th);
+    const p = this.body();
+    p.appendChild(h('section.jl-result', h('p.jl-kicker', '実力チェック · level check'),
+      A ? h('div.jl-total', h('b', B.lv ? 'N' + B.lv : 'Pre-N5'), h('span', B.next ? ' · ' + Math.round(B.toward * 100) + '% toward N' + B.next : '')) : h('p', 'Not enough answers to place you yet.'),
+      A ? this.ruler(A, 'This check') : null,
+      A ? h('p', B.lv ? 'Start with the N' + (B.next && B.toward > 0.6 ? B.next : B.lv) + ' mock test in practice mode, then try it in exam mode.' : 'Start with the N5 drills and mock test in practice mode.') : null,
+      R.reused > 4 ? h('p.fine', R.reused + ' questions were ones you had answered before, so the estimate may read a little high.') : null,
+      h('p.jl-praise', 'You answered ' + plural(R.done, 'question') + '. An honest starting point is the most useful thing a test can give you.'),
+      h('div.btn-row', btn('Back to 模試', { cls: 'primary', onclick: () => { if (B && B.lv) Game.p.settings.jlptLv = B.next && B.toward > 0.6 ? B.next : B.lv; Game.touch(); this.home(); } }))));
+  },
+
+  /* ======================= official practice results ======================= */
+  officialModal() {
+    let lv = this.lv(), close;
+    const body = h('div.jl-offform');
+    const draw = () => {
+      const secs = JLPT.scoring(lv);
+      mount(body, h('div.field', h('label', 'Level'), h('div.seg', [5, 4, 3, 2, 1].map(n => h('button.seg-btn' + (n === lv ? '.on' : ''), { type: 'button', onclick: () => { lv = n; draw(); } }, 'N' + n)))),
+        secs.map(S => h('div.field.jl-offrow', h('label', { lang: 'ja' }, S.jp), h('input', { type: 'number', min: 0, max: 200, inputmode: 'numeric', 'data-k': S.id + '-ok', placeholder: 'right' }), h('span', 'of'), h('input', { type: 'number', min: 1, max: 200, inputmode: 'numeric', 'data-k': S.id + '-n', placeholder: 'questions' }))),
+        h('p.fine', 'Count the questions you got right in each scoring section, using the workbook\'s answer key. The score is estimated from the share right.'),
+        h('div.btn-row.end', btn('Save', { cls: 'primary', onclick: () => {
+          const out = { at: now(), lv, secs: [], total: 0 };
+          for (const S of secs) { const ok = +($('[data-k="' + S.id + '-ok"]', body) || {}).value || 0, n = +($('[data-k="' + S.id + '-n"]', body) || {}).value || 0; if (!n) { toast('Fill in every section.'); return; } const sc = Math.round(Math.min(1, ok / n) * S.max); out.secs.push({ id: S.id, score: sc, ok, n }); out.total += sc; }
+          out.pass = out.total >= JLPT.LV[lv].pass && out.secs.every((x, i) => x.score >= secs[i].min);
+          JLPT.st().off.push(out); Game.touch(); close(); toast('Saved: ' + out.total + '/180.', 'good'); this.home();
+        } })));
+    };
+    draw();
+    close = openModal({ title: 'Official practice result', body });
   }
 };
 
