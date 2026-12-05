@@ -15271,7 +15271,7 @@ const Web = {
     let last = null, host = ''; try { host = new URL(url).hostname; } catch (e) {}
     for (let k = 0; k < this.READERS.length; k++) {
       if (this.skip(host, k)) { last = last || new Error('the page readers cannot reach ' + host + ' just now'); continue; }
-      const { url: u, opts } = this.READERS[k](url);
+      const { url: u, opts } = this.READERS[k](url), t0 = Date.now();
       try {
         const text = await this.polite(() => this.get(u, opts, 25000));
         if (text && text.length > 400 && !/^\s*\{\s*"(code|error)"/.test(text)) {
@@ -15283,9 +15283,9 @@ const Web = {
         last = new Error(refused ? 'the page reader refused the page' : 'empty page'); if (refused) this.fail(host, k, true);
       } catch (e) {
         last = e;
-        // a page that is not there (404) says nothing about the reader; one that refuses the site, or gives no answer in
-        // 25 s, is skipped for that site for 10 minutes; other failures twice in a row
-        if (!(e && e.status === 404)) this.fail(host, k, e && (e.status === 422 || e.status === 403 || e.status === 401 || e.name === 'AbortError'));
+        // a page that is not there (404) says nothing about the reader; one that refuses the site, or fails slowly (no
+        // answer in 10 s or more), is skipped for that site for 10 minutes; other failures twice in a row
+        if (!(e && e.status === 404)) this.fail(host, k, (e && (e.status === 422 || e.status === 403 || e.status === 401 || e.name === 'AbortError')) || Date.now() - t0 > 10000);
       }
     }
     throw last || new Error('unreachable');
@@ -16771,7 +16771,7 @@ const Names = {
   /** A song's name without its artist or a video's words: "米津玄師 Kenshi Yonezu - Lemon" → Lemon, "紅蓮華 - Gurenge" → 紅蓮華. */
   tidyTitle(t, artists) {
     artists = (artists || []).filter(a => a && !/[「」『』]|music\s*video|official|\bmv\b|\bpv\b/i.test(a));   // "米津玄師 MV「Lemon」" names no artist
-    let x = this.clean(t);
+    let x = this.clean(t).replace(/^\s*(?:#?\d{1,2}[.)]\s+|\d{1,2}\s*[-–]\s+)(?=\S)/, '');   // an album's track number: "1. Lemon", "03 - Lemon"
     if (/[「『]|official|music\s*video|\bmv\b|\bpv\b/i.test(x)) { const sp = this.split(x, ''); if (sp.title) x = sp.title; }
     const esc = a => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     for (const a of (artists || []).slice(0, 4)) {
@@ -25537,7 +25537,13 @@ Views.cards = {
       mount(textEl, t); if (want === 'note') c.aiNote = t;
       if (this.face) this.face.set(line.mood);
       if (want === 'hint') c.used++;
-    } catch (e) { if (this._ask === ctl) mount(textEl, 'Kotohana could not answer just now. ' + (AI.errText ? AI.errText(e) : '')); }
+    } catch (e) {
+      if (this._ask === ctl) {
+        const why = String((AI.errText ? AI.errText(e) : '') || (e && e.message) || '').split(/(?<=[.!?])\s/)[0].slice(0, 140);
+        mount(textEl, 'Kotohana could not answer just now' + (why ? ': ' + why : '.') + ' The hints above still work.');
+        if (this.face) this.face.set('sorry');
+      }
+    }
     if (this._ask === ctl) this._ask = null;
   },
   onKey(e) {
