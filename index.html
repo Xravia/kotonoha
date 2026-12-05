@@ -1417,6 +1417,8 @@ body.drop-on::after { content: 'Drop your songs: each becomes a lesson'; positio
 .kh-outfits { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
 .kh-out { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 4px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); text-align: left; line-height: 1.15; color: var(--ink); }
 .kh-out img { width: 24px; height: 48px; object-fit: contain; }
+.kh-out.soon { border-style: dashed; padding-left: 12px; opacity: .75; }
+.kh-next { flex-basis: 100%; margin-top: 2px; }
 .kh-out b { display: block; font-family: var(--f-jp); font-size: 14px; font-weight: 600; }
 .kh-out small { font-size: 11.5px; color: var(--ink-2); }
 .kh-out:hover:not(:disabled) { border-color: var(--ink-3); }
@@ -1556,6 +1558,52 @@ body.drop-on::after { content: 'Drop your songs: each becomes a lesson'; positio
   .jl-stem { font-size: 18px; }
 }
 @media (max-width: 420px) { .tabbar .nav-en { font-size: 9.5px; } }
+
+/* ----- flashcards with Kotohana (78-ui-cards) ----- */
+.page.cards.fc-wide { max-width: 980px; }
+.fc-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.fc-entry { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 16px 18px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); }
+.fc-entry h2 { margin-bottom: 4px; }
+.fc-entry .talk-avatar { width: 92px; height: 92px; }
+.fc-decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.fc-deck { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: left; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; }
+.fc-deck b { font-family: var(--f-jp); font-size: 22px; font-weight: 600; }
+.fc-deck:hover:not(:disabled) { border-color: var(--ai); box-shadow: 0 0 0 2px var(--ai-soft); }
+.fc-deck:disabled { opacity: .5; cursor: default; }
+.fc-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 18px 18px; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; text-align: center; }
+.fc-kind { align-self: flex-start; font-size: 13px; color: var(--ink-2); }
+.fc-big { font-family: var(--f-jp); font-size: clamp(64px, 14vw, 112px); line-height: 1.15; font-weight: 600; }
+.fc-big.word { font-size: clamp(40px, 9vw, 64px); }
+.fc-line { font-family: var(--f-jp); font-size: clamp(22px, 4.2vw, 30px); line-height: 1.7; }
+.fc-tags { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.fc-say { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--ai-soft); border: 1px solid transparent; }
+.fc-say .talk-avatar { width: 34px; height: 34px; font-size: 14px; flex: none; }
+.fc-say-t { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fc-ja { font-family: var(--f-jp); font-size: 17px; font-weight: 600; line-height: 1.5; }
+.fc-en { font-size: 15px; line-height: 1.55; color: var(--ink); }
+.fc-say.note { background: var(--warn-soft); }
+.fc-say.ai { background: var(--surface); border-color: var(--ai); }
+.fc-say.react { background: var(--good-soft); }
+.fc-ai { font-size: 15px; line-height: 1.6; white-space: pre-wrap; }
+.fc-hints { display: flex; flex-direction: column; gap: 10px; }
+.fc-hints .ctx { margin-top: 4px; }
+.fc-keys { margin-top: -6px; }
+.fc-answer { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; }
+.fc-mean { font-size: 19px; line-height: 1.5; font-weight: 600; }
+.fc-read { font-size: 15px; color: var(--ink-2); }
+.fc-read b { font-family: var(--f-jp); color: var(--ink); font-weight: 600; }
+.fc-words, .fc-gram { display: flex; flex-direction: column; gap: 4px; padding-left: 2px; }
+.fc-words b, .fc-gram b { font-family: var(--f-jp); }
+.fc-ruby { font-size: 22px; }
+.fc-rate .btn-row { flex-wrap: wrap; }
+.fc-rate .fc-no { border-color: var(--bad); color: var(--bad); }
+.fc-next { align-items: center; justify-content: space-between; }
+.fc-sum li { margin: 2px 0; }
+@media (max-width: 720px) {
+  .fc-entry { grid-template-columns: auto minmax(0, 1fr); }
+  .fc-entry > .btn { grid-column: 1 / -1; justify-self: start; }
+  .fc-entry .kh-portrait.intro, .fc-entry .talk-avatar { width: 72px; height: auto; }
+}
 
 </style>
 </head>
@@ -15213,20 +15261,32 @@ const Web = {
     }
   },
   /** The HTML of a page on another site. o.nocache: do not keep it in memory (big pages). */
+  /** host → reader index → until when it is skipped (it refused that site or timed out twice in a row). */
+  _bad: new Map(),
+  skip(host, k) { const t = (this._bad.get(host) || {})[k]; return !!(t && t.until > Date.now()); },
+  fail(host, k, hard) { const m = this._bad.get(host) || {}; const t = m[k] || { n: 0, until: 0 }; t.n++; if (hard || t.n >= 2) t.until = Date.now() + 10 * 60000; m[k] = t; this._bad.set(host, m); },
   async html(url, o) {
     o = o || {};
     if (this.cache.has(url)) return this.cache.get(url);
-    let last = null;
-    for (const mk of this.READERS) {
-      const { url: u, opts } = mk(url);
+    let last = null, host = ''; try { host = new URL(url).hostname; } catch (e) {}
+    for (let k = 0; k < this.READERS.length; k++) {
+      if (this.skip(host, k)) { last = last || new Error('the page readers cannot reach ' + host + ' just now'); continue; }
+      const { url: u, opts } = this.READERS[k](url);
       try {
         const text = await this.polite(() => this.get(u, opts, 25000));
         if (text && text.length > 400 && !/^\s*\{\s*"(code|error)"/.test(text)) {
+          if (this._bad.has(host)) delete this._bad.get(host)[k];
           if (!o.nocache) { this.cache.set(url, text); if (this.cache.size > 40) this.cache.delete(this.cache.keys().next().value); }
           return text;
         }
-        last = new Error('empty page');
-      } catch (e) { last = e; }
+        const refused = /^\s*\{\s*"(code|error)"/.test(text || '');   // the reader's own error, not the page
+        last = new Error(refused ? 'the page reader refused the page' : 'empty page'); if (refused) this.fail(host, k, true);
+      } catch (e) {
+        last = e;
+        // a page that is not there (404) says nothing about the reader; one that refuses the site, or gives no answer in
+        // 25 s, is skipped for that site for 10 minutes; other failures twice in a row
+        if (!(e && e.status === 404)) this.fail(host, k, e && (e.status === 422 || e.status === 403 || e.status === 401 || e.name === 'AbortError'));
+      }
     }
     throw last || new Error('unreachable');
   },
@@ -16492,6 +16552,8 @@ const Tube = {
   },
   async search(q) {
     return Net.cached('yts2:' + q, 3 * Net.DAY, async () => {
+      // the helper on the PC asks YouTube itself (yt-dlp); the page readers are the way on a phone, and when it is off
+      if (typeof Dl !== 'undefined' && Dl.ok) { try { const v = await Dl.search(q); if (v.some(x => x.title)) return v; } catch (e) {} }
       const html = await Web.html('https://www.youtube.com/results?search_query=' + encodeURIComponent(q), { nocache: true });
       const v = /ytInitialData/.test(html) ? this.parseResults(html) : [];
       // a page cut short (only bare links, no titles) is not kept: the next try asks again
@@ -16708,6 +16770,7 @@ const Names = {
   swapped(x) { const w = this.clean(x).split(/\s+/); return w.length === 2 && /^[A-Za-z]+$/.test(w[0]) && /^[A-Za-z]+$/.test(w[1]) ? this.key(w[1] + ' ' + w[0]) : ''; },
   /** A song's name without its artist or a video's words: "米津玄師 Kenshi Yonezu - Lemon" → Lemon, "紅蓮華 - Gurenge" → 紅蓮華. */
   tidyTitle(t, artists) {
+    artists = (artists || []).filter(a => a && !/[「」『』]|music\s*video|official|\bmv\b|\bpv\b/i.test(a));   // "米津玄師 MV「Lemon」" names no artist
     let x = this.clean(t);
     if (/[「『]|official|music\s*video|\bmv\b|\bpv\b/i.test(x)) { const sp = this.split(x, ''); if (sp.title) x = sp.title; }
     const esc = a => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -16724,10 +16787,17 @@ const Names = {
       const isArtist = p => (artists || []).some(a => a && (this.sameName(p, a) || (p.length >= 2 && a.indexOf(p) !== -1)));
       if (isArtist(parts[0]) && !isArtist(parts[1])) x = parts[1];
       else if (isArtist(parts[1]) && !isArtist(parts[0])) x = parts[0];
-      else if (JP.hasJapanese(parts[0]) && /^[A-Za-z][A-Za-z0-9 '’!?.,&-]*$/.test(parts[1])) x = parts[0];   // 紅蓮華 - Gurenge
+      else if (JP.hasJapanese(parts[0]) && /^[A-Za-z][A-Za-z0-9 '’!?.,&-]*$/.test(parts[1]) && !/[/／]/.test(parts[0])) x = parts[0];   // 紅蓮華 - Gurenge, not "未知/米津玄師 - Lemon"
+      else if (/[/／]/.test(parts[0]) && /^[A-Za-z]/.test(parts[1])) x = parts[1];
     }
     x = x.replace(/\s*[-–—~〜(（]\s*(tv\s*ver(?:sion)?\.?|tv\s*size|full(?:\s*ver(?:sion)?)?\.?)\s*[-–—~〜)）]?\s*$/i, '');
     return this.stripNoise(x).replace(/^[\s\-–—~〜.:：]+|[\s\-–—~〜.:：]+$/g, '').trim() || this.clean(t);
+  },
+  /** Whether a Latin name is the Japanese one in romaji (夜に駆ける ~ Yoru ni Kakeru, 紅蓮華 ~ Gurenge). Unknown (no
+      word splitter yet): false. */
+  romajiOf(jp, latin) {
+    const r = this.romajiWords(jp).replace(/[^a-z]/g, ''), l = String(latin || '').toLowerCase().replace(/[^a-z]/g, '');
+    return !!(r && l && (r === l || Align.sim(r, l) >= 0.7));
   },
   /** A Japanese name in romaji, word by word, the way animesonglyrics.com writes titles: 青のすみか → ao no sumika. */
   romajiWords(s) {
@@ -16821,7 +16891,7 @@ const Maker = {
       g.artists = count(r => r.artist.replace(/\s*[(（][^)）]*[)）]/g, ''));
       const realArtists = g.artists.filter(a => !/music\s*video|official\s*video|[「」『』]/i.test(a));
       if (realArtists.length) g.artists = realArtists.concat(g.artists.filter(a => realArtists.indexOf(a) === -1));
-      g.names = uniq(g.titles.slice(0, 6).map(t => Names.tidyTitle(t, g.artists)).filter(Boolean));
+      g.names = uniq(g.titles.slice(0, 6).map(t => Names.tidyTitle(t, realArtists.length ? realArtists : g.artists)).filter(Boolean));
       // an entry named after its artist ("米津玄師") names no song
       const isArtist = n => g.artists.slice(0, 4).some(a => a && (Names.sameName(n, a) || (n.length >= 2 && a.indexOf(n) !== -1)));
       const named = g.names.filter(n => {
@@ -16834,7 +16904,10 @@ const Maker = {
       g.junk = !named.length;
       g.jp = Math.max(...g.rows.map(r => r.jp));
       g.synced = g.rows.filter(r => r.synced && r.jp >= 0.5);
-      g.title = (g.names.find(t => JP.hasJapanese(t)) || g.names[0] || g.titles[0] || '').trim();
+      const tally = new Map(); for (const r of g.rows) { const t = Names.tidyTitle(Names.clean(Lyrics.titleFrom(r)), g.artists); if (t) tally.set(t, (tally.get(t) || 0) + 1); }
+      const jt = g.names.find(t => JP.hasJapanese(t)), top = g.names[0];
+      const backed = jt && (!top || JP.hasJapanese(top) || (tally.get(jt) || 0) >= 2 || (tally.get(jt) || 0) / g.rows.length >= 0.3 || Names.romajiOf(jt, top));
+      g.title = ((backed ? jt : '') || top || g.titles[0] || '').trim();
       g.artist = (g.artists.find(a => !/music\s*video|「/i.test(a)) || g.artists[0] || '').trim();   // the most common name: covers with the same words are fewer
     }
     return groups;
@@ -18535,6 +18608,11 @@ const Dl = {
       return await r.json();
     } finally { clearTimeout(t); }
   },
+  /** YouTube's results for a search, from the helper (yt-dlp): reliable where the web's page readers are not. */
+  async search(q, n) {
+    const r = await this.req('/search?q=' + encodeURIComponent(q) + '&n=' + (n || 8), null, 45000);
+    return ((r && r.items) || []).map(v => ({ id: v.id, title: v.title || '', channel: v.channel || '', duration: v.duration || 0, views: v.views || 0, live: false }));
+  },
   /** Is the helper running? user: the learner clicked (the web version may ask the browser's permission now). */
   async ping(user) {
     this._tried = Date.now();
@@ -19453,7 +19531,7 @@ const Local = {
     finally { this._running = false; this._pump(); }
   },
   /** One request. Same shape as Claude's sample(): o.onText({text}) while streaming, o.json for a JSON object. */
-  async _complete(prompt, o) {
+  async _complete(prompt, o, isRetry) {
     o = o || {};
     if (o.signal && o.signal.aborted) { const e = new Error('Stopped'); e.code = 'cancelled'; throw e; }
     const engine = await this.start();
@@ -19462,7 +19540,7 @@ const Local = {
     const req = { messages, temperature: o.json ? 0.2 : 0.4, top_p: 0.9, max_tokens: o.max || 900, stream: true };
     if (o.json) req.response_format = { type: 'json_object', schema: JSON.stringify(o.schema || this.SCHEMA.any) };
     if (info.think) req.extra_body = { enable_thinking: false };
-    let text = '', stopped = false;
+    let text = '', stopped = false, handedOff = false;
     const onAbort = () => { stopped = true; try { engine.interruptGenerate(); } catch (e) {} };
     if (o.signal) { if (o.signal.aborted) onAbort(); else o.signal.addEventListener('abort', onAbort, { once: true }); }
     this.busy++; Bus.emit('local', 'busy');
@@ -19472,9 +19550,18 @@ const Local = {
         const d = chunk && chunk.choices && chunk.choices[0] && chunk.choices[0].delta;
         if (d && d.content) { text += d.content; if (o.onText) o.onText({ text: this.clean(text) }); }
       }
+    } catch (e) {
+      // the graphics chip let go of the model (a tab that slept, a lost device: "Object has already been disposed"):
+      // load it again and ask once more, instead of telling the learner Kotohana stopped (live test, 5 Dec)
+      if (!isRetry && !stopped && !text && /disposed|device (?:was )?lost|GPUDevice|destroyed|instance reference no longer exists/i.test(String(e && e.message || e))) {
+        if (this.engine === engine) { this.engine = null; this.model = null; }
+        this._set('loading', 0, 'Waking Kotohana up again…');
+        handedOff = true; this.busy--; Bus.emit('local', 'idle'); if (o.signal) o.signal.removeEventListener('abort', onAbort);
+        return await this._complete(prompt, o, true);
+      }
+      throw e;
     } finally {
-      this.busy--; Bus.emit('local', 'idle');
-      if (o.signal) o.signal.removeEventListener('abort', onAbort);
+      if (!handedOff) { this.busy--; Bus.emit('local', 'idle'); if (o.signal) o.signal.removeEventListener('abort', onAbort); }
     }
     if (stopped) { const e = new Error('Stopped'); e.code = 'cancelled'; e.text = text; throw e; }
     return { text: this.clean(text) };
@@ -19960,9 +20047,12 @@ const KH = {
     });
     return this._idx;
   },
-  unlocked(o) { return (Game.p.xp || 0) >= (o.at || 0); },
+  /** Open to wear: its XP reached and its pictures here (an outfit still being drawn is listed as coming). */
+  unlocked(o) { return !o.soon && (Game.p.xp || 0) >= (o.at || 0); },
   /** The outfit she wears: the learner's choice once it is unlocked, otherwise the first one. */
-  outfit() { const c = Game.p.settings.khOutfit; return this.list.find(o => o.id === c && this.unlocked(o)) || this.list[0] || null; },
+  outfit() { const c = Game.p.settings.khOutfit; return this.list.find(o => o.id === c && this.unlocked(o)) || this.list.find(o => !o.soon) || null; },
+  /** The next outfit to unlock, with the XP still to go: {o, left}; null when every outfit is open. */
+  next() { const x = Game.p.xp || 0, o = this.list.filter(o => (o.at || 0) > x).sort((a, b) => a.at - b.at)[0]; return o ? { o, left: o.at - x } : null; },
   has(id) { const P = (window.KPACK || {})[id]; return !!(P && P['face-neutral']); },
   /** Load the outfit she wears (once). Resolves true when her pictures can be shown. */
   async load() {
@@ -19981,6 +20071,22 @@ const KH = {
     let k = this.MOODS[mood] ? mood : 'neutral';
     for (let n = 0; n < 4 && !P[kind + '-' + k]; n++) k = this.NEAR[k] || 'neutral';
     return P[kind + '-' + k] || P[kind + '-neutral'] || '';
+  },
+  /** Her face beside a screen (flashcards): cross-fades to each new mood, with the mood's name under it. Null without her
+      pictures. Returns {el, set(mood)}. */
+  stageBox(mood) {
+    if (!this.ready()) return null;
+    const imgs = [h('img', { alt: '', draggable: 'false' }), h('img.off', { alt: '', draggable: 'false' })], cap = h('div.kh-cap');
+    const S = { el: h('div.kh-stage', { 'aria-hidden': 'true' }, h('div.kh-frame', imgs), cap), front: 1, mood: '' };
+    S.set = m => {
+      m = this.MOODS[m] ? m : 'neutral'; if (m === S.mood) return;
+      const url = this.pic('face', m); if (!url) return;
+      S.mood = m;
+      const next = imgs[1 - S.front]; next.src = url; next.classList.remove('off'); imgs[S.front].classList.add('off'); S.front = 1 - S.front;
+      mount(cap, h('b', { lang: 'ja' }, this.MOODS[m][0]), h('span', this.MOODS[m][1]));
+    };
+    S.set(mood);
+    return S;
   },
   /** The mood one of her lines shows: from what it says (the Japanese, then its English); a question she asks looks
       curious (what, where, how…) or listening (yes or no); anything else, composed. */
@@ -20005,7 +20111,7 @@ Bus.on('xp', async e => {
   if (!e || !(e.n > 0) || !KH.wanted() || !(KH._idx || BUILD.local)) return;     // the folder and phone versions carry her pictures
   const x = Game.p.xp || 0, before = x - e.n;
   if (!(await KH.index())) return;
-  const os = KH.list.filter(o => o.at > before && o.at <= x);
+  const os = KH.list.filter(o => !o.soon && o.at > before && o.at <= x);
   if (os.length) toast('Kotohana has ' + (os.length > 1 ? 'new outfits: ' : 'a new outfit: ') + os.map(o => o.jp + ' (' + o.en + ')').join(', ') + (os.length > 1 ? '. Choose one' : '. Choose it') + ' on the Talk screen.', 'good');
 });
 
@@ -24983,6 +25089,472 @@ Views.make = {
   }
 };
 
+/* ===== 78-ui-cards.js ===== */
+/* ---------- 78-ui-cards: flashcards with Kotohana ----------
+   Kanji, words from the word garden and lines from the learner's songs on cards. Kotohana looks at each card with the
+   learner: she says something about it, gives hints on what it could mean when asked (its parts, a word it is in, the
+   line it came from, the sound, the grammar), and a note once the answer shows; with the AI on, she can also be asked
+   in her own words. The learner then says how it went: knew it, got it with hints, or not yet. Effort counts: every
+   card earns XP, a card known without hints the most. Words keep their word-garden schedule; kanji and lines have
+   boxes of their own (10 minutes, then 1, 3, 7, 16, 35 and 90 days). */
+'use strict';
+
+const Cards = {
+  BOX: [10 * MIN, DAY, 3 * DAY, 7 * DAY, 16 * DAY, 35 * DAY, 90 * DAY],
+  KIND: { k: ['漢字', 'Kanji'], w: ['言葉', 'Word'], s: ['文', 'Line'] },
+  st() { const p = Game.p; if (!p.fc || p.fc.v !== 1) p.fc = { v: 1, k: {}, s: {}, n: 0 }; return p.fc; },
+  /** The JLPT level the learner is working towards: their 模試 estimate when there is one, else their profile level. */
+  lv() {
+    let lv = Game.p.level === 'n3' ? 3 : Game.p.level === 'n4' ? 4 : 5;
+    try { const L = JLPT.levels(), B = L.all && L.all.n >= 20 && JLPT.band(L.all.th); if (B && (B.next || B.lv)) lv = Math.min(lv, B.next || B.lv); } catch (e) {}
+    return lv;
+  },
+
+  /* ----- what goes on the cards ----- */
+  /** Kanji to practise: those in the learner's own words first (the most grown first), then the JLPT lists, easiest
+      level first and most common first, up to the level being worked towards. */
+  kanjiPool() {
+    Dict.load();
+    const out = [], seen = new Set(), add = ch => { if (!seen.has(ch) && Dict.kanji(ch)) { seen.add(ch); out.push(ch); } };
+    Array.from(Srs.kanjiStages()).sort((a, b) => b[1] - a[1]).forEach(([ch]) => add(ch));
+    for (let L = 5; L >= this.lv(); L--) (Dict.kanjiByLevel[L] || []).slice().sort((a, b) => (Dict.kanji(a).freq || 9999) - (Dict.kanji(b).freq || 9999)).forEach(add);
+    return out;
+  },
+  /** Words that contain a kanji: the learner's own first, then common ones from the word lists. */
+  wordsWith(ch) {
+    const own = Srs.wordsWithKanji(ch).filter(it => it.w !== ch && it.r).map(it => ({ w: it.w, r: it.r, g: it.g }));
+    if (own.length >= 3) return own;
+    const more = (Dict.words || []).filter(w => w.w !== ch && w.w.indexOf(ch) !== -1 && w.r && !w.affix && !own.some(o => o.w === w.w)).sort((a, b) => (b.lv - a.lv) || (a.w.length - b.w.length));
+    return own.concat(more.map(w => ({ w: w.w, r: JP.toHira(w.r), g: w.g }))).slice(0, 4);
+  },
+  /** Analysed lines from the learner's lessons, the most recently opened first; the built-in lessons fill in when
+      there are few. Each: {kind: 's', id, m, A (the line's analysis), doc (its stage, for culture notes)}. */
+  async lines(max) {
+    const out = [];
+    for (const m of Lib.sorted()) {
+      for (let n = 0; n < m.stages.length && out.length < max; n++) {
+        if (!m.stages[n].st) continue;
+        let doc = null; try { doc = await Lib.getStage(m, n); } catch (e) {}
+        if (!doc || !Array.isArray(doc.lines)) continue;
+        for (const A of doc.lines) if (this.lineOk(A)) out.push({ kind: 's', id: 's:' + m.id + ':' + A.i, m, A, doc });
+      }
+      if (out.length >= max) break;
+    }
+    if (out.length < 8) for (const s of SAMPLES) {
+      if (Lib.get(s.id)) continue;
+      const m = { id: s.id, title: s.title, titleEn: s.titleEn, type: s.type, sample: true };
+      for (const a of s.analysis) { const doc = { culture: a.culture || [] }; for (const l of a.lines) { const A = AI.normalizeLine(l, s.lines[l.i].jp); if (this.lineOk(A)) out.push({ kind: 's', id: 's:' + s.id + ':' + A.i, m, A, doc }); } }
+    }
+    return out;
+  },
+  lineOk(A) { return !!(A && A.jp && Array.isArray(A.t) && A.t.filter(t => tokIsContent(t)).length >= 2 && (A.en || A.lit)); },
+
+  /** Counts for the deck buttons. */
+  async counts() {
+    const S = this.st(), t = now(), pool = this.kanjiPool(), lines = await this.lines(400);
+    return { w: Srs.due().length, wAll: Array.from(Srs.items.values()).filter(it => it.s >= 1).length,
+      k: pool.filter(ch => S.k[ch] && S.k[ch][1] <= t).length, kNew: pool.filter(ch => !S.k[ch]).length,
+      s: lines.filter(c => S.s[c.id.slice(2)] && S.s[c.id.slice(2)][1] <= t).length, sNew: lines.filter(c => !S.s[c.id.slice(2)]).length };
+  },
+  /** A round of cards: due ones first, a few new ones, the kinds mixed so each card is a fresh question. */
+  async round(deck) {
+    Dict.load(); if (typeof Strokes !== 'undefined') Strokes.load();
+    const S = this.st(), t = now();
+    const want = deck === 'mix' ? { w: 5, k: 4, kNew: 3, s: 3, sNew: 2 } : deck === 'k' ? { k: 12, kNew: 6 } : deck === 'w' ? { w: 12 } : { s: 10, sNew: 4 };
+    const K = [], W = [], L = [];
+    if (want.w) {
+      const due = Srs.due().slice(0, want.w);
+      due.forEach(it => W.push({ kind: 'w', id: 'w:' + it.id, it, srs: true }));
+      if (W.length < Math.min(want.w, 6)) {      // little due: growing words as extra practice (the garden's schedule stays)
+        const have = new Set(due.map(it => it.id));
+        Array.from(Srs.items.values()).filter(it => it.s >= 1 && it.s <= 6 && !have.has(it.id)).sort((a, b) => (a.last || 0) - (b.last || 0))
+          .slice(0, Math.min(want.w, 6) - W.length).forEach(it => W.push({ kind: 'w', id: 'w:' + it.id, it, srs: false }));
+      }
+    }
+    if (want.k) {
+      const words = new Set(W.map(c => c.it.w)), pool = this.kanjiPool().filter(ch => deck !== 'mix' || !words.has(ch));   // not the kanji of a one-kanji word in the same round
+      const due = pool.filter(ch => S.k[ch] && S.k[ch][1] <= t).sort((a, b) => S.k[a][1] - S.k[b][1]);
+      const fresh = pool.filter(ch => !S.k[ch]).slice(0, want.kNew);
+      due.slice(0, want.k).concat(fresh).slice(0, want.k).forEach(ch => K.push({ kind: 'k', id: 'k:' + ch, ch }));
+    }
+    if (want.s) {
+      const all = await this.lines(400), key = c => c.id.slice(2);
+      const due = all.filter(c => S.s[key(c)] && S.s[key(c)][1] <= t).sort((a, b) => S.s[key(a)][1] - S.s[key(b)][1]);
+      const fresh = all.filter(c => !S.s[key(c)]).slice(0, want.sNew);
+      due.slice(0, want.s).concat(fresh).slice(0, want.s).forEach(c => L.push(c));
+    }
+    // interleaved: each kind spread evenly through the round (switching kinds keeps every card a fresh question)
+    const out = [];
+    [W, K, L].forEach((x, kind) => x.forEach((c, i) => out.push({ c, at: (i + 0.5) / x.length + kind * 1e-6 })));
+    return out.sort((a, b) => a.at - b.at).map(o => o.c);
+  },
+
+  /* ----- what Kotohana says ----- */
+  pick(list, salt) { return list[(this.st().n + (salt || 0)) % list.length]; },
+  /** Her opening line for a card: {ja, en, mood}. */
+  front(c) {
+    if (c.kind === 'k') {
+      const own = Srs.wordsWithKanji(c.ch).filter(it => it.s >= 1).length;
+      if (own) return { ja: 'あなたの言葉に入っている漢字よ。', en: 'It is in ' + plural(own, 'word') + ' you are growing. What does it mean?', mood: 'teasing' };
+      return Object.assign({ mood: 'curious' }, this.pick([{ ja: 'この漢字、どんな意味だと思う？', en: 'What do you think this kanji means?' },
+        { ja: '形をよく見てみて。', en: 'Take a good look at its shape. What could it mean?', mood: 'thinking' },
+        { ja: 'この漢字、見たことある？', en: 'Have you seen this kanji before? What does it mean?' }]));
+    }
+    if (c.kind === 'w') {
+      const m = c.it.src && Lib.get(c.it.src);
+      if (m) return { ja: '『' + m.title + '』に出てきた言葉ね。', en: 'You met this one in “' + (m.titleEn || m.title) + '”. Do you remember what it means?', mood: 'excited' };
+      return Object.assign({ mood: 'curious' }, this.pick([{ ja: 'この言葉、覚えてる？', en: 'Do you remember this word?' }, { ja: '読み方と意味、言えるかな？', en: 'Can you say how it is read and what it means?' }]));
+    }
+    const R = { casual: ['友達に話すような言い方ね。', 'It sounds casual, like talking to a friend.'], polite: ['です・ます、丁寧な言い方よ。', 'It is polite: です／ます style.'],
+      rough: ['ちょっと乱暴な言い方ね。', 'It is rough, tough-guy talk.'], honorific: ['とても丁寧な敬語よ。', 'It is very respectful (honorific).'], humble: ['自分を低くする言い方ね。', 'It is humble speech.'] }[c.A.r];
+    const from = c.m.sample ? '' : ' (from “' + (c.m.titleEn || c.m.title) + '”)';
+    return R ? { ja: 'この文、どういう意味かな？ ' + R[0], en: 'What could this line mean' + from + '? ' + R[1], mood: 'curious' }
+      : { ja: 'この文、どういう意味かな？', en: 'What could this line mean' + from + '? Read it slowly.', mood: 'listening' };
+  },
+  /** Her hints for a card, weakest first: [{ja, en, line?}]. Worked out when first asked for. */
+  async hints(c) {
+    if (c.hints) return c.hints;
+    const H = [];
+    if (c.kind === 'k') {
+      const k = Dict.kanji(c.ch);
+      if (typeof Strokes !== 'undefined') await Promise.race([Strokes.load(), new Promise(r => setTimeout(r, 3000))]);
+      const P = this.parts(c.ch);
+      if (P && P.list.length) H.push({ ja: '部品を見てみて。', en: (P.list.length === 1 ? 'Look at its ' + (P.list[0].pos || 'main part') + ': ' : 'Look at its parts: ') + P.list.map(p => p.e + (p.m ? ' “' + p.m + '”' : '') + (p.pos && P.list.length > 1 ? ' (' + p.pos + ')' : '')).join(' + ') + '.' + (P.phon ? ' ' + P.phon.e + ' also hints at how it sounds.' : '') });
+      else if (k) H.push({ ja: '形そのものが意味なの。', en: 'It is a building block itself: its ' + k.strokes + ' strokes draw the idea. What could the shape be?' });
+      const ws = this.wordsWith(c.ch);
+      if (ws.length) H.push({ ja: 'この言葉に入っているよ。', en: 'You find it in ' + ws.slice(0, 3).map(w => w.w + ' (' + w.r + ')').join(', ') + '.' });
+      const m = k && (k.meanings.find(x => !/radical/i.test(x)) || k.meanings[0]);
+      if (m) H.push({ ja: '最後のヒントよ。', en: 'In English it starts with “' + m.charAt(0).toUpperCase() + '”' + (/^[a-z]+$/i.test(m) ? ', ' + m.length + ' letters' : '') + '.' });
+    } else if (c.kind === 'w') {
+      const it = c.it, kan = uniq(JP.kanjiOf(it.w)).filter(ch => Dict.kanji(ch)), m = it.src && Lib.get(it.src);
+      if (it.ctx) H.push({ ja: m ? '『' + m.title + '』の中ではこう。' : 'こんな文に出てきたよ。', en: 'Here it is in its line:', line: { jp: it.ctx, part: it.sf || it.w } });
+      if (kan.length > 1 || (kan.length === 1 && Array.from(it.w).length > 1)) H.push({ ja: '漢字の意味をつなげてみて。', en: kan.map(ch => ch + ' “' + Dict.kanji(ch).meanings[0] + '”').join(' + ') + '.' });
+      else if (kan.length === 1) { await Promise.race([Strokes.load(), new Promise(r => setTimeout(r, 3000))]); const P = this.parts(kan[0]); if (P && P.list.length) H.push({ ja: '漢字の部品を見てみて。', en: 'Look at the kanji\'s ' + (P.list.length === 1 ? (P.list[0].pos || 'main part') + ': ' : 'parts: ') + P.list.map(p => p.e + (p.m ? ' “' + p.m + '”' : '')).join(' + ') + '.' }); }
+      const g = shortGloss(it.g), verb = /^to /.test(g), core = g.replace(/^to /, '');
+      H.push({ ja: '最後のヒントよ。', en: (it.r && JP.hasKanji(it.w) ? 'It reads ' + it.r.charAt(0) + '… (' + Array.from(it.r).length + ' kana). ' : '') + (verb ? 'It is a verb: “to ' + core.charAt(0) + '…”.' : 'In English it starts with “' + core.charAt(0) + '”.') });
+    } else {
+      const A = c.A;
+      const keys = A.t.filter(t => tokIsContent(t) && t.p !== 'pn' && (JP.hasKanji(t.s) || Array.from(t.s).length > 2)).slice(0, 3);
+      if (keys.length) H.push({ ja: '大事な言葉はこれ。', en: 'Key words: ' + keys.map(t => (t.d || t.s) + (t.r ? ' (' + JP.toHira(t.r) + ')' : '') + ' “' + shortGloss(t.g) + '”').join(' · ') + '.' });
+      const gr = (A.g || []).filter(g => g.p && g.m).slice(0, 2);
+      if (gr.length) H.push({ ja: '文法に注目して。', en: gr.map(g => g.p + ': ' + g.m).join(' · ') + '.' });
+      if (A.lit && A.en) H.push({ ja: '一語ずつだと、こうなるよ。', en: 'Word by word: ' + A.lit });
+    }
+    c.hints = H;
+    return H;
+  },
+  /** The parts a kanji is built from (the stroke data), each with its meaning, and the part that hints at the sound. */
+  parts(ch) {
+    if (typeof Strokes === 'undefined' || !Strokes.ready()) return null;
+    const tree = Strokes.parts(ch); if (!tree) return null;
+    const top = tree.e === ch || !tree.e ? tree.kids : [tree], list = []; let phon = null;
+    const take = n => { if (!n.e || n.n === '2') { n.kids.forEach(take); return; } list.push({ e: n.e, m: partMeaning(n.e, n.o), pos: n.p ? (PART_POS[n.p] || n.p) : '' }); if (n.f && !phon) phon = n; };
+    top.forEach(take);
+    return { list: list.slice(0, 4), phon };
+  },
+  /** Her note once the answer shows: a way to remember it, where it is used, the feeling or culture behind it. */
+  note(c) {
+    if (c.kind === 'k') {
+      const k = Dict.kanji(c.ch), P = this.parts(c.ch), own = Srs.wordsWithKanji(c.ch).filter(it => it.s >= 1);
+      const bits = [];
+      if (P && P.list.length > 1) bits.push('Picture it as ' + P.list.map(p => '“' + (p.m || p.e).split(/[;,]/)[0] + '”').join(' + ') + ' → “' + (k.meanings[0] || '') + '”.');
+      if (k && k.lv) bits.push('It is on the N' + k.lv + ' list.');
+      if (own.length) bits.push('In your garden: ' + own.slice(0, 3).map(it => it.w).join('、') + '.');
+      return { ja: '覚え方のコツね。', en: bits.join(' ') || 'Write it once with your finger while you say its meaning.', mood: 'explain' };
+    }
+    if (c.kind === 'w') {
+      const it = c.it, bits = [];
+      if (it.lv) bits.push('It is on the N' + it.lv + ' word list.');
+      if (it.ctx && it.cen) bits.push('The line means: “' + it.cen + '”.');
+      if (c.it.lap >= 2) bits.push('This one has slipped ' + it.lap + ' times: say it aloud in a sentence of your own.');
+      return { ja: bits.length ? 'ちょっとメモね。' : '声に出して言ってみて。', en: bits.join(' ') || 'Say it aloud once: hearing yourself say it helps it stick.', mood: bits.length ? 'explain' : 'listening' };
+    }
+    const A = c.A, bits = [];
+    if (A.n) bits.push(A.n);
+    const cul = (c.doc && c.doc.culture) || [];
+    if (cul.length) { const x = cul[hashStr(c.id) % cul.length]; if (x && x.x) bits.push((x.t ? x.t + ': ' : '') + x.x); }
+    if (!bits.length && A.g && A.g[0] && A.g[0].x) bits.push(A.g[0].x);
+    if (!bits.length && REGISTER_NOTE[A.r]) bits.push('Notice the register: ' + REGISTER_NOTE[A.r] + '.');
+    return { ja: bits.length ? 'ここがポイントよ。' : 'もう一度、声に出して読んでみて。', en: bits.join(' ') || 'Read it aloud once more, with the meaning in mind.', mood: bits.length ? 'explain' : 'listening' };
+  },
+  /** Her answer to how it went. */
+  react(how, R) {
+    if (how === 'knew') return R.run >= 5 && R.run % 5 === 0 ? { ja: '絶好調ね！', en: 'Five in a row. You are on a roll!', mood: 'celebrate' }
+      : this.pick([{ ja: 'その通り！', en: 'That is it!', mood: 'correct' }, { ja: 'さすが！', en: 'Well done!', mood: 'proud' }, { ja: 'よく覚えてたね。', en: 'You remembered it well.', mood: 'impressed' }, { ja: '完璧ね。', en: 'Perfect.', mood: 'happy' }], R.k);
+    if (how === 'hint') return this.pick([{ ja: 'ヒントでたどり着けたね。', en: 'You got there with the hints.', mood: 'encouraging' }, { ja: 'いい推理だったよ。', en: 'Nice reasoning.', mood: 'impressed' }, { ja: '次はヒントなしでね。', en: 'Next time without hints!', mood: 'teasing' }], R.k);
+    return this.pick([{ ja: '大丈夫、すぐまた出すね。', en: 'That is fine. It comes back in a moment.', mood: 'comfort' }, { ja: '少しずつでいいのよ。', en: 'Bit by bit is fine.', mood: 'comfort' }, { ja: '一緒に覚えよう。', en: 'Let us learn it together.', mood: 'encouraging' }], R.k);
+  },
+  /** The answer in a few words (for her AI note). */
+  answerText(c) {
+    if (c.kind === 'k') { const k = Dict.kanji(c.ch); return k ? k.meanings.slice(0, 3).join(', ') + ' (on ' + (k.on.join('、') || '-') + ', kun ' + (k.kun.join('、') || '-') + ')' : ''; }
+    if (c.kind === 'w') return (c.it.r || c.it.w) + ': ' + c.it.g;
+    return c.A.en || c.A.lit;
+  },
+  /** Her own words, with the AI: a hint that does not give the answer away, or a note once it shows. Streams. */
+  async ask(c, want, onText, signal) {
+    const what = c.kind === 'k' ? 'the kanji ' + c.ch : c.kind === 'w' ? 'the word ' + c.it.w + (c.it.r && JP.hasKanji(c.it.w) ? ' (read ' + c.it.r + ')' : '')
+      : 'this line' + (c.m.sample ? '' : ' from “' + c.m.title + '”') + ': 「' + c.A.jp + '」';
+    const prompt = ['You are Kotohana, a warm, confident Japanese teacher in a learning game. The learner is ' + AI.levelText(),
+      'They are looking at a flashcard with ' + what + '.',
+      want === 'hint' ? 'They have not seen the answer yet. Give ONE hint that helps them work out what it means by themselves: a part of the kanji, a word they may know, or the situation. Do not give the meaning away. At most 35 words.'
+        : 'They have just seen the answer: ' + this.answerText(c) + '. Give one short note that makes it stick: a way to remember it, how it is used, or the feeling or culture behind it. At most 55 words.',
+      'Begin with a short Japanese phrase, then go on in English. Plain text only, no markdown.'].join('\n');
+    const res = await AI.s()(prompt, { onText: u => { if (onText) onText(u.text); }, signal, modelTier: 'quick', cache: false, max: 180 });
+    return res.text;
+  },
+
+  /* ----- how it went ----- */
+  /** Record a card: how = 'knew' | 'hint' | 'no'. Returns the note on its next showing. */
+  mark(c, how) {
+    const S = this.st(); S.n++;
+    if (c.kind === 'w') {
+      const it = c.it;
+      Game.skill('vocab', how !== 'no');
+      if (c.srs) {
+        if (how === 'knew' || (how === 'hint' && c.used <= 1)) { const mv = Srs.answer(it, true); return mv.to >= 9 ? 'Mastered.' : 'Next check ' + fmtDue(it.due) + '.'; }
+        if (how === 'hint') { it.due = now() + HOUR; it.last = now(); it.rep = (it.rep || 0) + 1; Srs._touch(it); return 'Back within the hour, to try without hints.'; }
+        Srs.answer(it, false); return 'Back in a few minutes.';
+      }
+      if (how === 'no') { Srs.answer(it, false); return 'Back in a few minutes.'; }
+      return 'Extra practice: its garden schedule stays as it was.';
+    }
+    const map = c.kind === 'k' ? S.k : S.s, key = c.kind === 'k' ? c.ch : c.id.slice(2), r = map[key] || [0, 0, 0, 0];
+    Game.skill(c.kind === 'k' ? 'kanji' : 'context', how !== 'no');
+    r[2]++;
+    if (how === 'knew') { r[0] = Math.min(this.BOX.length - 1, r[0] + 1); r[3]++; }
+    else if (how === 'hint') r[0] = Math.max(1, r[0]);
+    else r[0] = 0;
+    const gap = how === 'hint' ? DAY : this.BOX[r[0]];
+    r[1] = now() + gap - (gap >= DAY ? 4 * HOUR : 0);
+    map[key] = r; Game.touch();
+    return how === 'no' ? 'Back in a few minutes.' : 'Next showing ' + fmtDue(r[1]) + '.';
+  }
+};
+
+Views.cards = {
+  tab: 'review', R: null,
+  render(root, params) {
+    const page = h('div.page.cards');
+    root.appendChild(page); this.page = page;
+    this.key = e => this.onKey(e); document.addEventListener('keydown', this.key);
+    if (params && params.deck && !(this.R && !this.R.done)) { this.start(params.deck); return; }
+    if (this.R && !this.R.done) this.draw(); else this.home();
+  },
+  leave() { document.removeEventListener('keydown', this.key); Voice.stop(); this.stopAsk(); if (this.R && this.R.done) this.R = null; },
+  /** A voice or the AI arriving late (App.refresh): nothing here waits for them, and redrawing could cut into a card
+      in progress or a round being dealt, so the screen stays as it is. */
+  soft() {},
+  body() { const p = this.page; clear(p); p.className = 'page cards'; this.face = null; this._gen = (this._gen || 0) + 1; return p; },
+  /** Whether an async step may still draw: the screen has not been redrawn or left since it began. */
+  live(g) { return this._gen === g && App.cur === 'cards'; },
+  /** Kotohana beside the screen (her face, or her name without pictures) and a bubble with what she says. */
+  frame(p, mood) {
+    const main = h('div.fc-main');
+    const S = KH.stageBox(mood);
+    if (S) { this.face = S; p.classList.add('fc-wide'); p.appendChild(h('div.kh-wrap', S.el, main)); const tb = $('.topbar'); if (tb) S.el.style.setProperty('--kh-top', tb.offsetHeight + 'px'); }
+    else p.appendChild(main);
+    return main;
+  },
+  bubble(line, o) {
+    o = o || {};
+    const u = KH.pic('chibi', line.mood);
+    const av = u ? h('img.kh-chibi', { src: u, alt: '', 'aria-hidden': 'true', draggable: 'false' }) : h('div.talk-avatar', { lang: 'ja', 'aria-hidden': 'true' }, '言');
+    return h('div.fc-say' + (o.cls ? '.' + o.cls : ''), av, h('div.fc-say-t', line.ja ? h('p.fc-ja', { lang: 'ja' }, line.ja) : null, line.en ? h('p.fc-en', line.en) : null, o.extra || null));
+  },
+  /** She shows the mood and, when her voice is on, says the Japanese part. */
+  say(line) {
+    if (this.face) this.face.set(line.mood);
+    if (Game.p.settings.talkVoice !== false && Voice.available() && line.ja) { Voice.stop(); Voice.speak(line.ja, { who: 'f', auto: true }); }
+  },
+
+  /* ----- the decks ----- */
+  async home() {
+    this.R = null;
+    const p = this.body(), g = this._gen;
+    p.appendChild(pageHead('単語カード', 'Flashcards', 'Kanji, words and lines from your songs, with Kotohana. Ask her for hints when you are stuck, then say how it went.'));
+    await KH.load();
+    if (!this.live(g)) return;
+    const main = this.frame(p, 'welcome');
+    main.appendChild(this.bubble({ ja: '一緒に復習しよう！', en: 'Let us go through some cards together. Stuck on one? Ask me for a hint.', mood: 'welcome' }));
+    const box = h('div.fc-decks', h('p.sub', 'Counting your cards…'));
+    main.appendChild(box);
+    main.appendChild(h('div.btn-row', btn('Back to Review', { cls: 'ghost', icon: 'prev', onclick: () => App.go('review') })));
+    const n = await Cards.counts();
+    if (!this.live(g) || this.R) return;
+    const deck = (id, jp, en, sub, on) => h('button.fc-deck', { type: 'button', disabled: !on, onclick: () => this.start(id) }, h('b', { lang: 'ja' }, jp), h('span', en), h('span.fine', sub));
+    mount(box,
+      deck('mix', 'ミックス', 'Mixed', 'Words, kanji and lines in turn', n.w + n.k + n.kNew + n.s + n.sNew > 0),
+      deck('k', '漢字', 'Kanji', (n.k ? n.k + ' due · ' : '') + n.kNew + ' new to meet', n.k + n.kNew > 0),
+      deck('w', '言葉', 'Words', n.w ? n.w + ' due in your garden' : n.wAll ? 'Nothing due: extra practice' : 'Your garden is empty', n.w + n.wAll > 0),
+      deck('s', '文', 'Lines', (n.s ? n.s + ' due · ' : '') + n.sNew + ' new from your songs', n.s + n.sNew > 0));
+  },
+  async start(deck) {
+    const p = this.body(), g = this._gen;
+    p.appendChild(h('p.sub', 'Shuffling the cards…'));
+    const cards = await Cards.round(deck);
+    if (!this.live(g)) return;
+    if (!cards.length) { toast('No cards in that deck right now.'); this.home(); return; }
+    await KH.load();
+    if (!this.live(g)) return;
+    this.R = { deck, cards, k: 0, done: false, knew: 0, hint: 0, no: 0, xp: 0, run: 0, t0: now() };
+    this.draw();
+  },
+  cur() { return this.R.cards[this.R.k]; },
+
+  /* ----- one card ----- */
+  draw() {
+    const R = this.R; if (R.done) { this.end(); return; }
+    const c = this.cur(), p = this.body(), first = !c.line;
+    if (first) { c.line = Cards.front(c); c.used = 0; c.shown = false; c.say = []; }
+    p.appendChild(h('header.test-head', h('h1', duo('単語カード', 'Flashcards')),
+      h('div', meter(R.k / R.cards.length), h('span', (R.cards.length - R.k) + ' left')), btn('End', { cls: 'small ghost', onclick: () => this.finish() })));
+    const main = this.frame(p, (c.say.length ? c.say[c.say.length - 1] : c.line).mood);
+    main.appendChild(this.cardEl(c));
+    main.appendChild(this.bubble(c.line));
+    if (c.say.length) main.appendChild(h('ol.fc-hints', c.say.map(x => h('li', this.bubble(x, { cls: x.ai ? 'ai' : x.kind || '', extra: x.lineEl ? x.lineEl() : null })))));
+    if (!c.shown) {
+      const left = (c.hints ? c.hints.length : 3) - c.used;
+      main.appendChild(h('div.btn-row.fc-acts',
+        btn(c.used ? 'Another hint' : 'Hint', { icon: 'help', disabled: c.hints && left <= 0, onclick: () => this.hint(), title: 'H' }),
+        AI.available() ? btn('Ask Kotohana', { icon: 'chat', onclick: () => this.askAI('hint'), title: 'Her own hint (AI)' }) : null,
+        btn('Show the answer', { cls: 'primary', icon: 'eye', onclick: () => this.reveal(), title: 'Space' })));
+      main.appendChild(h('p.fine.fc-keys', 'Keys: H for a hint, Space for the answer.'));
+    } else {
+      main.appendChild(this.answerEl(c));
+      if (!c.how) main.appendChild(h('div.fc-rate', h('p.sub', 'How did it go?'), h('div.btn-row',
+        btn('Not yet', { cls: 'fc-no', onclick: () => this.rate('no'), title: '1' }),
+        c.used ? btn('With the hints', { cls: 'fc-hint', onclick: () => this.rate('hint'), title: '2' }) : null,
+        btn('Knew it', { cls: 'primary fc-knew', onclick: () => this.rate('knew'), title: c.used ? '3' : '2' }))));
+      else main.appendChild(h('div.btn-row.fc-next', h('span.fine', c.next || ''), btn(R.k >= R.cards.length - 1 ? 'Finish' : 'Next card', { cls: 'primary next-btn', icon: 'next', onclick: () => this.next() })));
+      const nb = main.querySelector('.next-btn'); if (nb) { try { nb.focus(); } catch (e) {} }
+    }
+    if (first) this.say(c.line);
+  },
+  cardEl(c) {
+    const tag = (txt, cls) => h('span.chip' + (cls ? '.' + cls : ''), txt);
+    if (c.kind === 'k') {
+      const k = Dict.kanji(c.ch);
+      return h('article.fc-card.k', h('p.fc-kind', duo(Cards.KIND.k[0], Cards.KIND.k[1])), h('p.fc-big', { lang: 'ja' }, c.ch),
+        h('div.fc-tags', k && k.lv ? tag('N' + k.lv, 'lv') : null, k ? tag(k.strokes + ' strokes') : null));
+    }
+    if (c.kind === 'w') {
+      const it = c.it;
+      return h('article.fc-card.w', h('p.fc-kind', duo(Cards.KIND.w[0], Cards.KIND.w[1])), h('p.fc-big.word', { lang: 'ja' }, it.w),
+        h('div.fc-tags', it.lv ? tag('N' + it.lv, 'lv') : null, c.srs ? tag('due') : tag('extra practice')));
+    }
+    return h('article.fc-card.s', h('p.fc-kind', duo(Cards.KIND.s[0], Cards.KIND.s[1]), c.m.sample ? null : h('span.fine', ' · ' + c.m.title)),
+      h('p.fc-line', { lang: 'ja' }, c.A.jp), h('div.fc-tags', speakBtn(c.A.jp)));
+  },
+  answerEl(c) {
+    const out = h('section.fc-answer');
+    if (c.kind === 'k') {
+      const k = Dict.kanji(c.ch), P = Cards.parts(c.ch), ws = Cards.wordsWith(c.ch);
+      addKids(out, [h('p.fc-mean', k ? k.meanings.slice(0, 4).join(', ') : ''),
+        k ? h('p.fc-read', k.on.length ? h('span', 'on ', h('b', { lang: 'ja' }, k.on.map(x => JP.toKata(x)).join('、'))) : null, k.kun.length ? h('span', ' · kun ', h('b', { lang: 'ja' }, k.kun.join('、'))) : null) : null,
+        P && P.list.length ? h('p.fine', 'Parts: ', P.list.map(x => x.e + ' ' + (x.m || '')).join(' + ')) : null,
+        ws.length ? h('ul.fc-words', ws.slice(0, 4).map(w => h('li', h('b', { lang: 'ja' }, w.w), ' ', h('span', { lang: 'ja' }, w.r), ' ', h('span.fine', shortGloss(w.g))))) : null,
+        h('div.btn-row', btn('Kanji card', { cls: 'small ghost', onclick: () => openKanji(c.ch) }))]);
+    } else if (c.kind === 'w') {
+      const it = c.it, kan = uniq(JP.kanjiOf(it.w)).filter(ch => Dict.kanji(ch));
+      addKids(out, [h('div.learn-word', rubyLine(it.w, [{ s: it.w, r: it.r, p: 'n' }], { furi: 'all', cls: 'big' }), speakBtn(it.r || it.w)),
+        h('p.fc-mean', it.g),
+        it.ctx ? h('div.learn-ctx', markedSentence(it.ctx, it.sf || it.w), it.cen ? h('p.en', it.cen) : null, SongClip.btn(it)) : null,
+        kan.length ? h('div.wp-kanji', kan.map(ch => { const d = Dict.kanji(ch); return h('button.kanji-chip', { type: 'button', onclick: () => openKanji(ch) }, h('b', { lang: 'ja' }, ch), h('span', d.meanings.slice(0, 2).join(', '))); })) : null]);
+    } else {
+      const A = c.A;
+      addKids(out, [rubyLine(A.jp, A.t, { furi: 'all', cls: 'fc-ruby' }),
+        A.en ? h('p.fc-mean', '“' + A.en + '”') : h('p.fc-mean', 'Word by word: ' + A.lit, h('span.fine', ' (no translation of this line yet)')),
+        (A.g || []).length ? h('ul.fc-gram', A.g.slice(0, 3).map(g => h('li', h('b', { lang: 'ja' }, g.p), ' ', g.m))) : null,
+        REGISTER_NOTE[A.r] ? h('p.fine', 'Register: ' + REGISTER_NOTE[A.r]) : null]);
+    }
+    if (c.note) out.appendChild(this.bubble(c.note, { cls: 'note' }));
+    if (c.aiNote) out.appendChild(this.bubble({ ja: '', en: '', mood: 'explain' }, { cls: 'ai', extra: h('p.fc-ai', c.aiNote) }));
+    else if (AI.available() && !c.how) out.appendChild(h('div.btn-row', btn('Kotohana, tell me more', { cls: 'small', icon: 'chat', onclick: () => this.askAI('note') })));
+    return out;
+  },
+  async hint() {
+    const c = this.cur(); if (!c || c.shown) return;
+    const H = await Cards.hints(c);
+    if (this.cur() !== c) return;
+    if (c.used >= H.length) { toast('That was her last hint. Show the answer when you are ready.'); return; }
+    const x = H[c.used++], line = { ja: x.ja, en: x.en, mood: c.used >= H.length ? 'secret' : 'explain' };
+    if (x.line) line.lineEl = () => markedSentence(x.line.jp, x.line.part);
+    c.say.push(line);
+    this.draw(); this.say(line);
+  },
+  /** The answer and her note; the word or line itself is read aloud (a kanji alone has too many readings to say). */
+  reveal() {
+    const c = this.cur(); if (!c || c.shown) return;
+    c.shown = true; c.note = Cards.note(c);
+    this.draw();
+    if (this.face) this.face.set(c.note.mood);
+    Voice.stop();
+    if (Game.p.settings.autoSpeak && Voice.available() && c.kind !== 'k') Voice.speak(c.kind === 's' ? c.A.jp : (c.it.r || c.it.w), { auto: true });
+  },
+  rate(how) {
+    const R = this.R, c = this.cur(); if (!c || !c.shown || c.how) return;
+    c.how = how;
+    const xp = c.retry ? 1 : how === 'knew' ? (c.used ? 2 : 3) : how === 'hint' ? 2 : 1;
+    if (!c.retry) c.next = Cards.mark(c, how); else c.next = how === 'no' ? 'It will come back in your next round.' : 'Good: it stuck this time.';
+    if (how === 'knew' && !c.used) { R.knew++; R.run++; } else if (how === 'no') { R.no++; R.run = 0; } else { R.hint++; R.run = 0; }
+    R.xp += xp; Game.addXp(xp, 'cards'); Game.log('fc');
+    if (how === 'no' && !c.retry) R.cards.push({ kind: c.kind, id: c.id, ch: c.ch, it: c.it, srs: c.srs, m: c.m, A: c.A, doc: c.doc, retry: true });
+    const line = Cards.react(how, R);
+    c.say.push(Object.assign({ kind: 'react' }, line));
+    this.draw(); this.say(line);
+  },
+  next() { const R = this.R; Voice.stop(); this.stopAsk(); if (R.k < R.cards.length - 1) { R.k++; this.draw(); try { window.scrollTo(0, 0); } catch (e) {} } else this.finish(); },
+  finish() { const R = this.R; if (!R) return; R.done = true; Srs.saveNow(); Game.flush(); App.drawNav(); this.end(); },
+  end() {
+    const R = this.R, p = this.body(), n = R.knew + R.hint + R.no;
+    const line = !n ? { ja: 'また今度ね。', en: 'Another time, then.', mood: 'neutral' }
+      : R.knew / n >= 0.8 ? { ja: '今日もよく頑張ったね！', en: 'You worked hard today. I am proud of you.', mood: 'proud' }
+      : R.no / n > 0.4 ? { ja: '難しかったね。でも、ちゃんと前に進んでるよ。', en: 'That was a tough round, but you are moving forward. The cards you missed come back soon.', mood: 'encouraging' }
+      : { ja: 'いい練習になったね。', en: 'That was good practice.', mood: 'happy' };
+    const main = this.frame(p, line.mood);
+    main.appendChild(h('div.result-top', h('div.stamp-wrap', stampEl(['単語', '完了'], 'verdict v2')),
+      h('div.result-score', h('h1', 'Round done'), h('p.sub', plural(n, 'card') + ' · ' + R.xp + ' XP · ' + Math.max(1, Math.round((now() - R.t0) / 60000)) + ' min'))));
+    main.appendChild(this.bubble(line));
+    main.appendChild(h('ul.plain.fc-sum', h('li', R.knew + ' known without hints'), h('li', R.hint + ' with hints'), h('li', R.no + ' not yet (they come back soon)')));
+    main.appendChild(h('div.btn-row', btn('Another round', { cls: 'primary', icon: 'loop', onclick: () => this.start(R.deck) }), btn('Choose a deck', { onclick: () => this.home() }), btn('Back to Review', { cls: 'ghost', onclick: () => { this.R = null; App.go('review'); } })));
+    this.say(line);
+  },
+  /* ----- her own words (AI) ----- */
+  stopAsk() { if (this._ask) { try { this._ask.abort(); } catch (e) {} this._ask = null; } },
+  async askAI(want) {
+    const c = this.cur(); if (!c || !AI.available()) return;
+    this.stopAsk();
+    const ctl = this._ask = new AbortController();
+    const line = { ja: '', en: '', mood: want === 'hint' ? 'secret' : 'explain', ai: 1 };
+    const textEl = h('p.fc-ai', h('span.spin'), ' Kotohana is thinking…');
+    line.lineEl = () => textEl;
+    if (want === 'hint') { c.say.push(line); this.draw(); }
+    else { this.draw(); const box = this.page.querySelector('.fc-answer'); if (box) { const b = box.querySelector('.btn-row:last-child'); if (b) b.remove(); box.appendChild(this.bubble(line, { cls: 'ai', extra: textEl })); } }
+    if (this.face) this.face.set('thinking');
+    try {
+      const t = await Cards.ask(c, want, u => { mount(textEl, u); }, ctl.signal);
+      if (this._ask !== ctl) return;
+      mount(textEl, t); if (want === 'note') c.aiNote = t;
+      if (this.face) this.face.set(line.mood);
+      if (want === 'hint') c.used++;
+    } catch (e) { if (this._ask === ctl) mount(textEl, 'Kotohana could not answer just now. ' + (AI.errText ? AI.errText(e) : '')); }
+    if (this._ask === ctl) this._ask = null;
+  },
+  onKey(e) {
+    const R = this.R; if (!R || R.done || App.cur !== 'cards' || document.querySelector('dialog[open]') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    const c = this.cur(); if (!c) return;
+    if (!c.shown) {
+      if (e.key === 'h' || e.key === 'H') { e.preventDefault(); this.hint(); }
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); this.reveal(); }
+      return;
+    }
+    if (!c.how) {
+      const keys = c.used ? { 1: 'no', 2: 'hint', 3: 'knew' } : { 1: 'no', 2: 'knew' };
+      if (keys[e.key]) { e.preventDefault(); this.rate(keys[e.key]); }
+    } else if (e.key === 'Enter' || e.key === ' ') { if (e.target && e.target.classList && e.target.classList.contains('next-btn')) return; e.preventDefault(); this.next(); }
+  }
+};
+
 /* ===== 78-ui-review.js ===== */
 /* ---------- 78-ui-review: review sessions (the word garden) and the kana dojo ---------- */
 'use strict';
@@ -25055,6 +25627,12 @@ Views.review = {
         h('div.fig', h('b', nd && !due.length ? fmtDue(nd).replace('in ', '') : (due.length ? 'now' : '–')), h('span', 'next check'))),
       h('div.btn-row', btn(due.length || fresh ? 'Start session' : 'Nothing to review', { cls: 'primary', disabled: !(due.length || fresh), onclick: () => { this.begin(); this.draw(); } })),
       !Srs.items.size ? h('p.sub', 'Words arrive here from the lessons you study. You can also queue common words below.') : null));
+    const kDue = (() => { try { const S = Cards.st(), t = now(); return Object.keys(S.k).filter(ch => S.k[ch][1] <= t).length + Object.keys(S.s).filter(id => S.s[id][1] <= t).length; } catch (e) { return 0; } })();
+    page.appendChild(h('section.fc-entry', KH.ready() ? h('img.kh-portrait.intro', { src: KH.pic('face', 'curious'), alt: '', 'aria-hidden': 'true', draggable: 'false' }) : h('div.talk-avatar', { lang: 'ja', 'aria-hidden': 'true' }, '言花'),
+      h('div', h('h2', duo('単語カード', 'Flashcards with Kotohana')),
+        h('p.sub', 'Kanji, words and lines from your songs on cards. Kotohana comments on each one and gives hints on what it could mean when you are stuck.' + (kDue ? ' ' + plural(kDue, 'kanji or line card') + ' due.' : ''))),
+      btn('Open the flashcards', { cls: 'primary', icon: 'next', onclick: () => App.go('cards') })));
+    if (!KH.ready()) KH.load().then(ok => { if (ok && App.cur === 'review' && !this.R) { const old = $('.fc-entry > .talk-avatar'); if (old) old.replaceWith(h('img.kh-portrait.intro', { src: KH.pic('face', 'curious'), alt: '', 'aria-hidden': 'true', draggable: 'false' })); } });
     page.appendChild(h('section', h('h2', duo('言葉の庭', 'Your word garden')),
       h('div.garden', SRS_PHASES.map(p => h('div.plot.phase-' + p.id, h('span.plot-jp', { lang: 'ja' }, p.jp), h('b', String(c[p.id])), h('span', p.en), h('small', p.note)))),
       h('p.sub', 'A word starts as a seed. Every check you pass moves it along: 4 hours, 1 day, 3 days, a week, two weeks, a month, three months, half a year. A miss sets it back a step or two.')));
@@ -25448,10 +26026,11 @@ Views.talk = {
         h('label.check', h('input', { type: 'checkbox', checked: KH.wanted(), onchange: async e => { s.khPics = e.target.checked; Game.touch(); await KH.load(); if (App.cur === 'talk') this.draw(); } }), 'Show Kotohana’s pictures'),
         KH.wanted() ? [h('span.label', 'She wears'), KH.list.map(o => {
           const open = KH.unlocked(o), on = (KH.outfit() || {}).id === o.id;
-          return h('button.kh-out' + (on ? '.on' : ''), { type: 'button', disabled: !open, 'aria-pressed': on ? 'true' : 'false', title: o.en + (open ? '' : ': unlocks at ' + o.at + ' XP'),
+          return h('button.kh-out' + (on ? '.on' : '') + (o.soon ? '.soon' : ''), { type: 'button', disabled: !open, 'aria-pressed': on ? 'true' : 'false',
+            title: o.en + (open ? '' : o.soon ? ': being drawn; it unlocks at ' + o.at + ' XP once it is ready' : ': unlocks at ' + o.at + ' XP'),
             onclick: async () => { s.khOutfit = o.id; Game.touch(); $$('.kh-out').forEach(b => { b.disabled = true; }); mount(note, h('p.sub', 'Kotohana is changing…')); await KH.load(); if (App.cur === 'talk') this.draw(); } },
-            o.thumb ? h('img', { src: o.thumb, alt: '' }) : null, h('span', h('b', { lang: 'ja' }, o.jp), h('small', open ? o.en : o.at + ' XP')));
-        })] : null) : null,
+            o.thumb ? h('img', { src: o.thumb, alt: '' }) : null, h('span', h('b', { lang: 'ja' }, o.jp), h('small', open ? o.en : o.at + ' XP' + (o.soon ? ' · coming' : ''))));
+        }), (() => { const n = KH.next(); return n ? h('p.fine.kh-next', 'Next: ', h('b', { lang: 'ja' }, n.o.jp), ' ' + n.o.en + ' at ' + n.o.at + ' XP, ' + n.left + ' XP to go' + (n.o.soon ? ' (her pictures are being drawn)' : '') + '. Every lesson, review, flashcard and test answer counts.') : null; })()] : null) : null,
       Voice.available() ? null : notice('', h('b', 'Kotohana cannot speak in this browser. '), Voice.help()),
       h('h2', 'Choose a conversation'),
       h('div.talk-topics',
