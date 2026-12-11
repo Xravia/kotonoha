@@ -29717,7 +29717,20 @@ const App = {
     this.drawNav();
     if (scroll) { try { window.scrollTo(0, 0); } catch (e) {} }
   },
-  refresh() { if (this.cur && Views[this.cur].soft) Views[this.cur].soft(); else if (this.cur) this.render(false); },
+  /** Redraws the screen in place (a voice, the AI or the microphone arriving late, Settings closing). What the learner
+      is typing in a box that is redrawn is kept, with the cursor, so a late voice never wipes a half-typed song name. */
+  refresh() {
+    const a = document.activeElement, typing = a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && /^(text|search|url|tel|email|)$/.test(a.type))) && a.value;
+    const keep = typing ? { id: a.id, label: a.getAttribute('aria-label'), v: a.value, s: a.selectionStart, e: a.selectionEnd } : null;
+    if (this.cur && Views[this.cur].soft) Views[this.cur].soft(); else if (this.cur) this.render(false);
+    if (!keep) return;
+    let b = null;
+    try { b = keep.id ? document.getElementById(keep.id) : keep.label ? document.querySelector('[aria-label="' + CSS.escape(keep.label) + '"]') : null; } catch (e) {}
+    if (b && b !== a && !b.value && /^(INPUT|TEXTAREA)$/.test(b.tagName)) {
+      b.value = keep.v;
+      try { b.focus(); if (keep.s != null) b.setSelectionRange(keep.s, keep.e); } catch (e) {}
+    }
+  },
   drawNav() {
     const due = Game.p ? Srs.due().length : 0;
     const make = () => NAV.map(n => h('button.nav-item' + (this.tab === n.id ? '.on' : ''), { type: 'button', 'aria-current': this.tab === n.id ? 'page' : null, onclick: () => this.go(n.id) },
