@@ -1725,6 +1725,181 @@ body.drop-on::after { content: 'Drop your songs: each becomes a lesson'; positio
 @media (max-width: 600px) { .tw-wlist { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); } .tw-sysbar .tw-date { min-width: 0; flex-basis: 100%; order: -1; } }
 @media (max-width: 600px) { .tree-hero .tree-scene { height: min(100vw, 420px); } }   /* the tree and the solar system both want room on a phone */
 
+/* ===== 69-story: the nine worlds' stories ===== */
+dialog.story { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #070914; color: #f3f5ff; overflow: hidden; font-family: var(--f-ui); --acc: hsl(var(--wh, 40) 80% 72%); }
+dialog.story::backdrop { background: #000; }
+.st-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; animation: st-drift 40s ease-in-out infinite alternate; transform-origin: 50% 60%; }
+@keyframes st-drift { from { transform: scale(1.06) translate(-0.6%, 0.4%); } to { transform: scale(1) translate(0.6%, -0.4%); } }
+.st-veil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(5,7,18,0.55), rgba(5,7,18,0) 18%, rgba(5,7,18,0) 52%, rgba(5,7,18,0.72) 100%); }
+.st-top { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 10px 14px; z-index: 3; }
+.st-place { display: flex; gap: 10px; align-items: center; text-shadow: 0 1px 6px rgba(0,0,0,0.6); }
+.st-place b { font-family: var(--f-display); font-size: 22px; letter-spacing: 0.06em; }
+.st-place span { font-size: 13px; color: #d9def5; }
+.st-title { font-size: 14px; color: var(--acc); margin-top: 2px; }
+.st-tools { display: flex; gap: 6px; align-items: center; }
+.st-prog { font-size: 12px; color: #c8cfec; margin-right: 4px; font-variant-numeric: tabular-nums; }
+.st-tg { min-width: 36px; height: 36px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.28); background: rgba(10,12,28,0.55); color: #fff; font: 600 15px var(--f-ui); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0 9px; backdrop-filter: blur(6px); }
+.st-tg[aria-pressed="true"] { background: hsla(var(--wh, 40), 70%, 45%, 0.75); border-color: var(--acc); }
+.st-tg:hover { border-color: #fff; }
+.st-tg svg { width: 18px; height: 18px; }
+.st-stage { position: absolute; left: max(2vw, 10px); bottom: calc(var(--boxh, 150px) + 8px); z-index: 1; pointer-events: none; }
+.st-chibi { height: clamp(150px, 34vh, 330px); width: auto; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45)); }
+.st-chibi.hop { animation: st-hop 0.45s ease-out; }
+@keyframes st-hop { 0% { transform: translateY(0); } 35% { transform: translateY(-12px); } 70% { transform: translateY(2px); } 100% { transform: none; } }
+.st-box { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(940px, 96vw); min-height: 120px; display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 18px; z-index: 2;
+  background: rgba(10,12,30,0.74); border: 1px solid hsla(var(--wh, 40), 70%, 70%, 0.38); box-shadow: 0 10px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08); backdrop-filter: blur(10px); cursor: pointer; }
+.st-face { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; border: 2px solid var(--acc); background: #1b2040; }
+.st-box.nar { grid-template-columns: 1fr auto; text-align: center; }
+.st-box.nar .st-face { display: none; }
+.st-box.nar .st-ja { font-style: normal; color: #f6f0e0; }
+.st-who { font-size: 13px; color: var(--acc); margin-bottom: 2px; }
+.st-who b { font-family: var(--f-display); font-size: 15px; margin-right: 2px; }
+.st-ja { font-family: var(--f-jp); font-size: clamp(19px, 2.3vw, 27px); line-height: 1.9; }
+.st-en { font-size: 15px; color: #c9d1ec; margin-top: 2px; line-height: 1.45; transition: filter 0.2s; }
+dialog.story.no-en .st-en, dialog.story.no-en .st-pen { filter: blur(6px); opacity: 0.7; }
+dialog.story.no-en .st-en:hover, dialog.story.no-en .st-pen:hover, dialog.story.no-en .st-en:active, dialog.story.no-en .st-pen:active { filter: none; opacity: 1; }
+.st-acts { display: flex; flex-direction: column; gap: 6px; }
+.st-acts button { width: 40px; height: 40px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: #fff; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.st-acts button:disabled { opacity: 0.3; cursor: default; }
+.st-acts .st-next { background: hsla(var(--wh, 40), 70%, 48%, 0.9); border-color: var(--acc); animation: st-pulse 2.4s ease-in-out infinite; }
+.st-acts svg { width: 18px; height: 18px; }
+@keyframes st-pulse { 50% { box-shadow: 0 0 0 6px hsla(var(--wh, 40), 80%, 60%, 0.18); } }
+.st-rb ruby rt { font-size: 0.48em; opacity: 0.85; font-family: var(--f-ui); }
+.st-rb.st-nofuri rt { visibility: hidden; }
+.st-kj { cursor: pointer; border-radius: 3px; }
+.st-kj:hover { background: hsla(var(--wh, 40), 80%, 60%, 0.25); }
+.st-panel { position: absolute; z-index: 2; top: 60px; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: min(880px, 96vw); overflow: auto; overscroll-behavior: contain;
+  background: var(--surface); color: var(--ink); border-radius: 18px; box-shadow: 0 16px 60px rgba(0,0,0,0.5); padding: 18px 20px 20px; }
+.st-panel .sub { color: var(--ink-3); }
+.st-card { display: flex; flex-direction: column; gap: 12px; }
+.st-card .btn-row { margin-top: 6px; }
+.st-ptag { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.st-preface { font-family: var(--f-display); font-size: clamp(18px, 2.2vw, 23px); line-height: 2.35; margin: 4px 0; color: var(--ink-3); }
+.st-preface span.now { color: var(--ink); background: linear-gradient(transparent 62%, hsla(var(--wh, 40), 90%, 60%, 0.35) 62%); }
+.st-pmo { font-family: var(--f-jp); font-size: 18px; line-height: 2; margin: 0; }
+.st-pen { color: var(--ink-2); font-style: italic; margin: 0; }
+.st-wish { border: 1px solid var(--rule); border-radius: 14px; padding: 14px 16px; background: hsla(var(--wh, 40), 70%, 60%, 0.08); }
+.st-wish p { font-family: var(--f-jp); font-size: 22px; line-height: 2; margin: 6px 0; }
+.st-wtag { font-size: 13px; color: var(--ink-3); }
+.st-tanzaku { writing-mode: vertical-rl; display: flex; gap: 16px; align-self: center; padding: 26px 22px; min-height: 300px; max-height: 440px; font-family: var(--f-display); font-size: 25px; line-height: 1.6; color: #2a1f14;
+  background: radial-gradient(circle at 20% 30%, rgba(214,170,60,0.35) 0 2px, transparent 3px), radial-gradient(circle at 70% 64%, rgba(214,170,60,0.3) 0 1.5px, transparent 3px), linear-gradient(#f9f1df, #efe2c4); background-size: 37px 41px, 53px 47px, auto; border-radius: 4px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
+.st-tanzaku span:nth-child(2) { padding-top: 1.2em; } .st-tanzaku span:nth-child(4) { padding-top: 0.6em; } .st-tanzaku span:nth-child(5) { padding-top: 1.8em; }
+.st-tanzaku rt { font-family: var(--f-ui); }
+.st-seal { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #b8261c; color: #fff3e8; font-family: var(--f-display); font-size: 17px; box-shadow: inset 0 0 0 2px rgba(255,235,220,0.55), 0 1px 3px rgba(0,0,0,0.3); flex: none; }
+.st-seal.big { width: 64px; height: 64px; font-size: 34px; }
+.st-giftbox { display: flex; gap: 18px; align-items: center; padding: 10px 4px; }
+.st-giftbox h3 { margin: 4px 0; font-size: 22px; font-family: var(--f-jp); } .st-giftbox h3 > span { font-size: 15px; color: var(--ink-2); font-family: var(--f-ui); }
+.st-end { display: flex; align-items: center; gap: 16px; } .st-end h3 { margin: 0; font-family: var(--f-jp); }
+.st-fin { font-family: var(--f-display); font-size: 54px; color: #b8261c; line-height: 1; }
+.st-keeps { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.st-keeps .sub { margin-right: 4px; }
+/* lessons */
+.st-lhead { display: flex; gap: 12px; align-items: center; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--rule); position: sticky; top: -18px; background: var(--surface); z-index: 1; padding-top: 4px; }
+.st-lface { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; border: 2px solid hsl(var(--wh, 40) 55% 55%); flex: none; }
+.st-lsay b { font-family: var(--f-display); font-size: 13px; color: var(--ink-3); }
+.st-lja { font-family: var(--f-jp); font-size: 19px; line-height: 1.8; } .st-len { font-size: 14px; color: var(--ink-2); }
+.st-lh2 { margin: 6px 0 2px; font-size: 18px; }
+.st-lbody > .sub { margin-top: 0; }
+.st-opts { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.st-opt { min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1.5px solid var(--rule); background: var(--well); color: var(--ink); font: 500 16px var(--f-ui); cursor: pointer; text-align: left; transition: transform 0.08s, background 0.15s; }
+.st-opt:hover:not(:disabled) { border-color: hsl(var(--wh, 40) 55% 50%); transform: translateY(-1px); }
+.st-opt .st-rb { font-size: 19px; }
+.st-opt.right { background: var(--good-soft); border-color: var(--good); color: var(--ink); }
+.st-opt.wrong { background: var(--bad-soft); border-color: var(--bad); opacity: 0.55; text-decoration: line-through; }
+.st-opt:disabled { cursor: default; }
+.st-opts.kana .st-opt { font: 500 30px var(--f-jp); min-width: 66px; text-align: center; padding: 6px 12px; }
+.st-opts.kanji .st-opt { font: 500 38px var(--f-display); min-width: 74px; text-align: center; }
+.st-opts.pitch .st-opt { padding: 4px 8px; } .st-opts.pitch svg { width: 130px; height: 70px; display: block; }
+.st-big { font-family: var(--f-jp); font-size: 28px; margin: 8px 0; } .st-arrow { color: var(--ink-3); }
+.st-in { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--rule); background: var(--surface); color: var(--ink); font: 18px var(--f-jp); }
+.st-namebox { display: flex; flex-direction: column; gap: 10px; max-width: 420px; }
+.st-wgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 8px 0; }
+.st-wopt { text-align: left; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--rule); background: var(--well); color: var(--ink); cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.st-wopt .st-rb { font-size: 18px; } .st-wopt small { color: var(--ink-2); } .st-wopt:hover { border-color: hsl(var(--wh, 40) 55% 50%); }
+.st-own { display: flex; gap: 8px; align-items: center; } .st-own .st-in { flex: 1; }
+.st-build { min-height: 58px; font-size: 24px; border-bottom: 2px dashed var(--rule); padding: 6px 0; display: flex; flex-wrap: wrap; gap: 2px; }
+.st-tiles { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.st-tile { padding: 6px 12px; border-radius: 10px; border: 1.5px solid var(--rule); background: var(--well); color: var(--ink); cursor: pointer; font-size: 20px; }
+.st-tile.small { font-size: 16px; padding: 4px 9px; } .st-tile.mine { border-color: var(--good); } .st-tile.part { font-family: var(--f-jp); }
+.st-tile.shake { animation: st-shake 0.35s; }
+@keyframes st-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.st-lnext { margin-top: 8px; }
+/* 音星 */
+.pd-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, auto); grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; margin: 10px 0; }
+.pd-cell { position: relative; aspect-ratio: 1; border-radius: 7px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: linear-gradient(to bottom, #e9f5fb 0%, #cfe8f2 50%, #9fc9a8 50%, #b9dcc0 100%); box-shadow: inset 0 0 0 1px rgba(40,90,80,0.25); transition: box-shadow 0.12s, transform 0.12s; }
+.pd-cell.void { background: transparent; box-shadow: none; }
+.pd-k { font: 500 clamp(14px, 3.2vw, 24px) var(--f-jp); color: #1c3a36; position: relative; top: -14%; z-index: 1; }
+.pd-r { position: absolute; bottom: 4%; font: 500 clamp(10px, 2.1vw, 15px) var(--f-jp); color: #1c3a36; opacity: 0.38; transform: scaleY(-1); }
+.pd-cell.cloud { background: linear-gradient(#dfe3ea, #c6ccd6); } .pd-cell.cloud .pd-k { color: #7a8394; } .pd-cell.cloud .pd-r { visibility: hidden; }
+.pd-cell.rcloud .pd-r { visibility: hidden; } .pd-cell.rcloud::after { content: '？'; position: absolute; bottom: 4%; font-size: clamp(10px, 2.1vw, 15px); color: #4a6a64; }
+.pd-cell.wind { box-shadow: inset 0 0 0 2px hsl(var(--wh, 200) 70% 50%), 0 0 12px hsla(var(--wh, 200), 80%, 60%, 0.6); transform: translateY(-2px); }
+.pd-cell.here { box-shadow: inset 0 0 0 3px #d08a12; }
+.pd-q { min-height: 120px; }
+/* 響星 */
+.ec-card { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 6px 0; }
+.ec-word { font-size: 34px; display: flex; flex-direction: column; align-items: center; } .ec-word small { font-size: 14px; color: var(--ink-2); }
+.ec-drum { width: 128px; height: 128px; border-radius: 50%; border: 6px solid #6a2c14; cursor: pointer; background: radial-gradient(circle, #f4e6cc 0 52%, #e6d2ae 53% 62%, #9a3d1c 63%); color: #6a2c14; font: 700 22px var(--f-display); box-shadow: 0 6px 0 #4a1e0c, 0 10px 18px rgba(0,0,0,0.25); }
+.ec-drum.hit { animation: ec-hit 0.16s; } @keyframes ec-hit { 50% { transform: translateY(4px) scale(0.97); box-shadow: 0 2px 0 #4a1e0c; } }
+.ec-dots { display: flex; gap: 6px; min-height: 16px; } .ec-dot { width: 14px; height: 14px; border-radius: 50%; background: #9a3d1c; animation: ec-pop 0.2s; }
+.ec-echo { display: flex; gap: 8px; min-height: 52px; }
+.ec-mora { font: 500 26px var(--f-jp); padding: 4px 10px; border-radius: 50%; border: 2px solid hsl(var(--wh, 150) 50% 45%); animation: ec-ring 0.5s ease-out; }
+@keyframes ec-pop { from { transform: scale(0); } } @keyframes ec-ring { from { box-shadow: 0 0 0 0 hsla(var(--wh, 150), 70%, 50%, 0.6); transform: scale(0.6); } to { box-shadow: 0 0 0 16px hsla(var(--wh, 150), 70%, 50%, 0); } }
+.ec-pitch polyline { fill: none; stroke: var(--ink); stroke-width: 3; } .ec-pitch circle { fill: var(--ink); } .ec-pitch circle.ga { fill: var(--surface); stroke: var(--ink); stroke-width: 2.5; }
+.ec-pitch text { font: 15px var(--f-jp); fill: var(--ink-2); text-anchor: middle; }
+/* 花星 */
+.br-sky { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 26px 10px 18px; border-radius: 14px; background: linear-gradient(#fbeef2, #f3dbe4); color: #3a1f28; min-height: 90px; }
+.br-isle { padding: 8px 14px; border-radius: 22px 26px 18px 24px; background: #fff; box-shadow: 0 4px 0 #e0b6c4, 0 0 0 2px #f6d5df; font-size: 22px; }
+.br-gap { min-width: 46px; text-align: center; font: 600 24px var(--f-jp); color: #b05a74; border-bottom: 3px dashed #d79aac; padding: 0 6px; }
+.br-gap.now { animation: st-pulse 1.6s infinite; border-color: #c43c2c; }
+.br-gap.built { color: #fff; background: #c43c2c; border: 0; border-radius: 14px 14px 4px 4px; box-shadow: 0 -4px 0 #8f2a1e inset; }
+.br-bird { position: absolute; top: 2px; left: 6px; font: 600 15px var(--f-display); color: #5e6b2c; background: #eef3cf; border-radius: 50%; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; animation: br-fly 1.6s ease-in-out forwards; }
+@keyframes br-fly { 0% { left: 6px; transform: translateY(0); } 25% { transform: translateY(-10px); } 50% { transform: translateY(0); } 75% { transform: translateY(-8px); } 100% { left: calc(100% - 34px); transform: none; } }
+/* 泉星, 鳴星, 幽星 */
+.fm-card, .vc-card, .gl-card { border: 1px solid var(--rule); border-radius: 14px; padding: 12px 14px; margin: 10px 0; background: var(--paper); }
+.vc-bubble { display: inline-block; position: relative; padding: 10px 16px; border-radius: 16px; background: var(--surface); border: 1.5px solid var(--rule); font-size: 21px; margin-right: 8px; }
+.vc-line { font-size: 19px; margin: 4px 0; }
+.bs-poem { writing-mode: vertical-rl; display: flex; gap: 18px; margin: 6px auto; padding: 22px; min-height: 260px; border-radius: 8px; background: linear-gradient(#f9f6ee, #efe7d4); color: #2a2216; }
+.bs-part { writing-mode: vertical-rl; background: none; border: 0; font: 500 28px var(--f-display); color: inherit; cursor: pointer; padding: 6px 2px; border-radius: 6px; }
+.bs-part:hover { background: rgba(160,120,40,0.12); }
+.bs-notes p { margin: 6px 0; }
+/* 文星 */
+.gl-stage { position: relative; width: 150px; height: 150px; margin: 4px auto; }
+.gl-pic { width: 150px; height: 150px; transition: opacity 0.9s; } .gl-pic path { fill: none; stroke: var(--ink); stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; } .gl-pic path.fill { fill: var(--ink); fill-opacity: 0.85; }
+.gl-stage.morph .gl-pic { opacity: 0.18; }
+.gl-k { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 500 108px var(--f-display); color: #b8862a; cursor: pointer; animation: gl-in 0.9s ease-out; }
+@keyframes gl-in { from { opacity: 0; transform: scale(1.25); filter: blur(4px); } }
+/* 和星 */
+.wk-sheet { border-radius: 12px; padding: 10px; background: linear-gradient(#fbf4e4, #f1e4c8); color: #2a2216; }
+.wk-row { display: grid; grid-template-columns: 30px 1fr 64px; gap: 8px; align-items: center; padding: 6px; border-radius: 10px; border: 2px solid transparent; }
+.wk-row.focus { background: rgba(255,255,255,0.5); } .wk-row.fit { border-color: #2f8f5b; } .wk-row.near { border-color: #d08a12; }
+.wk-n { font: 700 18px var(--f-display); color: #b8261c; text-align: center; }
+.wk-fields { display: flex; flex-direction: column; gap: 4px; } .wk-in { font-size: 20px; background: #fffdf6; color: #2a2216; } .wk-rd { font-size: 14px; min-height: 32px; padding: 4px 10px; background: #fffdf6; color: #5a4a36; }
+.wk-count { font: 600 15px var(--f-ui); text-align: center; font-variant-numeric: tabular-nums; }
+.wk-tray { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; } .wk-tray > .sub { width: 100%; }
+.wk-set { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-right: 10px; } .wk-set b { font-family: var(--f-display); color: #b8261c; }
+/* where stories open */
+.st-go { display: inline-flex; align-items: center; gap: 6px; } .st-go-k { font-family: var(--f-display); padding: 1px 7px; border-radius: 10px; background: #b8261c; color: #fff3e8; font-size: 13px; }
+.st-go.new { box-shadow: 0 0 0 3px rgba(184,38,28,0.18); }
+.tw-story { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+.st-today { display: flex; gap: 16px; align-items: center; border-radius: var(--r); padding: 14px 16px; margin: 12px 0; border: 1px solid var(--rule); background: linear-gradient(110deg, hsla(var(--wh, 40), 70%, 60%, 0.16), transparent 70%), var(--surface); }
+.st-today h2 { margin: 0 0 4px; font-size: 17px; } .st-today p { margin: 0 0 8px; }
+@media (max-width: 600px) {
+  .st-top { padding: 8px 10px; } .st-place b { font-size: 18px; } .st-place > div > span, .st-title { font-size: 12px; } .st-prog { display: none; }
+  .st-box { grid-template-columns: 1fr auto; padding: 10px 12px; min-height: 104px; } .st-face { display: none; }
+  .st-chibi { height: clamp(120px, 26vh, 220px); }
+  .st-panel { top: 54px; padding: 14px 12px 16px; width: 100vw; border-radius: 16px 16px 0 0; bottom: 0; }
+  .st-ja { font-size: 19px; } .st-en { font-size: 14px; }
+  .st-opts.kana .st-opt { font-size: 24px; min-width: 54px; } .st-opts.kanji .st-opt { font-size: 30px; min-width: 60px; }
+  .ec-drum { width: 108px; height: 108px; } .bs-part { font-size: 24px; } .st-tanzaku { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) { .st-bg, .st-chibi.hop, .st-acts .st-next, .br-bird, .gl-k, .ec-mora, .ec-dot, .br-gap.now { animation: none !important; } }
+button .st-kj { cursor: inherit; } button .st-kj:hover { background: none; }
+.st-place { background: rgba(8,10,24,0.55); padding: 6px 12px 6px 8px; border-radius: 14px; backdrop-filter: blur(6px); }
+.st-panel { bottom: auto; max-height: calc(100% - 76px); }
+.st-panel:not([data-kind="lesson"]) { top: 50%; transform: translate(-50%, -50%); }
+@media (max-width: 600px) { .st-panel { max-height: calc(100% - 54px); } .st-panel:not([data-kind="lesson"]) { top: auto; bottom: 0; transform: translateX(-50%); } }
+
 </style>
 </head>
 <body>
@@ -27824,6 +27999,7 @@ const TreeWorlds = {
       h('p', open ? (at ? 'Opened on ' + new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '.' : 'Open.') + (Worlds.cur().id === w.id ? ' Your tree grows here.' : '') : Worlds.need(w)),
       w.line ? h('p.tw-note', h('span', { lang: 'ja' }, w.line), ': “' + w.lineEn + '.” ' + (w.ms || '') + '.') : null,
       h('p.tw-note', w.note), pos ? h('p.tw-note', pos) : null,
+      open && typeof Story !== 'undefined' ? h('div.tw-acts', Story.button(w, { small: true }), Story.st()[w.id] && Story.st()[w.id].gift ? Story.seal(w.id) : null) : null,
       S && S.view === 'sys' ? h('p.tw-go', Worlds.cur().id === w.id ? 'Your tree is here. Click to go back to it.' : open ? 'Click to take your tree there.' : 'Click to preview it: it isn’t open yet.') : null];
   },
   dateText(S) { const d = new Date(this.ms(S)); return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 · ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); },
@@ -27870,9 +28046,10 @@ const TreeWorlds = {
         requestAnimationFrame(() => { try { const x = cv.getContext('2d'), d = Math.min(2, window.devicePixelRatio || 1); cv.width = 64 * d; cv.height = 64 * d; x.setTransform(d, 0, 0, d, 0, 0); const e = TS.SYS.sprite(w, 22, d, 400), s = e.cv.width / d * (16 / e.rb); x.globalAlpha = open ? 1 : 0.45; x.drawImage(e.cv, 32 - s / 2, 32 - s / 2, s, s); } catch (err) {} });
       }
       mount(box, h('div.tw-whead', h('h3', duo('九つの星', 'Nine worlds')), h('p.sub', 'Where your tree grows. Each opens at a milestone, in order of difficulty out from the Sun; in the System view each rides a real planet’s orbit, 水金地火木土天海冥.')), list,
-        h('p.sub.tw-cur', h('b', { lang: 'ja' }, cur.jp), ' ' + cur.en + ': ' + (cur.about || cur.note)));
+        h('p.sub.tw-cur', h('b', { lang: 'ja' }, cur.jp), ' ' + cur.en + ': ' + (cur.about || cur.note)),
+        typeof Story !== 'undefined' ? h('div.tw-story', Story.button(cur), Story.keepsakes()) : null);
     };
-    draw(); Bus.on('tree-world', () => { if (box.isConnected) draw(); }); Bus.on('world-open', () => { if (box.isConnected) draw(); });
+    draw(); for (const ev of ['tree-world', 'world-open', 'story-close', 'story-done']) Bus.on(ev, () => { if (box.isConnected) draw(); });
     return box;
   },
   worldInfo(w) { openModal({ title: w.jp + ' · ' + w.en, body: this.worldBody(null, w) }); }
@@ -28406,6 +28583,766 @@ const WordTime = {
   },
   clear(L) { delete L.wt; delete L.we; delete L.wsrc; delete L.wconf; }
 };
+
+/* ===== 69-story-data.js ===== */
+/* ---------- 69-story-data: the nine worlds' stories (made by tools/build-stories.js from tools/story-src.js; English by DeepL) ---------- */
+'use strict';
+const STORY = {"order":["shusei","onsei","kyosei","kasei","sensei","meisei","bunsei","yusei","wasei"],"preface":[{"cl":"やまとうたは、{人|ひと}の{心|こころ}を{種|たね}として、","say":"大和歌は、人の心を種として、","mo":["{和歌|わか}は、{人|ひと}の{心|こころ}を{種|たね}として、","Waka takes the human heart as its seed,"]},{"cl":"よろづの{言|こと}の{葉|は}とぞなれりける。","say":"よろずの言の葉とぞなれりける。","mo":["それが、たくさんの{言葉|ことば}となったのである。","And so it became a multitude of words."]},{"cl":"{世|よ}の{中|なか}にある{人|ひと}、ことわざしげきものなれば、{心|こころ}に{思|おも}ふことを、{見|み}るもの{聞|き}くものにつけて、{言|い}ひ{出|い}だせるなり。","say":"世の中にある人、ことわざしげきものなれば、心に思うことを、見るもの聞くものにつけて、言いいだせるなり。","mo":["{世|よ}の{中|なか}に{生|い}きる{人|ひと}は、{関|かか}わることがとても{多|おお}いので、{心|こころ}に{思|おも}うことを、{見|み}るものや{聞|き}くものに{託|たく}して{言葉|ことば}にするのである。","As people living in this world are involved in so many things, they express their inner thoughts through the things they see and hear."]},{"cl":"{花|はな}に{鳴|な}く{鶯|うぐひす}、","say":"花に鳴くうぐいす、","mo":["{花|はな}の{中|なか}で{鳴|な}く{鶯|うぐいす}や、","The warbler singing amongst the flowers, and,"]},{"cl":"{水|みづ}に{住|す}む{蛙|かはづ}の{声|こゑ}を{聞|き}けば、","say":"水に住むかわずの声を聞けば、","mo":["{水|みず}に{住|す}む{蛙|かえる}の{声|こえ}を{聞|き}くと、","When I hear the croaking of the frogs living in the water,"]},{"cl":"{生|い}きとし{生|い}けるもの、いづれか{歌|うた}をよまざりける。","say":"生きとし生けるもの、いずれか歌を詠まざりける。","mo":["{生|い}きているもので、{歌|うた}を{詠|よ}まないものがあるだろうか。","Is there any living thing that does not compose poetry?"]},{"cl":"{力|ちから}をも{入|い}れずして{天地|あめつち}を{動|うご}かし、","say":"力をも入れずして、あめつちを動かし、","mo":["{力|ちから}を{入|い}れずに{天|てん}と{地|ち}を{動|うご}かし、","Moving heaven and earth without exerting any effort,"]},{"cl":"{目|め}に{見|み}えぬ{鬼神|おにがみ}をもあはれと{思|おも}はせ、","say":"目に見えぬおにがみをも、あわれと思わせ、","mo":["{目|め}に{見|み}えない{霊|れい}や{神|かみ}をも{感動|かんどう}させ、","which moves even invisible spirits and gods, and"]},{"cl":"{男女|をとこをむな}の{仲|なか}をもやはらげ、{猛|たけ}き{武士|もののふ}の{心|こころ}をもなぐさむるは{歌|うた}なり。","say":"おとこおんなの仲をもやわらげ、たけきもののふの心をもなぐさむるは、歌なり。","mo":["{男女|だんじょ}の{仲|なか}を{和|やわ}らげ、{勇|いさ}ましい{武士|ぶし}の{心|こころ}さえ{慰|なぐさ}めるのは、{歌|うた}である。","It is song that soothes the bonds between men and women and comforts even the heart of a valiant samurai."]}],"worlds":{"shusei":{"title":["{願|ねが}いの{種|たね}","Seeds of Wishes"],"lv":5,"why":"talk","gift":{"seal":"種","name":["{願|ねが}いの{種|たね}","Seeds of Wishes"],"note":"Your wish, planted in the seed. Kotohana will remember it."},"beats":[["n",["{夜明|よあ}け。{琥珀|こはく}の{種|たね}の{星|ほし}が、{静|しず}かに{光|ひか}っています。","Dawn. The amber-coloured star shines quietly."]],["n",["{種|たね}の{中|なか}で、{小|ちい}さな{光|ひかり}が{動|うご}いています。まるで{心臓|しんぞう}のように。","Inside the seed, a tiny light is moving. Just like a heart."]],["k","welcome",["こんにちは。わたしは{言花|ことはな}です。","Hello. My name is Kotohana."]],["k","curious",["あなたの{名前|なまえ}は？","What’s your name?"]],["lesson","name"],["k","happy",["よろしくお{願|ねが}いします。","I look forward to working with you."],{"nm":1}],["k","explain",["ここは{種星|しゅせい}。すべての{始|はじ}まりの{星|ほし}です。","This is Shusei. It is the star where it all began."]],["k","explain",["「{産霊|むすび}」は、ものが{生|う}まれて{育|そだ}つ{力|ちから}のことです。","‘Musubi’ refers to the power by which things are born and grow."]],["poem"],["k","secret",["{言葉|ことば}は「{言|こと}の{葉|は}」とも{言|い}います。{言葉|ことば}は、{心|こころ}から{生|は}える{葉|は}っぱなんです。","Words are also known as ‘leaves of speech’. Words are like leaves that spring from the heart."]],["k","curious",["あなたの{心|こころ}の{種|たね}は{何|なん}ですか。どうして{日本語|にほんご}を{勉強|べんきょう}しますか。","What is the seed in your heart? Why are you studying Japanese?"]],["lesson","wish"],["wish"],["k","moved",["すてきな{願|ねが}いですね。この{種|たね}の{中|なか}に、しまっておきましょう。","That’s a lovely wish. Let’s keep it safe inside this seed."]],["n",["{言葉|ことば}が{光|ひかり}になって、{種|たね}の{中|なか}に{入|はい}っていきます。{種|たね}が、{少|すこ}し{温|あたた}かくなりました。","The words turned into light and entered the seed. The seed grew a little warmer."]],["gift"],["k","encouraging",["{毎日|まいにち}、{少|すこ}しずつ。{水|みず}をあげれば、{種|たね}はきっと{芽|め}を{出|だ}します。","A little bit every day. If you water them, the seeds are sure to sprout."]],["k","teasing",["つぎは{音星|おんせい}です。ひらがなを{全部|ぜんぶ}おぼえたら、また{会|あ}いましょうね。","Next up is Onsei. Once you’ve learnt all the hiragana, let’s meet again, shall we?"]]]},"onsei":{"title":["{風|かぜ}の{田|た}んぼ","Rice Fields in the Wind"],"lv":5,"why":"kana","gift":{"seal":"鈴","name":["{一言|ひとこと}の{鈴|すず}","A Single Word Bell"],"note":"It rings once for every sound of the fifty-sound chart."},"beats":[["n",["{山|やま}の{斜面|しゃめん}に、{鏡|かがみ}のような{田|た}んぼが{並|なら}んでいます。","Rows of rice paddies, as smooth as mirrors, stretch across the mountainside."]],["n",["{一枚|いちまい}{一枚|いちまい}の{田|た}んぼに、ひらがなが{一|ひと}つずつ{映|うつ}っています。","Each rice paddy reflects a single hiragana character."]],["k","celebrate",["ひらがな、{全部|ぜんぶ}おぼえましたね！おめでとうございます。","You’ve learnt all the hiragana, haven’t you! Congratulations."],{"nm":1}],["k","happy",["あなたの{願|ねが}い、ちゃんと{覚|おぼ}えていますよ。","I’ve certainly remembered your wish."],{"if":"wish"}],["wish",{"if":"wish"}],["k","explain",["ここは{音星|おんせい}。{五十音|ごじゅうおん}の{星|ほし}です。","This is Onsei. It is the star of the Japanese syllabary."]],["k","explain",["{縦|たて}に「あいうえお」、{横|よこ}に「あかさたな」。{日本語|にほんご}の{音|おと}は、ぜんぶこの{表|ひょう}に{入|はい}っています。","‘A, I, U, E, O’ runs vertically, and ‘A, Ka, Sa, Ta, Na’ runs horizontally. All the sounds of the Japanese language are included in this chart."]],["k","secret",["この{星|ほし}の{神様|かみさま}は{一言主|ひとことぬし}。{良|よ}いことも{悪|わる}いことも、{一言|ひとこと}で{言|い}い{放|はな}つ{神様|かみさま}です。","The deity of this planet is Hitokotonushi. He is a god who pronounces both good and bad things with a single word."]],["k","explain",["{昔|むかし}の{人|ひと}は、{言葉|ことば}には{力|ちから}が{宿|やど}ると{信|しん}じていました。それを「{言霊|ことだま}」と{言|い}います。","People in the past believed that words possessed a power of their own. This is known as ‘kotodama’."]],["poem"],["k","determined",["{風|かぜ}が{表|ひょう}の{順番|じゅんばん}に{吹|ふ}いていきます。くもった{田|た}んぼに{来|き}たら、{音|おと}を{聞|き}いて、{正|ただ}しい{字|じ}を{選|えら}んでください。","The wind blows in the order shown. When you reach the cloudy rice field, listen to the sound and choose the correct character."]],["lesson","paddies"],["k","proud",["{田|た}んぼが{全部|ぜんぶ}、{光|ひか}りました！","All the rice paddies were lit up!"]],["k","explain",["{水|みず}に{映|うつ}っていた{字|じ}は、カタカナでしたね。ひらがなとカタカナは、{同|おな}じ{音|おと}の{二|ふた}つの{顔|かお}です。","The characters reflected in the water were in katakana, weren’t they? Hiragana and katakana are two forms of the same sound."]],["gift"],["k","encouraging",["つぎは{響星|きょうせい}。{言葉|ことば}を{百|ひゃく}{個|こ}おぼえたら、{耳|みみ}の{星|ほし}で{会|あ}いましょう。","Next up is Kyōsei. Once you’ve learnt a hundred words, let’s meet at the Star of the Ear."]]]},"kyosei":{"title":["こだま","Kodama"],"lv":5,"why":"listening","gift":{"seal":"響","name":["{木霊|こだま}の{葉|は}","Leaves of the Woodland Spirit"],"note":"A cedar leaf that answers when you speak."},"beats":[["n",["{杉|すぎ}の{森|もり}に{囲|かこ}まれた、{耳|みみ}の{形|かたち}のくぼ{地|ち}。まん{中|なか}に、{静|しず}かな{湖|みずうみ}があります。","A hollow shaped like an ear, surrounded by a cedar forest. In the centre lies a tranquil lake."]],["n",["{声|こえ}を{出|だ}すと、{湖|みずうみ}の{向|む}こうから、{光|ひかり}の{輪|わ}になって{返|かえ}ってきます。","When you call out, your voice comes back from across the lake as a ring of light."]],["k","laugh",["やっほー！……ほら、{返|かえ}ってきた。","Hey there! …See, it’s back."]],["k","explain",["{木|き}の{精霊|せいれい}を「{木霊|こだま}」と{言|い}います。{山|やま}で{声|こえ}が{返|かえ}ってくるのも「こだま」。{昔|むかし}の{人|ひと}は、{木|き}が{答|こた}えていると{思|おも}ったんですね。","The spirits of trees are called ‘kodama’. The echoes you hear in the mountains are also known as ‘kodama’. People in the olden days thought that the trees were answering them."]],["poem"],["k","proud",["{言葉|ことば}をもう{百|ひゃく}{個|こ}も{覚|おぼ}えたんですね。すごいです。","You’ve learnt a hundred words already, haven’t you? That’s brilliant."],{"nm":1}],["k","explain",["{日本語|にほんご}を{聞|き}くときに{大切|たいせつ}なのは「{拍|はく}」、つまり{音|おと}の{数|かぞ}え{方|かた}です。","When listening to Japanese, what is important is the ‘beat’ (haku): in other words, the way sounds are counted."]],["k","explain",["「にほん」は{拍|はく}が{三|みっ}つ。に・ほ・ん。「ん」も{一|ひと}つの{拍|はく}です。","‘Nihon’ has three beats: ni·ho·n. The ‘n’ counts as one beat too."]],["k","explain",["「にっぽん」は{拍|はく}が{四|よっ}つ。{小|ちい}さい「っ」は、{音|おと}のない{一|ひと}つの{拍|はく}です。","‘Nippon’ has four beats. The small ‘っ’ represents a single beat with no sound."]],["k","determined",["{拍|はく}の{数|かず}と{同|おな}じ{回数|かいすう}だけ、{太鼓|たいこ}をたたいてください。こだまが{答|こた}えてくれます。","Please strike the drum the same number of times as the number of beats. The echo will answer you."]],["lesson","echo"],["k","impressed",["いい{耳|みみ}をしていますね！","You’ve got a good ear, haven’t you!"]],["k","secret",["{関西|かんさい}では、{東京|とうきょう}とアクセントが{違|ちが}う{言葉|ことば}がたくさんあります。{方言|ほうげん}も{楽|たの}しいですよ。","In the Kansai region, there are lots of words that are pronounced differently from in Tokyo. Dialects are great fun, too."]],["gift"],["k","encouraging",["つぎは{花星|かせい}。N5を{終|お}えたら、{花|はな}の{島|しま}で{待|ま}っています。","Next up is Kasei. Once you’ve finished N5, I’ll be waiting for you on Flower Island."]]]},"kasei":{"title":["{橋|はし}を{架|か}ける","Building a bridge"],"lv":5,"why":"line","gift":{"seal":"梅","name":["{梅|うめ}の{一枝|ひとえだ}","A branch of plum blossoms"],"note":"A sprig of plum from the islands, the first flowers of spring."},"beats":[["n",["{春|はる}の{空|そら}に、{梅|うめ}の{花|はな}の{島|しま}が{浮|う}かんでいます。{白|しろ}い{梅|うめ}、{赤|あか}い{梅|うめ}。","An island of plum blossoms floats in the spring sky. White plum blossoms, red plum blossoms."]],["n",["{島|しま}と{島|しま}のあいだには、{赤|あか}い{橋|はし}がかかっています。{鶯|うぐいす}が{橋|はし}を{渡|わた}りながら{鳴|な}いています。","A red bridge spans the gap between the islands. A warbler is singing as it crosses the bridge."]],["k","celebrate",["N5、おめでとうございます！あなたの{木|き}は、もう{盆栽|ぼんさい}になりましたね。","N5, congratulations! Your tree has now become a bonsai."],{"nm":1}],["k","explain",["この{星|ほし}の{神様|かみさま}は{木花咲耶姫|このはなさくやひめ}。{花|はな}の{女神|めがみ}で、{富士山|ふじさん}の{神様|かみさま}でもあります。","The deity of this planet is Konohanasakuya-hime. She is the goddess of flowers and also the deity of Mount Fuji."]],["poem"],["k","explain",["{見|み}てください。{島|しま}は{言葉|ことば}で、{橋|はし}は{助詞|じょし}です。","Take a look. The island is a word, and the bridge is a particle."]],["k","explain",["「は」「が」「を」「に」「で」「の」。{助詞|じょし}は{小|ちい}さいですが、{言葉|ことば}と{言葉|ことば}をつなぐ{大切|たいせつ}な{橋|はし}です。","は, が, を, に, で, の. Particles may be small, but they are vital bridges that connect words."]],["k","determined",["{橋|はし}がない{島|しま}があります。{正|ただ}しい{橋|はし}をかけて、{鶯|うぐいす}を{渡|わた}らせてあげましょう。","There is an island with no bridge. Let’s build the right bridge so that the warbler can cross."]],["lesson","bridges"],["k","impressed",["{全部|ぜんぶ}の{島|しま}がつながりました！{鶯|うぐいす}もうれしそうです。","All the islands are now connected! The warbler looks delighted too."]],["k","explain",["「{象|ぞう}は{鼻|はな}が{長|なが}い」。「は」は{話|はなし}のテーマ、「が」は{何|なに}が{長|なが}いかを{示|しめ}します。この{違|ちが}いは、{少|すこ}しずつわかってきますよ。","‘Elephants have long trunks.’ は refers to the topic of the conversation, whilst が indicates what is long. You’ll gradually come to understand this distinction."]],["gift"],["k","encouraging",["つぎは{泉星|せんせい}。N4では、{動詞|どうし}がいろいろな{形|かたち}に{変|か}わります。{水|みず}の{星|ほし}で{会|あ}いましょう。","Next up is Sensei. In N4, verbs take on various forms. Let’s meet at the Water Star."]]]},"sensei":{"title":["{水|みず}の{形|かたち}","The Shape of Water"],"lv":4,"why":"line","gift":{"seal":"雫","name":["{泉|いずみ}の{雫|しずく}","A Drop from the Spring"],"note":"One drop of the spring: one water in every form."},"beats":[["n",["{崖|がけ}から{滝|たき}が{落|お}ち、{池|いけ}から{池|いけ}へ{水|みず}があふれています。{霧|きり}と、{細|こま}かい{雨|あめ}。","A waterfall cascades down the cliff, and water overflows from one pond into another. Mist and a light drizzle."]],["n",["{蓮|はす}の{葉|は}の{上|うえ}で、{蛙|かえる}が{鳴|な}いています。","A frog is croaking on a lotus leaf."]],["k","happy",["N4まで{来|き}ましたね。よくがんばりました。","You’ve made it to N4, haven’t you? Well done."],{"nm":1}],["k","explain",["この{星|ほし}の{神様|かみさま}は{弁才天|べんざいてん}。{流|なが}れる{水|みず}と、{音楽|おんがく}と、{言葉|ことば}の{女神|めがみ}です。","The deity of this planet is Benzaiten. She is the goddess of flowing water, music and speech."]],["poem"],["k","explain",["{泉|いずみ}、{滝|たき}、{霧|きり}、{雨|あめ}。{形|かたち}は{違|ちが}っても、ぜんぶ{同|おな}じ{水|みず}です。","Springs, waterfalls, mist, rain. Although they take different forms, they are all the same water."]],["k","explain",["{動詞|どうし}も{同|おな}じです。「{飛|と}ぶ」は「{飛|と}んで」「{飛|と}んだ」「{飛|と}べる」と{形|かたち}を{変|か}えますが、{同|おな}じ{言葉|ことば}なんです。","The same applies to verbs. ‘Fly’ changes form to ‘flying’, ‘flew’ and ‘can fly’, but it is still the same word."]],["k","determined",["{水|みず}の{形|かたち}を、{一|ひと}つずつたどってみましょう。","Let’s explore the different forms of water, one by one."]],["lesson","forms"],["k","proud",["て{形|けい}のルール、もう{大丈夫|だいじょうぶ}ですね。","You’ve got the rules for the て-form down pat now, haven’t you?"]],["k","secret",["ところで、この{池|いけ}を{見|み}ると、{思|おも}い{出|だ}す{句|く}があるんです。","Incidentally, whenever I look at this pond, there’s a haiku that comes to mind."]],["lesson","basho"],["k","moved",["{水|みず}の{音|おと}のあと、また{静|しず}かになる。その{静|しず}けさまで{聞|き}こえてきますね。","After the sound of the water, it grows quiet again. You can even hear that very stillness, can’t you?"]],["k","explain",["{昔|むかし}の{歌|うた}では、{蛙|かえる}は{鳴|な}き{声|ごえ}を{詠|よ}むものでした。{芭蕉|ばしょう}は、{飛|と}び{込|こ}む{音|おと}を{詠|よ}んだのです。","In the poems of old, frogs were described by their croaking. Bashō, however, described the sound they make when they leap into the water."]],["gift"],["k","encouraging",["つぎは{鳴星|めいせい}。N3から、{本物|ほんもの}の{日本語|にほんご}が{始|はじ}まります。お{祭|まつ}りの{夜|よる}に{会|あ}いましょう。","Next up is Meisei. From N3 onwards, the real Japanese begins. Let’s meet on the night of the festival."]]]},"meisei":{"title":["{祭|まつ}りの{声|こえ}","Voices of the Festival"],"lv":3,"why":"line","gift":{"seal":"灯","name":["{祭|まつ}りの{提灯|ちょうちん}","Festival lanterns"],"note":"A lantern from the festival, lit by every voice in it."},"beats":[["n",["{夏|なつ}の{夜|よる}。{提灯|ちょうちん}が{揺|ゆ}れ、{太鼓|たいこ}が{響|ひび}き、{空|そら}に{花火|はなび}が{開|ひら}く。","A summer’s night. Lanterns sway, drums resound, and fireworks burst across the sky."]],["n",["{虫|むし}の{声|こえ}、{人|ひと}の{声|こえ}。{一|ひと}つ{一|ひと}つの{声|こえ}が{光|ひかり}の{糸|いと}になって、{空|そら}へのぼっていく。","The sounds of insects, the voices of people. Each and every sound becomes a thread of light, rising up into the sky."]],["k","excited",["ねえねえ、{聞|き}こえる？お{祭|まつ}りの{声|こえ}！","Hey, hey, can you hear that? The sounds of the festival!"]],["k","teasing",["ふふ、{今日|きょう}はちょっとくだけた{話|はな}し{方|かた}にしてみたの。どう？","Hehe, I thought I’d try speaking in a slightly more casual way today. What do you think?"]],["k","explain",["この{星|ほし}の{神様|かみさま}は{天宇受売|あめのうずめ}。{天照|あまてらす}が{岩屋|いわや}に{隠|かく}れて{世界|せかい}が{真|ま}っ{暗|くら}になったとき、{踊|おど}って{神様|かみさま}たちを{笑|わら}わせて、{太陽|たいよう}を{呼|よ}び{戻|もど}したんだよ。","The deity of this planet is Ame-no-Uzume. When Amaterasu hid herself in a cave and the world was plunged into darkness, she danced to make the gods laugh, and thus brought the sun back."]],["poem"],["k","explain",["{日本語|にほんご}はね、{相手|あいて}によって{声|こえ}が{変|か}わるの。{友達|ともだち}には「ありがとう」、{先生|せんせい}には「ありがとうございます」。","You see, in Japanese, the way you speak changes depending on who you’re talking to. You say ‘arigatou’ to friends, and ‘arigatou gozaimasu’ to teachers."]],["k","explain",["お{店|みせ}の{人|ひと}がお{客|きゃく}さんに{言|い}うなら、「{誠|まこと}にありがとうございます」。{同|おな}じ{気持|きも}ちでも、{声|こえ}はいくつもあるんだ。","If a shop assistant were to speak to a customer, they would say, ‘Thank you very much indeed’. Even when the sentiment is the same, there are many different ways to express it."]],["k","determined",["じゃあ、お{祭|まつ}りのみんなの{声|こえ}を{聞|き}き{分|わ}けてみよう！","Right then, let’s try to tell the voices of everyone at the festival apart!"]],["lesson","voices"],["k","proud",["すごい！みんなの{声|こえ}が{重|かさ}なって、{一|ひと}つの{合唱|がっしょう}になった！","Amazing! Everyone’s voices blended together to form a single chorus!"]],["k","shy",["……あ、そろそろ「です・ます」に{戻|もど}しますね。やっぱり、こっちのほうが{落|お}ち{着|つ}きます。","……Ah, I’ll switch back to the ‘desu/masu’ form in a moment. I do find this style more comfortable, after all."]],["gift"],["k","encouraging",["つぎは{文星|ぶんせい}。N2で、{漢字|かんじ}が{本当|ほんとう}に{読|よ}めるようになります。{墨|すみ}と{金|きん}の{星|ほし}で{会|あ}いましょう。","Next up is Bunsei. At N2 level, you’ll really learn to read kanji. Let’s meet at the black-and-gold star."]]]},"bunsei":{"title":["{絵|え}から{字|じ}へ","From Pictures to Characters"],"lv":2,"why":"cards-k","gift":{"seal":"筆","name":["{思兼|おもいかね}の{筆|ふで}","Omoikane’s Brush"],"note":"Omoikane’s brush, for kanji that grow from pictures."},"beats":[["n",["{和紙|わし}の{上|うえ}に、{墨|すみ}と{金|きん}で{描|か}かれた{国|くに}。{山|やま}は「{山|やま}」の{形|かたち}に{連|つら}なり、{川|かわ}は「{川|かわ}」の{三本|さんぼん}の{線|せん}になって{流|なが}れている。","A country depicted in ink and gold on washi paper. The mountains stretch out in the shape of the character for ‘mountain’, whilst the rivers flow as three lines forming the character for ‘river’."]],["n",["{木|き}が{二本|にほん}で{林|はやし}、{三本|さんぼん}で{森|もり}。{田|た}んぼに{雨|あめ}が{降|ふ}り、{空|そら}には「{日|ひ}」が{昇|のぼ}る。","Two trees make a grove; three make a forest. Rain falls on the rice fields, and the ‘sun’ rises in the sky."]],["k","impressed",["N2、おめでとうございます。{常用漢字|じょうようかんじ}の{多|おお}くが、もうあなたのものですね。","N2, congratulations. You’ve already mastered most of the commonly used kanji, haven’t you?"],{"nm":1}],["k","explain",["この{星|ほし}の{神様|かみさま}は{思兼|おもいかね}。{知恵|ちえ}の{神様|かみさま}です。{天宇受売|あめのうずめ}の{踊|おど}りで{太陽|たいよう}を{呼|よ}び{戻|もど}す{作戦|さくせん}を{考|かんが}えたのも、{思兼|おもいかね}でした。","The god of this planet is Omoikane. He is the god of wisdom. It was Omoikane who devised the plan to summon back the sun through Ame-no-Uzume’s dance."]],["poem"],["k","explain",["{漢字|かんじ}は、{三千年|さんぜんねん}ほど{前|まえ}の{中国|ちゅうごく}で、{絵|え}から{生|う}まれました。{亀|かめ}の{甲羅|こうら}や{動物|どうぶつ}の{骨|ほね}に{刻|きざ}まれた「{甲骨文字|こうこつもじ}」が、{今|いま}{知|し}られている{一番|いちばん}{古|ふる}い{形|かたち}です。","Kanji originated in China some three thousand years ago, evolving from pictographs. The ‘oracle bone script’, inscriptions carved onto tortoise shells and animal bones, is the oldest known form of these characters."]],["k","explain",["{作|つく}り{方|かた}は{主|おも}に{三|みっ}つ。{物|もの}の{形|かたち}を{描|か}いた「{象形|しょうけい}」、{意味|いみ}を{組|く}み{合|あ}わせた「{会意|かいい}」、{意味|いみ}と{音|おと}を{合|あ}わせた「{形声|けいせい}」。{実|じつ}は、{漢字|かんじ}の{大部分|だいぶぶん}は{形声|けいせい}{文字|もじ}なんです。","There are three main methods of creation: ‘pictographic’ characters, which depict the shape of an object; ‘ideographic’ characters, which combine meanings; and ‘phonetic-semantic’ characters, which combine meaning and sound. In fact, the vast majority of kanji are phonetic-semantic characters."]],["lesson","glyphs"],["k","proud",["{絵|え}が{字|じ}になり、{字|じ}が{組|く}み{合|あ}わさって、{新|あたら}しい{意味|いみ}が{生|う}まれる。{漢字|かんじ}は{生|い}きているんです。","Pictures become characters, and when characters are combined, new meanings are born. Kanji are a living language."]],["k","secret",["これからは、{知|し}らない{漢字|かんじ}に{出会|であ}ったら、まず{部品|ぶひん}を{見|み}てください。{意味|いみ}と{音|おと}のヒントが{隠|かく}れていますよ。","From now on, whenever you come across a kanji you don’t recognise, take a look at its components first. They hold clues to its meaning and pronunciation."]],["gift"],["k","encouraging",["つぎは{幽星|ゆうせい}。N1は、{言葉|ことば}にならないものを{読|よ}む{旅|たび}です。{霧|きり}の{中|なか}で{会|あ}いましょう。","Next up is Yūsei. N1 is a journey to interpret the inexpressible. Let’s meet in the mist."]]]},"yusei":{"title":["{行間|ぎょうかん}を{読|よ}む","Reading between the lines"],"lv":1,"why":"line","gift":{"seal":"玉","name":["{霧|きり}の{勾玉|まがたま}","The Mist-Shrouded Magatama"],"note":"A magatama of mist. What it holds is left unsaid."},"beats":[["n",["{尾根|おね}が{幾重|いくえ}にも{重|かさ}なり、{霧|きり}の{中|なか}へ{沈|しず}んでいく。","The ridges overlap in layer upon layer, sinking into the mist."]],["n",["{岩|いわ}に、{滝|たき}に、{古|ふる}い{木|き}に、{淡|あわ}い{光|ひかり}が{息|いき}づいている。{遠|とお}くの{滝|たき}は、{一筋|ひとすじ}の{白|しろ}い{糸|いと}にしか{見|み}えない。","A faint light glows upon the rocks, the waterfall and the ancient trees. The waterfall in the distance looks like nothing more than a single white thread."]],["n",["ほとんど{何|なに}も{描|か}かれていない。それでも、{余白|よはく}がすべてを{語|かた}っている。","There is hardly anything drawn there. Yet the blank space says it all."]],["k","moved",["ついに{世界樹|せかいじゅ}ですね。ここまで{一緒|いっしょ}に{来|こ}られて、{本当|ほんとう}に{嬉|うれ}しいです。","So, it’s finally the World Tree. I’m truly delighted that we’ve made it this far together."],{"nm":1}],["k","explain",["この{星|ほし}の{神様|かみさま}は{天之御中主|あめのみなかぬし}。{天地|あめつち}の{初|はじ}めに{最初|さいしょ}に{現|あらわ}れて、すぐに{姿|すがた}を{隠|かく}した{神様|かみさま}です。","The deity of this planet is Amenominakanushi. He is the deity who first appeared at the beginning of the universe and immediately withdrew from view."]],["poem"],["k","curious",["この{一節|いっせつ}の「あはれ」と「{思|おも}はせ」、どう{読|よ}むか{分|わ}かりますか。","Do you know how to read the words ‘ahare’ and ‘omohase’ in this passage?"]],["lesson","oldkana"],["k","explain",["{日本語|にほんご}では、{言|い}わないことにも{意味|いみ}があります。{主語|しゅご}を{言|い}わない。「いいえ」と{言|い}わない。{沈黙|ちんもく}にも{言葉|ことば}があるのです。","In Japanese, there is meaning in what is left unsaid. The subject is often omitted. One does not say ‘no’. Silence, too, speaks volumes."]],["lesson","unsaid"],["k","secret",["{散|ち}っていく{桜|さくら}を{見|み}て、{胸|むね}がきゅっとなる。それが「もののあはれ」です。{終|お}わるからこそ、{美|うつく}しいのです。","Watching the cherry blossoms fall makes my heart ache. That is ‘mono no aware’. It is precisely because it comes to an end that it is so beautiful."]],["gift"],["k","encouraging",["{最後|さいご}の{星|ほし}は{和星|わせい}です。あなたの{木|き}が{満開|まんかい}になったら、{八|やっ}つの{道|みち}が{一|ひと}つになる{場所|ばしょ}で{待|ま}っています。","The final star is Wasei. When your tree is in full bloom, I shall be waiting for you at the place where the eight paths converge."]]]},"wasei":{"title":["{歌|うた}を{詠|よ}む","To compose a poem"],"lv":1,"why":"talk","gift":{"seal":"縁","name":["{赤|あか}い{糸|いと}","The Red Thread"],"note":"The red thread that ties people together through words."},"beats":[["n",["{黄金色|こがねいろ}の{夕暮|ゆうぐ}れ。{八|やっ}つの{星|ほし}から{続|つづ}く{道|みち}が、あなたの{木|き}の{下|した}で{出会|であ}う。","A golden sunset. A path stretching from eight stars converges beneath your tree."]],["n",["{桜|さくら}と{青葉|あおば}と{紅葉|もみじ}と{雪|ゆき}が、{同|おな}じ{枝|えだ}に{咲|さ}いている。{赤|あか}い{糸|いと}が、{場所|ばしょ}と{場所|ばしょ}を{結|むす}んでいる。","Cherry blossoms, green leaves, autumn foliage and snow all bloom on the same branch. A red thread connects one place to another."]],["k","crying",["……{満開|まんかい}です。{本当|ほんとう}に、{満開|まんかい}になりましたね。","……They’re in full bloom. They really have come into full bloom, haven’t they?"],{"nm":1}],["k","grateful",["{種|たね}だった{日|ひ}のことを{覚|おぼ}えていますか。あなたは、こう{言|い}いました。","Do you remember the day it all began? You said:"],{"if":"wish"}],["wish",{"if":"wish"}],["k","grateful",["{最初|さいしょ}の{一歩|いっぽ}から、ずっと{見|み}ていましたよ。","I’ve been watching you right from the very start."],{"if":"!wish"}],["k","explain",["この{星|ほし}の{神様|かみさま}は{大国主|おおくにぬし}。{人|ひと}と{人|ひと}を{結|むす}ぶ、{縁結|えんむす}びの{神様|かみさま}です。","The deity of this planet is Ōkuninushi. He is the god of matchmaking, who brings people together."]],["poem"],["k","explain",["{和歌|わか}は、五・七・五・七・七の{三十一文字|みそひともじ}。{千年|せんねん}{以上|いじょう}、{人|ひと}は{気持|きも}ちをこの{形|かたち}にしてきました。","A waka consists of thirty-one characters in the 5-7-5-7-7 pattern. For over a thousand years, people have been expressing their feelings in this form."]],["k","shy",["まず、わたしが{一首|いっしゅ}{詠|よ}んでみますね。あなたのために。","First of all, let me try composing a poem. For you."]],["kpoem"],["k","determined",["さあ、{今度|こんど}はあなたの{番|ばん}です。あなたの{言|こと}の{葉|は}で、{一首|いっしゅ}{詠|よ}んでください。","Right then, now it’s your turn. Please compose a poem in your own words."]],["lesson","waka"],["k","moved",["……すてきな{歌|うた}です。{声|こえ}に{出|だ}して{読|よ}みますね。","……It’s a lovely poem. I’ll read it out loud."]],["read"],["n",["あなたの{歌|うた}が{短冊|たんざく}になって、{木|き}の{枝|えだ}に{結|むす}ばれた。{八|やっ}つの{星|ほし}の{光|ひかり}が、{一|ひと}つに{重|かさ}なっていく。","Your poem became a strip of paper and was tied to a tree branch. The light from the eight stars merged into one."]],["gift"],["k","grateful",["{言葉|ことば}は、{人|ひと}と{人|ひと}を{結|むす}ぶ{糸|いと}です。これからは、あなたの{言葉|ことば}で、たくさんの{人|ひと}と{結|むす}ばれてください。","Words are the threads that bind people together. From now on, may your words bring you closer to many people."]],["k","happy",["{旅|たび}は{終|お}わりではありません。{言|こと}の{葉|は}は、これからも{茂|しげ}り{続|つづ}けます。……またいつでも、{会|あ}いに{来|き}てくださいね。","The journey is not over. The words will continue to flourish. …Please do come and visit me again whenever you like."]]]}},"kpoem":{"lines":["{言|こと}の{葉|は}の","{種|たね}まきし{日|ひ}の","{願|ねが}ひ{今|いま}","{花|はな}とひらきて","{君|きみ}を{照|て}らせり"],"say":["ことのはの","たねまきしひの","ねがいいま","はなとひらきて","きみをてらせり"],"mo":["{言葉|ことば}の{種|たね}をまいた{日|ひ}の{願|ねが}いが、{今|いま}{花|はな}と{開|ひら}いて、あなたを{照|て}らしている。","The wish you made on the day you sowed the seeds of words has now blossomed and is shining upon you."]},"lessons":{"wish":{"frame":["{日本語|にほんご}を{勉強|べんきょう}するのは、アニメを{字幕|じまく}なしで{見|み}たいからです。","I’m learning Japanese because I want to watch anime without subtitles."],"opts":[{"obj":"アニメを{字幕|じまく}なしで","v":"{見|み}る","masu":"{見|み}ます","tai":"{見|み}たい","bad":["{見|み}るたい","{見|み}ったい"],"en":["アニメを{字幕|じまく}なしで{見|み}る","watch anime without subtitles"]},{"obj":"{日本|にほん}の{歌|うた}を","v":"{歌|うた}う","masu":"{歌|うた}います","tai":"{歌|うた}いたい","bad":["{歌|うた}うたい","{歌|うた}ったい"],"en":["{日本|にほん}の{歌|うた}を{歌|うた}う","sing Japanese songs"]},{"obj":"{日本人|にほんじん}の{友達|ともだち}と","v":"{話|はな}す","masu":"{話|はな}します","tai":"{話|はな}したい","bad":["{話|はな}すたい","{話|はな}さたい"],"en":["{日本人|にほんじん}の{友達|ともだち}と{話|はな}す","talk to my Japanese friends"]},{"obj":"{漫画|まんが}を{日本語|にほんご}で","v":"{読|よ}む","masu":"{読|よ}みます","tai":"{読|よ}みたい","bad":["{読|よ}むたい","{読|よ}んたい"],"en":["{漫画|まんが}を{日本語|にほんご}で{読|よ}む","read manga in Japanese"]},{"obj":"{日本|にほん}を","v":"{旅行|りょこう}する","masu":"{旅行|りょこう}します","tai":"{旅行|りょこう}したい","bad":["{旅行|りょこう}するたい","{旅行|りょこう}さたい"],"en":["{日本|にほん}を{旅行|りょこう}する","travel in Japan"]},{"obj":"{日本|にほん}で","v":"{働|はたら}く","masu":"{働|はたら}きます","tai":"{働|はたら}きたい","bad":["{働|はたら}くたい","{働|はたら}いたい"],"en":["{日本|にほん}で{働|はたら}く","work in Japan"]},{"obj":"{日本|にほん}の{文化|ぶんか}を","v":"{知|し}る","masu":"{知|し}ります","tai":"{知|し}りたい","bad":["{知|し}るたい","{知|し}ったい"],"en":["{日本|にほん}の{文化|ぶんか}を{知|し}る","discover Japanese culture"]},{"obj":"{家族|かぞく}と{日本語|にほんご}で","v":"{話|はな}す","masu":"{話|はな}します","tai":"{話|はな}したい","bad":["{話|はな}すたい","{話|はな}さたい"],"en":["{家族|かぞく}と{日本語|にほんご}で{話|はな}す","speak Japanese with my family"]},{"obj":"ゲームを{日本語|にほんご}で","v":"{遊|あそ}ぶ","masu":"{遊|あそ}びます","tai":"{遊|あそ}びたい","bad":["{遊|あそ}ぶたい","{遊|あそ}んたい"],"en":["ゲームを{日本語|にほんご}で{遊|あそ}ぶ","play games in Japanese"]}]},"echo":{"beats":[{"w":"{日本|にほん}","k":"にほん","en":["{日本|にほん}","Japan"]},{"w":"{日本|にっぽん}","k":"にっぽん","en":["{日本|にっぽん}","Japan"]},{"w":"{切手|きって}","k":"きって","en":["{切手|きって}","stamp"]},{"w":"{来|き}て","k":"きて","en":["{来|き}て","come"]},{"w":"おばさん","k":"おばさん","en":["おばさん","a middle-aged woman"]},{"w":"おばあさん","k":"おばあさん","en":["おばあさん","grandmother"]},{"w":"{病院|びょういん}","k":"びょういん","en":["{病院|びょういん}","hospital"]},{"w":"{美容院|びよういん}","k":"びよういん","en":["{美容院|びよういん}","hairdresser’s"]},{"w":"{東京|とうきょう}","k":"とうきょう","en":["{東京|とうきょう}","Tokyo"]},{"w":"ビール","k":"ビール","en":["ビール","beer"]},{"w":"ビル","k":"ビル","en":["ビル","building"]}],"pairs":[[2,3],[4,5],[6,7],[10,9]],"pitch":[{"a":{"w":"{雨|あめ}","p":"HLL","en":["{雨|あめ}","rain"]},"b":{"w":"{飴|あめ}","p":"LHH","en":["{飴|あめ}","sweets"]}},{"a":{"w":"{箸|はし}","p":"HLL","en":["{箸|はし}","chopsticks"]},"b":{"w":"{橋|はし}","p":"LHL","en":["{橋|はし}","bridge"]}},{"a":{"w":"{鮭|さけ}","p":"HLL","en":["{鮭|さけ}","salmon"]},"b":{"w":"{酒|さけ}","p":"LHH","en":["{酒|さけ}","alcohol"]}},{"a":{"w":"{牡蠣|かき}","p":"HLL","en":["{牡蠣|かき}","oysters"]},"b":{"w":"{柿|かき}","p":"LHH","en":["{柿|かき}","persimmon"]}}]},"bridges":[{"s":"{私|わたし}＿{学生|がくせい}です。","a":["は"],"en":["{私|わたし}は{学生|がくせい}です。","I am a student."],"why":"は marks the topic: “as for me, I am a student.”"},{"s":"{猫|ねこ}＿{好|す}きです。","a":["が"],"en":["{猫|ねこ}が{好|す}きです。","I like cats."],"why":"With 好き (liked), the thing you like takes が."},{"s":"{毎朝|まいあさ}コーヒー＿{飲|の}みます。","a":["を"],"en":["{毎朝|まいあさ}コーヒーを{飲|の}みます。","I drink coffee every morning."],"why":"を marks the object: what you drink."},{"s":"{七時|しちじ}＿{起|お}きます。","a":["に"],"en":["{七時|しちじ}に{起|お}きます。","I get up at seven."],"why":"に marks a point in time: at seven."},{"s":"{図書館|としょかん}＿{勉強|べんきょう}します。","a":["で"],"en":["{図書館|としょかん}で{勉強|べんきょう}します。","I’m going to study at the library."],"why":"で marks the place where an action happens."},{"s":"{来年|らいねん}、{日本|にほん}＿{行|い}きたいです。","a":["に|へ"],"en":["{来年|らいねん}、{日本|にほん}に{行|い}きたいです。","I’d like to go to Japan next year."],"why":"に (to) or へ (towards) marks where you go. Both are right."},{"s":"これは{私|わたし}＿{本|ほん}です。","a":["の"],"en":["これは{私|わたし}の{本|ほん}です。","This is my book."],"why":"の joins two nouns: my book."},{"s":"{友達|ともだち}＿{映画|えいが}を{見|み}ました。","a":["と"],"en":["{友達|ともだち}と{映画|えいが}を{見|み}ました。","I went to see a film with a friend."],"why":"と means together with."},{"s":"{私|わたし}＿{行|い}きます！","a":["も"],"en":["{私|わたし}も{行|い}きます！","I’m coming too!"],"why":"も means also: me too."},{"s":"{誰|だれ}＿{来|き}ましたか。","a":["が"],"en":["{誰|だれ}が{来|き}ましたか。","Who’s here?"],"why":"A question word as the subject takes が, never は."},{"s":"{公園|こうえん}に{猫|ねこ}＿います。","a":["が"],"en":["{公園|こうえん}に{猫|ねこ}がいます。","There’s a cat in the park."],"why":"The thing that is there takes が: there is a cat."},{"s":"{箸|はし}＿{食|た}べます。","a":["で"],"en":["{箸|はし}で{食|た}べます。","I eat with chopsticks."],"why":"で also marks the means: with chopsticks."},{"s":"{象|ぞう}＿{鼻|はな}＿{長|なが}い。","a":["は","が"],"en":["{象|ぞう}は{鼻|はな}が{長|なが}い。","Elephants have long trunks."],"why":"Two bridges: は sets the topic (elephants), が marks what is long (the nose)."}],"forms":{"tobu":[{"f":"ます形","use":"polite: “I jump”","a":"{飛|と}びます","bad":["{飛|と}ぶます","{飛|と}べます","{飛|と}ばます"]},{"f":"て形","use":"joins and asks: “jump and…”, “please jump”","a":"{飛|と}んで","bad":["{飛|と}って","{飛|と}いて","{飛|と}びて"]},{"f":"た形","use":"past: “jumped”","a":"{飛|と}んだ","bad":["{飛|と}った","{飛|と}びた","{飛|と}いだ"]},{"f":"ない形","use":"negative: “not jump”","a":"{飛|と}ばない","bad":["{飛|と}ぶない","{飛|と}びない","{飛|と}べない"]},{"f":"可能形","use":"can: “can jump”","a":"{飛|と}べる","bad":["{飛|と}ばれる","{飛|と}びれる","{飛|と}ぶれる"]},{"f":"意向形","use":"let’s: “let’s jump”","a":"{飛|と}ぼう","bad":["{飛|と}ぶよう","{飛|と}びよう","{飛|と}ばう"]},{"f":"ば形","use":"if: “if it jumps”","a":"{飛|と}べば","bad":["{飛|と}ぶば","{飛|と}びば","{飛|と}ばば"]}],"te":[{"v":"{書|か}く","a":"{書|か}いて","bad":["{書|か}って","{書|か}きて","{書|か}んで"],"rule":"く → いて"},{"v":"{泳|およ}ぐ","a":"{泳|およ}いで","bad":["{泳|およ}いて","{泳|およ}って","{泳|およ}んで"],"rule":"ぐ → いで"},{"v":"{話|はな}す","a":"{話|はな}して","bad":["{話|はな}いて","{話|はな}って","{話|はな}すて"],"rule":"す → して"},{"v":"{待|ま}つ","a":"{待|ま}って","bad":["{待|ま}ちて","{待|ま}んで","{待|ま}いて"],"rule":"う, つ, る → って"},{"v":"{読|よ}む","a":"{読|よ}んで","bad":["{読|よ}って","{読|よ}みて","{読|よ}いて"],"rule":"む, ぶ, ぬ → んで"},{"v":"{帰|かえ}る","a":"{帰|かえ}って","bad":["{帰|かえ}て","{帰|かえ}んで","{帰|かえ}りて"],"rule":"帰る ends in える but is a u-verb (godan): る → って"},{"v":"{食|た}べる","a":"{食|た}べて","bad":["{食|た}べって","{食|た}べんで","{食|た}べりて"],"rule":"ru-verbs (ichidan): drop る, add て"},{"v":"{行|い}く","a":"{行|い}って","bad":["{行|い}いて","{行|い}きて","{行|い}んで"],"rule":"The one exception among く verbs: 行く → 行って"},{"v":"{来|く}る","a":"{来|き}て","bad":["{来|く}って","{来|く}て","{来|こ}て"],"rule":"Irregular: 来る (くる) → 来て (きて)"}]},"basho":{"parts":[{"t":"{古池|ふるいけ}や","r":"ふるいけや","n":"古い池 (an old pond) + や, a 切れ字 (cutting word): a pause, a breath of wonder."},{"t":"{蛙|!かわず}{飛|と}び{込|こ}む","r":"かわずとびこむ","n":"蛙, read かわず in poetry (today かえる), + 飛び込む: 飛ぶ (jump) + 込む (into)."},{"t":"{水|みず}の{音|おと}","r":"みずのおと","n":"the sound of water."}],"mo":["{古|ふる}い{池|いけ}に{蛙|かえる}が{飛|と}び{込|こ}む、{水|みず}の{音|おと}がする。","A frog leaps into the old pond; the sound of water can be heard."]},"voices":{"who":[{"s":"らっしゃい！{焼|や}きそば、うまいよ！","en":["らっしゃい！{焼|や}きそば、うまいよ！","Come on in! Our yakisoba is delicious!"],"a":"A stall-keeper calling to people passing by","bad":["A student to a teacher","A hotel clerk to a guest"],"why":"Clipped (らっしゃい for いらっしゃい), rough (うまい for おいしい) and friendly: a festival stall."},{"s":"どうぞ、お{召|め}し{上|あ}がりください。","en":["どうぞ、お{召|め}し{上|あ}がりください。","Please help yourself."],"a":"Restaurant staff to a guest","bad":["A friend to a friend","A child to their mother"],"why":"召し上がる is the respectful word for someone else eating: staff use it for guests."},{"s":"これ、{食|た}べる？めっちゃおいしいよ。","en":["これ、{食|た}べる？めっちゃおいしいよ。","Fancy some of this? It’s absolutely delicious."],"a":"A friend to a friend","bad":["Restaurant staff to a guest","A new employee to their boss"],"why":"Plain 食べる, the slangy めっちゃ (very) and よ: easy talk between friends."},{"s":"{先生|せんせい}、{明日|あした}はいらっしゃいますか。","en":["{先生|せんせい}、{明日|あした}はいらっしゃいますか。","Professor, will you be here tomorrow?"],"a":"A student to a teacher","bad":["A stall-keeper to a passer-by","A friend to a friend"],"why":"いらっしゃる is the respectful word for someone else coming, going or being there."}],"to":[{"sit":"A friend has just bought you a candied apple.","a":"ありがとう！","bad":["ありがとうございます。","{誠|まこと}にありがとうございます。"],"en":["ありがとう！","Thank you!"],"why":"Between friends the plain form is warm; the polite one would sound distant."},{"sit":"You work at a stall. Thank a customer who has just paid.","a":"{誠|まこと}にありがとうございます。","bad":["ありがとう！","サンキュー！"],"en":["{誠|まこと}にありがとうございます。","Thank you very much."],"why":"Staff to customers use the most formal thanks."},{"sit":"Ask your teacher to open the window.","a":"{窓|まど}を{開|あ}けていただけますか。","bad":["{窓|まど}、{開|あ}けて。","{窓|まど}を{開|あ}けろ。"],"en":["{窓|まど}を{開|あ}けていただけますか。","Could you open the window, please?"],"why":"〜ていただけますか, “could I have you…”, is a polite request. 開けろ is a blunt command."},{"sit":"Your boss offers you some food. Accept it before you start eating.","a":"いただきます。","bad":["{召|め}し{上|あ}がります。","{食|く}うよ。"],"en":["いただきます。","Let’s eat."],"why":"いただく is humble: for your own eating. 召し上がる is only for others; using it for yourself is a classic slip."}],"end":[{"sit":"Watching the fireworks with a friend, you share the feeling.","s":"きれいだ＿","a":"ね","en":["きれいだね。","It’s lovely, isn’t it?"],"why":"ね shares a feeling: “aren’t they?”"},{"sit":"You tell a friend something they don’t know yet.","s":"もうすぐ{花火|はなび}が{始|はじ}まる＿","a":"よ","en":["もうすぐ{花火|はなび}が{始|はじ}まるよ。","The fireworks are about to start."],"why":"よ gives news: “I’m telling you.”"},{"sit":"Your friend looks upset. You ask gently.","s":"どうした＿？","a":"の","en":["どうしたの？","What’s the matter?"],"why":"の softens a question and asks for the story behind it."},{"sit":"A hero rallies the others before a battle.","s":"{行|い}く＿！","a":"ぞ","en":["{行|い}くぞ！","Let’s go!"],"why":"ぞ is a rough, strong push, common in anime."}],"endOpts":["ね","よ","の","ぞ"]},"glyphs":{"pics":["山","川","木","日","月","雨","人","口","目","田","火","水"],"meet":[{"p":["木","木"],"a":"林","bad":["森","校","村"]},{"p":["木","木","木"],"a":"森","bad":["林","品","晶"]},{"p":["日","月"],"a":"明","bad":["朝","暗","間"]},{"p":["亻","木"],"a":"休","bad":["体","本","付"],"note":"亻 is 人 (person) at the side of a character."},{"p":["田","力"],"a":"男","bad":["町","加","思"]},{"p":["口","鳥"],"a":"鳴","bad":["鳥","鳩","島"],"note":"A bird with a mouth: to sing. The 鳴 of 鳴星."},{"p":["女","子"],"a":"好","bad":["字","安","姉"]},{"p":["火","火"],"a":"炎","bad":["灰","談","秋"]}],"sound":[{"p":"日","hint":"sun","a":"晴","bad":["清","精","請"]},{"p":"氵","hint":"water","a":"清","bad":["晴","静","請"]},{"p":"言","hint":"words","a":"請","bad":["晴","清","精"]}]},"oldkana":[{"t":"あはれ","a":"あわれ","bad":["あはれ","あふぁれ"],"why":"Inside a word, は ひ ふ へ ほ are read わ い う え お."},{"t":"{思|おも}はせ","a":"おもわせ","bad":["おもはせ","おもあせ"],"why":"The same rule: は inside a word is read わ."},{"t":"けふ","a":"きょう","bad":["けう","けふ"],"why":"けふ is 今日: ふ becomes う, and けう merges into きょう."},{"t":"てふてふ","a":"ちょうちょう","bad":["てうてう","てふてふ"],"why":"てふてふ is 蝶々, butterfly: てふ → てう → ちょう."},{"t":"いづれ","a":"いずれ","bad":["いつれ","いでれ"],"why":"づ is read ず today."}],"unsaid":[{"s":["A: {今度|こんど}の{土曜日|どようび}、{飲|の}みに{行|い}きませんか。","B: {土曜日|どようび}はちょっと……。"],"en":[["{今度|こんど}の{土曜日|どようび}、{飲|の}みに{行|い}きませんか。","Fancy going for a drink this Saturday?"],["{土曜日|どようび}はちょっと……。","Saturdays are a bit…"]],"q":"What is B’s answer?","a":"No: a polite refusal","bad":["Yes, for a little while","B will think about it"],"why":"ちょっと… trailing off is how a no is said. Nobody has to say いいえ."},{"s":["A: もう{一杯|いっぱい}いかがですか。","B: いえ、{結構|けっこう}です。"],"en":[["もう{一杯|いっぱい}いかがですか。","Would you like another one?"],["いえ、{結構|けっこう}です。","No, that’s all right."]],"q":"Does B want more tea?","a":"No, thank you","bad":["Yes, that would be lovely","B is saying the tea is good"],"why":"結構です with いえ declines. (結構ですね on its own would praise something.)"},{"s":["A: {例|れい}の{件|けん}、どうでしょう。","B: {考|かんが}えておきます。"],"en":[["{例|れい}の{件|けん}、どうでしょう。","What do you think about that matter?"],["{考|かんが}えておきます。","I’ll give it some thought."]],"q":"What does B most likely mean?","a":"Probably not","bad":["Yes, it’s agreed","B needs a day and will say yes"],"why":"In business and between acquaintances, “I’ll think about it” is often a gentle no."},{"s":["A: ……{昨日|きのう}、{駅|えき}で{財布|さいふ}を{落|お}としちゃって。","B: うん、うん。"],"en":[["……{昨日|きのう}、{駅|えき}で{財布|さいふ}を{落|お}としちゃって。","……I lost my wallet at the station yesterday."],["うん、うん。","Mm-hmm, mm-hmm."]],"q":"What is B saying with うん、うん?","a":"I’m listening, go on","bad":["I agree it was your fault","Please stop talking"],"why":"相槌 (aizuchi), the small sounds of listening. They mean “I’m with you”, not “I agree”."},{"s":["A: {月|つき}が{綺麗|きれい}ですね。"],"en":[["{月|つき}が{綺麗|きれい}ですね。","The moon is lovely, isn’t it?"]],"q":"Two people alone at night in a love story. What might A be saying?","a":"I love you","bad":["Let’s go home","It will rain tomorrow"],"why":"People say Natsume Sōseki once offered this as a Japanese “I love you”. There is no record that he did, but the story is so loved that the line works as a confession."}],"waka":{"season":{"spring":["{桜|さくら}","{春風|はるかぜ}","{霞|かすみ}","{鶯|うぐいす}"],"summer":["{蛍|ほたる}","{夏|なつ}の{夜|よ}","{風鈴|ふうりん}","{青葉|あおば}"],"autumn":["{紅葉|もみじ}","{月|つき}","{秋風|あきかぜ}","{鈴虫|すずむし}"],"winter":["{雪|ゆき}","{椿|つばき}","{冬|ふゆ}の{星|ほし}","{白|しろ}"]},"common":["{言|こと}の{葉|は}","{心|こころ}","{夢|ゆめ}","{君|きみ}","{空|そら}","{花|はな}","{光|ひかり}","{道|みち}","{種|たね}","{風|かぜ}"],"parts":["の","に","を","は","が","も","と","や","かな","けり"]}},"react":{"ok":[["{正解|せいかい}！","Correct!"],["その{通|とお}り！","Exactly!"],["いいですね！","That’s great!"],["よくできました！","Well done!"],["すばらしい！","Brilliant!"]],"miss":[["{惜|お}しい！","So close!"],["もう{一度|いちど}、やってみましょう。","Let’s have another go."],["{大丈夫|だいじょうぶ}、{次|つぎ}はできますよ。","Don’t worry, you’ll get it right next time."]]}};
+
+/* ===== 69-story.js ===== */
+/* ---------- 69-story: the nine worlds' stories ----------
+   Each world has a story with Kotohana (69-story-data, made from tools/story-src.js): the world seen as you arrive, its
+   kami, the part of the Kokinshū preface it answers (the preface grows world by world, until 和星 holds its whole opening),
+   a hands-on lesson in what the world teaches, and a keepsake. Kotohana speaks at the level the learner has reached,
+   with furigana and DeepL's English; every kanji opens its card; her face and chibi follow each line's mood.
+   The lessons: 種星 your wish (〜たい, 〜から) · 音星 the 五十音 paddies (kana, katakana, dakuten; they feed the kana stats)
+   · 響星 beats, long and short sounds, pitch · 花星 particle bridges · 泉星 verb forms and Bashō's frog · 鳴星 registers
+   and endings · 文星 kanji from pictures, meanings and sounds · 幽星 old kana and the unsaid · 和星 your own waka.
+   Saved in Game.p.worlds.story: { name, wish, poem, <world>: { at, done, n, best, max, gift } }. Every answer earns
+   effort XP on the world's path; a first reading adds 30 XP and a milestone node on the tree. */
+'use strict';
+
+/* {漢字|かんじ} furigana, {蛙|!かわず} read aloud by its furigana */
+const SR = {
+  RE: /\{([^|}]+)\|(!?)([^}]*)\}/g,
+  parse(s) {
+    const out = []; let i = 0, m; s = String(s || ''); this.RE.lastIndex = 0;
+    while ((m = this.RE.exec(s))) { if (m.index > i) out.push({ t: s.slice(i, m.index) }); out.push({ t: m[1], r: m[3], say: !!m[2] }); i = this.RE.lastIndex; }
+    if (i < s.length) out.push({ t: s.slice(i) });
+    return out;
+  },
+  plain(s) { return this.parse(s).map(p => p.t).join(''); },
+  kana(s) { return this.parse(s).map(p => p.r != null ? p.r : p.t).join(''); },
+  say(s) { return this.parse(s).map(p => p.say ? p.r : p.t).join(''); },
+  /** A line with furigana; its kanji open their cards. */
+  el(s, cls) {
+    const el = h('span.st-rb' + (furiMode() === 'none' ? '.st-nofuri' : '') + (cls ? '.' + cls : ''), { lang: 'ja' });
+    const kj = ch => JP.isKanjiCh(ch) ? h('span.st-kj', { onclick: e => { if (e.currentTarget.closest('button')) return; e.stopPropagation(); openKanji(ch); } }, ch) : ch;   // inside an answer, the answer wins
+    for (const p of this.parse(s)) el.append(p.r != null ? h('ruby', Array.from(p.t).map(kj), h('rt', p.r)) : h('span', Array.from(p.t).map(kj)));
+    return el;
+  },
+  SMALL: 'ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ',
+  /** Beats (mora): a small ゃ joins the kana before it; っ, ー and ん are beats of their own. */
+  morae(k) { const out = []; for (const ch of Array.from(String(k).replace(/[^ぁ-ゖァ-ヺー]/g, ''))) { if (this.SMALL.includes(ch) && out.length) out[out.length - 1] += ch; else out.push(ch); } return out; }
+};
+
+/* little sounds made on the spot: a drum, a bell, the wind */
+const StSfx = {
+  play(notes, type, vol, len) {
+    if (!Game.p || Game.p.settings.sfx === false) return;
+    try {
+      const C = ThFx.ctx || (ThFx.ctx = new (window.AudioContext || window.webkitAudioContext)()); if (C.state === 'suspended') C.resume();
+      notes.forEach((f, i) => {
+        const o = C.createOscillator(), g = C.createGain(), t = C.currentTime + 0.01 + i * 0.09;
+        o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (type === 'drum') { o.type = 'sine'; o.frequency.exponentialRampToValueAtTime(f * 0.55, t + 0.18); }
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.08, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + (len || 0.3));
+        o.connect(g); g.connect(C.destination); o.start(t); o.stop(t + (len || 0.3) + 0.05);
+      });
+    } catch (e) {}
+  },
+  drum() { this.play([110], 'drum', 0.22, 0.32); },
+  bell() { this.play([1318, 1976], 'sine', 0.05, 0.9); },
+  chime() { this.play([784, 988, 1175, 1568], 'sine', 0.05, 0.6); }
+};
+
+const Story = {
+  st() { const W = Worlds.st(); return W ? W.story : {}; },
+  rec(id) { const S = this.st(); if (!S[id] || typeof S[id] !== 'object') S[id] = { at: 0, n: 0 }; return S[id]; },
+  done(id) { const r = this.st()[id]; return !!(r && r.done); },
+  ready(id) { return !!(typeof STORY !== 'undefined' && STORY.worlds[id]) && Worlds.open(Worlds.byId(id)); },
+  /** The first open world whose story is still unread. */
+  waiting() { return typeof STORY === 'undefined' ? null : STORY.order.find(id => this.ready(id) && !this.done(id)) || null; },
+  title(id) { return STORY.worlds[id].title; },
+  label(id) { const r = this.st()[id]; return r && r.done ? 'Read again' : r && r.at > 0 ? 'Continue' : 'Begin'; },
+  seal(id, big) { const g = STORY.worlds[id].gift; return h('span.st-seal' + (big ? '.big' : ''), { lang: 'ja', title: SR.plain(g.name[0]) + ' · ' + g.name[1] }, g.seal); },
+  /** A button that opens a world's story. */
+  button(w, o) {
+    o = o || {}; if (!this.ready(w.id)) return null;
+    const t = this.title(w.id);
+    return h('button.btn.st-go' + (this.done(w.id) ? '.done' : '.new') + (o.small ? '.small' : ''), { type: 'button', onclick: e => { e.stopPropagation(); this.run(w.id); } },
+      h('span.st-go-k', { lang: 'ja' }, '物語'), h('span', ' ' + SR.plain(t[0]) + ' · ' + t[1] + ' · ' + this.label(w.id)));
+  },
+  /** The keepsakes earned so far. */
+  keepsakes() {
+    const got = STORY.order.filter(id => this.st()[id] && this.st()[id].gift); if (!got.length) return null;
+    return h('div.st-keeps', h('span.sub', duo('宝物', 'Keepsakes')), got.map(id => this.seal(id)));
+  },
+  /** Today: a story is waiting. */
+  todayCard() {
+    if (typeof STORY === 'undefined' || !Game.p || !Game.p.level) return null;
+    const id = this.waiting(); if (!id) return null;
+    const w = Worlds.byId(id), t = this.title(id), r = this.st()[id];
+    return h('section.st-today', { style: '--wh:' + w.hue },
+      this.seal(id, true),
+      h('div', h('h2', duo('物語', 'A story is waiting')),
+        h('p', h('b', { lang: 'ja' }, w.jp), ' ' + w.ro + ' · ' + w.en + ': ', SR.el(t[0]), ' ', t[1] + '. ' + (r && r.at > 0 ? 'Kotohana kept your place.' : 'Kotohana is waiting for you there.')),
+        h('div.btn-row', btn((r && r.at > 0 ? 'Continue' : 'Begin') + ' the story', { cls: 'primary', onclick: () => this.run(id) }))));
+  },
+
+  /* ----- the reader ----- */
+  wantVoice() { return Game.p.settings.talkVoice !== false && Voice.available(); },
+  speak(text, o) { if (!text || !this.wantVoice()) return Promise.resolve(false); return Voice.speak(text, Object.assign({ who: 'f', auto: true, rate: Game.p.settings.talkRate || 0.9 }, o || {})).catch(() => false); },
+  cond(b) { const o = b[b.length - 1], c = o && typeof o === 'object' && !Array.isArray(o) ? o.if : null; if (!c) return true; const has = !!this.st().wish; return c === 'wish' ? has : c === '!wish' ? !has : true; },
+  isLine(b) { return b[0] === 'n' || b[0] === 'k'; },
+
+  run(id, o) {
+    o = o || {};
+    if (this.cur || typeof STORY === 'undefined' || !STORY.worlds[id]) return;
+    const w = Worlds.byId(id), D = STORY.worlds[id], R = this.rec(id);
+    const beats = D.beats.map((b, i) => ({ b, i })).filter(x => this.cond(x.b));
+    if (R.done && !R.at) R.at = 0;
+    let k = o.restart ? 0 : Math.max(0, beats.findIndex(x => x.i >= (R.at || 0)));
+    while (k > 0 && !this.isLine(beats[k].b)) k--;                          // resume on a line, not inside a lesson
+    const S = this.cur = { id, w, D, R, beats, k, xp: 0, score: 0, max: 0, done: new Set(), closed: false, mood: 'neutral', why: D.why, lv: D.lv };
+    this.build(S);
+    KH.load().then(ok => { if (ok && !S.closed) this.moodTo(S, S.mood, true); }).catch(() => {});
+    this.loop(S);
+  },
+  build(S) {
+    const w = S.w, D = S.D, set = Game.p.settings;
+    if (set.storyEn == null) set.storyEn = true;
+    const dlg = h('dialog.story', { 'aria-label': w.jp + ' · ' + SR.plain(D.title[0]) + ', a story with Kotohana', style: '--wh:' + w.hue });
+    const tgl = (label, on, aria, fn) => { const b = h('button.st-tg', { type: 'button', 'aria-pressed': String(!!on), 'aria-label': aria, title: aria, onclick: () => { const v = fn(); b.setAttribute('aria-pressed', String(!!v)); } }, label); return b; };
+    S.bg = h('canvas.st-bg', { 'aria-hidden': 'true' });
+    S.chibi = h('img.st-chibi', { alt: '', draggable: 'false', hidden: true });
+    S.face = h('img.st-face', { alt: '', draggable: 'false', hidden: true });
+    S.who = h('div.st-who'); S.ja = h('div.st-ja'); S.en = h('div.st-en');
+    S.next = h('button.st-next', { type: 'button', 'aria-label': 'Next', onclick: e => { e.stopPropagation(); this.step(S, 'next'); } }, '▶');
+    S.back = h('button.st-back', { type: 'button', 'aria-label': 'Back', onclick: e => { e.stopPropagation(); this.step(S, 'back'); } }, '◀');
+    S.hear = h('button.st-hear', { type: 'button', 'aria-label': 'Hear it again', title: 'Hear it again', onclick: e => { e.stopPropagation(); this.speak(S.sayText, {}); } }, icon('speaker'));
+    S.box = h('section.st-box', { 'aria-live': 'polite', onclick: () => this.step(S, 'next') }, S.face, h('div.st-txt', S.who, S.ja, S.en), h('div.st-acts', S.back, S.hear, S.next));
+    S.panel = h('section.st-panel', { hidden: true });
+    S.prog = h('span.st-prog');
+    const top = h('header.st-top',
+      h('div.st-place', this.seal(w.id), h('div', h('b', { lang: 'ja' }, w.jp), h('span', ' ' + w.ro + ' · ' + w.en), h('div.st-title', SR.el(D.title[0]), ' ' + D.title[1]))),
+      h('div.st-tools', S.prog,
+        tgl('英', set.storyEn, 'Show the English', () => { set.storyEn = !set.storyEn; Game.touch(); dlg.classList.toggle('no-en', !set.storyEn); return set.storyEn; }),
+        tgl(icon('speaker'), set.talkVoice !== false, 'Kotohana’s voice', () => { set.talkVoice = set.talkVoice === false; Game.touch(); if (!set.talkVoice) Voice.stop(); return set.talkVoice; }),
+        h('button.st-tg', { type: 'button', title: 'Start the story again', 'aria-label': 'Start the story again', onclick: () => { const id = S.id; this.close(S); setTimeout(() => this.run(id, { restart: true }), 30); } }, '↺'),
+        h('button.st-tg', { type: 'button', title: 'Close (your place is kept)', 'aria-label': 'Close', onclick: () => this.close(S) }, '✕')));
+    dlg.append(S.bg, h('div.st-veil'), top, h('div.st-stage', S.chibi), S.panel, S.box);
+    dlg.classList.toggle('no-en', !set.storyEn);
+    dlg.addEventListener('cancel', e => { e.preventDefault(); this.close(S); });
+    dlg.addEventListener('keydown', e => {
+      if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+      if (e.target && e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
+      if (!S.panel.hidden && S.panel.dataset.kind === 'lesson') return;
+      if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.step(S, 'next'); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); this.step(S, 'back'); }
+    });
+    document.body.append(dlg); S.dlg = dlg;
+    try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
+    this.paintBg(S);
+    S.onResize = () => { clearTimeout(S._rz); S._rz = setTimeout(() => this.paintBg(S), 200); }; window.addEventListener('resize', S.onResize);
+  },
+  /** The world behind the story: the learner's own tree, in this world's style. */
+  paintBg(S) {
+    const c = S.bg, W = Math.max(320, window.innerWidth), H = Math.max(320, window.innerHeight), d = Math.min(1.5, window.devicePixelRatio || 1);
+    c.width = Math.round(W * d); c.height = Math.round(H * d);
+    const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0);
+    try {
+      const V = Tree.view(); if (!V) throw new Error('no tree');
+      TreeWorlds.render(x, W, H, S.w, V.N, Tree.gAt(V.N), { stage: Tree.stageAt(V.N), t: 3, st: Tree.state(), buds: false });
+    } catch (e) {
+      const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'hsl(' + S.w.hue + ' 45% 22%)'); g.addColorStop(1, 'hsl(' + S.w.hue + ' 40% 8%)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    }
+  },
+  moodTo(S, mood, force) {
+    mood = KH.MOODS[mood] ? mood : 'neutral'; if (!force && mood === S.mood) return; S.mood = mood;
+    const f = KH.pic('face', mood), c = KH.pic('chibi', mood);
+    if (f) { S.face.src = f; S.face.hidden = false; } if (c) { S.chibi.src = c; S.chibi.hidden = false; S.chibi.classList.remove('hop'); void S.chibi.offsetWidth; S.chibi.classList.add('hop'); }
+    if (S.lface && f) S.lface.src = f;
+  },
+  step(S, dir) { if (S.res) { const r = S.res; S.res = null; Voice.stop(); r(dir); } },
+  wait(S) { return new Promise(res => { S.res = res; }); },
+  close(S) {
+    if (S.closed) return; S.closed = true; Voice.stop();
+    window.removeEventListener('resize', S.onResize);
+    try { S.dlg.close(); } catch (e) {} S.dlg.remove();
+    if (this.cur === S) this.cur = null;
+    Game.touch(); Bus.emit('story-close', { id: S.id });
+    if (S.res) { const r = S.res; S.res = null; r('close'); }
+  },
+  async loop(S) {
+    while (!S.closed && S.k < S.beats.length) {
+      const { b, i } = S.beats[S.k];
+      if (this.isLine(b) || b[0] !== 'lesson') { S.R.at = i; Game.touch(); }
+      S.prog.textContent = (S.k + 1) + ' / ' + S.beats.length;
+      let r;
+      try { r = await this.show(S, b, i); } catch (e) { console.error(e); r = 'next'; }
+      if (S.closed || r === 'close') return;
+      if (r === 'back') { let j = S.k - 1; while (j >= 0 && !this.isLine(S.beats[j].b) && S.beats[j].b[0] === 'lesson') j--; S.k = Math.max(0, j); continue; }
+      S.k++;
+    }
+    if (!S.closed) this.finish(S);
+  },
+  name() { const n = this.st().name; return n ? String(n) : ''; },
+  /** One beat. Resolves 'next', 'back' or 'close'. */
+  async show(S, b, i) {
+    const kind = b[0];
+    S.back.disabled = S.k === 0;
+    if (kind === 'n' || kind === 'k') {
+      this.panelOff(S);
+      const pair = kind === 'n' ? b[1] : b[2], o = (kind === 'k' && b[3]) || {}, nm = o.nm && this.name();
+      S.box.classList.toggle('nar', kind === 'n');
+      mount(S.who, kind === 'k' ? [h('b', { lang: 'ja' }, '言花'), ' Kotohana'] : '');
+      mount(S.ja, nm ? h('span', { lang: 'ja' }, nm + 'さん、') : null, SR.el(pair[0]));
+      mount(S.en, nm ? nm + ', ' + (/^[A-Z][a-z’']/.test(pair[1]) && !/^I[ ’']/.test(pair[1]) ? pair[1].charAt(0).toLowerCase() + pair[1].slice(1) : pair[1]) : pair[1]);
+      if (kind === 'k') this.moodTo(S, b[1]); else S.face.hidden = true;
+      if (kind === 'k' && KH.pic('face', b[1])) S.face.hidden = false;
+      S.sayText = SR.say(pair[0]); this.speak(S.sayText);
+      try { S.next.focus({ preventScroll: true }); } catch (e) {}
+      return this.wait(S);
+    }
+    if (kind === 'lesson') {
+      if (S.done.has(i)) return 'next';
+      const f = this.LESSONS[b[1]]; if (!f) return 'next';
+      const L = this.lessonKit(S, b[1]);
+      await f.call(this, L, S);
+      if (S.closed) return 'close';
+      S.done.add(i); return 'next';
+    }
+    const card = this.CARDS[kind]; if (!card) return 'next';
+    return card.call(this, S, b);
+  },
+  panelOff(S) { S.panel.hidden = true; S.panel.dataset.kind = ''; S.box.hidden = false; S.lface = null; },
+  /** A card in the middle of the screen (the preface, a poem, the keepsake), with its own Next. */
+  card(S, kind, kids, o) {
+    o = o || {};
+    S.box.hidden = true; S.panel.hidden = false; S.panel.dataset.kind = kind;
+    const next = h('button.btn.primary', { type: 'button', onclick: () => this.step(S, 'next') }, o.nextLabel || 'Next ▶');
+    const back = S.k > 0 ? h('button.btn.ghost', { type: 'button', onclick: () => this.step(S, 'back') }, '◀ Back') : null;
+    mount(S.panel, h('div.st-card.st-' + kind, kids, h('div.btn-row.end', back, o.extra || null, next)));
+    S.panel.scrollTop = 0; setTimeout(() => { try { next.focus({ preventScroll: true }); } catch (e) {} }, 30);
+    return this.wait(S);
+  },
+  CARDS: {
+    poem(S) {
+      const n = Worlds.idx(S.id), P = STORY.preface, cur = P[n];
+      this.moodTo(S, 'explain');
+      this.speak(cur.say);
+      return this.card(S, 'poem', [
+        h('div.st-ptag', duo('古今和歌集 仮名序', 'The Kokinshū preface'), h('span.sub', ' 紀貫之, 905')),
+        h('p.st-preface', P.slice(0, n + 1).map((p, k) => h('span' + (k === n ? '.now' : ''), SR.el(p.cl)))),
+        h('p.st-pmo', SR.el(cur.mo[0])), h('p.st-pen', cur.mo[1]),
+        h('p.sub', n === 8 ? 'With this world the preface’s whole opening is yours: the passage this game is named for.' : 'Each world answers the next part of the preface. ' + (9 - n - 1) + ' more to come.'),
+        h('button.btn.small.ghost', { type: 'button', onclick: () => this.speak(cur.say) }, icon('speaker'), ' Hear it')]);
+    },
+    wish(S) {
+      const W = this.st().wish; if (!W) return Promise.resolve('next');
+      this.moodTo(S, 'moved'); this.speak(SR.say(W.ja));
+      return this.card(S, 'wish', [h('div.st-wish', h('span.st-wtag', duo('願い', 'Your wish')), h('p', SR.el(W.ja)), W.en ? h('p.st-pen', W.en) : null),
+        h('button.btn.small.ghost', { type: 'button', onclick: () => this.speak(SR.say(W.ja)) }, icon('speaker'), ' Hear it')]);
+    },
+    kpoem(S) {
+      const K = STORY.kpoem, say = K.say.join('、'); this.moodTo(S, 'shy'); this.speak(say, { rate: 0.8 });
+      return this.card(S, 'kpoem', [h('div.st-tanzaku', K.lines.map(l => h('span', SR.el(l)))), h('p.st-pmo', SR.el(K.mo[0])), h('p.st-pen', K.mo[1]),
+        h('p.sub', 'Kotohana’s waka for you: 5·7·5·7·7, thirty-one beats. 願ひ is the old spelling of 願い; 照らせり, “is shining”, is classical grammar.'),
+        h('button.btn.small.ghost', { type: 'button', onclick: () => this.speak(say, { rate: 0.8 }) }, icon('speaker'), ' Hear it')]);
+    },
+    read(S) {
+      const P = this.st().poem; if (!P) return Promise.resolve('next');
+      const say = P.map(l => l.t).join('、'); this.moodTo(S, 'moved'); this.speak(say, { rate: 0.8 });
+      return this.card(S, 'read', [h('div.st-tanzaku.mine', P.map(l => h('span', { lang: 'ja' }, l.t))), h('p.sub', 'Your waka, hung on your tree in 和星. ' + P.map(l => SR.morae(l.r).length).join('·') + ' beats.'),
+        h('button.btn.small.ghost', { type: 'button', onclick: () => this.speak(say, { rate: 0.8 }) }, icon('speaker'), ' Hear it')]);
+    },
+    gift(S) {
+      const g = S.D.gift, first = !S.R.gift; S.R.gift = true; Game.touch();
+      StSfx.chime(); this.moodTo(S, 'happy');
+      return this.card(S, 'gift', [h('div.st-giftbox', this.seal(S.id, true), h('div', h('span.st-wtag', duo('宝物', 'A keepsake')), h('h3', SR.el(g.name[0]), ' ', h('span', g.name[1])), h('p', g.note),
+        first ? h('p.sub', 'Kept under your tree, with the others you gather on the journey.') : null))]);
+    }
+  },
+  finish(S) {
+    const R = S.R, first = !R.done;
+    R.n = (R.n || 0) + 1; R.at = 0; R.done = R.done || Date.now();
+    if (S.max) { R.best = Math.max(R.best || 0, S.score); R.max = S.max; }
+    if (first) { Game.addXp(30, S.why, S.lv); S.xp += 30; try { TG.notable(S.why, S.lv); } catch (e) {} }
+    Game.touch(); Bus.emit('story-done', { id: S.id, first });
+    this.moodTo(S, first ? 'celebrate' : 'happy'); StSfx.chime();
+    const nextW = STORY.order.map(id => Worlds.byId(id)).find(w => !Worlds.open(w));
+    const kids = [h('div.st-end', h('span.st-fin', { lang: 'ja' }, '完'), h('h3', SR.el(S.D.title[0]), ' ', h('span', S.D.title[1]))),
+      h('p', (S.max ? 'In the lesson: ' + S.score + ' of ' + S.max + ' right at the first try. ' : '') + S.xp + ' XP' + (first ? ', with a milestone on your tree.' : '.')),
+      this.keepsakes(),
+      nextW ? h('p.sub', 'Next: ', h('b', { lang: 'ja' }, nextW.jp), ' ' + nextW.en + '. ' + Worlds.need(nextW)) : h('p.sub', 'Every world is open. Your stories stay here to read again.')];
+    S.box.hidden = true; S.panel.hidden = false; S.panel.dataset.kind = 'end';
+    mount(S.panel, h('div.st-card.st-end-card', kids, h('div.btn-row.end',
+      h('button.btn.ghost', { type: 'button', onclick: () => { const id = S.id; this.close(S); setTimeout(() => this.run(id, { restart: true }), 30); } }, 'Read again'),
+      h('button.btn.primary', { type: 'button', onclick: () => this.close(S) }, 'Back to your tree'))));
+    if (first) toast('物語 ' + S.w.jp + ': ' + SR.plain(S.D.title[0]) + ' · ' + S.D.title[1] + ', read. +' + S.xp + ' XP and a keepsake.', 'good');
+  },
+
+  /* ----- what every lesson uses ----- */
+  lessonKit(S, id) {
+    S.box.hidden = true; S.panel.hidden = false; S.panel.dataset.kind = 'lesson';
+    const face = h('img.st-lface', { alt: '', draggable: 'false' }), sayJa = h('div.st-lja'), sayEn = h('div.st-len'), body = h('div.st-lbody');
+    S.lface = face; const f = KH.pic('face', S.mood); if (f) face.src = f; else face.hidden = true;
+    mount(S.panel, h('div.st-lesson.st-l-' + id, h('div.st-lhead', face, h('div.st-lsay', h('b', { lang: 'ja' }, '言花'), sayJa, sayEn)), body));
+    S.panel.scrollTop = 0;
+    const L = {
+      S, body,
+      /** Kotohana's line above the lesson: [ja, en] (ja with furigana), or English alone. */
+      say(mood, ja, en) { Story.moodTo(S, mood); if (S.lface) { const p = KH.pic('face', mood); if (p) { S.lface.src = p; S.lface.hidden = false; } } mount(sayJa, ja ? SR.el(ja) : null); mount(sayEn, en || ''); },
+      react(ok, why) {
+        const R = STORY.react[ok ? 'ok' : 'miss'], r = R[Math.floor(Math.random() * R.length)];
+        this.say(ok ? ['correct', 'happy', 'impressed', 'proud'][Math.floor(Math.random() * 4)] : (Math.random() < 0.5 ? 'wrong' : 'encouraging'), r[0], r[1] + (why ? ' ' + why : ''));
+        ThFx.beep(ok ? 'good' : 'miss');
+      },
+      /** A question answered: a point for a first-try answer, effort XP either way (2 at the first try, 1 after a miss). */
+      got(first) { S.max++; if (first) S.score++; const n = first ? 2 : 1; Game.addXp(n, S.why, S.lv); S.xp += n; },
+      /** Buttons; resolves true when the right one was the first chosen. The wrong ones grey out until the right one is found. */
+      choose(opts, o) {
+        o = o || {};
+        return new Promise(res => {
+          let first = true; const row = h('div.st-opts' + (o.cls ? '.' + o.cls : ''));
+          for (const op of shuffle(opts.slice())) {
+            const b = h('button.st-opt', { type: 'button', onclick: () => {
+              if (op.ok) {
+                b.classList.add('right'); for (const x of row.children) x.disabled = true;
+                L.got(first); L.react(true); if (o.onRight) o.onRight(op); res(first);
+              } else { b.classList.add('wrong'); b.disabled = true; if (o.onWrong) o.onWrong(op); first = false; L.react(false, o.hint || ''); }
+            } }, op.label);
+            if (op.lang) b.lang = op.lang; if (op.ok) b.dataset.ok = '1';
+            row.append(b);
+          }
+          (o.into || body).append(row);
+          setTimeout(() => { try { row.firstChild.focus({ preventScroll: true }); } catch (e) {} }, 40);
+        });
+      },
+      /** A Next button at the end of a step. */
+      next(label, into) { return new Promise(res => { const b = btn(label || 'Next ▶', { cls: 'primary', onclick: () => { b.disabled = true; res(); } }); (into || body).append(h('div.btn-row.end.st-lnext', b)); setTimeout(() => { try { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 40); }); },
+      clear() { clear(body); S.panel.scrollTop = 0; },
+      h2(jp, en, sub) { body.append(h('h3.st-lh2', duo(jp, en)), sub ? h('p.sub', sub) : null); }
+    };
+    return L;
+  },
+  LESSONS: {}
+};
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function pickN(a, n) { return shuffle(a.slice()).slice(0, n); }
+
+/* ===== 種星: your name, and your wish ===== */
+Story.LESSONS.name = async function (L) {
+  const st = this.st();
+  L.say('curious', null, 'What should Kotohana call you? Any spelling is fine; she adds さん, the Japanese “Mr” or “Ms”.');
+  const inp = h('input.st-in', { type: 'text', maxlength: 24, value: st.name || '', placeholder: 'Your name', 'aria-label': 'Your name', autocomplete: 'nickname' });
+  const ok = btn('That’s me', { cls: 'primary' }), skip = btn('Skip', { cls: 'ghost' });
+  L.body.append(h('div.st-namebox', inp, h('div.btn-row.end', skip, ok)));
+  setTimeout(() => inp.focus(), 60);
+  await new Promise(res => {
+    const go = () => { const v = inp.value.trim().slice(0, 24); if (v) st.name = v; Game.touch(); res(); };
+    ok.addEventListener('click', go); skip.addEventListener('click', res); inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  });
+};
+Story.LESSONS.wish = async function (L) {
+  const D = STORY.lessons.wish, st = this.st();
+  L.h2('願いの種', 'Plant your wish', 'Pick what you want Japanese for. You will make it into a Japanese sentence.');
+  L.say('curious', null, 'What is the seed in your heart?');
+  const pick = await new Promise(res => {
+    const grid = h('div.st-wgrid');
+    D.opts.forEach(op => grid.append(h('button.st-wopt', { type: 'button', onclick: () => res(op) }, SR.el(op.en[0]), h('small', op.en[1]))));
+    const own = h('input.st-in', { type: 'text', placeholder: 'or write your own, ending in たい: 日本の映画を見たい', 'aria-label': 'Your own wish in Japanese, ending in たい' });
+    const go = btn('Use mine', { cls: 'small' }), msg = h('p.sub');
+    go.addEventListener('click', () => { const v = own.value.trim().replace(/[。.！!]+$/, ''); if (!/たい$/.test(v) || v.length < 3) { msg.textContent = 'End it with たい, the “want to” form: 見たい, 話したい, 行きたい…'; return; } res({ own: v }); });
+    L.body.append(grid, h('div.st-own', own, go), msg);
+  });
+  L.clear();
+  let tai, obj, en;
+  if (pick.own) { tai = pick.own; obj = ''; en = ''; L.say('impressed', null, 'In your own words. Lovely.'); }
+  else {
+    L.h2('〜たい', 'Want to', 'To say you want to do something, take the ます form, drop ます and add たい: 見ます → 見たい, 話します → 話したい.');
+    L.say('explain', null, 'Your verb is ' + SR.plain(pick.v) + '. Its ます form is ' + SR.plain(pick.masu) + '. Which is “want to”?');
+    L.body.append(h('p.st-big', SR.el(pick.masu), h('span.st-arrow', ' → '), '？'));
+    await L.choose([{ label: SR.el(pick.tai), ok: true }].concat(pick.bad.map(x => ({ label: SR.el(x) }))), { hint: 'Drop ます, add たい.' });
+    tai = pick.obj + pick.tai; obj = pick.obj; en = pick.en[1];
+    await L.next();
+    L.clear();
+  }
+  L.h2('〜から', 'Because', 'から after a reason means “because”. Build the sentence: tap the pieces in order.');
+  L.say('explain', null, '「Aのは、Bからです」: “The reason I do A is that B.”');
+  const parts = ['{日本語|にほんご}を', '{勉強|べんきょう}するのは、', tai, 'からです。'], line = h('p.st-build'), tray = h('div.st-tiles');
+  L.body.append(line, tray);
+  let at = 0, miss = 0;
+  await new Promise(res => {
+    shuffle(parts.map((p, k) => ({ p, k }))).forEach(({ p, k }) => {
+      const t = h('button.st-tile', { type: 'button', dataset: { k: String(k) }, onclick: () => {
+        if (k === at) { t.remove(); line.append(SR.el(p, 'st-piece')); at++; StSfx.play([523 + at * 90], 'sine', 0.05, 0.2); if (at === parts.length) res(); }
+        else { miss++; t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); L.react(false, k === 3 ? 'から comes last: the reason, then “because”.' : 'Start with what you study: 日本語を…'); }
+      } }, SR.el(p));
+      tray.append(t);
+    });
+  });
+  L.got(miss === 0); L.react(true);
+  const ja = parts.join(''), plain = SR.plain(ja);
+  const enLine = en ? 'I’m learning Japanese because I want to ' + en + '.' : '';
+  L.body.append(h('p.st-pen', enLine));
+  const heard = h('p.sub');
+  const sayB = btn('Say it', { cls: 'small', icon: 'mic' }), hearB = btn('Hear it', { cls: 'small ghost', icon: 'speaker' });
+  hearB.addEventListener('click', () => this.speak(SR.say(ja)));
+  sayB.addEventListener('click', async () => {
+    if (!Mic.available()) { heard.textContent = 'The microphone isn’t available here. Say it aloud anyway: it plants deeper.'; return; }
+    sayB.disabled = true; heard.textContent = 'Listening…';
+    try { const t = await Mic.listen({ onPartial: p => { heard.textContent = p; } }); const sim = JP.similarity(JP.stripPunct(t), JP.stripPunct(plain)); heard.textContent = '“' + t + '”'; L.react(sim > 0.55, sim > 0.55 ? '' : 'Try it once more, slowly.'); if (sim > 0.55) { Game.addXp(2, 'say', 5); L.S.xp += 2; } }
+    catch (e) { heard.textContent = 'The microphone didn’t answer.'; } finally { sayB.disabled = false; }
+  });
+  L.body.append(h('div.btn-row', hearB, sayB), heard);
+  this.speak(SR.say(ja));
+  st.wish = { ja, en: enLine, obj, at: Date.now() }; Game.touch();
+  await L.next('Plant it in the seed');
+};
+
+/* ===== 音星: the wind through the 五十音 paddies ===== */
+Story.LESSONS.paddies = async function (L) {
+  const COLS = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'や・ゆ・よ', 'らりるれろ', 'わ・・・を', 'ん・・・・'];
+  const CONF = { あ: 'おめの', い: 'こりけ', う: 'つらろ', え: 'んろそ', お: 'あむす', か: 'やがき', き: 'さちま', く: 'へしつ', け: 'はほに', こ: 'いにた', さ: 'きちそ', し: 'つもく', す: 'むおぬ', せ: 'さもや',
+    そ: 'ろるて', た: 'なにこ', ち: 'さらる', つ: 'うしく', て: 'そとて', と: 'こてし', な: 'たはま', に: 'こたけ', ぬ: 'めのね', ね: 'れわぬ', の: 'めぬあ', は: 'ほけま', ひ: 'いびこ', ふ: 'ぶうへ', へ: 'くべし',
+    ほ: 'はまけ', ま: 'ほもよ', み: 'めのる', む: 'すおね', め: 'ぬのあ', も: 'しませ', や: 'かせゆ', ゆ: 'よかや', よ: 'ゆまほ', ら: 'ちうろ', り: 'いけこ', る: 'ろちら', れ: 'ねわる', ろ: 'るらう', わ: 'れねぬ', を: 'おとあ', ん: 'えそし' };
+  const KCONF = { シ: 'ツソン', ツ: 'シソン', ソ: 'ンツシ', ン: 'ソシツ', ク: 'ケタワ', ケ: 'クタヶ', タ: 'クケヌ', ユ: 'コヨエ', コ: 'ユロエ', ワ: 'ウフク', ウ: 'ワフラ', フ: 'ワヌラ', ヌ: 'スメフ', ス: 'ヌメフ', ノ: 'メソハ', メ: 'ノヌナ', チ: 'テナサ', テ: 'チラナ', ア: 'マヤフ', マ: 'アムヤ', セ: 'ヒサモ', ヒ: 'セヒビ', ロ: 'コエ口', ル: 'レノム', レ: 'ルノム', ム: 'マル厶', ヤ: 'セマア' };
+  const kanaSay = ch => JP.toKata(ch), voice = this.wantVoice(), stat = (Game.p && Game.p.kana) || {};
+  const weak = ch => { const k = stat[ch]; if (!k || !k[1]) return 2 + Math.random(); return (1 - k[0] / k[1]) + (k[2] < 2 ? 0.3 : 0) + Math.random() * 0.25; };
+  const all = COLS.join('').replace(/・/g, ''), perCol = {};
+  const blanks = new Set(Array.from(all).sort((a, b) => weak(b) - weak(a)).filter(ch => { const c = COLS.findIndex(s => s.includes(ch)); perCol[c] = (perCol[c] || 0) + 1; return perCol[c] <= 2; }).slice(0, 10));
+  const grid = h('div.pd-grid', { role: 'grid', 'aria-label': 'The fifty-sound chart' }), cells = {};
+  COLS.forEach(col => Array.from(col).forEach(ch => {
+    if (ch === '・') { grid.append(h('div.pd-cell.void')); return; }
+    const c = h('div.pd-cell' + (blanks.has(ch) ? '.cloud' : ''), { role: 'gridcell' }, h('span.pd-k', { lang: 'ja' }, blanks.has(ch) ? '？' : ch), h('span.pd-r', { lang: 'ja' }, JP.toKata(ch)));
+    cells[ch] = c; grid.append(c);
+  }));
+  L.h2('風の田んぼ', 'The wind paddies', 'The wind runs down each column: あいうえお, かきくけこ… At a clouded paddy, listen and choose its kana.' + (voice ? '' : ' (No Japanese voice here: the sound is written in rōmaji instead.)'));
+  const q = h('div.pd-q'); L.body.append(grid, q);
+  L.say('determined', null, '10 clouded paddies: the kana you have got right least, or not yet seen.');
+  const order = Array.from(all), sleep = ms => new Promise(r => setTimeout(r, ms));
+  const blow = async (stopAt, fast) => {
+    for (const ch of order) {
+      if (L.S.closed) return; const c = cells[ch]; c.classList.add('wind'); await sleep(fast ? 28 : 55); c.classList.remove('wind');
+      const f = stopAt(ch); if (f) await f();
+    }
+  };
+  const ask = (ch, opts, prompt, sayIt, onDone) => async () => {
+    const c = cells[ch]; c.classList.add('here'); mount(q, h('p', prompt), voice ? btn('Hear it again', { cls: 'small ghost', icon: 'speaker', onclick: () => this.speak(sayIt, { auto: false }) }) : h('p.st-big', JP.toRomaji(ch)));
+    if (voice) this.speak(sayIt, { auto: false });
+    let firstTry = true;
+    await L.choose(opts.map(o => ({ label: o, ok: o === opts[0], lang: 'ja' })), { into: q, cls: 'kana', onWrong: o => { if (firstTry) Game.kanaStat(opts[0], false); firstTry = false; }, onRight: () => { if (firstTry) Game.kanaStat(opts[0], true); } });
+    onDone(c); c.classList.remove('here'); StSfx.bell(); await sleep(350); clear(q);
+  };
+  const distract = (ch, pool) => { const s = new Set([ch]); for (const x of Array.from(pool || '')) if (s.size < 4 && (all.includes(x) || /[ァ-ヺ]/.test(x))) s.add(x); while (s.size < 4) { const r = all[Math.floor(Math.random() * all.length)]; s.add(/[ァ-ヺ]/.test(ch) ? JP.toKata(r) : r); } return Array.from(s); };
+  await blow(ch => blanks.has(ch) ? ask(ch, distract(ch, CONF[ch]), 'Which kana is this sound?', kanaSay(ch), c => { c.classList.remove('cloud'); c.querySelector('.pd-k').textContent = ch; }) : null);
+  if (L.S.closed) return;
+  L.say('secret', null, 'Now look in the water: each paddy reflects its katakana. Five reflections are clouded.');
+  const refl = new Set(pickN(Array.from(all), 5));
+  for (const ch of refl) cells[ch].classList.add('rcloud');
+  await L.next('Let the wind blow again');
+  await blow(ch => refl.has(ch) ? ask(ch, distract(JP.toKata(ch), KCONF[JP.toKata(ch)]), 'Which katakana is the reflection of ' + ch + '?', kanaSay(ch), c => c.classList.remove('rcloud')) : null, true);
+  if (L.S.closed) return;
+  L.say('excited', null, 'Last: the wind blows harder. Two small marks, ゛, voice a sound: か becomes が. A circle, ゜, makes は into ぱ.');
+  for (const [a, b, c2] of pickN([['か', 'が', 'ざ'], ['さ', 'ざ', 'じ'], ['た', 'だ', 'ば'], ['は', 'ば', 'ぱ'], ['は', 'ぱ', 'ば'], ['こ', 'ご', 'ぼ'], ['と', 'ど', 'ぞ']], 3)) {
+    mount(q, h('p', 'The wind blows harder over ', h('b', { lang: 'ja' }, a), '. Which sound is it now?'), voice ? btn('Hear it again', { cls: 'small ghost', icon: 'speaker', onclick: () => this.speak(JP.toKata(b), { auto: false }) }) : h('p.st-big', JP.toRomaji(b)));
+    if (voice) this.speak(JP.toKata(b), { auto: false });
+    await L.choose([{ label: b, ok: true, lang: 'ja' }, { label: a, lang: 'ja' }, { label: c2, lang: 'ja' }], { into: q, cls: 'kana', onRight: () => Game.kanaStat(b, true) });
+    await sleep(300);
+  }
+  clear(q); L.say('proud', null, 'Every paddy is shining.');
+  await L.next();
+};
+
+/* ===== 響星: echoes ===== */
+Story.LESSONS.echo = async function (L) {
+  const E = STORY.lessons.echo, voice = this.wantVoice(), sleep = ms => new Promise(r => setTimeout(r, ms));
+  L.h2('拍', 'Beats', 'Tap the drum once for each beat, then let the echo answer. っ, ー, ん and long vowels are beats of their own; a small ゃ ゅ ょ shares the beat before it.');
+  L.say('determined', null, 'Eight words. Listen to each, then drum its beats.');
+  const card = h('div.ec-card'); L.body.append(card);
+  for (const k of [0, 1, 2, 3, 4, 5, 6, 7]) {
+    if (L.S.closed) return;
+    const it = E.beats[k], mo = SR.morae(it.k);
+    const dots = h('div.ec-dots'), echo = h('div.ec-echo'), drum = h('button.ec-drum', { type: 'button', 'aria-label': 'Drum', dataset: { n: String(mo.length) } }, h('span', { lang: 'ja' }, 'ドン'));
+    const done = btn('That’s it', { cls: 'small', disabled: true });
+    mount(card, h('div.ec-word', SR.el(it.w), h('small', it.en[1])), voice ? btn('Hear it', { cls: 'small ghost', icon: 'speaker', onclick: () => this.speak(SR.plain(it.w), { auto: false }) }) : null, drum, dots, h('div.btn-row', done), echo);
+    if (voice) this.speak(SR.plain(it.w), { auto: false });
+    let n = 0, idle = null;
+    const count = await new Promise(res => {
+      const fin = () => { clearTimeout(idle); drum.disabled = true; done.disabled = true; res(n); };
+      drum.addEventListener('click', () => { n++; StSfx.drum(); dots.append(h('span.ec-dot')); drum.classList.remove('hit'); void drum.offsetWidth; drum.classList.add('hit'); done.disabled = false; clearTimeout(idle); idle = setTimeout(fin, 1900); });
+      done.addEventListener('click', fin);
+    });
+    for (const m of mo) { echo.append(h('span.ec-mora', { lang: 'ja' }, m)); StSfx.drum(); await sleep(230); }
+    const ok = count === mo.length;
+    L.got(ok); L.react(ok, ok ? '' : SR.plain(it.w) + ' has ' + mo.length + ' beats: ' + mo.join('・') + '.');
+    if (voice) this.speak(SR.plain(it.w), { auto: false });
+    await L.next('Next word', card);
+  }
+  if (voice) {
+    L.clear(); L.h2('聞き分け', 'Hear the difference', 'A long sound or a small っ changes the word. Listen, then choose the one you heard.');
+    L.say('listening', null, 'Which did I say?');
+    const qa = h('div.ec-card'); L.body.append(qa);
+    for (const [a, b] of E.pairs) {
+      const A = E.beats[a], B = E.beats[b], t = Math.random() < 0.5 ? A : B;
+      mount(qa, h('p', 'Listen:'), btn('Hear it again', { cls: 'small ghost', icon: 'speaker', onclick: () => this.speak(SR.plain(t.w), { auto: false }) }));
+      this.speak(SR.plain(t.w), { auto: false });
+      await L.choose([A, B].map(x => ({ label: [SR.el(x.w), h('small', ' ' + x.en[1])], ok: x === t })), { into: qa, hint: 'Count its beats as you listen.' });
+      await sleep(500);
+    }
+  }
+  L.clear(); L.h2('高低', 'High and low', 'In Tokyo Japanese, pitch tells words apart. It falls after the accented beat; here が follows each word, so you can hear where it falls.');
+  L.say('explain', null, voice ? 'Listen to each word with が, then choose its line.' : 'Each word’s line is shown: choose the one that matches the rule in its hint.');
+  const pc = h('div.ec-card'); L.body.append(pc);
+  const line = (p, k) => {
+    const S = 'http://www.w3.org/2000/svg', svg = document.createElementNS(S, 'svg'); svg.setAttribute('viewBox', '0 0 120 64'); svg.setAttribute('class', 'ec-pitch');
+    const ks = SR.morae(k).concat('が'), y = c => c === 'H' ? 14 : 40, pts = Array.from(p).map((c, i) => [20 + i * 40, y(c)]);
+    const pl = document.createElementNS(S, 'polyline'); pl.setAttribute('points', pts.map(q => q.join(',')).join(' ')); svg.append(pl);
+    pts.forEach((q, i) => { const c = document.createElementNS(S, 'circle'); c.setAttribute('cx', q[0]); c.setAttribute('cy', q[1]); c.setAttribute('r', 6); if (i === 2) c.setAttribute('class', 'ga'); svg.append(c);
+      const t = document.createElementNS(S, 'text'); t.setAttribute('x', q[0]); t.setAttribute('y', 60); t.textContent = ks[i] || ''; svg.append(t); });
+    return svg;
+  };
+  const NAME = { HLL: 'high, then low', LHH: 'low, then high, staying high', LHL: 'low, high, then falling on が' };
+  for (const pr of shuffle(E.pitch.slice())) {
+    const t = Math.random() < 0.5 ? pr.a : pr.b, kana = SR.kana(t.w);
+    mount(pc, h('div.ec-word', SR.el(t.w), h('small', t.en[1])), voice ? btn('Hear it', { cls: 'small ghost', icon: 'speaker', onclick: () => this.speak(SR.plain(t.w) + 'が', { auto: false }) }) : null);
+    if (voice) this.speak(SR.plain(t.w) + 'が', { auto: false });
+    await L.choose(['HLL', 'LHH', 'LHL'].map(p => ({ label: line(p, kana), ok: p === t.p })), { into: pc, cls: 'pitch', hint: SR.plain(t.w) + ' is ' + NAME[t.p] + '.' });
+    const o = t === pr.a ? pr.b : pr.a;
+    pc.append(h('p.sub', SR.el(t.w), ' ' + t.en[1] + ': ' + NAME[t.p] + '. ', SR.el(o.w), ' ' + o.en[1] + ': ' + NAME[o.p] + '.'));
+    await L.next('Next', pc);
+  }
+};
+
+/* ===== 花星: particle bridges ===== */
+Story.LESSONS.bridges = async function (L) {
+  const B = STORY.lessons.bridges, P = ['は', 'が', 'を', 'に', 'で', 'の', 'へ', 'と', 'も'];
+  L.h2('橋を架ける', 'Build the bridges', 'Each gap between islands needs a particle. Choose the bridge that joins them.');
+  L.say('determined', null, 'Thirteen sentences, from 私は to the elephant.');
+  const card = h('div.br-card'); L.body.append(card);
+  for (const it of B) {
+    if (L.S.closed) return;
+    const segs = it.s.split('＿'), gaps = [];
+    const sky = h('div.br-sky');
+    segs.forEach((sg, k) => { if (sg) sky.append(h('span.br-isle', SR.el(sg))); if (k < segs.length - 1) { const g = h('span.br-gap', { lang: 'ja' }, '？'); gaps.push(g); sky.append(g); } });
+    const opts = h('div.st-opts.kana'), why = h('p.sub');
+    mount(card, sky, opts, why);
+    for (let g = 0; g < gaps.length; g++) {
+      gaps[g].classList.add('now'); const want = it.a[g].split('|');
+      let first = true;
+      await new Promise(res => {
+        clear(opts);
+        for (const p of P) opts.append(h('button.st-opt', { type: 'button', lang: 'ja', dataset: want.includes(p) ? { ok: '1' } : null, onclick: e => {
+          const b = e.currentTarget;
+          if (want.includes(p)) { gaps[g].textContent = p; gaps[g].classList.remove('now'); gaps[g].classList.add('built'); L.got(first); L.react(true); StSfx.play([880, 1175], 'sine', 0.05, 0.25); res(); }
+          else { b.classList.add('wrong'); b.disabled = true; first = false; L.react(false, it.why); }
+        } }, p));
+      });
+    }
+    sky.append(h('span.br-bird', { lang: 'ja', 'aria-hidden': 'true' }, '鶯'));
+    clear(opts); mount(why, h('span.st-pen', it.en[1]), ' ', it.why);
+    await L.next('Next island', card);
+  }
+};
+
+/* ===== 泉星: the forms of water, and Bashō's frog ===== */
+Story.LESSONS.forms = async function (L) {
+  const F = STORY.lessons.forms;
+  L.h2('飛ぶ', 'One verb, many forms', 'Like water, 飛ぶ (to jump, to fly) takes many forms. Choose each one.');
+  L.say('explain', null, '飛ぶ is a u-verb (godan): its last kana moves along the ぶ column: ば び ぶ べ ぼ.');
+  const card = h('div.fm-card'); L.body.append(card);
+  for (const it of F.tobu) {
+    mount(card, h('p.st-big', SR.el('{飛|と}ぶ'), h('span.st-arrow', ' → '), h('b', { lang: 'ja' }, it.f)), h('p.sub', it.use));
+    await L.choose([{ label: SR.el(it.a), ok: true }].concat(it.bad.map(x => ({ label: SR.el(x) }))), { into: card, hint: 'ぶ verbs: て-form んで, past んだ, negative ばない.' });
+    await L.next('Next form', card);
+  }
+  L.clear(); L.h2('て形', 'The て-form', 'う, つ, る → って · む, ぶ, ぬ → んで · く → いて · ぐ → いで · す → して · ru-verbs: て · and 行く → 行って.');
+  L.say('determined', null, 'Now other verbs. Find each て-form.');
+  const te = pickN(F.te.slice(0, 5), 3).concat(F.te.slice(5));
+  const c2 = h('div.fm-card'); L.body.append(c2);
+  for (const it of te) {
+    mount(c2, h('p.st-big', SR.el(it.v), h('span.st-arrow', ' → '), h('b', { lang: 'ja' }, 'て形')));
+    await L.choose([{ label: SR.el(it.a), ok: true }].concat(it.bad.map(x => ({ label: SR.el(x) }))), { into: c2, hint: it.rule });
+    c2.append(h('p.sub', it.rule));
+    await L.next('Next verb', c2);
+  }
+};
+Story.LESSONS.basho = async function (L) {
+  const B = STORY.lessons.basho;
+  L.h2('古池や', 'The old pond', 'Bashō, 1686. Tap each part to open it.');
+  L.say('moved', null, 'The most famous haiku in Japanese. Seventeen beats.');
+  const notes = h('div.bs-notes'), seen = new Set();
+  const poem = h('div.bs-poem', B.parts.map((p, k) => h('button.bs-part', { type: 'button', onclick: () => { seen.add(k); this.speak(SR.say(p.t), { auto: false }); mount(notes, h('p', SR.el(p.t), ' ', h('span.sub', p.r + ' · ' + SR.morae(p.r).length + ' beats')), h('p', p.n)); } }, SR.el(p.t))));
+  L.body.append(poem, notes);
+  this.speak(B.parts.map(p => SR.say(p.t)).join('、'), { auto: false, rate: 0.8 });
+  await L.next('I’ve read it');
+  L.clear(); L.h2('問い', 'Three questions');
+  const qs = [
+    { q: 'How many beats are in 蛙飛び込む (かわずとびこむ)?', o: ['7', '6', '5'], hint: 'か・わ・ず・と・び・こ・む.' },
+    { q: 'In 飛び込む, which form of 飛ぶ is 飛び?', o: ['The ます-stem, which joins one verb to another', 'The て-form', 'The dictionary form'], hint: '飛びます without ます: 飛び + 込む, “jump in”.' },
+    { q: 'What does the poem let you hear?', o: ['The splash, and the quiet around it', 'A frog croaking', 'Rain on the pond'], hint: 'Its frog makes no sound of its own: only the water does.' }
+  ];
+  for (const it of qs) { const c = h('div.fm-card', h('p', it.q)); L.body.append(c); await L.choose(it.o.map((x, k) => ({ label: x, ok: k === 0 })), { into: c, hint: it.hint }); }
+  L.body.append(h('p.st-pmo', SR.el(B.mo[0])), h('p.st-pen', B.mo[1]));
+  await L.next();
+};
+
+/* ===== 鳴星: voices of the festival ===== */
+Story.LESSONS.voices = async function (L) {
+  const V = STORY.lessons.voices;
+  L.h2('誰の声？', 'Whose voice?', 'Who would say it? The words show who is speaking to whom.');
+  L.say('excited', 'だれの{声|こえ}かな？', 'Whose voice is it?');
+  for (const it of V.who) {
+    const c = h('div.vc-card', h('div.vc-bubble', SR.el(it.s)), voiceBtn(this, it.s)); L.body.append(c);
+    await L.choose([{ label: it.a, ok: true }].concat(it.bad.map(x => ({ label: x }))), { into: c, hint: it.why });
+    c.append(h('p.sub', h('span.st-pen', it.en[1]), ' ', it.why));
+  }
+  await L.next();
+  L.clear(); L.h2('言ってみよう', 'Say it to them', 'Choose the words that fit the person you are talking to.');
+  L.say('curious', 'あなたなら、どう{言|い}う？', 'What would you say?');
+  for (const it of V.to) {
+    const c = h('div.vc-card', h('p', it.sit)); L.body.append(c);
+    await L.choose([{ label: SR.el(it.a), ok: true }].concat(it.bad.map(x => ({ label: SR.el(x) }))), { into: c, hint: it.why });
+    c.append(h('p.sub', h('span.st-pen', it.en[1]), ' ', it.why), voiceBtn(this, it.a));
+  }
+  await L.next();
+  L.clear(); L.h2('終わりの一音', 'The last sound', 'The small word at the end of a sentence gives it its feeling.');
+  L.say('teasing', '{最後|さいご}の{一音|ひとおと}で、{気持|きも}ちが{変|か}わるよ。', null);
+  for (const it of V.end) {
+    const c = h('div.vc-card', h('p', it.sit), h('p.st-big', SR.el(it.s.replace('＿', '〇')))); L.body.append(c);
+    await L.choose(V.endOpts.map(x => ({ label: x, ok: x === it.a, lang: 'ja' })), { into: c, cls: 'kana', hint: it.why });
+    c.append(h('p.sub', h('span.st-pen', it.en[1]), ' ', it.why));
+  }
+  await L.next();
+};
+function voiceBtn(St, s) { return St.wantVoice() ? btn('', { cls: 'icon-btn small', icon: 'speaker', aria: 'Hear it', onclick: () => St.speak(SR.say(s), { auto: false }) }) : null; }
+
+/* ===== 文星: from pictures to characters ===== */
+const GLYPHS = {   // pictures drawn for the game, in the spirit of the oldest forms: [path, fill?]
+  山: [['M8 82 L28 46 L40 64 L50 22 L60 64 L72 46 L92 82 Z', 1]],
+  川: [['M28 12 C20 35 36 55 26 88 M50 10 C42 35 58 55 48 90 M72 12 C64 35 80 55 70 88']],
+  木: [['M50 8 V92 M50 32 L26 12 M50 32 L74 12 M50 66 L24 90 M50 66 L76 90']],
+  日: [['M50 14 A36 36 0 1 1 49.9 14 Z'], ['M50 44 A6 6 0 1 1 49.9 44 Z', 1]],
+  月: [['M60 10 A40 40 0 1 0 60 90 A30 40 0 1 1 60 10 Z', 1]],
+  雨: [['M12 22 H88 M50 22 V38 M16 22 V44 M84 22 V44 M30 52 L26 62 M50 56 L46 66 M70 52 L66 62 M38 74 L34 84 M62 74 L58 84']],
+  人: [['M56 10 C54 40 42 66 18 92 M52 46 C60 62 70 78 86 92']],
+  口: [['M14 50 Q50 16 86 50 Q50 84 14 50 Z M28 50 H72']],
+  目: [['M8 50 Q50 14 92 50 Q50 86 8 50 Z'], ['M50 37 A13 13 0 1 1 49.9 37 Z', 1]],
+  田: [['M16 18 H84 V82 H16 Z M50 18 V82 M16 50 H84 M30 40 V30 M36 40 V32 M64 40 V30 M70 40 V32 M30 72 V62 M36 72 V64 M64 72 V62 M70 72 V64']],
+  火: [['M50 10 C66 34 74 50 64 72 C60 84 40 84 36 72 C28 54 40 40 50 10 Z', 1], ['M22 40 C18 52 24 62 30 66 M78 40 C82 52 76 62 70 66']],
+  水: [['M50 8 C46 40 56 60 48 92 M22 32 L36 44 M24 70 L38 58 M78 32 L64 44 M76 70 L62 58']]
+};
+function glyphPic(ch) {
+  const S = 'http://www.w3.org/2000/svg', svg = document.createElementNS(S, 'svg'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('class', 'gl-pic'); svg.setAttribute('aria-hidden', 'true');
+  for (const [d, fill] of GLYPHS[ch] || []) { const p = document.createElementNS(S, 'path'); p.setAttribute('d', d); if (fill) p.setAttribute('class', 'fill'); svg.append(p); }
+  return svg;
+}
+function kanjiGloss(ch) { const k = Dict.kanji(ch); return k ? [(k.meanings || []).slice(0, 3).join(', '), (k.on || []).slice(0, 2).join('、'), (k.kun || []).slice(0, 2).join('、')] : ['', '', '']; }
+Story.LESSONS.glyphs = async function (L) {
+  const G = STORY.lessons.glyphs;
+  L.h2('象形', 'Pictures', 'Each picture became a kanji. Which?');
+  L.say('explain', null, 'These are drawn in the spirit of the oldest forms, carved on bone and shell.');
+  const card = h('div.gl-card'); L.body.append(card);
+  for (const ch of pickN(G.pics, 8)) {
+    const opts = [ch].concat(pickN(G.pics.filter(x => x !== ch), 3));
+    const stage = h('div.gl-stage', glyphPic(ch));
+    mount(card, stage);
+    await L.choose(opts.map(x => ({ label: x, ok: x === ch, lang: 'ja' })), { into: card, cls: 'kanji' });
+    const [m, on, kun] = kanjiGloss(ch);
+    stage.append(h('span.gl-k', { lang: 'ja', onclick: () => openKanji(ch) }, ch)); stage.classList.add('morph');
+    card.append(h('p.sub', h('b', { lang: 'ja' }, ch), ' ' + m + (on ? ' · ' + on : '') + (kun ? ' · ' + kun : '')));
+    await L.next('Next picture', card);
+  }
+  L.clear(); L.h2('会意', 'Meanings meet', 'Two or three kanji join to make a new meaning.');
+  L.say('curious', null, 'What do they make together?');
+  const c2 = h('div.gl-card'); L.body.append(c2);
+  const meet = G.meet.filter(x => x.a === '鳴').concat(pickN(G.meet.filter(x => x.a !== '鳴'), 5));
+  for (const it of shuffle(meet)) {
+    mount(c2, h('p.st-big', { lang: 'ja' }, it.p.join(' ＋ '), h('span.st-arrow', ' ＝ '), '？'), it.note ? h('p.sub', it.note) : null);
+    await L.choose([it.a].concat(it.bad).map(x => ({ label: x, ok: x === it.a, lang: 'ja' })), { into: c2, cls: 'kanji' });
+    const [m] = kanjiGloss(it.a); c2.append(h('p.sub', h('b', { lang: 'ja', class: 'st-kj', onclick: () => openKanji(it.a) }, it.a), ' ' + m));
+    await L.next('Next', c2);
+  }
+  L.clear(); L.h2('形声', 'Meaning and sound', 'Most kanji pair a meaning part with a sound part. Each of these has 青 (sound: セイ) on the right.');
+  L.say('secret', null, 'Read the left part for the meaning. The right part only tells you the sound.');
+  const c3 = h('div.gl-card'); L.body.append(c3);
+  for (const it of G.sound) {
+    mount(c3, h('p.st-big', { lang: 'ja' }, it.p, ' (' + it.hint + ') ＋ 青 (セイ) ＝ ？'));
+    await L.choose([it.a].concat(it.bad).map(x => ({ label: x, ok: x === it.a, lang: 'ja' })), { into: c3, cls: 'kanji', hint: 'Look for the ' + it.hint + ' on the left.' });
+    const [m, on] = kanjiGloss(it.a); c3.append(h('p.sub', h('b', { lang: 'ja' }, it.a), ' ' + m + (on ? ' · ' + on : '')));
+    await L.next('Next', c3);
+  }
+};
+
+/* ===== 幽星: old kana, and the unsaid ===== */
+Story.LESSONS.oldkana = async function (L) {
+  L.h2('歴史的仮名遣い', 'Old kana spelling', 'The preface is written in the spelling of its time. How are these read today?');
+  L.say('explain', null, 'Inside a word, は ひ ふ へ ほ are read わ い う え お.');
+  for (const it of STORY.lessons.oldkana) {
+    const c = h('div.fm-card', h('p.st-big', SR.el(it.t))); L.body.append(c);
+    await L.choose([it.a].concat(it.bad).map(x => ({ label: x, ok: x === it.a, lang: 'ja' })), { into: c, cls: 'kana', hint: it.why });
+    c.append(h('p.sub', it.why));
+  }
+  await L.next();
+};
+Story.LESSONS.unsaid = async function (L) {
+  L.h2('言わないこと', 'What is left unsaid', 'Read each moment. What do they mean?');
+  L.say('secret', null, 'Listen for what is not said.');
+  for (const it of STORY.lessons.unsaid) {
+    const c = h('div.vc-card', it.s.map((s, k) => h('p.vc-line', SR.el(s), voiceBtn(this, s.replace(/^[AB]: /, '')))), h('p', it.q)); L.body.append(c);
+    await L.choose([it.a].concat(it.bad).map((x, k) => ({ label: x, ok: k === 0 })), { into: c, hint: it.why });
+    c.append(h('p.sub', it.en.map(e => '“' + e[1] + '”').join(' '), ' ', it.why));
+  }
+  await L.next();
+};
+
+/* ===== 和星: your own waka ===== */
+Story.LESSONS.waka = async function (L) {
+  const W = STORY.lessons.waka, st = this.st(), want = [5, 7, 5, 7, 7], known = new Map();
+  const tile = (m, cls) => { const t = SR.plain(m), r = SR.kana(m); known.set(t, r); return h('button.st-tile.small' + (cls ? '.' + cls : ''), { type: 'button', onclick: () => ins(t) }, SR.el(m)); };
+  L.h2('歌を詠む', 'Compose your waka', 'Five lines: 5, 7, 5, 7 and 7 beats. Type in Japanese, or tap words to add them. The beats are counted from each line’s reading, which you can correct.');
+  L.say('encouraging', null, 'A season word, something you saw, what you felt. One more beat here or there (字余り) is allowed: poets have always done it.');
+  const S0 = TS.calSeason(new Date()), seasons = [S0].concat(['spring', 'summer', 'autumn', 'winter'].filter(s => s !== S0)), SJ = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' };
+  const mine = []; if (Srs.items) for (const it of Srs.items.values()) if (it && it.w && it.r && it.s >= 3 && it.w.length <= 4 && mine.length < 14) mine.push(it.w === it.r ? it.w : '{' + it.w + '|' + it.r + '}');
+  const rows = [], lines = h('div.wk-lines');
+  let focus = 0;
+  const ins = t => { const R = rows[focus], i = R.inp; const a = i.selectionStart == null ? i.value.length : i.selectionStart; i.value = i.value.slice(0, a) + t + i.value.slice(i.selectionEnd == null ? a : i.selectionEnd); R.manual = false; upd(focus); i.focus(); };
+  const reading = async t => {
+    let s = t;
+    for (const [w, r] of Array.from(known.entries()).sort((a, b) => b[0].length - a[0].length)) if (w && s.includes(w)) s = s.split(w).join(r);
+    if (!JP.hasKanji(s)) return JP.toHira(s);
+    try { if (Analyzer.ready()) { const toks = Analyzer.tk.tokenize(t); if (toks.every(x => !JP.hasKanji(x.surface_form) || (x.reading && x.reading !== '*'))) return JP.toHira(toks.map(x => JP.hasKanji(x.surface_form) ? x.reading : x.surface_form).join('')); } } catch (e) {}
+    return null;
+  };
+  const upd = async k => {
+    const R = rows[k], t = R.inp.value.trim();
+    if (!R.manual) { const r = t ? await reading(t) : ''; R.rd.value = r == null ? '' : r; R.rd.placeholder = r == null ? 'type its reading in kana' : ''; }
+    const n = SR.morae(R.rd.value).length, need = want[k];
+    R.count.textContent = (t && !R.rd.value ? '?' : n) + ' / ' + need; R.row.classList.toggle('fit', n === need && !!t); R.row.classList.toggle('near', !!t && n !== need && Math.abs(n - need) <= 1);
+    if (n === need && t && !R.rang) { R.rang = true; StSfx.bell(); L.say('correct', null, 'Line ' + (k + 1) + ' fits: ' + need + ' beats.'); }
+    if (n !== need) R.rang = false;
+    keep.disabled = !rows.every(x => x.inp.value.trim() && x.rd.value);
+  };
+  want.forEach((n, k) => {
+    const inp = h('input.st-in.wk-in', { type: 'text', lang: 'ja', 'aria-label': 'Line ' + (k + 1) + ', ' + n + ' beats', placeholder: ['ことのはの', 'たねまきし日の', '…', '…', '…'][k] });
+    const rd = h('input.st-in.wk-rd', { type: 'text', lang: 'ja', 'aria-label': 'Line ' + (k + 1) + ' reading, in kana' });
+    const count = h('span.wk-count', '0 / ' + n), row = h('div.wk-row', h('span.wk-n', String(n)), h('div.wk-fields', inp, rd), count);
+    const R = { inp, rd, count, row, manual: false }; rows.push(R);
+    inp.addEventListener('focus', () => { focus = k; rows.forEach((x, j) => x.row.classList.toggle('focus', j === k)); });
+    inp.addEventListener('input', () => { R.manual = false; clearTimeout(R.t); R.t = setTimeout(() => upd(k), 250); });
+    rd.addEventListener('input', () => { R.manual = true; upd(k); });
+    lines.append(row);
+  });
+  const keep = btn('Hang it on my tree', { cls: 'primary', disabled: true });
+  L.body.append(h('div.wk-sheet', lines),
+    h('div.wk-tray', h('div.sub', duo('季語', 'Season words')), seasons.map(s => h('div.wk-set', h('b', { lang: 'ja' }, SJ[s]), W.season[s].map(m => tile(m))))),
+    h('div.wk-tray', h('div.sub', duo('言の葉', 'Words')), W.common.map(m => tile(m)), mine.length ? [h('div.sub', 'From your garden'), mine.map(m => tile(m, 'mine'))] : null),
+    h('div.wk-tray', h('div.sub', duo('助詞', 'Little words')), W.parts.map(m => tile(m, 'part'))),
+    h('div.btn-row.end', keep));
+  rows[0].row.classList.add('focus');
+  if (!Analyzer.ready() && typeof Offline !== 'undefined' && Offline.wanted && Offline.wanted()) Offline.load().then(() => rows.forEach((R, k) => { if (R.inp.value && !R.rd.value) upd(k); })).catch(() => {});
+  await new Promise(res => keep.addEventListener('click', res));
+  const poem = rows.map(R => ({ t: R.inp.value.trim(), r: JP.toHira(R.rd.value.trim()) }));
+  const fit = poem.filter((l, k) => SR.morae(l.r).length === want[k]).length;
+  st.poem = poem; st.poemAt = Date.now(); Game.touch();
+  S_mark(L, fit);
+};
+function S_mark(L, fit) { L.S.max += 5; L.S.score += fit; const n = 2 * 5; Game.addXp(n, L.S.why, L.S.lv); L.S.xp += n; L.react(fit === 5, fit === 5 ? '' : fit + ' of 5 lines fit their beats; the rest are 字余り or 字足らず, which poets allow.'); }
+
+/* where the stories open: Today, Progress (under the tree and on each world's card), and when a world opens */
+Bus.on('world-open', e => { try { const w = Worlds.byId(e.id); if (Story.ready(w.id) && !Story.done(w.id)) setTimeout(() => toast('物語 ' + w.jp + ': Kotohana has a story for you there. Find it under your tree.', 'good'), 2600); } catch (x) {} });
 
 /* ===== 70-ui-core.js ===== */
 /* ---------- 70-ui-core: shell, navigation, shared pieces ---------- */
@@ -28964,6 +29901,7 @@ Views.today = {
     const inst = PhoneApp.banner(); if (inst) page.appendChild(inst);
     if (!p.level) page.appendChild(this.welcome());
     page.appendChild(this.goal(d));
+    if (typeof Story !== 'undefined') { const sc = Story.todayCard(); if (sc) page.appendChild(sc); }
     const making = Batch.todayLine(); if (making) page.appendChild(making);
     page.appendChild(this.plan());
     if (Views.make.available() && p.level) page.appendChild(h('section.make-today', h('h2', duo('新しい歌', 'Learn a new song')), makeBox({ id: 'today-make', label: 'Make a lesson', placeholder: 'Any song, “… opening”, or a YouTube link' })));
