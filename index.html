@@ -1903,6 +1903,8 @@ button .st-kj { cursor: inherit; } button .st-kj:hover { background: none; }
 /* ===== 86-places: Kotohana's places ===== */
 .pl-row { margin: 4px 0 18px; }
 .pl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; } .pl-head h2 { margin: 0; font-size: 17px; }
+.pl-arc { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; width: 100%; text-align: left; margin: 0 0 10px; padding: 8px 14px; border-radius: 14px; border: 0; background: linear-gradient(90deg, var(--warn-soft), var(--shu-soft)); color: var(--ink); cursor: pointer; font: inherit; }
+.pl-arc .pl-arc-t b { font-family: var(--f-display); margin-right: 2px; } .pl-arc .pl-arc-n { font-weight: 700; } .pl-arc small { flex-basis: 100%; color: var(--ink-2); font-size: 12.5px; }
 .pl-cards { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(176px, 1fr); gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; }
 .pl-card { position: relative; height: 150px; border-radius: 14px; overflow: hidden; border: 1px solid var(--rule); padding: 0; cursor: pointer; text-align: left; color: #fff; background: #223; scroll-snap-align: start; box-shadow: 0 2px 8px rgba(20,24,50,0.12); }
 .pl-bg { position: absolute; inset: 0; background: var(--bg); transition: transform 0.4s; }
@@ -1922,6 +1924,15 @@ dialog.pl-dlg::backdrop { background: #000; }
 .pl-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; color: #dfe4ff; font-size: 16px; background: #0b0d1c; z-index: 2; }
 .pl-wait span { font-family: var(--f-display); font-size: 22px; }
 @media (max-width: 600px) { .pl-cards { grid-auto-columns: 70%; } .pl-x { top: auto; bottom: 12px; right: 12px; } }
+
+/* Speaking practice (Speak): Say it after her, in the stories */
+.st-say { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.sp-heard { font-size: 14px; color: inherit; opacity: 0.92; }
+.sp-heard:empty { display: none; }
+.sp-stars { color: #f2c14e; letter-spacing: 1px; margin-right: 2px; }
+.sp-xp { color: #7fd6a4; font-weight: 600; }
+.st-txt .sp-heard:not(:empty) { display: block; margin-top: 6px; font-size: 14px; color: #e8ecfb; }
+.st-acts .st-mic { background: rgba(255,255,255,0.14); }
 
 </style>
 </head>
@@ -28190,6 +28201,77 @@ const Backdrop = {
   }
 };
 
+/* ===== 67-speak.js ===== */
+/* Speaking practice, shared by the nine worlds' stories and Kotohana's places: say a line after her, or answer
+   aloud, and see how close it sounded. The score is feedback and effort, not a judgement. The browser's recogniser
+   writes words in kanji, kana or digits as it likes, so both sides are turned into their sounds first (Talk.sound,
+   from the game's own word splitter) and digits into Japanese numerals (23番 → 二十三番).
+   XP is for effort: 1 for trying a line, 1 more when it reaches 60%, 1 more at 85%, each once per line. */
+const Speak = {
+  /** 23 → 二十三, １２０ → 百二十, 2026 → 二千二十六 (up to 9999万). */
+  nums(t) {
+    const D = '〇一二三四五六七八九';
+    const four = n => {
+      let s = '';
+      for (const [v, c] of [[1000, '千'], [100, '百'], [10, '十']]) { const d = Math.floor(n / v) % 10; if (d) s += (d > 1 ? D[d] : '') + c; }
+      const r = n % 10; if (r) s += D[r];
+      return s;
+    };
+    return String(t == null ? '' : t).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\d+/g, m => {
+      const n = parseInt(m, 10);
+      if (!isFinite(n) || n > 99999999) return m;
+      if (n === 0) return 'ゼロ';
+      const man = Math.floor(n / 10000);
+      return (man ? four(man) + '万' : '') + four(n % 10000);
+    });
+  },
+  sound(t) { const s = this.nums(t); try { return Talk.sound(s); } catch (e) { return s; } },
+  /** 0–1: how close the heard text sounds to the target. */
+  score(heard, target) { return heard ? JP.similarity(this.sound(heard), this.sound(target)) : 0; },
+  /** The candidate the heard text is closest to: { k, s, s2, sc } (its index, its score, the runner-up's, all). */
+  pick(heard, cands) {
+    const sc = cands.map(c => this.score(heard, c));
+    let k = -1, s = 0, s2 = 0;
+    sc.forEach((v, i) => { if (v > s) { s2 = s; s = v; k = i; } else if (v > s2) s2 = v; });
+    return { k, s, s2, sc };
+  },
+  /** 0 nothing heard, 1 tried, 2 close (60%), 3 very close (85%). */
+  tier(s, heard) { return !heard ? 0 : s >= 0.85 ? 3 : s >= 0.6 ? 2 : 1; },
+  stars(t) { return '★'.repeat(t) + '☆'.repeat(Math.max(0, 3 - t)); },
+  /** XP for a line's new best tier: memo is a Map kept for the session, key the line. */
+  earn(memo, key, t) { const had = memo.get(key) || 0; if (t <= had) return 0; memo.set(key, t); return t - had; },
+  why(e) {
+    const c = e && e.code;
+    return c === 'not_granted' ? 'The microphone is blocked for this page. Allow it in the browser’s site settings.'
+      : c === 'network' ? 'Speech recognition needs an internet connection.'
+      : c === 'unavailable' ? 'Japanese speech recognition isn’t available in this browser (Chrome and Edge have it).'
+      : 'The microphone didn’t answer. Try again.';
+  },
+  /** A Say it button and its result, for one line. o: { target, memo, key, xp(n), label, ghost, react(tier, s) }.
+      The listening starts straight from the click, as browsers ask. */
+  ui(o) {
+    const out = h('span.sp-heard', { 'aria-live': 'polite' });
+    const b = btn(o.label || 'Say it', { cls: 'small' + (o.ghost === false ? '' : ' ghost'), icon: 'mic', title: 'Say it after her: the microphone listens once' });
+    if (!Mic.available()) b.hidden = true;
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!Mic.available()) { out.textContent = 'The microphone isn’t available here. Say it aloud anyway: it sticks better.'; return; }
+      try { Voice.stop(); } catch (x) {}
+      b.disabled = true; out.textContent = 'Listening…';
+      const target = typeof o.target === 'function' ? o.target() : o.target;
+      Mic.listen({ onPartial: p => { out.textContent = p; } }).then(text => {
+        const s = this.score(text, target), t = this.tier(s, text);
+        if (!text) { out.textContent = 'I didn’t catch anything. Once more?'; return; }
+        const key = typeof o.key === 'function' ? o.key() : (o.key || target), n = o.memo ? this.earn(o.memo, key, t) : 0;
+        if (n && o.xp) o.xp(n);
+        mount(out, h('b.sp-stars', this.stars(t)), ' ' + Math.round(s * 100) + '% ', h('span', { lang: 'ja' }, '「' + text + '」'), n ? h('span.sp-xp', ' +' + n + ' XP') : null);
+        if (o.react) o.react(t, s);
+      }, err => { out.textContent = this.why(err); }).finally(() => { b.disabled = false; });
+    });
+    return { b, out };
+  }
+};
+
 /* ===== 68-wordtime.js ===== */
 /* ---------- 68-wordtime: when each word is sung ---------- */
 'use strict';
@@ -28716,7 +28798,7 @@ const Story = {
     if (R.done && !R.at) R.at = 0;
     let k = o.restart ? 0 : Math.max(0, beats.findIndex(x => x.i >= (R.at || 0)));
     while (k > 0 && !this.isLine(beats[k].b)) k--;                          // resume on a line, not inside a lesson
-    const S = this.cur = { id, w, D, R, beats, k, xp: 0, score: 0, max: 0, done: new Set(), closed: false, mood: 'neutral', why: D.why, lv: D.lv };
+    const S = this.cur = { id, w, D, R, beats, k, xp: 0, score: 0, max: 0, done: new Set(), closed: false, mood: 'neutral', why: D.why, lv: D.lv, spoke: new Map() };
     this.build(S);
     KH.load().then(ok => { if (ok && !S.closed) this.moodTo(S, S.mood, true); }).catch(() => {});
     this.loop(S);
@@ -28733,7 +28815,9 @@ const Story = {
     S.next = h('button.st-next', { type: 'button', 'aria-label': 'Next', onclick: e => { e.stopPropagation(); this.step(S, 'next'); } }, '▶');
     S.back = h('button.st-back', { type: 'button', 'aria-label': 'Back', onclick: e => { e.stopPropagation(); this.step(S, 'back'); } }, '◀');
     S.hear = h('button.st-hear', { type: 'button', 'aria-label': 'Hear it again', title: 'Hear it again', onclick: e => { e.stopPropagation(); this.speak(S.sayText, {}); } }, icon('speaker'));
-    S.box = h('section.st-box', { 'aria-live': 'polite', onclick: () => this.step(S, 'next') }, S.face, h('div.st-txt', S.who, S.ja, S.en), h('div.st-acts', S.back, S.hear, S.next));
+    S.say = this.sayUi(S, () => S.sayText, () => 'line:' + S.k);   // her line, said after her
+    S.say.b.className = 'st-mic'; S.say.b.setAttribute('aria-label', 'Say it after her'); mount(S.say.b, icon('mic'));
+    S.box = h('section.st-box', { 'aria-live': 'polite', onclick: () => this.step(S, 'next') }, S.face, h('div.st-txt', S.who, S.ja, S.en, S.say.out), h('div.st-acts', S.back, S.hear, S.say.b, S.next));
     S.panel = h('section.st-panel', { hidden: true });
     S.prog = h('span.st-prog');
     const top = h('header.st-top',
@@ -28812,6 +28896,7 @@ const Story = {
       mount(S.ja, nm ? h('span', { lang: 'ja' }, nm + 'さん、') : null, SR.el(pair[0]));
       mount(S.en, nm ? nm + ', ' + (/^[A-Z][a-z’']/.test(pair[1]) && !/^I[ ’']/.test(pair[1]) ? pair[1].charAt(0).toLowerCase() + pair[1].slice(1) : pair[1]) : pair[1]);
       if (kind === 'k') this.moodTo(S, b[1]); else S.face.hidden = true;
+      S.say.b.hidden = kind !== 'k' || !Mic.available(); S.say.out.textContent = '';
       if (kind === 'k' && KH.pic('face', b[1])) S.face.hidden = false;
       S.sayText = SR.say(pair[0]); this.speak(S.sayText);
       try { S.next.focus({ preventScroll: true }); } catch (e) {}
@@ -28828,6 +28913,11 @@ const Story = {
     const card = this.CARDS[kind]; if (!card) return 'next';
     return card.call(this, S, b);
   },
+  /** Say it after her: a microphone button and its result (Speak.ui), with her reaction and effort XP. */
+  sayUi(S, target, key) {
+    return Speak.ui({ target, key, memo: S.spoke, label: 'Say it', xp: n => { Game.addXp(n, 'say', S.lv); S.xp += n; },
+      react: t => { if (!S.closed) this.moodTo(S, t >= 3 ? 'impressed' : t >= 2 ? 'happy' : 'encouraging'); } });
+  },
   panelOff(S) { S.panel.hidden = true; S.panel.dataset.kind = ''; S.box.hidden = false; S.lface = null; },
   /** A card in the middle of the screen (the preface, a poem, the keepsake), with its own Next. */
   card(S, kind, kids, o) {
@@ -28839,6 +28929,11 @@ const Story = {
     S.panel.scrollTop = 0; setTimeout(() => { try { next.focus({ preventScroll: true }); } catch (e) {} }, 30);
     return this.wait(S);
   },
+  /** Hear it, and Say it after her, under a card's text. */
+  hearSay(S, hear, target, key) {
+    const sp = this.sayUi(S, target, key);
+    return h('div.st-say', h('button.btn.small.ghost', { type: 'button', onclick: hear }, icon('speaker'), ' Hear it'), sp.b, sp.out);
+  },
   CARDS: {
     poem(S) {
       const n = Worlds.idx(S.id), P = STORY.preface, cur = P[n];
@@ -28849,25 +28944,25 @@ const Story = {
         h('p.st-preface', P.slice(0, n + 1).map((p, k) => h('span' + (k === n ? '.now' : ''), SR.el(p.cl)))),
         h('p.st-pmo', SR.el(cur.mo[0])), h('p.st-pen', cur.mo[1]),
         h('p.sub', n === 8 ? 'With this world the preface’s whole opening is yours: the passage this game is named for.' : 'Each world answers the next part of the preface. ' + (9 - n - 1) + ' more to come.'),
-        h('button.btn.small.ghost', { type: 'button', onclick: () => this.speak(cur.say) }, icon('speaker'), ' Hear it')]);
+        this.hearSay(S, () => this.speak(cur.say), cur.say, 'poem')]);
     },
     wish(S) {
       const W = this.st().wish; if (!W) return Promise.resolve('next');
       this.moodTo(S, 'moved'); this.speak(SR.say(W.ja));
       return this.card(S, 'wish', [h('div.st-wish', h('span.st-wtag', duo('願い', 'Your wish')), h('p', SR.el(W.ja)), W.en ? h('p.st-pen', W.en) : null),
-        h('button.btn.small.ghost', { type: 'button', onclick: () => this.speak(SR.say(W.ja)) }, icon('speaker'), ' Hear it')]);
+        this.hearSay(S, () => this.speak(SR.say(W.ja)), SR.say(W.ja), 'wish')]);
     },
     kpoem(S) {
       const K = STORY.kpoem, say = K.say.join('、'); this.moodTo(S, 'shy'); this.speak(say, { rate: 0.8 });
       return this.card(S, 'kpoem', [h('div.st-tanzaku', K.lines.map(l => h('span', SR.el(l)))), h('p.st-pmo', SR.el(K.mo[0])), h('p.st-pen', K.mo[1]),
         h('p.sub', 'Kotohana’s waka for you: 5·7·5·7·7, thirty-one beats. 願ひ is the old spelling of 願い; 照らせり, “is shining”, is classical grammar.'),
-        h('button.btn.small.ghost', { type: 'button', onclick: () => this.speak(say, { rate: 0.8 }) }, icon('speaker'), ' Hear it')]);
+        this.hearSay(S, () => this.speak(say, { rate: 0.8 }), say, 'kpoem')]);
     },
     read(S) {
       const P = this.st().poem; if (!P) return Promise.resolve('next');
       const say = P.map(l => l.t).join('、'); this.moodTo(S, 'moved'); this.speak(say, { rate: 0.8 });
       return this.card(S, 'read', [h('div.st-tanzaku.mine', P.map(l => h('span', { lang: 'ja' }, l.t))), h('p.sub', 'Your waka, hung on your tree in 和星. ' + P.map(l => SR.morae(l.r).length).join('·') + ' beats.'),
-        h('button.btn.small.ghost', { type: 'button', onclick: () => this.speak(say, { rate: 0.8 }) }, icon('speaker'), ' Hear it')]);
+        this.hearSay(S, () => this.speak(say, { rate: 0.8 }), say, 'read')]);
     },
     gift(S) {
       const g = S.D.gift, first = !S.R.gift; S.R.gift = true; Game.touch();
@@ -35561,9 +35656,10 @@ const PhoneApp = {
 };
 
 /* ===== 86-places-data.js ===== */
-/* ---------- 86-places-data: Kotohana's places (made by tools/build-places.js from places-src/platforms.js) ---------- */
+/* ---------- 86-places-data: Kotohana's places (made by tools/build-places.js from places-src/platforms.js and arc.js) ---------- */
 'use strict';
-const PLACES = [{"id":"tearoom","jp":"お茶の間","kana":"おちゃのま","en":"Tea room","sub":"Talk with her in her kimono","outfit":"kimono","alt":null,"kind":"talk","icon":null,"tint":null,"bg":null},{"id":"school","jp":"教室","kana":"きょうしつ","en":"Classroom","sub":"Teacher Kotohana; you’re the student","outfit":"suit","alt":null,"kind":"story","icon":null,"tint":null,"bg":"places/bg/classroom.webp"},{"id":"gym","jp":"ジム","kana":"ジム","en":"Gym","sub":"Workouts, meals and body words in Japanese","outfit":"fitness","alt":null,"kind":"fitness","icon":null,"tint":null,"bg":"places/bg/gym.webp"},{"id":"shibuya","jp":"渋谷さんぽ","kana":"しぶや さんぽ","en":"Shibuya walk","sub":"Gyaru Kotohana shows you Tokyo","outfit":"gyaru","alt":null,"kind":"story","icon":null,"tint":null,"bg":"places/bg/shibuya.webp"},{"id":"office","jp":"オフィス","kana":"オフィス","en":"Office","sub":"Business Japanese and keigo","outfit":"suit","alt":null,"kind":"story","icon":null,"tint":null,"bg":null},{"id":"festival","jp":"夏祭り","kana":"なつまつり","en":"Summer festival","sub":"Stalls, fireworks and yukata","outfit":"yukata","alt":null,"kind":"story","icon":null,"tint":null,"bg":null},{"id":"shrine","jp":"初詣","kana":"はつもうで","en":"New Year shrine","sub":"Greetings, omikuji and manners","outfit":"miko","alt":null,"kind":"story","icon":null,"tint":null,"bg":null},{"id":"pool","jp":"プール","kana":"プール","en":"Pool day","sub":"Summer and swimming words","outfit":"swim","alt":null,"kind":"story","icon":null,"tint":["#7fc3e6","#e9f6fb"],"bg":null},{"id":"graduation","jp":"卒業式","kana":"そつぎょうしき","en":"Graduation day","sub":"Ceremonies and congratulations","outfit":"hakama","alt":null,"kind":"story","icon":null,"tint":["#f6c9d8","#fdf0f4"],"bg":null},{"id":"goth","jp":"夜の原宿ゴス","kana":"よるの はらじゅく ゴス","en":"Goth night","sub":"Dark fashion, 〜わ and night-out Japanese","outfit":"goth","alt":null,"kind":"story","icon":"🖤","tint":null,"bg":"places/bg/shibuya-night.webp"},{"id":"livehouse","jp":"ライブハウス","kana":"ライブハウス","en":"Live house","sub":"Gigs, counters, merch and music talk","outfit":"punk","alt":"goth","kind":"story","icon":"🎸","tint":null,"bg":"places/bg/shibuya-night.webp"},{"id":"akiba","jp":"秋葉原","kana":"あきはばら","en":"Akihabara maid café","sub":"Katakana signs, ordering, home greetings","outfit":"maid","alt":null,"kind":"story","icon":"☕","tint":null,"bg":null},{"id":"tennis","jp":"テニスコート","kana":"テニスコート","en":"Tennis court","sub":"Sport, scores, senpai and cheering","outfit":"tennis","alt":null,"kind":"story","icon":"🎾","tint":null,"bg":null},{"id":"idol","jp":"アイドルステージ","kana":"アイドル ステージ","en":"Idol stage","sub":"Her debut: fans, calls and katakana","outfit":"idol","alt":"maid","kind":"story","icon":"🎤","tint":null,"bg":null}];
+const PLACES = [{"id":"tearoom","jp":"お茶の間","kana":"おちゃのま","en":"Tea room","sub":"Talk with her in her kimono","outfit":"kimono","alt":null,"kind":"talk","icon":null,"tint":null,"bg":null},{"id":"school","jp":"教室","kana":"きょうしつ","en":"Classroom","sub":"Teacher Kotohana; you’re the student","outfit":"suit","alt":null,"kind":"story","icon":null,"tint":null,"bg":"places/bg/classroom.webp"},{"id":"gym","jp":"ジム","kana":"ジム","en":"Gym","sub":"Workouts, meals and body words in Japanese","outfit":"fitness","alt":null,"kind":"fitness","icon":null,"tint":null,"bg":"places/bg/gym.webp"},{"id":"konbini","jp":"コンビニ","kana":"コンビニ","en":"Konbini","sub":"After the gym: いらっしゃいませ, bags and paying","outfit":"fitness","alt":null,"kind":"story","icon":"🏪","tint":null,"bg":"places/bg/shibuya.webp"},{"id":"shibuya","jp":"渋谷さんぽ","kana":"しぶや さんぽ","en":"Shibuya walk","sub":"Gyaru Kotohana shows you Tokyo","outfit":"gyaru","alt":null,"kind":"story","icon":null,"tint":null,"bg":"places/bg/shibuya.webp"},{"id":"ramen","jp":"ラーメン屋","kana":"ラーメンや","en":"Ramen shop","sub":"Meal tickets, 〜め and いただきます","outfit":"gyaru","alt":null,"kind":"story","icon":"🍜","tint":null,"bg":"places/bg/shibuya-night.webp"},{"id":"office","jp":"オフィス","kana":"オフィス","en":"Office","sub":"Business Japanese and keigo","outfit":"suit","alt":null,"kind":"story","icon":null,"tint":null,"bg":null},{"id":"station","jp":"駅","kana":"えき","en":"Train station","sub":"IC cards, tracks and changing lines","outfit":"suit","alt":null,"kind":"story","icon":"🚉","tint":null,"bg":"places/bg/shibuya.webp"},{"id":"clinic","jp":"病院","kana":"びょういん","en":"At the doctor’s","sub":"Symptoms, 〜んです and the pharmacy","outfit":"suit","alt":null,"kind":"story","icon":"🏥","tint":null,"bg":null},{"id":"festival","jp":"夏祭り","kana":"なつまつり","en":"Summer festival","sub":"Stalls, fireworks and yukata","outfit":"yukata","alt":null,"kind":"story","icon":null,"tint":null,"bg":null},{"id":"onsen","jp":"温泉旅館","kana":"おんせん りょかん","en":"Hot-spring inn","sub":"Check-in, bath manners and kaiseki","outfit":"yukata","alt":null,"kind":"story","icon":"♨️","tint":null,"bg":null},{"id":"shrine","jp":"初詣","kana":"はつもうで","en":"New Year shrine","sub":"Greetings, omikuji and manners","outfit":"miko","alt":null,"kind":"story","icon":null,"tint":null,"bg":null},{"id":"pool","jp":"プール","kana":"プール","en":"Pool day","sub":"Summer and swimming words","outfit":"swim","alt":null,"kind":"story","icon":null,"tint":["#7fc3e6","#e9f6fb"],"bg":null},{"id":"graduation","jp":"卒業式","kana":"そつぎょうしき","en":"Graduation day","sub":"Ceremonies and congratulations","outfit":"hakama","alt":null,"kind":"story","icon":null,"tint":["#f6c9d8","#fdf0f4"],"bg":null},{"id":"goth","jp":"夜の原宿ゴス","kana":"よるの はらじゅく ゴス","en":"Goth night","sub":"Dark fashion, 〜わ and night-out Japanese","outfit":"goth","alt":null,"kind":"story","icon":"🖤","tint":null,"bg":"places/bg/shibuya-night.webp"},{"id":"livehouse","jp":"ライブハウス","kana":"ライブハウス","en":"Live house","sub":"Gigs, counters, merch and music talk","outfit":"punk","alt":"goth","kind":"story","icon":"🎸","tint":null,"bg":"places/bg/shibuya-night.webp"},{"id":"akiba","jp":"秋葉原","kana":"あきはばら","en":"Akihabara maid café","sub":"Katakana signs, ordering, home greetings","outfit":"maid","alt":null,"kind":"story","icon":"☕","tint":null,"bg":null},{"id":"tennis","jp":"テニスコート","kana":"テニスコート","en":"Tennis court","sub":"Sport, scores, senpai and cheering","outfit":"tennis","alt":null,"kind":"story","icon":"🎾","tint":null,"bg":null},{"id":"idol","jp":"アイドルステージ","kana":"アイドル ステージ","en":"Idol stage","sub":"Her debut: fans, calls and katakana","outfit":"idol","alt":"maid","kind":"story","icon":"🎤","tint":null,"bg":null},{"id":"finale","jp":"終章","kana":"しゅうしょう","en":"Final chapter","sub":"Her notebook of leaves, and the end of her story","outfit":"kimono","alt":null,"kind":"finale","icon":"🍃","tint":["#f6d9c4","#fdf3e8"],"bg":null}];
+const PLACES_ARC = {"title":["言の葉の国から","From the Land of Words"],"order":["konbini","school","office","station","clinic","shibuya","ramen","goth","tennis","festival","onsen","pool","graduation","shrine","akiba","livehouse","idol"],"leaves":[["いらっしゃいませ","いらっしゃいませ","Irasshaimase (Welcome)"],["わかった！","わかった！","Wakatta! (I get it!)"],["お疲れさまです","おつかれさまです","Otsukaresama desu (Thanks for your hard work)"],["お気をつけて","おきをつけて","Oki o tsukete (Take care)"],["お大事に","おだいじに","Odaiji ni (Look after yourself)"],["また遊ぼうね！","また あそぼうね！","Mata asobō ne! (Let’s hang out again!)"],["ごちそうさまでした","ごちそうさまでした","Gochisōsama deshita (Thank you for the meal)"],["似合ってる","にあってる","Niatteru (It suits you)"],["ドンマイ","ドンマイ","Donmai (Never mind)"],["たまや〜！","たまや〜！","Tamaya~! (the fireworks cheer)"],["お世話になりました","おせわに なりました","Osewa ni narimashita (Thank you for everything)"],["楽しかったね","たのしかったね","Tanoshikatta ne (That was fun, wasn’t it?)"],["おかげさまで","おかげさまで","Okagesama de (Thanks to you)"],["〜ますように","〜ますように","~masu yō ni (May …)"],["おかえりなさい","おかえりなさい","Okaerinasai (Welcome home)"],["最高！","さいこう！","Saikō! (The best!)"],["応援してる","おうえんしてる","Ōen shiteru (I’m rooting for you)"]]};
 
 /* ===== 86-places.js ===== */
 /* ---------- 86-places: Kotohana's places to learn ----------
@@ -35571,21 +35667,45 @@ const PLACES = [{"id":"tearoom","jp":"お茶の間","kana":"おちゃのま","en
    (places/index.html, built by tools/build-places.js) with its backdrop, music and ambience, her outfit for it, her 2D art
    or her 3D model (in her kimono), and its lessons: the stories with choices, words, kanji and culture notes, quizzes and
    the gym coach. A place opens when the learner's XP reaches its outfit's. XP earned there is the game's; her voice
-   there can be the game's own; the tea room's talk is the game's Talk. */
+   there can be the game's own; the tea room's talk is the game's Talk. Her own story runs through the places in turn
+   (言の葉の国から, places/arc.js): the game keeps a copy of it in the save (Game.p.arc), shows how far it has come above the
+   row, and gives its ending's XP once. */
 'use strict';
 const Places = {
   list() { return typeof PLACES === 'undefined' ? [] : PLACES; },
   outfit(id) { KH.index && KH.index(); return (KH.list || []).find(o => o.id === id) || null; },
   need(pl) { const o = this.outfit(pl.outfit); return o ? (o.at || 0) : 0; },
   locked(pl) { return pl.kind !== 'soon' && (Game.p.xp || 0) < this.need(pl); },
-  TAG: { story: ['物語', 'Story'], fitness: ['コーチ', 'Coach'], talk: ['会話', 'Talk'], soon: ['準備中', 'Coming'] },
+  TAG: { story: ['物語', 'Story'], fitness: ['コーチ', 'Coach'], talk: ['会話', 'Talk'], soon: ['準備中', 'Coming'], finale: ['終章', 'Finale'] },
+  /** Her story across the places, as the page sends it: kept in the save, only what it should hold. */
+  cleanArc(st) {
+    const ord = typeof PLACES_ARC === 'undefined' ? [] : PLACES_ARC.order, o = { seen: {}, mem: {}, done: st && st.done ? 1 : 0 };
+    if (st && st.seen && typeof st.seen === 'object') for (const id of ord) if (st.seen[id] === 1 || st.seen[id] === 2) o.seen[id] = st.seen[id];
+    if (st && st.mem && typeof st.mem === 'object') for (const [k, v] of Object.entries(st.mem)) if (/^[a-z]{1,12}$/.test(k) && Number.isInteger(v) && v >= 0 && v < 8) o.mem[k] = v;
+    return o;
+  },
+  /** How far her story has come: leaves collected and the next chapter's place (null once all are in). */
+  arcAt() {
+    if (typeof PLACES_ARC === 'undefined') return null;
+    const A = Game.p.arc || {}, seen = A.seen || {}, ord = PLACES_ARC.order, n = ord.filter(id => seen[id] === 2).length, nx = ord.find(id => seen[id] !== 2) || null;
+    return { n, of: ord.length, next: nx && this.list().find(p => p.id === nx) || null, no: nx ? ord.indexOf(nx) + 1 : 0, done: !!A.done };
+  },
+  arcLine() {
+    const at = this.arcAt(); if (!at) return null;
+    const fin = this.list().find(p => p.kind === 'finale'), go = at.next || fin, lock = go && this.locked(go);
+    const msg = at.done ? 'Her story is complete. Her letter and waka are in the final chapter.' : at.next ? 'Next: chapter ' + at.no + ' at ' + at.next.jp + ' · ' + at.next.en + (lock ? ' (opens at ' + this.need(at.next) + ' XP)' : '')
+      : 'Every leaf is hers: the final chapter is open.';
+    return h('button.pl-arc', { type: 'button', 'aria-label': 'Kotohana’s story: ' + at.n + ' of ' + at.of + ' leaves. ' + msg,
+      onclick: () => { if (!go) return; if (lock) toast(go.jp + ' · ' + go.en + ' opens at ' + this.need(go) + ' XP. You have ' + Math.round(Game.p.xp || 0) + '.'); else this.open(go.id); } },
+      h('span.pl-arc-t', '📖 ', h('b', { lang: 'ja' }, PLACES_ARC.title[0]), ' ', PLACES_ARC.title[1]), h('span.pl-arc-n', '🍃 ' + at.n + ' / ' + at.of), h('small', msg));
+  },
   /** The row of places (Talk). */
   row() {
     const pls = this.list(); if (!pls.length) return null;
     const open = pls.filter(p => p.kind !== 'soon' && !this.locked(p)).length;
     return h('section.pl-row', { 'aria-label': 'Places to learn' },
       h('div.pl-head', h('h2', duo('学ぶ場所', 'Places to learn')), h('span.sub', open + ' of ' + pls.length + ' open. Kotohana takes you there in the outfit that fits, with its music, a story and its lessons. In her kimono she can be 3D.')),
-      h('div.pl-cards', pls.map(p => this.card(p))));
+      this.arcLine(), h('div.pl-cards', pls.map(p => this.card(p))));
   },
   card(pl) {
     const lock = this.locked(pl), soon = pl.kind === 'soon', o = this.outfit(pl.outfit), tag = this.TAG[pl.kind] || this.TAG.story;
@@ -35609,17 +35729,34 @@ const Places = {
     const post = m => { try { fr.contentWindow.postMessage(Object.assign({ kt: 1 }, m), '*'); } catch (e) {} };
     C.onMsg = e => {
       const m = e.data; if (!m || !m.kt || e.source !== fr.contentWindow) return;
-      if (m.type === 'ready') { veil.remove(); x.hidden = true; }   // the page has its own way back
+      if (m.type === 'ready') {   // the page has its own way back
+        veil.remove(); x.hidden = true; post({ type: 'mic', ok: Mic.available() });
+        post({ type: 'me', name: typeof Story !== 'undefined' && Story.name ? Story.name() : '', arc: Game.p.arc || null });
+      }
       else if (m.type === 'xp') { const n = Math.max(0, Math.min(60, Math.round(+m.n || 0))); if (n) { Game.addXp(n, 'talk'); C.xp += n; } post({ type: 'xp', xp: Math.round(Game.p.xp || 0) }); }
       else if (m.type === 'say') {
         const done = () => post({ type: 'said', id: m.id });
         if (Game.p.settings.talkVoice === false || !Voice.available()) return done();
         Voice.speak(String(m.text || '').slice(0, 400), { who: 'f', auto: true, rate: Game.p.settings.talkRate || 0.9 }).then(done, done);
       }
+      else if (m.type === 'listen') {   // the learner answers aloud or says a line after her: the game's microphone, compared by sound
+        const id = m.id, cands = Array.isArray(m.cands) ? m.cands.slice(0, 8).map(c => String(c || '').slice(0, 200)) : [];
+        if (!Mic.available()) { post({ type: 'heard', id, error: 'unavailable' }); return; }
+        try { Voice.stop(); } catch (e) {}
+        Mic.listen({ onPartial: t => post({ type: 'hearing', id, text: t }) })
+          .then(text => post({ type: 'heard', id, text, scores: cands.map(c => Speak.score(text, c)) }), err => post({ type: 'heard', id, error: (err && err.code) || 'error' }));
+      }
+      else if (m.type === 'listen-stop') Mic.stop();
+      else if (m.type === 'arc') { Game.p.arc = this.cleanArc(m.st); Game.touch(); }
+      else if (m.type === 'arc-end') {   // her story's ending, once: XP and a milestone on the tree of words
+        if (!Game.p.flags.arcEnd) { Game.p.flags.arcEnd = Date.now(); Game.addXp(100, 'talk'); C.xp += 100; try { TG.notable('talk'); } catch (e) {} toast('🌸 ' + (typeof PLACES_ARC !== 'undefined' ? PLACES_ARC.title[0] + ' · ' : '') + 'Kotohana’s story is complete: +100 XP', 'good'); }
+        post({ type: 'xp', xp: Math.round(Game.p.xp || 0) });
+      }
       else if (m.type === 'close') this.close();
       else if (m.type === 'talk') { this.close(); App.go('talk'); }
     };
     window.addEventListener('message', C.onMsg);
+    C.offMic = Bus.on('mic-ready', () => post({ type: 'mic', ok: Mic.available() }));
     dlg.addEventListener('cancel', e => { e.preventDefault(); this.close(); });
     document.body.append(dlg);
     try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
@@ -35627,7 +35764,7 @@ const Places = {
   },
   close() {
     const C = this.cur; if (!C) return; this.cur = null;
-    window.removeEventListener('message', C.onMsg); Voice.stop();
+    window.removeEventListener('message', C.onMsg); Voice.stop(); try { Mic.stop(); } catch (e) {} if (C.offMic) C.offMic();
     try { C.dlg.close(); } catch (e) {} C.fr.src = 'about:blank'; C.dlg.remove();
     if (C.xp) toast('Kotohana’s places: +' + C.xp + ' XP', 'good');
     Game.touch(); Bus.emit('places-close', { xp: C.xp });

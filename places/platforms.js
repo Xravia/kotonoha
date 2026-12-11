@@ -37,6 +37,8 @@
   .kp-line .jp { font-size: 16px; line-height: 1.5; } .kp-line .en { font-size: 13px; color: var(--muted); transition: filter .2s; }
   .en-hide .kp-line .en { filter: blur(5px); cursor: pointer; user-select: none; } .en-hide .kp-line .en.show { filter: none; }
   .kp-choice button { display: block; width: 100%; text-align: left; margin: 6px 0; border-radius: 14px; padding: 9px 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  .kp-mic { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; } .kp-mic button { border-radius: 99px; padding: 7px 14px; background: #263a7a; color: #fff; font-weight: 600; } .kp-mic button[data-hear] { background: #fff; color: #263a7a; box-shadow: inset 0 0 0 1px var(--line); } .kp-mic button:disabled { opacity: 0.5; }
+  .kp-heard { font-size: 14px; color: #3c4a6e; } .kp-heard b { color: #e0a72a; letter-spacing: 1px; } .kp-heard .xp { color: #2f8a5a; font-weight: 600; } .kp-shadow .kp-line b { font-size: 19px; display: block; } .kp-shadow .kp-line .rd { color: #6b7896; }
   .kp-choice button b { font-weight: 600; } .kp-choice button.ok, .kp-q .opts button.ok { box-shadow: inset 0 0 0 2px #3d9a6a; background: #eefaf3; } .kp-choice button.no, .kp-q .opts button.no { box-shadow: inset 0 0 0 2px #d9746a; background: #fdf0ee; }
   .kp-word { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--line); } .kp-word:first-of-type { border-top: 0; } .kp-word b { font-size: 17px; min-width: 6.5em; }
   .kp-tagx { font-size: 11px; background: #fff1dc; color: #8a5a12; border-radius: 6px; padding: 0 5px; white-space: nowrap; }
@@ -80,7 +82,25 @@
   .kf .kf-name { font-size: 26px; font-weight: 800; line-height: 1.25; margin-top: 2px; } .kf .kf-tl { font-size: 15px; font-weight: 600; margin: 8px 0; }
   .kf .kf-cues { margin: 8px 0; } .kf .kf-cue { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; border-top: 1px dashed var(--line); } .kf .kf-cue i { font-style: normal; font-size: 11px; color: var(--accent); background: #eef1fa; border-radius: 6px; padding: 0 5px; } .kf .kf-cue small { color: var(--muted); }
   .kf .kf-sg { background: #fffaf0; border-radius: 10px; padding: 7px 10px; font-size: 13.5px; } .kf .kf-pm { display: flex; gap: 6px; align-items: center; } .kf .kf-pm input { text-align: center; font-size: 18px; } .kf .kf-pm button { padding: 6px 12px; font-size: 18px; }
-  .kf .kf-done { text-align: center; }`;
+  .kf .kf-done { text-align: center; }
+  .kp-arch { font-size: 13px; font-weight: 700; color: #6e5014; background: linear-gradient(90deg, #fff4dc, #fdf0f4); border-radius: 12px; padding: 7px 12px; margin: 0 0 10px; } .kp-arch small { display: block; font-weight: 500; color: var(--muted); font-size: 11.5px; }
+  .kp-arcnote { font-size: 13px; background: #f6f7fc; border-radius: 12px; padding: 8px 11px; margin: 0 0 10px; color: #3c4a6e; } .kp-arcnote.on { background: linear-gradient(90deg, #fff4dc, #fdf0f4); color: #5e4512; font-weight: 600; }
+  .kp-ask button { display: block; width: 100%; text-align: left; margin: 6px 0; border-radius: 14px; padding: 9px 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); } .kp-ask button b { font-weight: 600; } .kp-ask button.on { box-shadow: inset 0 0 0 2px #c98a2e; background: #fff8ea; }
+  .kp-leaf { background: linear-gradient(160deg, #f1f9ec, #fffdf6); box-shadow: inset 0 0 0 1.5px #a7cf8d; animation: kp-leafin .7s ease-out; } .kp-leaf .kp-lw b { font-size: 26px; display: block; font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; } .kp-leaf .kp-lw .en { font-size: 13.5px; font-weight: 600; color: #3f6b2c; }
+  @keyframes kp-leafin { from { transform: translateY(14px) rotate(-2deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .kp-card .kp-arcb { position: absolute; top: 70px; left: 7px; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #fff4dc; color: #6e5014; font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,.14); }
+  .kp-card .kp-leafb { position: absolute; top: 68px; right: 8px; font-size: 16px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+  .kp-leaves { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; margin: 8px 0; }
+  .kp-sheet .kp-lf { border-radius: 12px; padding: 6px 6px 7px; background: #f1f2f6; text-align: center; line-height: 1.2; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
+  .kp-lf i { display: block; font-style: normal; font-size: 10.5px; } .kp-lf b { display: block; font-size: 14px; margin: 3px 0; color: var(--ink); font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; } .kp-lf small { font-size: 10.5px; }
+  .kp-sheet .kp-lf.on { background: linear-gradient(160deg, #eef8e8, #fffdf6); box-shadow: inset 0 0 0 1.5px #a7cf8d; color: #3f6b2c; } .kp-lf:disabled { opacity: .7; cursor: default; }
+  .kp-nbn { font-size: 13px; color: var(--muted); } .kp-nbn b { font-size: 24px; color: #3f6b2c; } .kp-lfd { min-height: 1.2em; font-size: 13.5px; }
+  .kp-mem { margin: 4px 0; padding-left: 18px; } .kp-mem li { margin: 5px 0; } .kp-mem b { color: #6e5014; }
+  .kp-letter { border-radius: 6px; padding: 18px 20px 8px; margin: 0 0 12px; box-shadow: 0 6px 22px rgba(60,40,10,.14), inset 0 0 0 1px #eadfc6; background: #fffdf6 repeating-linear-gradient(transparent 0 31px, #f1e9d6 31px 32px); font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; }
+  .kp-letter p { margin: 0 0 10px; font-size: 16px; line-height: 1.9; animation: in .5s ease-out; } .kp-letter p .en { display: block; font-family: system-ui, sans-serif; font-size: 12.5px; color: var(--muted); line-height: 1.45; transition: filter .2s; }
+  .kp-letter.en-hide p .en { filter: blur(5px); cursor: pointer; user-select: none; } .kp-letter.en-hide p .en.show { filter: none; } .kp-letter .lh { font-weight: 700; } .kp-letter .ls { text-align: right; }
+  .kp-waka .kp-wk { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 8px; font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; } .kp-waka .kp-wk span { display: flex; flex-direction: column; } .kp-waka .kp-wk b { font-size: 19px; font-weight: 600; } .kp-waka .kp-wk small { font-size: 11px; color: var(--muted); font-family: system-ui, sans-serif; }
+  .kp-gift { text-align: center; background: linear-gradient(160deg, #fdf0f4, #fff8ea); }`;
   document.head.appendChild(css);
 
   /* ---------- a notebook of every word met, shared by all places ---------- */
@@ -376,14 +396,19 @@
 
   /* ---------- the places ---------- */
   const OUTFITS = { kimono: '着物 · kimono', suit: 'スーツ · suit', fitness: 'トレーニングウェア · gym wear', gyaru: 'ギャル · gyaru', yukata: '浴衣 · yukata', miko: '巫女 · shrine maiden', swim: '水着 · swimwear', hakama: '袴 · hakama', goth: 'ゴス · goth', punk: 'パンク · punk', maid: 'メイド · maid', tennis: 'テニスウェア · tennis', idol: 'アイドル衣装 · idol' };
-  const TAG = { story: '物語 · Story', fitness: 'コーチ · Coach', talk: '会話 · Talk', soon: '準備中 · Soon' };
+  const TAG = { story: '物語 · Story', fitness: 'コーチ · Coach', talk: '会話 · Talk', soon: '準備中 · Soon', finale: '終章 · Finale' };
   const PLATFORMS = [
     { id: 'tearoom', jp: 'お茶の間', kana: 'おちゃのま', en: 'Tea room', sub: 'Talk with her in her kimono', scene: 'room', outfit: 'kimono', music: 'koto', kind: 'talk' },
     { id: 'school', jp: '教室', kana: 'きょうしつ', en: 'Classroom', sub: 'Teacher Kotohana; you’re the student', scene: 'classroom', outfit: 'suit', music: 'school', kind: 'story', story: 'classroom' },
     { id: 'gym', jp: 'ジム', kana: 'ジム', en: 'Gym', sub: 'Workouts, meals and body words in Japanese', scene: 'gym', outfit: 'fitness', music: 'gym', kind: 'fitness' },
+    { id: 'konbini', jp: 'コンビニ', kana: 'コンビニ', en: 'Konbini', sub: 'After the gym: いらっしゃいませ, bags and paying', scene: 'shibuya', outfit: 'fitness', music: 'citypop', kind: 'story', story: 'konbini', icon: '🏪' },
     { id: 'shibuya', jp: '渋谷さんぽ', kana: 'しぶや さんぽ', en: 'Shibuya walk', sub: 'Gyaru Kotohana shows you Tokyo', scene: 'shibuya', outfit: 'gyaru', music: 'citypop', kind: 'story', story: 'shibuya' },
+    { id: 'ramen', jp: 'ラーメン屋', kana: 'ラーメンや', en: 'Ramen shop', sub: 'Meal tickets, 〜め and いただきます', scene: 'shibuya-night', outfit: 'gyaru', music: 'lofi', kind: 'story', story: 'ramen', icon: '🍜' },
     { id: 'office', jp: 'オフィス', kana: 'オフィス', en: 'Office', sub: 'Business Japanese and keigo', scene: 'cafe', outfit: 'suit', music: 'lofi', kind: 'story', story: 'office' },
+    { id: 'station', jp: '駅', kana: 'えき', en: 'Train station', sub: 'IC cards, tracks and changing lines', scene: 'shibuya', outfit: 'suit', music: 'citypop', kind: 'story', story: 'station', icon: '🚉' },
+    { id: 'clinic', jp: '病院', kana: 'びょういん', en: 'At the doctor’s', sub: 'Symptoms, 〜んです and the pharmacy', scene: 'g-plain', outfit: 'suit', music: 'piano', kind: 'story', story: 'clinic', icon: '🏥' },
     { id: 'festival', jp: '夏祭り', kana: 'なつまつり', en: 'Summer festival', sub: 'Stalls, fireworks and yukata', scene: 'festival', outfit: 'yukata', music: 'lofi', kind: 'story', story: 'festival' },
+    { id: 'onsen', jp: '温泉旅館', kana: 'おんせん りょかん', en: 'Hot-spring inn', sub: 'Check-in, bath manners and kaiseki', scene: 'onsen', outfit: 'yukata', music: 'koto', kind: 'story', story: 'onsen', icon: '♨️' },
     { id: 'shrine', jp: '初詣', kana: 'はつもうで', en: 'New Year shrine', sub: 'Greetings, omikuji and manners', scene: 'shrine', outfit: 'miko', music: 'moon', kind: 'story', story: 'shrine' },
     { id: 'pool', jp: 'プール', kana: 'プール', en: 'Pool day', sub: 'Summer and swimming words', scene: 'g-sea', outfit: 'swim', music: 'citypop', kind: 'story', story: 'pool', tint: ['#7fc3e6', '#e9f6fb'] },
     { id: 'graduation', jp: '卒業式', kana: 'そつぎょうしき', en: 'Graduation day', sub: 'Ceremonies and congratulations', scene: 'g-sakura', outfit: 'hakama', music: 'piano', kind: 'story', story: 'graduation', tint: ['#f6c9d8', '#fdf0f4'] },
@@ -391,7 +416,8 @@
     { id: 'livehouse', jp: 'ライブハウス', kana: 'ライブハウス', en: 'Live house', sub: 'Gigs, counters, merch and music talk', scene: 'shibuya-night', outfit: 'punk', alt: 'goth', music: 'citypop', kind: 'story', story: 'livehouse', icon: '🎸' },
     { id: 'akiba', jp: '秋葉原', kana: 'あきはばら', en: 'Akihabara maid café', sub: 'Katakana signs, ordering, home greetings', scene: 'cafe', outfit: 'maid', music: 'lofi', kind: 'story', story: 'akiba', icon: '☕' },
     { id: 'tennis', jp: 'テニスコート', kana: 'テニスコート', en: 'Tennis court', sub: 'Sport, scores, senpai and cheering', scene: 'g-forest', outfit: 'tennis', music: 'citypop', kind: 'story', story: 'tennis', icon: '🎾' },
-    { id: 'idol', jp: 'アイドルステージ', kana: 'アイドル ステージ', en: 'Idol stage', sub: 'Her debut: fans, calls and katakana', scene: 'g-night', outfit: 'idol', alt: 'maid', music: 'citypop', kind: 'story', story: 'idol', icon: '🎤' }
+    { id: 'idol', jp: 'アイドルステージ', kana: 'アイドル ステージ', en: 'Idol stage', sub: 'Her debut: fans, calls and katakana', scene: 'g-night', outfit: 'idol', alt: 'maid', music: 'citypop', kind: 'story', story: 'idol', icon: '🎤' },
+    { id: 'finale', jp: '終章', kana: 'しゅうしょう', en: 'Final chapter', sub: 'Her notebook of leaves, and the end of her story', scene: 'room', outfit: 'kimono', music: 'piano', kind: 'finale', icon: '🍃', tint: ['#f6d9c4', '#fdf3e8'] }
   ];
 
   /* ---------- the row of places ---------- */
@@ -405,7 +431,7 @@
     PLATFORMS.forEach((pl, k) => {
       const b = document.createElement('button'), rec = KV.store.get('plat.' + pl.id, null);
       b.className = 'kp-card' + (pl.kind === 'soon' ? ' soon' : '') + (window.KT && KT.locked(pl) ? ' locked' : '') + (cur && cur.id === pl.id ? ' on' : ''); b.dataset.id = pl.id;
-      b.innerHTML = '<canvas class="kp-th" width="344" height="192"></canvas><span class="kp-tag">' + (window.KT && KT.locked(pl) ? '🔒 ' + KT.need(pl) + ' XP' : TAG[pl.kind]) + '</span>' + (rec && rec.best != null ? '<span class="kp-best">★ ' + rec.best + '%</span>' : '') + '<span class="kp-tx"><b>' + H(pl.jp) + '<small>' + H(pl.kana) + '</small></b><span class="kp-en">' + H(pl.en) + '</span><span class="kp-sub">' + H(pl.sub) + '</span></span>';
+      b.innerHTML = '<canvas class="kp-th" width="344" height="192"></canvas><span class="kp-tag">' + (window.KT && KT.locked(pl) ? '🔒 ' + KT.need(pl) + ' XP' : TAG[pl.kind]) + '</span>' + (rec && rec.best != null ? '<span class="kp-best">★ ' + rec.best + '%</span>' : '') + arcBadge(pl) + '<span class="kp-tx"><b>' + H(pl.jp) + '<small>' + H(pl.kana) + '</small></b><span class="kp-en">' + H(pl.en) + '</span><span class="kp-sub">' + H(pl.sub) + '</span></span>';
       b.onclick = () => enter(pl.id);
       row.appendChild(b);
       setTimeout(() => thumbFor(pl, b.querySelector('canvas')), 60 * k);
@@ -454,6 +480,7 @@
     if (innerWidth <= 760) { const s = document.getElementById('stage'); if (s) s.scrollIntoView({ block: 'start' }); }   // a phone: her above, the place's panel below
     if (pl.kind === 'fitness') { if (window.KFit) KFit.mount(sBody, ctx); else sBody.innerHTML = '<p>The gym did not load.</p>'; }
     else if (pl.kind === 'story') storyIntro(pl);
+    else if (pl.kind === 'finale') finaleIntro(pl);
     else talkIntro(pl);
   }
   function talkIntro(pl) {
@@ -469,8 +496,8 @@
   }
   function storyIntro(pl) {
     const st = STORIES[pl.story], rec = KV.store.get('plat.' + pl.id, null);
-    sBody.innerHTML = '<div class="kp-box"><h3>' + H(st.title[0]) + '<small>' + H(st.title[2]) + '</small></h3><p>' + H(st.about) + '</p><ol class="kp-stops">' + st.stops.map(s => '<li>' + H(s.t[0]) + ' <span class="rd">' + H(s.t[2]) + '</span></li>').join('') + '</ol>' + (rec ? '<p class="rd">Played ' + rec.done + ' times · best quiz ' + rec.best + '%</p>' : '') + '<button class="primary big" data-go>▶ 始める · Start</button><label class="kp-cb"><input type="checkbox" data-en' + (KV.store.get('enHide', true) ? ' checked' : '') + '> Hide the English until I tap it (try first!)</label></div>';
-    sBody.querySelector('[data-go]').onclick = () => { run = { pl, st, k: 0, right: 0 }; showStop(run); };
+    sBody.innerHTML = '<div class="kp-box"><h3>' + H(st.title[0]) + '<small>' + H(st.title[2]) + '</small></h3><p>' + H(st.about) + '</p><ol class="kp-stops">' + st.stops.map(s => '<li>' + H(s.t[0]) + ' <span class="rd">' + H(s.t[2]) + '</span></li>').join('') + '</ol>' + (rec ? '<p class="rd">Played ' + rec.done + ' times · best quiz ' + rec.best + '%</p>' : '') + arcNote(pl) + '<button class="primary big" data-go>▶ 始める · Start</button><label class="kp-cb"><input type="checkbox" data-en' + (KV.store.get('enHide', true) ? ' checked' : '') + '> Hide the English until I tap it (try first!)</label></div>';
+    sBody.querySelector('[data-go]').onclick = () => { run = { pl, st, k: 0, right: 0 }; if (arcDue(pl.id) && !arcGet().seen[pl.id]) arcPro(run); else showStop(run); };
     sBody.querySelector('[data-en]').onchange = e => KV.store.set('enHide', e.target.checked);
     say(st.hello[0], st.hello[1], st.hello[2]);
   }
@@ -498,13 +525,35 @@
     after.innerHTML = '<div class="kp-box kp-choice"><h3>' + H(c.q[0]) + '<small>' + H(c.q[2]) + '</small></h3>' + c.opts.map((o, k) => '<button data-k="' + k + '"><b>' + H(o[0]) + '</b><div class="rd">' + H(o[1]) + '</div></button>').join('') + '</div>';
     sBody.scrollTop = sBody.scrollHeight;
     let done = false;
+    if (window.KT && KT.mic.available()) {   // answer aloud: what was heard is matched to the answers by sound
+      after.querySelector('.kp-choice').insertAdjacentHTML('beforeend', '<div class="kp-mic"><button data-mic>🎤 声で答える · Answer aloud</button><span class="kp-heard" aria-live="polite"></span></div>');
+      const mb = after.querySelector('[data-mic]'), heard = after.querySelector('.kp-heard');
+      mb.onclick = async () => {
+        if (done) return;
+        mb.disabled = true; heard.textContent = '聞いてるよ… Listening…';
+        try {
+          const r = await KT.mic.listen(c.opts.map(o => [o[0], o[1]]), p => { heard.textContent = p; });
+          if (done) return;
+          if (R.micAt !== R.k && r.text) { R.micAt = R.k; KV.addPts(1, 'Answering aloud'); }   // effort: once a stop
+          const sc = r.scores || []; let k = -1, b1 = 0, b2 = 0;
+          sc.forEach((v, i) => { if (v > b1) { b2 = b1; b1 = v; k = i; } else if (v > b2) b2 = v; });
+          const said = '🎤 「' + H(r.text) + '」';
+          if (!r.text) heard.textContent = KT.mic.why({ code: 'no-speech' });
+          else if (b1 >= 0.6 && b1 - b2 >= 0.06) { heard.innerHTML = said + ' · ' + Math.round(b1 * 100) + '%'; const b = after.querySelectorAll('[data-k]')[k]; b.dataset.spoken = '1'; b.click(); }
+          else if (b1 >= 0.6) heard.innerHTML = said + ' — close to two answers: tap the one you meant.';
+          else heard.innerHTML = said + ' — that isn’t one of these yet. Try again, or tap your answer.';
+        } catch (e) { heard.textContent = KT.mic.why(e); }
+        finally { mb.disabled = done; }   // once an answer is chosen, the microphone is done here
+      };
+    }
     after.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => {
       if (done) return; done = true;
-      const o = c.opts[+b.dataset.k], btns = after.querySelectorAll('[data-k]');
+      const o = c.opts[+b.dataset.k], btns = after.querySelectorAll('[data-k]'), spoken = b.dataset.spoken === '1';
+      const mb = after.querySelector('[data-mic]'); if (mb) mb.disabled = true;
       b.classList.add(o[3] ? 'ok' : 'no'); if (!o[3]) { const g = c.opts.findIndex(x => x[3]); if (g >= 0) btns[g].classList.add('ok'); }
       c.opts.forEach((x, k) => btns[k].insertAdjacentHTML('beforeend', '<div class="rd">' + H(x[2]) + '</div>'));
-      if (o[3]) { R.right++; KV.addPts(2); }
-      KV.addLine('me', o[0], o[2]); addL(lines, ['me', '', o[0], o[2]]);
+      if (o[3]) { R.right++; KV.addPts(spoken ? 3 : 2); }   // said aloud and right: one more
+      KV.addLine('me', o[0], o[2]); addL(lines, ['me', '', (spoken ? '🎤 ' : '') + o[0], o[2]]);
       addL(lines, ['k', o[4][0], o[4][1], o[4][2]]); await say(o[4][1], o[4][2], o[4][0]); await wait(300);
       for (const ln of (s.after || [])) { if (run !== R) return; addL(lines, ln); await say(ln[2], ln[3], ln[1]); await wait(300); }
       if (run === R) cards(s, R);
@@ -513,14 +562,40 @@
   function cards(s, R) {
     const after = sBody.querySelector('.kp-after'), last = R.k >= R.st.stops.length - 1;
     let h = '';
+    const key = s.choice && s.choice.opts.find(o => o[3]), mic = !!(window.KT && KT.mic.available());
+    if (key) h += '<div class="kp-box kp-shadow"><h3>まねして言おう<small>Say it after her</small></h3><p class="kp-line"><b>' + H(key[0]) + '</b><span class="rd">' + H(key[1]) + '</span></p><div class="kp-mic"><button data-hear>🔊 聞く · Hear it</button>' + (mic ? '<button data-shadow>🎤 言ってみる · Say it</button>' : '') + '<span class="kp-heard" aria-live="polite">' + (mic ? '' : 'Say it aloud with her: it sticks better.') + '</span></div></div>';
     if (s.words) h += '<div class="kp-box"><h3>ことば<small>Words</small></h3>' + s.words.map(w => { KNote.mark('w:' + w[0], null, { jp: w[0], kana: w[1], en: w[2] }); return '<div class="kp-word"><b>' + H(w[0]) + '</b><button class="sp" data-say="' + H(w[0]) + '">🔊</button><span><span class="rd">' + H(w[1]) + '</span><br>' + H(w[2]) + (w[3] ? ' <span class="kp-tagx">' + H(w[3]) + '</span>' : '') + '</span></div>'; }).join('') + '</div>';
     if (s.kanji) h += '<div class="kp-box"><h3>漢字<small>Kanji you’ll see here</small></h3>' + s.kanji.map(k => '<div class="kp-kanji"><div class="k">' + H(k[0]) + '</div><div><b>' + H(k[2]) + '</b><div class="rd">' + H(k[1]) + '</div><div>' + H(k[3]) + '</div></div></div>').join('') + '</div>';
     if (s.culture) h += '<div class="kp-box"><h3>カルチャー<small>Culture note</small></h3><p>' + H(s.culture) + '</p></div>';
     h += '<button class="primary big" data-next>' + (last ? 'まとめクイズへ · On to the quiz' : '次へ · Next stop ▶') + '</button>';
     after.insertAdjacentHTML('beforeend', h);
     after.querySelectorAll('[data-say]').forEach(b => b.onclick = () => jaSpeak(b.dataset.say));
+    if (key) shadowUi(after.querySelector('.kp-shadow'), key, R);
     after.querySelector('[data-next]').onclick = () => { if (run !== R) return; KV.addPts(3); if (last) storyQuiz(R); else { R.k++; showStop(R); } };
     sBody.scrollTo({ top: sBody.scrollHeight, behavior: 'smooth' });
+  }
+  /** Say it after her: hear the key sentence, say it, see how close it sounded. Effort earns points once per stop:
+      1 for trying, 1 more at 60%, 1 more at 85%. The best is kept per place. */
+  function shadowUi(box, key, R) {
+    const hb = box.querySelector('[data-hear]'), sb = box.querySelector('[data-shadow]'), out = box.querySelector('.kp-heard');
+    hb.onclick = () => jaSpeak(key[0]);
+    if (!sb) return;
+    sb.onclick = async () => {
+      sb.disabled = true; out.textContent = '聞いてるよ… Listening…';
+      try {
+        const r = await KT.mic.listen([[key[0], key[1]]], p => { out.textContent = p; });
+        if (!r.text) { out.textContent = KT.mic.why({ code: 'no-speech' }); return; }
+        const v = (r.scores && r.scores[0]) || 0, t = v >= 0.85 ? 3 : v >= 0.6 ? 2 : 1;
+        R.sh = R.sh || {}; const had = R.sh[R.k] || 0, n = Math.max(0, t - had); R.sh[R.k] = Math.max(had, t);
+        if (n) KV.addPts(n, 'Saying it after her');
+        const k = 'shadow.' + R.pl.id, rec = KV.store.get(k, { n: 0, best: 0 }); rec.n++; rec.best = Math.max(rec.best, Math.round(v * 100)); KV.store.set(k, rec);
+        out.innerHTML = '<b>' + '★'.repeat(t) + '☆'.repeat(3 - t) + '</b> ' + Math.round(v * 100) + '% 🎤 「' + H(r.text) + '」' + (n ? ' <span class="xp">+' + n + '</span>' : '');
+        if (t === 3) say('ばっちり！本物みたい。', 'Spot on! You sound like the real thing.', 'impressed');
+        else if (t === 2) say('いい感じ！もう少しで完璧よ。', 'Nice! Nearly perfect.', 'happy');
+        else say('もう一回、ゆっくり言ってみて。', 'Once more, nice and slow.', 'encouraging');
+      } catch (e) { out.textContent = KT.mic.why(e); }
+      finally { sb.disabled = false; }
+    };
   }
   function storyQuiz(R) {
     const qs = shuffle(R.st.quiz).slice(0, 8).map(q => { const order = shuffle(q.opts.map((_, k) => k)); return { q: H(q.q), sub: q.sub, opts: order.map(k => H(q.opts[k])), a: order.indexOf(0), why: H(q.why || ''), key: 'q:' + R.st.title[0] + ':' + q.q, say: q.say }; });
@@ -531,12 +606,238 @@
       rec.done = (rec.done || 0) + 1; rec.best = Math.max(rec.best || 0, pct); rec.at = Date.now(); KV.store.set(key, rec);
       KV.addPts(10 + ok * 2, R.st.title[0] + ' · ' + R.st.title[2]);
       if (pct >= 90) say('すごい！完璧に近いわね！', 'Amazing! That’s nearly perfect!', 'celebrate'); else if (pct >= 60) say('よくできました！また一緒に来ようね。', 'Well done! Let’s come here together again.', 'happy'); else say('大丈夫、もう一回やれば覚えられるわ。', 'It’s fine. Once more and it’ll stick.', 'comfort');
-      const box = sBody.querySelector('.kp-box'); box.insertAdjacentHTML('beforeend', '<button class="primary big" data-again>もう一回 · Play again</button><button class="big" data-out>ほかの場所へ · Another place</button>');
+      const box = sBody.querySelector('.kp-box'), due = arcDue(R.pl.id);   // her story goes on from here: its epilogue and leaf
+      box.insertAdjacentHTML('beforeend', (due ? '<button class="primary big kp-arcgo" data-arc>🍃 物語の続き · Her story goes on</button>' : '') + '<button class="' + (due ? '' : 'primary ') + 'big" data-again>もう一回 · Play again</button><button class="big" data-out>ほかの場所へ · Another place</button>');
+      if (due) box.querySelector('[data-arc]').onclick = () => arcEpi(R);
       box.querySelector('[data-again]').onclick = () => { run = { pl: R.pl, st: R.st, k: 0, right: 0 }; showStop(run); };
       box.querySelector('[data-out]').onclick = () => { close(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
       renderBar();
     });
   }
+  /* ---------- her own story across the places: 言の葉の国から (arc.js, made by tools/build-arc.js) ----------
+     A chapter is played around the story of the place that comes next in ARC.order: a scene before its first stop (and a
+     question about you she keeps), and after the quiz a scene and the word she keeps from there, a leaf for her notebook.
+     What you told her comes back in later chapters. With all seventeen leaves the final chapter opens: her letter, made
+     from your answers, and a waka for your favourite season. Kept here as kotohana.arc; in the game, in the game's save too. */
+  const ARC = window.KARC || null;
+  const arcGet = () => { const a = KV.store.get('arc', null) || {}; a.seen = a.seen || {}; a.mem = a.mem || {}; return a; };
+  const arcNext = a => ARC.order.find(id => (a.seen[id] || 0) < 2) || null;
+  const arcLeaves = a => ARC.order.filter(id => a.seen[id] === 2).length;
+  const arcNo = id => ARC.order.indexOf(id) + 1;
+  const arcDue = id => !!(ARC && ARC.chapters[id]) && arcNext(arcGet()) === id;   // this place holds the next chapter
+  function arcPut(a) { KV.store.set('arc', a); if (window.KT) KT.post({ type: 'arc', st: a }); }
+  const myName = () => (window.KT && KT.me && KT.me.name) || '';
+  /** [mood, ja, en, nm?] → [ja, en], with the learner's name first where the line asks for it. */
+  function nmL(l) {
+    const n = l[3] && myName(); if (!n) return [l[1], l[2]];
+    const en = /^[A-Z][a-z’']/.test(l[2]) && !/^I[ ’']/.test(l[2]) ? l[2].charAt(0).toLowerCase() + l[2].slice(1) : l[2];
+    return [n + 'さん、' + l[1], n + ', ' + en];
+  }
+  const enCls = () => KV.store.get('enHide', true) ? ' en-hide' : '';
+  const plOf = id => PLATFORMS.find(p => p.id === id) || null;
+  async function arcLines(box, ls, R, sk) {
+    for (const l of ls) {
+      if (run !== R) return false;
+      const [ja, en] = nmL(l); addL(box, ['k', l[0], ja, en]);
+      if (!sk.on) { await say(ja, en, l[0]); await wait(300); }
+    }
+    return run === R;
+  }
+  function newLines(host) { host.insertAdjacentHTML('beforeend', '<div class="kp-box"><div class="kp-lines' + enCls() + '"></div></div>'); const b = host.lastElementChild.querySelector('.kp-lines'); sBody.scrollTop = sBody.scrollHeight; return b; }
+  // which answer was heard: the best by sound, when it is clearly ahead of the next
+  const heardPick = sc => { let k = -1, b1 = 0, b2 = 0; (sc || []).forEach((v, i) => { if (v > b1) { b2 = b1; b1 = v; k = i; } else if (v > b2) b2 = v; }); return { k: b1 >= 0.6 && b1 - b2 >= 0.06 ? k : -1, close: b1 >= 0.6 }; };
+  /** Her question about you: no wrong answer, tapped or said aloud; she keeps it (a.mem[key]) and answers.
+      lines: where your answer and her reply go (null: a new box under the question). Resolves { k, lines } (or null if left). */
+  function arcAsk(host, lines, q, R, sk) {
+    return new Promise(async res => {
+      const top = lines || host.parentNode.querySelector('.kp-lines');
+      addL(top, ['k', 'curious', q.q[0], q.q[1]]);
+      if (!sk.on) await say(q.q[0], q.q[1], 'curious');
+      if (run !== R) return res(null);
+      host.insertAdjacentHTML('beforeend', '<div class="kp-box kp-ask"><h3>' + H(q.q[0]) + '<small>' + H(q.q[1]) + '</small></h3>' + q.opts.map((o, k) => '<button data-k="' + k + '"><b>' + H(o[0]) + '</b>' + (o[1] && o[1].replace(/\s/g, '') !== o[0] ? '<div class="rd">' + H(o[1]) + '</div>' : '') + '</button>').join('') + '</div>');
+      const box = host.lastElementChild; sBody.scrollTop = sBody.scrollHeight;
+      let done = false;
+      const pick = async (k, spoken) => {
+        if (done || run !== R) return; done = true;
+        const o = q.opts[k], btns = box.querySelectorAll('[data-k]'), mb = box.querySelector('[data-mic]'); if (mb) mb.disabled = true;
+        btns[k].classList.add('on'); q.opts.forEach((x, i) => btns[i].insertAdjacentHTML('beforeend', '<div class="rd">' + H(x[2]) + '</div>'));
+        const a = arcGet(); a.mem[q.key] = k; arcPut(a);
+        KV.addPts(spoken ? 3 : 2, 'Telling Kotohana about you');
+        const L = lines || newLines(host);
+        KV.addLine('me', o[0], o[2]); addL(L, ['me', '', (spoken ? '🎤 ' : '') + o[0], o[2]]);
+        addL(L, ['k', o[3], o[4], o[5]]); if (!sk.on) { await say(o[4], o[5], o[3]); await wait(300); }
+        res(run === R ? { k, lines: L } : null);
+      };
+      box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => pick(+b.dataset.k, false));
+      if (window.KT && KT.mic.available()) {
+        box.insertAdjacentHTML('beforeend', '<div class="kp-mic"><button data-mic>🎤 声で答える · Answer aloud</button><span class="kp-heard" aria-live="polite"></span></div>');
+        const mb = box.querySelector('[data-mic]'), heard = box.querySelector('.kp-heard');
+        mb.onclick = async () => {
+          if (done) return; mb.disabled = true; heard.textContent = '聞いてるよ… Listening…';
+          try {
+            const r = await KT.mic.listen(q.opts.map(o => [o[0], o[1]]), p => { heard.textContent = p; });
+            if (done) return;
+            const p = heardPick(r.scores), said = '🎤 「' + H(r.text) + '」';
+            if (!r.text) heard.textContent = KT.mic.why({ code: 'no-speech' });
+            else if (p.k >= 0) { heard.innerHTML = said; pick(p.k, true); }
+            else heard.innerHTML = said + (p.close ? ' — close to two answers: tap the one you meant.' : ' — that isn’t one of these yet. Try again, or tap your answer.');
+          } catch (e) { heard.textContent = KT.mic.why(e); }
+          finally { mb.disabled = done; }
+        };
+      }
+    });
+  }
+  function arcHead(id) { const n = arcNo(id); return '<div class="kp-arch">📖 ' + H(ARC.title[0]) + ' · 第' + n + '話<small>' + H(ARC.title[1]) + ' · Kotohana’s story, chapter ' + n + ' of ' + ARC.order.length + '</small></div>'; }
+  function arcScene(id) {
+    sBody.innerHTML = arcHead(id) + '<div class="kp-box"><div class="kp-lines' + enCls() + '"></div><div class="kp-ctl"><button data-skip>▶▶ 早送り · Skip ahead</button></div></div><div class="kp-after"></div>';
+    sBody.scrollTop = 0;
+    const sk = { on: false }; sBody.querySelector('[data-skip]').onclick = () => { sk.on = true; };
+    return { lines: sBody.querySelector('.kp-lines'), after: sBody.querySelector('.kp-after'), ctl: sBody.querySelector('.kp-ctl'), sk };
+  }
+  const cbLine = (c, at, a) => c.cb && c.cb.at === at && a.mem[c.cb.key] != null ? c.cb.lines[a.mem[c.cb.key]] || null : null;
+  /** A chapter's prologue, before the place's first stop. */
+  async function arcPro(R) {
+    const id = R.pl.id, c = ARC.chapters[id], S = arcScene(id), cb = cbLine(c, 'pro', arcGet());
+    if (!await arcLines(S.lines, cb ? c.pro.concat([cb]) : c.pro, R, S.sk)) return;
+    if (c.ask && !await arcAsk(S.after, S.lines, c.ask, R, S.sk)) return;
+    if (run !== R) return;
+    S.ctl.innerHTML = '';
+    const a = arcGet(); if (!a.seen[id]) { a.seen[id] = 1; arcPut(a); }
+    S.after.insertAdjacentHTML('beforeend', '<button class="primary big" data-on>▶ ' + H(R.st.title[0]) + ' · ' + H(R.st.title[2]) + '</button>');
+    S.after.querySelector('[data-on]').onclick = () => { if (run === R) showStop(R); };
+    sBody.scrollTo({ top: sBody.scrollHeight, behavior: 'smooth' });
+  }
+  /** A chapter's epilogue, after the quiz: her scene, then the leaf she keeps from here. */
+  async function arcEpi(R) {
+    run = R;
+    const id = R.pl.id, c = ARC.chapters[id], S = arcScene(id), cb = cbLine(c, 'epi', arcGet());
+    if (!await arcLines(S.lines, cb ? [cb].concat(c.epi) : c.epi, R, S.sk)) return;
+    S.ctl.innerHTML = '';
+    const a = arcGet(), first = a.seen[id] !== 2; a.seen[id] = 2; arcPut(a);
+    const L = c.leaf, got = arcLeaves(a), nx = arcNext(a), np = nx && plOf(nx), mic = !!(window.KT && KT.mic.available());
+    if (first) KV.addPts(10, '🍃 ' + L[0]);
+    S.after.insertAdjacentHTML('beforeend', '<div class="kp-box kp-leaf"><h3>🍃 言の葉 · A leaf for her notebook<small>' + got + ' / ' + ARC.order.length + '</small></h3><div class="kp-lw"><b>' + H(L[0]) + '</b>'
+      + (L[1].replace(/\s/g, '') !== L[0] ? '<span class="rd">' + H(L[1]) + '</span>' : '') + '<div class="en">' + H(L[2]) + '</div></div><p>' + H(L[3]) + '<br><span class="rd">' + H(L[4]) + '</span></p>'
+      + '<div class="kp-mic"><button data-hear>🔊 聞く · Hear it</button>' + (mic ? '<button data-shadow>🎤 言ってみる · Say it</button>' : '') + '<span class="kp-heard" aria-live="polite">' + (mic ? '' : 'Say it aloud with her: it sticks better.') + '</span></div></div>'
+      + (got >= ARC.order.length ? '<button class="primary big" data-fin>🌸 終章へ · On to the final chapter</button>'
+        : np ? '<button class="primary big" data-nx>📖 第' + arcNo(nx) + '話 · Next chapter: ' + H(np.jp) + ' · ' + H(np.en) + '</button>' : '')
+      + '<button class="big" data-out>ほかの場所へ · Another place</button>');
+    shadowUi(S.after.querySelector('.kp-leaf'), [L[0], L[1]], { pl: R.pl, k: 'leaf' });
+    const g = S.after.querySelector('[data-fin]'), n = S.after.querySelector('[data-nx]');
+    if (g) g.onclick = () => enter('finale');
+    if (n) n.onclick = () => enter(nx);
+    S.after.querySelector('[data-out]').onclick = () => { close(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    sBody.scrollTo({ top: sBody.scrollHeight, behavior: 'smooth' });
+    renderBar();
+    say(L[3], L[4], 'happy');
+  }
+  /** What a place's intro says about her story. */
+  function arcNote(pl) {
+    if (!ARC || !ARC.chapters[pl.id]) return '';
+    const a = arcGet(), n = arcNo(pl.id), nx = arcNext(a), c = ARC.chapters[pl.id];
+    if (a.seen[pl.id] === 2) return '<div class="kp-arcnote">🍃 第' + n + '話 · chapter ' + n + ' of her story: the leaf she kept here is 「' + H(c.leaf[0]) + '」, ' + H(c.leaf[2]) + '.</div>';
+    if (nx === pl.id) return '<div class="kp-arcnote on">📖 ' + H(ARC.title[0]) + ' · 第' + n + '話: Kotohana’s own story goes on here, with a scene before the story and a leaf for her notebook after the quiz.</div>';
+    const p = nx && plOf(nx);
+    return p ? '<div class="kp-arcnote">📖 Here is chapter ' + n + ' of her story. Chapter ' + arcNo(nx) + ' comes first, at ' + H(p.jp) + ' · ' + H(p.en) + '.</div>' : '';
+  }
+  function arcBadge(pl) {
+    if (!ARC) return '';
+    const a = arcGet();
+    if (pl.kind === 'finale') return '<span class="kp-best">🍃 ' + arcLeaves(a) + '/' + ARC.order.length + '</span>';
+    if (!ARC.chapters[pl.id]) return '';
+    if (a.seen[pl.id] === 2) return '<span class="kp-leafb" title="Her leaf from here is in her notebook">🍃</span>';
+    return arcNext(a) === pl.id ? '<span class="kp-arcb">📖 第' + arcNo(pl.id) + '話</span>' : '';
+  }
+  /* ---------- the final chapter (in the tea room, in her kimono): her notebook, then her letter ---------- */
+  const SEASONS = [['春', 'spring'], ['夏', 'summer'], ['秋', 'autumn'], ['冬', 'winter']];
+  function arcLetter(a) {
+    const L = ARC.finale.letter, m = a.mem, n = myName(), one = (arr, k, mood) => k != null && arr[k] ? [mood, arr[k][0], arr[k][1]] : null;
+    return [['shy', n ? n + 'さんへ' : L.head[0], n ? 'To ' + n : L.head[1], 'lh'], ['moved', L.first[0], L.first[1]], one(L.snack, m.snack, 'happy'), one(L.dream, m.dream, 'excited'),
+      ['moved', L.mid[0], L.mid[1]], one(L.change, m.change, 'proud'), one(L.wish, m.wish, 'moved'), ['grateful', L.end[0], L.end[1]], ['shy', L.sign[0], L.sign[1], 'ls']].filter(Boolean);
+  }
+  const wakaOf = a => { const k = a.mem.season; return { w: ARC.finale.waka[k != null && ARC.finale.waka[k] ? k : 0], s: SEASONS[k != null && SEASONS[k] ? k : 0] }; };
+  function wakaBox(a, mic) {
+    const { w, s } = wakaOf(a);
+    return '<div class="kp-box kp-waka"><h3>和歌<small>Her waka for you · ' + s[0] + ', your ' + s[1] + ' · 5-7-5-7-7</small></h3><div class="kp-wk">' + w.lines.map((l, i) => '<span><b>' + H(l) + '</b><small>' + H(w.kana[i]) + '</small></span>').join('') + '</div><p class="rd">' + H(w.en) + '</p>'
+      + '<div class="kp-mic"><button data-hear>🔊 聞く · Hear it</button>' + (mic ? '<button data-shadow>🎤 言ってみる · Say it</button>' : '') + '<span class="kp-heard" aria-live="polite"></span></div></div>';
+  }
+  function letterBox(a, live) {
+    const d = document.createElement('div'); d.className = 'kp-letter' + enCls();
+    if (!live) d.innerHTML = arcLetter(a).map(p => '<p' + (p[3] ? ' class="' + p[3] + '"' : '') + '>' + H(p[1]) + '<span class="en">' + H(p[2]) + '</span></p>').join('');
+    d.addEventListener('click', e => { if (e.target.classList.contains('en')) e.target.classList.add('show'); });
+    return d;
+  }
+  function finaleIntro(pl) {
+    if (!ARC) { sBody.innerHTML = '<div class="kp-box"><p>Her story did not load.</p></div>'; return; }
+    const a = arcGet(), got = arcLeaves(a), all = ARC.order.length, nx = arcNext(a), np = nx && plOf(nx), mic = !!(window.KT && KT.mic.available());
+    let h = '<div class="kp-arch">🌸 ' + H(ARC.finale.title[0]) + '<small>' + H(ARC.finale.title[1]) + '</small></div><div class="kp-box kp-nb"><h3>' + H(ARC.finale.gift[0]) + '<small>' + H(ARC.finale.gift[2]) + '</small></h3><div class="kp-nbn"><b>' + got + '</b> / ' + all + ' 🍃</div><div class="kp-leaves">';
+    ARC.order.forEach((id, i) => {
+      const c = ARC.chapters[id], p = plOf(id), on = a.seen[id] === 2;
+      h += '<button class="kp-lf' + (on ? ' on' : '') + '" data-lf="' + id + '"' + (on ? '' : ' disabled') + '><i>第' + (i + 1) + '話</i><b>' + (on ? H(c.leaf[0]) : '？') + '</b><small>' + H(p ? p.jp : id) + '</small></button>';
+    });
+    h += '</div><div class="kp-lfd" aria-live="polite"></div></div>';
+    const mem = ARC.order.map(id => ARC.chapters[id]).filter(c => c.ask && a.mem[c.ask.key] != null && c.ask.opts[a.mem[c.ask.key]]);
+    if (mem.length) h += '<div class="kp-box"><h3>覚えていること<small>What she remembers about you</small></h3><ul class="kp-mem">' + mem.map(c => { const o = c.ask.opts[a.mem[c.ask.key]]; return '<li>' + H(c.ask.q[0]) + ' <b>' + H(o[0]) + '</b><div class="rd">' + H(c.ask.q[1]) + ' ' + H(o[2]) + '</div></li>'; }).join('') + '</ul></div>';
+    if (got >= all) h += '<button class="primary big" data-fin>' + (a.done ? '🌸 終章をもう一度 · The final chapter again' : '🌸 終章を読む · Read the final chapter') + '</button>';
+    else h += '<div class="kp-box"><p>Each leaf comes from a chapter of her story, played at its place in turn. With all ' + all + ', her final chapter opens here.</p>' + (np ? '<button class="primary big" data-nx>📖 第' + arcNo(nx) + '話 · Next: ' + H(np.jp) + ' · ' + H(np.en) + '</button>' : '') + '</div>';
+    sBody.innerHTML = h;
+    if (a.done) { const lt = letterBox(a, false); lt.insertAdjacentHTML('afterbegin', '<p class="rd">💌 Her letter to you</p>'); sBody.appendChild(lt); sBody.insertAdjacentHTML('beforeend', wakaBox(a, mic)); const w = wakaOf(a).w; shadowUi(sBody.querySelector('.kp-waka'), [w.lines.join('、'), w.kana.join('')], { pl, k: 'waka' }); }
+    const lfd = sBody.querySelector('.kp-lfd');
+    sBody.querySelectorAll('.kp-lf.on').forEach(b => b.onclick = () => { const id = b.dataset.lf, L = ARC.chapters[id].leaf, p = plOf(id); jaSpeak(L[0]); lfd.innerHTML = '<b>' + H(L[0]) + '</b> ' + H(L[2]) + ' · ' + H(p ? p.en : id) + '<br>' + H(L[3]) + '<br>' + H(L[4]); });
+    const f = sBody.querySelector('[data-fin]'), n = sBody.querySelector('[data-nx]');
+    if (f) f.onclick = () => finalePlay(pl);
+    if (n) n.onclick = () => enter(nx);
+    const B = ARC.finale.book, G = ARC.finale.gift;
+    if (a.done) say(G[3], G[4], 'happy'); else if (got >= all) say(B[1][1], B[1][2], B[1][0]); else say(B[0][1], B[0][2], B[0][0]);
+  }
+  async function finalePlay(pl) {
+    const F = ARC.finale, R = run = { pl, fin: 1 }, mic = !!(window.KT && KT.mic.available());
+    sBody.innerHTML = '<div class="kp-arch">🌸 ' + H(F.title[0]) + '<small>' + H(F.title[1]) + '</small></div><div class="kp-box"><div class="kp-lines' + enCls() + '"></div><div class="kp-ctl"><button data-skip>▶▶ 早送り · Skip ahead</button></div></div><div class="kp-after"></div>';
+    sBody.scrollTop = 0;
+    const sk = { on: false }, lines = sBody.querySelector('.kp-lines'), after = sBody.querySelector('.kp-after');
+    sBody.querySelector('[data-skip]').onclick = () => { sk.on = true; };
+    if (!await arcLines(lines, F.pre, R, sk)) return;
+    const r = await arcAsk(after, null, F.ask, R, sk); if (!r) return;
+    if (!await arcLines(r.lines, F.post, R, sk)) return;
+    // her letter, read aloud a paragraph at a time
+    const a = arcGet(), lt = letterBox(a, true); after.appendChild(lt);
+    for (const p of arcLetter(a)) {
+      if (run !== R) return;
+      lt.insertAdjacentHTML('beforeend', '<p' + (p[3] ? ' class="' + p[3] + '"' : '') + '>' + H(p[1]) + '<span class="en">' + H(p[2]) + '</span></p>');
+      sBody.scrollTop = sBody.scrollHeight;
+      if (!sk.on) { await say(p[1], p[2], p[0]); await wait(400); }
+    }
+    // the waka for your season
+    if (!await arcLines(newLines(after), [F.wakaIntro], R, sk)) return;
+    after.insertAdjacentHTML('beforeend', wakaBox(a, mic));
+    const { w } = wakaOf(a); shadowUi(after.querySelector('.kp-waka'), [w.lines.join('、'), w.kana.join('')], { pl, k: 'waka' });
+    sBody.scrollTop = sBody.scrollHeight;
+    if (!sk.on) { await say(w.lines.join('　'), w.en, 'moved'); await wait(500); }
+    if (!await arcLines(newLines(after), F.end, R, sk)) return;
+    // her gift: the notebook itself
+    sBody.querySelector('.kp-ctl').innerHTML = '';
+    const b = arcGet(), first = !b.done; b.done = 1; arcPut(b);
+    if (first) { if (window.KT && KT.embed) { KT.post({ type: 'arc-end' }); KV.toast('🌸 ' + ARC.title[0] + ' · Kotohana’s story is complete: +100 XP'); } else KV.addPts(100, ARC.title[0] + ' · ' + ARC.title[1]); }
+    after.insertAdjacentHTML('beforeend', '<div class="kp-box kp-gift"><h3>🎁 ' + H(F.gift[0]) + '<small>' + H(F.gift[2]) + '</small></h3><p>' + H(F.gift[3]) + '<br><span class="rd">' + H(F.gift[4]) + '</span></p></div>'
+      + '<button class="primary big" data-nb>📖 ' + H(F.gift[0]) + ' · Open her notebook</button><button class="big" data-out>ほかの場所へ · Another place</button>');
+    after.querySelector('[data-nb]').onclick = () => finaleIntro(pl);
+    after.querySelector('[data-out]').onclick = () => { close(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    sBody.scrollTo({ top: sBody.scrollHeight, behavior: 'smooth' });
+    renderBar();
+    say(F.gift[3], F.gift[4], 'celebrate');
+  }
+  /** In the game: its copy of her story (the game's save) and yours are joined, the furthest of each. */
+  function arcMerge(g) {
+    if (!ARC || !g || typeof g !== 'object') return;
+    const a = arcGet(), was = JSON.stringify(a);
+    for (const id of ARC.order) { const v = g.seen && g.seen[id]; if ((v === 1 || v === 2) && (a.seen[id] || 0) < v) a.seen[id] = v; }
+    if (g.mem && typeof g.mem === 'object') for (const [k, v] of Object.entries(g.mem)) if (a.mem[k] == null && Number.isInteger(v) && v >= 0) a.mem[k] = v;
+    if (g.done && !a.done) a.done = 1;
+    if (JSON.stringify(a) !== was) KV.store.set('arc', a);
+    const gs = g.seen || {}, behind = ARC.order.some(id => (gs[id] || 0) < (a.seen[id] || 0)) || Object.keys(a.mem).some(k => !g.mem || g.mem[k] !== a.mem[k]) || (!!a.done !== !!g.done);
+    if (behind && window.KT) KT.post({ type: 'arc', st: a });   // the game's copy was behind: send it the joined one
+  }
+  document.addEventListener('kt-me', () => { if (window.KT) arcMerge(KT.meArc); renderBar(); });
   renderBar();
-  window.KPlaces = { list: PLATFORMS, stories: STORIES, enter, close };
+  window.KPlaces = { list: PLATFORMS, stories: STORIES, enter, close, arc: ARC && { data: ARC, get: arcGet, put: arcPut, next: () => arcNext(arcGet()), leaves: () => arcLeaves(arcGet()) } };
 })();
