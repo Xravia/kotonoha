@@ -368,6 +368,11 @@
       ]
     }
   };
+  // the deepened and new stories (stories2.js): 'add' puts stops and quiz items after a story's own, the rest replace or are new
+  if (window.KSTORIES2) for (const [id, x] of Object.entries(window.KSTORIES2)) {
+    if (x.mode === 'add' && STORIES[id]) { STORIES[id].stops = STORIES[id].stops.concat(x.stops); STORIES[id].quiz = (STORIES[id].quiz || []).concat(x.quiz || []); }
+    else STORIES[id] = x;
+  }
 
   /* ---------- the places ---------- */
   const OUTFITS = { kimono: '着物 · kimono', suit: 'スーツ · suit', fitness: 'トレーニングウェア · gym wear', gyaru: 'ギャル · gyaru', yukata: '浴衣 · yukata', miko: '巫女 · shrine maiden', swim: '水着 · swimwear', hakama: '袴 · hakama', goth: 'ゴス · goth', punk: 'パンク · punk', maid: 'メイド · maid', tennis: 'テニスウェア · tennis', idol: 'アイドル衣装 · idol' };
@@ -382,11 +387,11 @@
     { id: 'shrine', jp: '初詣', kana: 'はつもうで', en: 'New Year shrine', sub: 'Greetings, omikuji and manners', scene: 'shrine', outfit: 'miko', music: 'moon', kind: 'story', story: 'shrine' },
     { id: 'pool', jp: 'プール', kana: 'プール', en: 'Pool day', sub: 'Summer and swimming words', scene: 'g-sea', outfit: 'swim', music: 'citypop', kind: 'story', story: 'pool', tint: ['#7fc3e6', '#e9f6fb'] },
     { id: 'graduation', jp: '卒業式', kana: 'そつぎょうしき', en: 'Graduation day', sub: 'Ceremonies and congratulations', scene: 'g-sakura', outfit: 'hakama', music: 'piano', kind: 'story', story: 'graduation', tint: ['#f6c9d8', '#fdf0f4'] },
-    { id: 'goth', jp: '夜の原宿ゴス', kana: 'よるの はらじゅく ゴス', en: 'Goth night', sub: 'Dark fashion and night-out Japanese', scene: 'shibuya-night', outfit: 'goth', kind: 'soon', icon: '🖤' },
-    { id: 'livehouse', jp: 'ライブハウス', kana: 'ライブハウス', en: 'Live house', sub: 'Punk and visual kei, music talk', outfit: 'punk', kind: 'soon', icon: '🎸' },
-    { id: 'akiba', jp: '秋葉原', kana: 'あきはばら', en: 'Akihabara maid café', sub: 'Café keigo and otaku Tokyo', outfit: 'maid', kind: 'soon', icon: '☕' },
-    { id: 'tennis', jp: 'テニスコート', kana: 'テニスコート', en: 'Tennis court', sub: 'Sport, scores and cheering', outfit: 'tennis', kind: 'soon', icon: '🎾' },
-    { id: 'idol', jp: 'アイドルステージ', kana: 'アイドル ステージ', en: 'Idol stage', sub: 'Songs, fans and katakana', outfit: 'idol', kind: 'soon', icon: '🎤' }
+    { id: 'goth', jp: '夜の原宿ゴス', kana: 'よるの はらじゅく ゴス', en: 'Goth night', sub: 'Dark fashion, 〜わ and night-out Japanese', scene: 'shibuya-night', outfit: 'goth', music: 'lofi', kind: 'story', story: 'goth', icon: '🖤' },
+    { id: 'livehouse', jp: 'ライブハウス', kana: 'ライブハウス', en: 'Live house', sub: 'Gigs, counters, merch and music talk', scene: 'shibuya-night', outfit: 'punk', alt: 'goth', music: 'citypop', kind: 'story', story: 'livehouse', icon: '🎸' },
+    { id: 'akiba', jp: '秋葉原', kana: 'あきはばら', en: 'Akihabara maid café', sub: 'Katakana signs, ordering, home greetings', scene: 'cafe', outfit: 'maid', music: 'lofi', kind: 'story', story: 'akiba', icon: '☕' },
+    { id: 'tennis', jp: 'テニスコート', kana: 'テニスコート', en: 'Tennis court', sub: 'Sport, scores, senpai and cheering', scene: 'g-forest', outfit: 'tennis', music: 'citypop', kind: 'story', story: 'tennis', icon: '🎾' },
+    { id: 'idol', jp: 'アイドルステージ', kana: 'アイドル ステージ', en: 'Idol stage', sub: 'Her debut: fans, calls and katakana', scene: 'g-night', outfit: 'idol', alt: 'maid', music: 'citypop', kind: 'story', story: 'idol', icon: '🎤' }
   ];
 
   /* ---------- the row of places ---------- */
@@ -441,9 +446,10 @@
     place(pl.scene);
     if (pl.music && window.KSound && KV.musicSel === 'auto') KSound.music(pl.music);
     const ok = KV.outfit && hasOutfit(pl.outfit) ? await KV.outfit(pl.outfit) : false;
-    if (!ok && KV.outfit && hasOutfit('kimono')) await KV.outfit('kimono');
-    if (ok && pl.outfit !== 'kimono' && KV.presenter === '3d') KV.setPresenter('2d');
-    sT.textContent = pl.jp + ' · ' + pl.en; sS.textContent = (OUTFITS[pl.outfit] || '') + (ok ? '' : ' (her outfit art is on the way)');
+    const alt = !ok && pl.alt && KV.outfit && hasOutfit(pl.alt) ? await KV.outfit(pl.alt) : false;   // its own outfit is still being drawn
+    if (!ok && !alt && KV.outfit && hasOutfit('kimono')) await KV.outfit('kimono');
+    if ((ok && pl.outfit !== 'kimono' || alt) && KV.presenter === '3d') KV.setPresenter('2d');
+    sT.textContent = pl.jp + ' · ' + pl.en; sS.textContent = (OUTFITS[pl.outfit] || '') + (ok ? '' : alt ? ' (in her ' + (OUTFITS[pl.alt] || pl.alt) + ' until it’s drawn)' : ' (her outfit art is on the way)');
     sheet.classList.add('open'); sheet.classList.remove('min'); sBody.scrollTop = 0;
     if (innerWidth <= 760) { const s = document.getElementById('stage'); if (s) s.scrollIntoView({ block: 'start' }); }   // a phone: her above, the place's panel below
     if (pl.kind === 'fitness') { if (window.KFit) KFit.mount(sBody, ctx); else sBody.innerHTML = '<p>The gym did not load.</p>'; }
