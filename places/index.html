@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kotohana: Talk layout (prototype)</title>
+<style>
+  :root { --bg: #f3f5fb; --ink: #232842; --muted: #6c7391; --card: #ffffff; --line: #e1e5f0; --accent: #3f4f9a; --gold: #e8b64c; --me: #2f3f86; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1100px 560px at 12% -12%, #e4ebff 0%, transparent 60%), radial-gradient(900px 480px at 110% 0%, #fff1e2 0%, transparent 55%), var(--bg);
+    color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  .top { max-width: 1320px; margin: 0 auto; padding: 18px 18px 8px; }
+  h1 { font-size: 22px; margin: 0 0 2px; } h1 small { font-weight: 500; color: var(--muted); font-size: 15px; margin-left: 6px; }
+  .lead { color: var(--muted); margin: 0 0 10px; max-width: 900px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .seg { display: inline-flex; background: #e6e9f4; border-radius: 999px; padding: 3px; gap: 2px; }
+  .seg button { background: transparent; padding: 6px 14px; } .seg button.on { background: #fff; color: var(--accent); box-shadow: 0 1px 4px rgba(40, 50, 100, .15); font-weight: 600; }
+  button, label.btn { font: inherit; border: 0; cursor: pointer; border-radius: 999px; padding: 8px 14px; background: #eceff8; color: var(--ink); }
+  button:hover { background: #e1e6f4; } button.primary { background: var(--accent); color: #fff; font-weight: 600; } button.primary:hover { background: #34427f; }
+  .chk { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-size: 13px; }
+  main { max-width: 1320px; margin: 0 auto; padding: 6px 18px 36px; display: grid; grid-template-columns: minmax(300px, 1fr) minmax(340px, 1.12fr) minmax(170px, .46fr); gap: 18px; align-items: start; }
+  /* the presenter */
+  .stage { position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 22px; overflow: hidden;
+    background: linear-gradient(180deg, #ffffff 0%, #eef2ff 70%, #dfe6fb 100%); box-shadow: 0 10px 30px rgba(40, 50, 100, .14), inset 0 0 0 1px var(--line); }
+  .stage #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+  .stage.is2d #cv, .stage.is2d svg.fx { visibility: hidden; }
+  .artwrap { position: absolute; inset: 5% 3% 0; display: none; transform-origin: 50% 100%; animation: breathe 3.8s ease-in-out infinite; z-index: 1; }
+  .artwrap img { filter: var(--art-filter, none); }
+  .stage.is2d .artwrap { display: block; }
+  .artwrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transition: opacity .18s; }
+  .stage.talking .artwrap img { animation: talk .36s ease-in-out infinite; }
+  /* her body in the 2D art moves with how she feels */
+  .stage[data-mood="welcome"] .artwrap { animation: sway 3.2s ease-in-out infinite; }
+  .stage[data-mood="happy"] .artwrap { animation: bob 1.7s ease-in-out infinite; }
+  .stage[data-mood="proud"] .artwrap { animation: proud 4s ease-in-out infinite; }
+  .stage[data-mood="celebrate"] .artwrap { animation: hop 1.9s cubic-bezier(.3, .7, .4, 1) infinite; }
+  .stage[data-mood="laugh"] .artwrap { animation: laugh .5s ease-in-out infinite; }
+  .stage[data-mood="explain"] .artwrap { animation: nod 2.4s ease-in-out infinite; }
+  .stage[data-mood="thinking"] .artwrap { animation: ponder 5s ease-in-out infinite; }
+  .stage[data-mood="curious"] .artwrap { animation: lean 4s ease-in-out infinite; }
+  .stage[data-mood="impressed"] .artwrap { animation: back 3.2s ease-in-out infinite; }
+  .stage[data-mood="surprised"] .artwrap { animation: jolt .55s ease-out 1, breathe 3.8s .55s ease-in-out infinite; }
+  .stage[data-mood="embarrassed"] .artwrap { animation: fidget 1.3s ease-in-out infinite; }
+  .stage[data-mood="encouraging"] .artwrap { animation: pump 1.1s ease-in-out infinite; }
+  .stage[data-mood="strict"] .artwrap { animation: firm 4.5s ease-in-out infinite; }
+  .stage[data-mood="worried"] .artwrap { animation: fidget 2.2s ease-in-out infinite; }
+  .stage[data-mood="comfort"] .artwrap { animation: lean-in 4.2s ease-in-out infinite; }
+  .stage[data-mood="sad"] .artwrap { animation: slump 5.5s ease-in-out infinite; }
+  .stage[data-mood="sorry"] .artwrap { animation: bow 3.4s ease-in-out infinite; }
+  @keyframes sway { 0%, 100% { transform: rotate(-1deg) } 50% { transform: rotate(1.2deg) translateY(-1px) } }
+  @keyframes bob { 0%, 100% { transform: translateY(0) } 45% { transform: translateY(-4px) scale(1.004) } }
+  @keyframes proud { 0%, 100% { transform: translateY(0) scale(1) } 50% { transform: translateY(-3px) scale(1.015) } }
+  @keyframes hop { 0%, 46%, 100% { transform: translateY(0) scale(1, 1) } 6% { transform: translateY(2px) scale(1.02, .98) } 16% { transform: translateY(-12px) scale(.99, 1.015) } 28% { transform: translateY(0) scale(1.015, .985) } 36% { transform: translateY(-5px) } }
+  @keyframes laugh { 0%, 100% { transform: translateY(0) rotate(0) } 50% { transform: translateY(-2.5px) rotate(.6deg) } }
+  @keyframes nod { 0%, 100% { transform: rotate(0) scale(1.006) } 30% { transform: rotate(-1deg) translateY(1px) scale(1.01) } 60% { transform: rotate(.8deg) scale(1.008) } }
+  @keyframes ponder { 0%, 100% { transform: rotate(0) } 35%, 70% { transform: rotate(1.6deg) translateX(2px) } }
+  @keyframes lean { 0%, 100% { transform: rotate(0) translateX(0) } 40%, 75% { transform: rotate(-2.2deg) translateX(-4px) scale(1.012) } }
+  @keyframes back { 0%, 100% { transform: translateY(0) scale(1) } 30% { transform: translateY(1px) scale(.992) } 65% { transform: translateY(-2px) scale(1.01) } }
+  @keyframes jolt { 0% { transform: translateY(0) } 25% { transform: translateY(-9px) scale(1.025) } 60% { transform: translateY(2px) scale(.995) } 100% { transform: translateY(0) } }
+  @keyframes fidget { 0%, 100% { transform: translateX(0) scale(.99) } 30% { transform: translateX(-2px) rotate(-.6deg) scale(.99) } 65% { transform: translateX(2px) rotate(.5deg) scale(.99) } }
+  @keyframes pump { 0%, 100% { transform: translateY(0) } 18% { transform: translateY(-5px) scale(1.01) } 36% { transform: translateY(0) } }
+  @keyframes firm { 0%, 100% { transform: translateY(1px) scale(1.015) } 50% { transform: translateY(0) scale(1.02) } }
+  @keyframes lean-in { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.022) translateY(-1px) } }
+  @keyframes slump { 0%, 100% { transform: translateY(3px) scale(.992) } 50% { transform: translateY(5px) scale(.988) } }
+  @keyframes bow { 0%, 12%, 100% { transform: translateY(0) scale(1) } 30%, 55% { transform: translateY(7px) scale(.99) } }
+  /* the place, the sound, and what she has unlocked */
+  .scenebox { margin-top: 12px; background: var(--card); border-radius: 18px; box-shadow: 0 8px 24px rgba(40, 50, 100, .08), inset 0 0 0 1px var(--line); padding: 10px 12px 12px; }
+  .sb-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; margin: 2px 2px 8px; }
+  .sb-head b { color: var(--accent); } .sb-head .fine { margin: 0; }
+  .scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 7px; }
+  .scenes button { position: relative; padding: 0; border-radius: 12px; overflow: hidden; background: #e9ecf6; aspect-ratio: 4 / 5; text-align: left; box-shadow: inset 0 0 0 1px var(--line); }
+  .scenes button canvas, .scenes button .ksc-css { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scenes button .ksc-css { inset: 0; }
+  .scenes button span { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 5px; font-size: 11px; line-height: 1.2; color: #fff; background: linear-gradient(transparent, rgba(10, 14, 36, .78)); }
+  .scenes button span small { display: block; opacity: .85; font-size: 10px; }
+  .scenes button.on { box-shadow: 0 0 0 3px var(--accent), 0 4px 12px rgba(40, 50, 100, .25); }
+  .scenes button.locked canvas, .scenes button.locked .ksc-css { filter: grayscale(.85) brightness(.75) blur(1px); }
+  .scenes button .lock { position: absolute; top: 6px; right: 6px; font-size: 11px; font-weight: 700; color: #fff; background: rgba(20, 24, 50, .7); border-radius: 999px; padding: 2px 7px; }
+  .scenes button.fresh { animation: fresh 1.4s ease-out 2; }
+  @keyframes fresh { 0% { box-shadow: 0 0 0 0 rgba(232, 182, 76, .9) } 100% { box-shadow: 0 0 0 12px rgba(232, 182, 76, 0) } }
+  .grouplbl { grid-column: 1 / -1; font-size: 12px; color: var(--muted); margin: 4px 2px 0; }
+  .mus { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; } .mus button { padding: 6px 11px; font-size: 13px; } .mus button.on { background: var(--accent); color: #fff; } .mus button[disabled] { opacity: .55; cursor: not-allowed; }
+  .vols { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; font-size: 13px; color: var(--muted); } .vols input { width: 100%; accent-color: var(--accent); }
+  #snd.on { background: #e8b64c; color: #2b2210; font-weight: 700; }
+  details.demo { margin-top: 10px; font-size: 13px; } details.demo summary { cursor: pointer; color: var(--muted); }
+  .demo .row { margin-top: 6px; } .demo input { flex: 1; accent-color: var(--gold); }
+  .toast { position: absolute; left: 50%; bottom: 16px; transform: translate(-50%, 20px); opacity: 0; z-index: 5; background: rgba(255, 252, 244, .96); color: #4a3510; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; box-shadow: 0 6px 18px rgba(60, 40, 10, .25); transition: all .5s; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @keyframes breathe { 0%, 100% { transform: translateY(0) scaleY(1) } 50% { transform: translateY(1.5px) scaleY(1.006) } }
+  @keyframes talk { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-3px) } }
+  .still { display: none; }
+  .stage .glow, .stage .petal { z-index: 2; } .stage svg.fx { z-index: 2; }
+  .chip { position: absolute; left: 12px; top: 12px; background: rgba(255, 255, 255, .9); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; color: var(--accent); box-shadow: 0 2px 8px rgba(40, 50, 100, .12); z-index: 4; }
+  .glow { position: absolute; left: 50%; top: 55%; width: 80%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%) scale(0); opacity: 0; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(190,210,255,.7) 35%, rgba(190,210,255,0) 70%); }
+  .stage.burst .glow { animation: glow 1s ease-out; }
+  @keyframes glow { 0% { transform: translate(-50%, -50%) scale(.1); opacity: 0 } 30% { opacity: 1 } 100% { transform: translate(-50%, -50%) scale(1.8); opacity: 0 } }
+  .petal { position: absolute; left: 50%; top: 52%; width: 14px; height: 18px; border-radius: 70% 0 70% 0; background: #c9d8ff; border: 1px solid #8fa8e8; opacity: 0; pointer-events: none; }
+  .petal.g { background: #ffe08a; border-color: #e8b64c; }
+  .stage.burst .petal { animation: fly 1.2s ease-out forwards; animation-delay: var(--d); }
+  @keyframes fly { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(0) } 15% { opacity: 1 } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)) } }
+  .stage svg.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .note { position: absolute; inset: auto 12px 12px; text-align: center; color: var(--muted); font-size: 13px; background: rgba(255, 255, 255, .9); border-radius: 12px; padding: 8px 10px; z-index: 4; }
+  @keyframes twinkle { 0%, 100% { opacity: .4; transform: scale(.7) } 50% { opacity: 1; transform: scale(1.1) } }
+  .tw { transform-box: fill-box; transform-origin: center; animation: twinkle 1.4s ease-in-out infinite; }
+  @keyframes drip { 0% { transform: translateY(-4px); opacity: 0 } 25% { opacity: 1 } 100% { transform: translateY(10px); opacity: 0 } }
+  .dr { animation: drip 1.8s ease-in infinite; }
+  @keyframes rise { 0% { transform: translateY(6px); opacity: 0 } 30% { opacity: 1 } 100% { transform: translateY(-16px); opacity: 0 } }
+  .ri { animation: rise 1.6s ease-out infinite; }
+  /* the conversation */
+  .talk { background: var(--card); border-radius: 22px; box-shadow: 0 10px 30px rgba(40, 50, 100, .1), inset 0 0 0 1px var(--line); display: flex; flex-direction: column; overflow: hidden; }
+  .talk h2 { margin: 0; padding: 12px 16px 8px; font-size: 15px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+  .log { height: clamp(360px, 58vh, 620px); overflow-y: auto; padding: 14px 14px 6px; scroll-behavior: smooth; }
+  .msg { display: flex; gap: 10px; align-items: flex-end; margin: 0 0 12px; animation: in .35s ease-out; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+  .msg .b { border-radius: 16px; padding: 8px 12px; max-width: 82%; }
+  .msg.k .b { background: #f3f5fc; box-shadow: inset 0 0 0 1px var(--line); border-bottom-left-radius: 4px; }
+  .msg.me { justify-content: flex-end; } .msg.me .b { background: var(--me); color: #fff; border-bottom-right-radius: 4px; }
+  .msg .nm { font-size: 12px; font-weight: 700; color: var(--accent); } .msg .nm span { font-weight: 500; color: var(--muted); margin-left: 4px; }
+  .msg .jp { font-size: 17px; line-height: 1.55; min-height: 1.55em; } .msg .en { font-size: 13px; color: var(--muted); } .msg.me .en { color: #c9d1f2; }
+  .log.noen .en { display: none; }
+  .ico { flex: 0 0 auto; width: 66px; height: 78px; border-radius: 18px; overflow: hidden; position: relative;
+    background: radial-gradient(70% 60% at 50% 38%, #ffffff 0%, #e8edfb 70%, #dfe5f8 100%); box-shadow: inset 0 0 0 1px var(--line); }
+  .ico img { position: absolute; left: -6%; top: 4%; width: 112%; height: 150%; object-fit: cover; object-position: 50% 0; }
+  .msg.k .ico { animation: pop .5s cubic-bezier(.2, 1.4, .4, 1); }
+  @keyframes pop { 0% { transform: scale(.4) } 100% { transform: scale(1) } }
+  .msg.live .jp::after { content: "▍"; color: var(--accent); animation: blink 1s steps(2) infinite; margin-left: 1px; }
+  @keyframes blink { 50% { opacity: 0 } }
+  .compose { padding: 10px 12px 12px; border-top: 1px solid var(--line); }
+  input[type=text] { flex: 1 1 200px; min-width: 0; font: inherit; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fcfdff; }
+  .fine { color: var(--muted); font-size: 12.5px; margin: 6px 2px 0; }
+  details.moodsbox { border-top: 1px solid var(--line); padding: 8px 12px 12px; } details.moodsbox summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); }
+  .moods { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 6px; margin-top: 8px; }
+  .moods button { border-radius: 12px; text-align: left; padding: 4px 8px; line-height: 1.2; display: grid; grid-template-columns: 30px 1fr; gap: 6px; align-items: center; font-size: 13px; }
+  .moods button i { width: 30px; height: 34px; border-radius: 8px; background: #fff no-repeat 50% 0 / 140% auto; }
+  .moods button b { display: block; font-size: 13px; } .moods button span { font-size: 11.5px; opacity: .8; } .moods button.on { background: #2b3a73; color: #fff; }
+  /* her full body, on the side */
+  .side { position: sticky; top: 12px; text-align: center; }
+  .side .frame { border-radius: 22px; background: linear-gradient(180deg, #ffffff 0%, #eef2ff 100%); box-shadow: 0 10px 30px rgba(40, 50, 100, .1), inset 0 0 0 1px var(--line); padding: 12px 8px 4px; }
+  .side img { width: 100%; height: clamp(380px, 66vh, 700px); object-fit: contain; object-position: 50% 100%; display: block; }
+  .side .nm { font-weight: 700; margin-top: 8px; } .side .fine { margin: 0; }
+  @media (max-width: 1080px) { main { grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.1fr); } .side { display: none; } }
+  @media (max-width: 720px) { main { grid-template-columns: 1fr; } .stage { aspect-ratio: 1 / 1; max-width: 460px; margin: 0 auto; } .log { height: 52vh; } }
+  @media (prefers-reduced-motion: reduce) { .artwrap, .stage .artwrap, .stage.talking .artwrap img, .msg, .msg.k .ico { animation: none !important; } }
+  .vpk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+  .vpk select { font: inherit; color: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid rgba(0,0,0,.15); background: #fff; max-width: 15em; }
+</style>
+<script src="../data/kotohana/index.js"></script><script>window.KT_MODEL = "../data/kotohana/model.js?v=3424bbfd7d";</script><script src="embed.js"></script><script src="../data/kotohana/kimono.js?v=0a8fa0b3eb"></script>
+</head>
+<body>
+<div class="top">
+  <h1>言花 Kotohana <small>Talk layout · prototype</small></h1>
+  <p class="lead">She stands in a place you choose, lit by it, with its sounds and music around you; her 3D model moves with what she says (and her kimono sleeves move like cloth). Each line comes with a chibi icon of how she feels; her full body stands on the side.</p>
+  <div class="row">
+    <span class="seg" role="group" aria-label="Presenter"><button id="p2d" class="on">2D art</button><button id="p3d">3D model</button></span>
+    <button class="primary" id="play">▶ Play a sample lesson</button><button id="stop">Stop</button>
+    <span class="vpk"><label for="voiceSel">Voice</label><select id="voiceSel"></select><button id="voiceTry" type="button" title="Hear her say a line in this voice">▶ Hear it</button></span>
+    <label class="chk"><input type="checkbox" id="eng" checked> English</label>
+  </div>
+</div>
+<main>
+  <section class="presenter">
+    <div class="stage is2d" id="stage">
+      <canvas id="cv"></canvas>
+      <div class="artwrap"><img id="arA" alt="Kotohana"><img id="arB" alt="" style="opacity:0"></div>
+      <div class="still" id="still"><img id="stA" alt=""><img id="stB" alt=""></div>
+      <svg class="fx" id="fx"></svg>
+      <div class="glow"></div>
+      <div class="chip" id="moodName"></div>
+      <div class="note" id="note" style="display:none"></div>
+      <div class="toast" id="toast"></div>
+    </div>
+    <div class="scenebox">
+      <div class="sb-head"><b>場所 · Where you talk</b><span class="fine" id="rankNow"></span></div>
+      <div class="scenes" id="scenes"></div>
+      <div class="sb-head" style="margin-top:12px"><b>音 · Sound</b><button id="snd">🔈 Sound off</button></div>
+      <div class="mus" id="mus"></div>
+      <div class="vols"><span>Music</span><input type="range" id="vMus" min="0" max="1" step="0.01"><span>Ambience</span><input type="range" id="vAmb" min="0" max="1" step="0.01"></div>
+      <details class="demo"><summary>Try the unlocks (demo progress)</summary>
+        <div class="row"><input type="range" id="pts" min="0" max="1500" step="10"><b id="ptsLbl"></b></div>
+        <p class="fine">In the game this is your real progress: better places and music open as your rank rises, like her outfits.</p></details>
+    </div>
+  </section>
+  <section class="talk">
+    <h2><span>会話 · Conversation</span></h2>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="compose">
+      <div class="row"><input type="text" id="own" placeholder="Type a line for her to say (Japanese or English)"><button id="say">Say it</button></div>
+      <p class="fine" id="why">She picks her expression from the words. In the game the AI chooses it with each reply.</p>
+    </div>
+    <details class="moodsbox"><summary>Her 18 expressions</summary><div class="moods" id="moods"></div></details>
+  </section>
+  <aside class="side">
+    <div class="frame"><img id="fullArt" src="full/kimono.webp" alt="Kotohana, full body, in her kimono"></div>
+    <div class="nm">言花 Kotohana</div><p class="fine">着物 · Classic kimono</p>
+  </aside>
+</main>
+<div hidden>
+  <div id="jp"></div><div id="en"></div><div id="models"></div><input type="checkbox" id="colours"><input type="file" id="pick">
+  <button id="fmFull"></button><button id="fmChibi"></button><button id="morph"></button><button id="d3"></button><button id="d2"></button>
+  <button id="fUpper"></button><script src="scene.js"></script><script src="sound.js"></script><button id="fFull"></button><ul id="script"></ul>
+</div>
+<script src="vrm.js"></script>
+<script src="body.js"></script>
+<script src="cloth.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { THREE, GLTFLoader, VRMLoaderPlugin, VRMUtils } = window.VRMKit;
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), cv = $('cv'), fx = $('fx');
+
+  /* ---------- the scene ---------- */
+  const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(24, 380 / 560, 0.05, 30);
+  const key = new THREE.DirectionalLight(0xffffff, Math.PI * 0.9); key.position.set(-0.8, 1.6, 2.2); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xdfe6ff, Math.PI * 0.35); fill.position.set(1.2, 0.6, 1.4); scene.add(fill);
+  const ambL = new THREE.AmbientLight(0xffffff, 0.25); scene.add(ambL);
+  const loader = new GLTFLoader(); loader.register(p => new VRMLoaderPlugin(p));
+  const lookTarget = new THREE.Object3D(); scene.add(lookTarget);
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage); resize();
+
+  /* ---------- the model ---------- */
+  let vrm = null, framing = 'upper', signs = { arm: 1, nod: 1, turn: 1 };
+  const bone = n => vrm && vrm.humanoid.getNormalizedBoneNode(n);
+  const raw = n => vrm && (vrm.humanoid.getRawBoneNode(n) || vrm.humanoid.getNormalizedBoneNode(n));
+  const wpos = n => { const b = raw(n); return b ? new THREE.Vector3().setFromMatrixPosition(b.matrixWorld) : null; };
+  function settle() { vrm.humanoid.update(); vrm.scene.updateMatrixWorld(true); }
+  // which way each turn goes differs between model versions: measure it instead of assuming
+  function calibrate() {
+    const test = (name, axis, val, probe, cmp) => { const b = bone(name); if (!b) return 1; settle(); const a = probe(); b.rotation[axis] = val; settle(); const c = probe(); b.rotation[axis] = 0; settle(); return cmp(a, c) ? 1 : -1; };
+    signs.arm = test('leftUpperArm', 'z', 0.6, () => wpos('leftHand').y, (a, c) => c < a);
+    signs.nod = test('head', 'x', 0.3, () => (wpos('leftEye') || wpos('head')).y, (a, c) => c < a);
+    const hp = wpos('head'); camera.position.set(0, hp ? hp.y : 1.4, 3); camera.updateMatrixWorld();
+    signs.turn = test('head', 'y', 0.4, () => (wpos('leftEye') || wpos('head')).x, (a, c) => c > a);
+  }
+  function relaxPose() {
+    const set = (n, ax, v) => { const b = bone(n); if (b) b.rotation[ax] = v; };
+    set('leftUpperArm', 'z', 1.18 * signs.arm); set('rightUpperArm', 'z', -1.18 * signs.arm);
+    set('leftLowerArm', 'z', 0.18 * signs.arm); set('rightLowerArm', 'z', -0.18 * signs.arm);
+    set('leftHand', 'z', 0.1 * signs.arm); set('rightHand', 'z', -0.1 * signs.arm);
+  }
+  function frame() {
+    if (!vrm) return;
+    settle();
+    const head = wpos('head') || new THREE.Vector3(0, 1.4, 0), box = new THREE.Box3().setFromObject(vrm.scene, true), feet = box.min.y;
+    if (form === 'chibi') {
+      const h = box.max.y - feet, ty = feet + h * 0.5, vis = h * 1.14, d = vis / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+      camera.position.set(0, ty + 0.02, d); camera.lookAt(0, ty, 0);
+    } else if (framing === 'upper') {
+      const ty = head.y - 0.12, vis = 0.96, d = vis / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+      camera.position.set(0, ty + 0.03, d); camera.lookAt(0, ty, 0);
+    } else {
+      const h = head.y + 0.16 - feet, ty = feet + h / 2, d = (h * 1.12) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+      camera.position.set(0, ty + 0.05, d); camera.lookAt(0, ty, 0);
+    }
+    camera.updateMatrixWorld();
+  }
+  const colourOn = () => $('colours').checked;
+  async function useModel(src, name) {
+    loadStep('Building ' + name + '…');
+    loadingModel = true;
+    try {
+      if (typeof src === 'function') src = await src();
+      await idle();
+      const gltf = typeof src === 'string' ? await loader.loadAsync(src) : await loader.parseAsync(src, '');
+      loadStep('Dressing ' + name + '…');
+      await idle();
+      const v = gltf.userData.vrm;
+      if (!v) throw new Error('This file is not a VRM model.');
+      VRMUtils.removeUnnecessaryVertices(gltf.scene);
+      if (VRMUtils.combineSkeletons) VRMUtils.combineSkeletons(gltf.scene);
+      VRMUtils.rotateVRM0(v);
+      v.scene.traverse(o => { o.frustumCulled = false; });
+      if (vrm) { scene.remove(vrm.scene); VRMUtils.deepDispose(vrm.scene); }
+      vrm = v; vrm.scene.visible = false; scene.add(vrm.scene); await idle();
+      if (vrm.lookAt) vrm.lookAt.target = lookTarget;
+      if (colourOn()) recolour(vrm.scene);
+      await idle();
+      FACE = []; vrm.scene.traverse(o => { if (o.isMesh && o.morphTargetDictionary && 'Fcl_EYE_Joy' in o.morphTargetDictionary) FACE.push(o); });
+      for (const k of Object.keys(PW)) delete PW[k];
+      formT = 0; calibrate(); relaxPose(); measureGround(); buildAnchors(); await idle();
+      if (window.KBody) KBody.attach(vrm);
+      await idle();
+      if (window.KCloth) { try { KCloth.attach(vrm); } catch (e) { console.warn("KCloth", e); } }
+      await idle();
+      applyForm(form === 'chibi' ? 1 : 0); if (vrm.springBoneManager) vrm.springBoneManager.setInitState();
+      frame();
+      vrm.scene.visible = true;
+      loadStep('Lighting ' + name + '…');
+      // her shaders, compiled without freezing the page; three.js waits for them forever if the graphics context is
+      // lost meanwhile, so never wait more than 6 s
+      if (renderer.compileAsync) { try { await Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 6000))]); } catch (e) { } }
+      dropStills();
+      loadDone(); $('note').style.display = 'none';
+      if (display === '2d') await setDisplay('2d');
+      cur = Object.assign({}, cur, { name });
+    } catch (e) { loadFail('Could not open ' + name + ': ' + (e.message || e) + '.'); }
+    finally { loadingModel = false; if (vrm) vrm.scene.visible = true; }
+  }
+
+  /* ---------- Kotohana's colours: each part's texture repainted by its lightness ---------- */
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const PAL = {
+    hair:  { re: /hair/i, stops: [[0, '#070b1d'], [0.3, '#141d44'], [0.55, '#22336f'], [0.78, '#4a69c2'], [1, '#b8ccff']], shade: [0.6, 0.68, 0.98], gain: 1.15 },
+    brow:  { re: /brow/i, stops: [[0, '#0a0f24'], [0.6, '#1d2752'], [1, '#55669c']] },
+    iris:  { re: /iris/i, stops: [[0, '#060a1e'], [0.25, '#13235e'], [0.55, '#2c58bd'], [0.8, '#6f9ff0'], [1, '#d4e4ff']] },
+    tops:  { re: /tops|onepiece|jacket|shirt|cloth.*top/i, stops: [[0, '#05070f'], [0.5, '#0f1631'], [0.85, '#1b2550'], [1, '#26346a']], shade: [0.55, 0.6, 0.85] },
+    bottoms: { re: /bottoms|skirt|pants|short/i, stops: [[0, '#0d0f18'], [0.5, '#22263a'], [1, '#585e7c']], shade: [0.7, 0.72, 0.85] },
+    shoes: { re: /shoe|boot/i, stops: [[0, '#06070d'], [0.6, '#1a1d2c'], [1, '#4c5068']] }
+  };
+  function ramp(stops) {   // a 256-step colour ramp
+    const out = new Uint8ClampedArray(256 * 3);
+    for (let i = 0; i < 256; i++) {
+      const x = i / 255; let k = 0; while (k < stops.length - 2 && x > stops[k + 1][0]) k++;
+      const [x0, c0] = stops[k], [x1, c1] = stops[k + 1], f = Math.min(1, Math.max(0, (x - x0) / (x1 - x0))), a = hex(c0), b = hex(c1);
+      for (let j = 0; j < 3; j++) out[i * 3 + j] = a[j] + (b[j] - a[j]) * f;
+    }
+    return out;
+  }
+  function repaint(tex, P, done) {
+    if (!tex || !tex.image || done.has(tex.uuid)) return; done.add(tex.uuid);
+    const img = tex.image, w = img.width, h = img.height; if (!w || !h) return;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, w, h), px = d.data, R = P.ramp || (P.ramp = ramp(P.stops)), gain = P.gain || 1;
+    for (let i = 0; i < px.length; i += 4) {
+      const L = Math.min(255, (0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) * gain) | 0;
+      px[i] = R[L * 3]; px[i + 1] = R[L * 3 + 1]; px[i + 2] = R[L * 3 + 2];
+    }
+    g.putImageData(d, 0, 0); tex.image = c; tex.needsUpdate = true;
+  }
+  function recolour(root) {
+    const done = new Set(), mats = new Set();
+    root.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => mats.add(m)); });
+    for (const m of mats) {
+      const name = (m.name || '').replace(/\s*\(.*\)$/, '');
+      const key = Object.keys(PAL).find(k => PAL[k].re.test(name)); if (!key) continue;
+      const P = PAL[key];
+      repaint(m.map, P, done); repaint(m.shadeMultiplyTexture, P, done);
+      if (P.shade && m.shadeColorFactor) m.shadeColorFactor.setRGB(P.shade[0], P.shade[1], P.shade[2]);
+      if (m.outlineColorFactor && /hair|tops|bottoms/i.test(name)) m.outlineColorFactor.setRGB(0.03, 0.04, 0.1);
+      if (m.parametricRimColorFactor && key === 'hair') m.parametricRimColorFactor.setRGB(0.1, 0.15, 0.35);
+      if (m.emissive && key === 'hair') m.emissive.setRGB(0.22, 0.34, 0.8);   // the hair's shine band: cool blue instead of warm
+      if (m.matcapTexture && key === 'hair' && m.matcapFactor) m.matcapFactor.setRGB(0.55, 0.65, 1);
+    }
+  }
+
+  /* ---------- the chibi: the same model with a bigger head, a smaller body and short legs ---------- */
+  // net sizes in the chibi: head 2, body 0.75, neck 0.5, arms 0.7, legs 0.45 (each bone's scale is relative to its parent)
+  const CHIBI = { spine: 0.75, neck: 0.5 / 0.75, head: 2 / 0.5, leftUpperArm: 0.7 / 0.75, rightUpperArm: 0.7 / 0.75, leftUpperLeg: 0.45, rightUpperLeg: 0.45 };
+  let form = 'full', formT = 0, sole = 0, baseMin = 0, anim = null;
+  function measureGround() {
+    vrm.scene.position.y = 0; settle();
+    const box = new THREE.Box3().setFromObject(vrm.scene, true);
+    baseMin = box.min.y;
+    const feet = ['leftToes', 'rightToes', 'leftFoot', 'rightFoot'].map(n => wpos(n)).filter(Boolean).map(v => v.y);
+    sole = (feet.length ? Math.min(...feet) : 0) - baseMin;
+  }
+  function applyForm(t) {
+    formT = t;
+    if (window.KCloth && KCloth.ready) KCloth.enable(t < 0.001);
+    for (const [n, k] of Object.entries(CHIBI)) { const b = raw(n); if (b) b.scale.setScalar(1 + (k - 1) * t); }
+    vrm.scene.position.y = 0; settle();
+    const feet = ['leftToes', 'rightToes', 'leftFoot', 'rightFoot'].map(n => wpos(n)).filter(Boolean).map(v => v.y);
+    const legK = 1 + (CHIBI.leftUpperLeg - 1) * t;   // the soles shrink with the legs
+    if (feet.length) vrm.scene.position.y = baseMin - (Math.min(...feet) - sole * legK);
+    settle();
+  }
+  function transformTo(f, instant) {
+    if (!vrm) { form = f; return; }
+    const from = formT, to = f === 'chibi' ? 1 : 0;
+    form = f; $('fmFull').classList.toggle('on', f === 'full'); $('fmChibi').classList.toggle('on', f === 'chibi');
+    if (stills) dropStills();
+    if (instant || from === to) { applyForm(to); if (vrm.springBoneManager) vrm.springBoneManager.setInitState(); frame(); if (display === '2d') setDisplay('2d'); return; }
+    stage.classList.remove('burst'); void stage.offsetWidth; stage.classList.add('burst'); setTimeout(() => stage.classList.remove('burst'), 1300);
+    anim = { from, to, t0: performance.now() };
+  }
+  stage.insertAdjacentHTML('beforeend', Array.from({ length: 14 }, (_, i) => { const a = i / 14 * Math.PI * 2, r = 140 + (i % 3) * 34; return '<i class="petal' + (i % 4 === 0 ? ' g' : '') + '" style="--x:' + Math.round(Math.cos(a) * r) + 'px;--y:' + Math.round(Math.sin(a) * r) + 'px;--r:' + (160 + i * 37) + 'deg;--d:' + (i % 4) * 0.04 + 's"></i>'; }).join(''));
+  $('fmFull').onclick = () => transformTo('full');
+  $('fmChibi').onclick = () => transformTo('chibi');
+  $('morph').onclick = () => transformTo(form === 'full' ? 'chibi' : 'full');
+
+  /* ---------- moods ---------- */
+  const MOODS = {
+    neutral: { jp: "落ち着き", en: "Composed", e: { relaxed: 0.15 }, p: { MTH_Fun: 0.32, EYE_Fun: 0.08 }, head: [-0.03, 0, 0] },
+    welcome: { jp: "いらっしゃい", en: "Welcoming", e: { happy: 0.6 }, p: { BRW_Fun: 0.35, EYE_Fun: 0.18, MTH_Fun: 0.7, MTH_A: 0.12 }, head: [-0.04, 0.05, 0.06], fx: ['flowers'] },
+    happy: { jp: "満足", en: "Pleased", e: { happy: 0.7, relaxed: 0.15 }, p: { BRW_Fun: 0.4, EYE_Fun: 0.22, MTH_Fun: 0.85, MTH_A: 0.05 }, head: [0, 0, 0.05], fx: ['flowers'] },
+    proud: { jp: "誇らしい", en: "Proud of you", e: { happy: 0.6, relaxed: 0.3 }, p: { BRW_Fun: 0.3, EYE_Fun: 0.22, MTH_Fun: 0.8, MTH_Joy: 0.1 }, head: [-0.08, 0, 0.04], fx: ['sparkles'] },
+    celebrate: { jp: "お祝い", en: "Celebrating", e: { happy: 1 }, p: { BRW_Joy: 0.5, EYE_Joy: 0.3, EYE_Fun: 0.2, MTH_Joy: 0.55, MTH_Fun: 0.35 }, head: [-0.12, 0, 0.05], fx: ['sparkles', 'flowers'] },
+    laugh: { jp: "大笑い", en: "Laughing", e: { happy: 1 }, p: { BRW_Joy: 0.55, EYE_Joy: 0.7, MTH_Joy: 0.75, MTH_Fun: 0.3 }, head: [-0.15, 0, 0.06], fx: ['flowers'] },
+    explain: { jp: "説明", en: "Explaining", e: {}, p: { BRW_Surprised: 0.2, MTH_Fun: 0.32 }, head: [-0.02, 0.06, -0.03] },
+    thinking: { jp: "考え中", en: "Thinking", e: { relaxed: 0.35, angry: 0.1 }, p: { BRW_Angry: 0.25, EYE_Fun: 0.35, MTH_Small: 0.3 }, head: [-0.08, 0.15, -0.08], look: [-0.35, 0.3], fx: ['question'] },
+    curious: { jp: "興味津々", en: "Curious", e: { surprised: 0.3 }, p: { BRW_Surprised: 0.4, EYE_Surprised: 0.15, MTH_Fun: 0.35 }, head: [0.02, -0.1, 0.12] },
+    impressed: { jp: "感心", en: "Impressed", e: { surprised: 0.45, happy: 0.3 }, p: { BRW_Surprised: 0.6, EYE_Surprised: 0.25, MTH_Fun: 0.5, MTH_A: 0.12 }, head: [-0.06, 0.05, 0.03], fx: ['sparkles'] },
+    surprised: { jp: "びっくり", en: "Startled", e: { surprised: 1 }, p: { BRW_Surprised: 1, EYE_Surprised: 0.8, MTH_Surprised: 0.65 }, head: [-0.1, 0, 0], fx: ['bang'] },
+    embarrassed: { jp: "照れ", en: "Flustered", e: { happy: 0.25, angry: 0.15 }, p: { BRW_Sorrow: 0.5, EYE_Surprised: 0.2, MTH_Small: 0.3, MTH_Fun: 0.2 }, head: [0.1, -0.25, 0.06], look: [0.4, -0.1], blush: 1, fx: ['sweat'] },
+    encouraging: { jp: "応援", en: "Cheering you on", e: { happy: 0.75 }, p: { BRW_Fun: 0.25, BRW_Angry: 0.12, EYE_Fun: 0.2, MTH_Fun: 0.6, MTH_Joy: 0.3 }, head: [-0.04, 0, 0], fx: ['sparkles'] },
+    strict: { jp: "叱咤激励", en: "Pushing you", e: { angry: 0.5 }, p: { BRW_Angry: 0.6, EYE_Angry: 0.35, MTH_Angry: 0.15 }, head: [0.06, 0, 0], fx: ['bang'] },
+    worried: { jp: "心配", en: "Concerned", e: { sad: 0.5 }, p: { BRW_Sorrow: 0.7, EYE_Sorrow: 0.3, MTH_Sorrow: 0.3 }, head: [0.08, 0.05, 0.05], fx: ['sweat'] },
+    comfort: { jp: "なぐさめ", en: "Comforting", e: { happy: 0.4, sad: 0.2 }, p: { BRW_Sorrow: 0.25, EYE_Fun: 0.22, MTH_Fun: 0.62 }, head: [0.04, 0, 0.1], fx: ['flowers'] },
+    sad: { jp: "がっかり", en: "Disappointed", e: { sad: 0.6, relaxed: 0.3 }, p: { BRW_Sorrow: 0.75, EYE_Sorrow: 0.55, MTH_Sorrow: 0.45 }, head: [0.14, 0.05, 0.06], look: [0.1, -0.3], fx: ['gloom'] },
+    sorry: { jp: "ごめんね", en: "Apologetic", e: { sad: 0.4, happy: 0.2 }, p: { BRW_Sorrow: 0.6, EYE_Fun: 0.22, MTH_Fun: 0.3, MTH_Small: 0.1 }, head: [0.12, 0, 0.04], fx: ['sweat'] },
+    // sheets C and D (3 Dec): 18 more, so a line of dialogue always has a face that fits
+    excited: { jp: "ワクワク", en: "Excited", e: { happy: 0.9, surprised: 0.3 }, p: { BRW_Joy: 0.4, BRW_Surprised: 0.3, EYE_Surprised: 0.35, MTH_Joy: 0.5, MTH_A: 0.3, MTH_Fun: 0.3 }, head: [-0.08, 0, 0.04], fx: ['sparkles', 'notes'] },
+    teasing: { jp: "からかい", en: "Teasing", e: { happy: 0.6 }, p: { BRW_Fun: 0.35, EYE_Close_R: 1, EYE_Fun: 0.15, MTH_Fun: 0.75, MTH_I: 0.1 }, head: [0, 0.08, 0.12], fx: ['heart'] },
+    smug: { jp: "得意げ", en: "Smug", e: { happy: 0.5, relaxed: 0.35 }, p: { BRW_Fun: 0.25, BRW_Angry: 0.15, EYE_Fun: 0.45, EYE_Angry: 0.12, MTH_Fun: 0.55, MTH_Small: 0.15 }, head: [-0.12, -0.06, -0.04], look: [0.05, -0.15], fx: ['sparkles'] },
+    pouting: { jp: "ふくれっ面", en: "Pouting", e: { angry: 0.45, sad: 0.15 }, p: { BRW_Angry: 0.45, BRW_Sorrow: 0.2, EYE_Angry: 0.2, MTH_Small: 0.7, MTH_Angry: 0.25, MTH_U: 0.35 }, head: [0.04, 0.14, -0.06], look: [-0.35, 0], blush: 0.5, fx: ['anger'] },
+    exasperated: { jp: "うんざり", en: "Exasperated", e: { angry: 0.3, relaxed: 0.4 }, p: { BRW_Angry: 0.35, BRW_Sorrow: 0.25, EYE_Angry: 0.15, EYE_Fun: 0.5, MTH_Sorrow: 0.3, MTH_Down: 0.2 }, head: [0.1, 0, 0.06], look: [0, -0.2], fx: ['anger'] },
+    confused: { jp: "戸惑い", en: "Puzzled", e: { surprised: 0.25, sad: 0.15 }, p: { BRW_Angry: 0.2, BRW_Surprised: 0.3, EYE_Surprised: 0.1, MTH_Small: 0.3, MTH_Sorrow: 0.2 }, head: [0.02, -0.08, 0.16], look: [0.2, 0.2], fx: ['question'] },
+    relieved: { jp: "ほっとした", en: "Relieved", e: { relaxed: 0.7, happy: 0.3 }, p: { BRW_Sorrow: 0.2, BRW_Fun: 0.2, EYE_Joy: 0.9, MTH_Fun: 0.45, MTH_O: 0.15 }, head: [0.08, 0, 0.04], fx: ['phew'] },
+    shy: { jp: "内気", en: "Shy", e: { happy: 0.35, sad: 0.1 }, p: { BRW_Sorrow: 0.45, EYE_Fun: 0.2, MTH_Fun: 0.45, MTH_Small: 0.2 }, head: [0.12, -0.12, 0.08], look: [0.25, -0.4], blush: 0.75 },
+    determined: { jp: "やる気満々", en: "Fired up", e: { happy: 0.5, angry: 0.35 }, p: { BRW_Angry: 0.55, EYE_Angry: 0.15, MTH_Fun: 0.6, MTH_Joy: 0.2 }, head: [0.04, 0, 0], fx: ['fire'] },
+    moved: { jp: "感動", en: "Moved", e: { happy: 0.5, sad: 0.3 }, p: { BRW_Sorrow: 0.55, EYE_Fun: 0.3, EYE_Sorrow: 0.15, MTH_Fun: 0.55, MTH_Sorrow: 0.15 }, head: [-0.04, 0, 0.1], blush: 0.35, fx: ['tear', 'flowers'] },
+    crying: { jp: "泣く", en: "Crying", e: { sad: 0.9 }, p: { BRW_Sorrow: 0.9, EYE_Sorrow: 0.6, EYE_Close_R: 0.5, MTH_Sorrow: 0.6, MTH_A: 0.15 }, head: [0.12, 0.04, 0.08], look: [0, -0.2], fx: ['tears'] },
+    shocked: { jp: "衝撃", en: "Shocked", e: { surprised: 1 }, p: { BRW_Surprised: 1, EYE_Surprised: 1, MTH_Surprised: 0.9, MTH_O: 0.3 }, head: [-0.06, 0, 0], fx: ['shock'] },
+    nervous: { jp: "緊張", en: "Nervous", e: { happy: 0.25, sad: 0.35 }, p: { BRW_Sorrow: 0.6, EYE_Surprised: 0.15, MTH_Fun: 0.45, MTH_Sorrow: 0.15, MTH_I: 0.2 }, head: [0.06, -0.06, 0.06], look: [0.35, -0.05], blush: 0.25, fx: ['sweat'] },
+    correct: { jp: "その通り！", en: "Correct!", e: { happy: 1 }, p: { BRW_Joy: 0.5, EYE_Joy: 0.75, MTH_Joy: 0.6, MTH_A: 0.3 }, head: [-0.06, 0, 0], fx: ['maru', 'sparkles'] },
+    wrong: { jp: "ほぼ正解", en: "Almost right", e: { angry: 0.25, happy: 0.2 }, p: { BRW_Angry: 0.35, BRW_Sorrow: 0.15, EYE_Angry: 0.1, MTH_Fun: 0.3, MTH_E: 0.2 }, head: [0.02, 0, -0.05], fx: ['batsu'] },
+    listening: { jp: "耳を傾ける", en: "Listening", e: { happy: 0.3, surprised: 0.15 }, p: { BRW_Fun: 0.2, BRW_Surprised: 0.2, MTH_Fun: 0.45 }, head: [0.03, -0.12, 0.1], look: [0.1, 0], fx: ['listen'] },
+    secret: { jp: "私たちの秘密", en: "Our secret", e: { happy: 0.5 }, p: { BRW_Fun: 0.3, EYE_Close_L: 1, MTH_Small: 0.4, MTH_Fun: 0.35, MTH_U: 0.2 }, head: [0.02, 0.06, 0.1], fx: ['heart'] },
+    grateful: { jp: "感謝", en: "Grateful", e: { happy: 0.8, relaxed: 0.2 }, p: { BRW_Fun: 0.35, EYE_Fun: 0.9, MTH_Fun: 0.8 }, head: [0.12, 0, 0], fx: ['flowers'] }
+  };
+  // VRoid models carry the eyes, brows and mouth as separate shapes, so a mood is mixed from those; the shapes that
+  // close the eyes are held at 70 % (the learner's "eyes 30 % more open"). Other models use the five whole-face presets.
+  let FACE = [];
+  const OPEN = 0.7, CLOSING = /^EYE_(Joy|Fun|Sorrow|Angry)$/, PW = {};
+  const partsFor = (M, speaking) => { const out = {}; for (const [k, v] of Object.entries(M.p || {})) out[k] = v * (CLOSING.test(k) ? OPEN : 1) * (speaking && k.startsWith('MTH_') ? 0.35 : 1); return out; };
+  function applyParts(w) { for (const m of FACE) { const d = m.morphTargetDictionary, inf = m.morphTargetInfluences; for (const [k, v] of Object.entries(w)) { const i = d['Fcl_' + k]; if (i !== undefined) inf[i] = v; } } }
+  const eyesShut = M => FACE.length ? ((M.p.EYE_Joy || 0) + (M.p.EYE_Fun || 0)) * OPEN > 0.35 : (M.e.happy > 0.6 || M.e.relaxed > 0.6);
+  const EXPR = ['happy', 'angry', 'sad', 'relaxed', 'surprised'];
+  const VIS = ['aa', 'ih', 'ou', 'ee', 'oh'];
+  const W = {};   // current weights
+  let mood = 'neutral', blush = 0, headRot = [0, 0, 0];
+  function setMood(m) {
+    if (!MOODS[m]) m = 'neutral';
+    mood = m; const M = MOODS[m];
+    $('moodName').textContent = M.jp + ' · ' + M.en;
+    document.querySelectorAll('#moods button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+    stage.dataset.mood = m;
+    showArt();
+  }
+  // the 2D presenter: her portrait for the mood, crossfaded
+  let OUT = 's/kimono/';
+  const NEAR = { excited: 'celebrate', teasing: 'laugh', smug: 'proud', pouting: 'strict', exasperated: 'sad', confused: 'thinking', relieved: 'happy', shy: 'embarrassed', determined: 'encouraging',
+    moved: 'proud', crying: 'sad', shocked: 'surprised', nervous: 'worried', correct: 'celebrate', wrong: 'strict', listening: 'curious', secret: 'curious', grateful: 'happy',
+    impressed: 'curious', surprised: 'curious', embarrassed: 'laugh', encouraging: 'celebrate', strict: 'explain', worried: 'thinking', comfort: 'welcome', sad: 'thinking', sorry: 'neutral' };
+  const spr = (v, m) => { const o = OUT.slice(2, -1), P = (window.KPACK || {})[o]; let k = MOODS[m] ? m : 'neutral';
+    if (P) { for (let n = 0; n < 4 && !P[v + '-' + k]; n++) k = NEAR[k] || 'neutral'; return P[v + '-' + k] || P[v + '-neutral'] || ''; }   // a packed outfit (s/<o>/pack.js)
+    const miss = ((window.KASSETS || {}).missing || {})[o] || [];
+    for (let n = 0; n < 4 && miss.includes(v + '-' + k); n++) k = NEAR[k] || 'neutral'; return OUT + v + '-' + k + '.webp'; };
+  let artFront = 'arA', artShown = '';
+  function showArt() {
+    const url = spr('face', mood); if (url === artShown) return; artShown = url;
+    const a = $(artFront), b = $(artFront === 'arA' ? 'arB' : 'arA');
+    b.src = url; b.style.opacity = 1; a.style.opacity = 0; artFront = b.id;
+  }
+  for (const k of Object.keys(MOODS)) for (const v of ['face', 'chibi']) (new Image()).src = spr(v, k);
+  $('moods').innerHTML = Object.entries(MOODS).map(([k, M]) => '<button data-m="' + k + '"><i style="background-image:url(' + spr('chibi', k) + ')"></i><span><b>' + M.jp + '</b><span>' + M.en + '</span></span></button>').join('');
+  $('moods').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMood(b.dataset.m); });
+
+  /* ---------- speech: the vowels of each mora move the mouth ---------- */
+  const ROWS = { a: 'あかさたなはまやらわがざだばぱぁゃゎアカサタナハマヤラワガザダバパァャヮ', i: 'いきしちにひみりぎじぢびぴぃイキシチニヒミリギジヂビピィ', u: 'うくすつぬふむゆるぐずづぶぷぅゅウクスツヌフムユルグズヅブプゥュヴ', e: 'えけせてねへめれげぜでべぺぇエケセテネヘメレゲゼデベペェ', o: 'おこそとのほもよろをごぞどぼぽぉょオコソトノホモヨロヲゴゾドボポォョ' };
+  const VOW = {}; for (const [v, s] of Object.entries(ROWS)) for (const ch of s) VOW[ch] = v;
+  const SMALL = 'ゃゅょャュョぁぃぅぇぉァィゥェォ';
+  function morae(text) {
+    const out = []; const vows = 'aoeiu';
+    for (const ch of text) {
+      if (SMALL.includes(ch) && out.length) { out[out.length - 1].v = VOW[ch]; continue; }
+      if (VOW[ch]) out.push({ v: VOW[ch], t: 1 });
+      else if ('んン'.includes(ch)) out.push({ v: 'n', t: 1 });
+      else if ('っッ'.includes(ch)) out.push({ v: '', t: 1 });
+      else if ('ーｰ〜'.includes(ch) && out.length) out.push({ v: out[out.length - 1].v, t: 1 });
+      else if (/[、,]/.test(ch)) out.push({ v: '', t: 2 });
+      else if (/[。．.！!？?…]/.test(ch)) out.push({ v: '', t: 3 });
+      else if (/[一-鿿]/.test(ch)) { const c = ch.charCodeAt(0); out.push({ v: vows[c % 5], t: 1 }, { v: vows[(c >> 3) % 5], t: 1 }); }   // a kanji: about two morae (the game knows the real reading)
+      else if (/[aeiou]/i.test(ch)) out.push({ v: ch.toLowerCase(), t: 1 });
+    }
+    return out;
+  }
+  let speech = null;   // { seq, start, dur }
+  const VMAP = { a: 'aa', i: 'ih', u: 'ou', e: 'ee', o: 'oh', n: 'ou' };
+  function speak(jp, en, m) {
+    setMood(m);
+    const seq = morae(jp), step = 0.125;
+    let t = 0; const tl = seq.map(x => { const r = { v: x.v, at: t }; t += step * x.t; return r; });
+    if (speech) finishLine(false);
+    speech = { tl, start: performance.now() / 1000, dur: t + 0.1, jp, en, el: addLine('k', jp, en, m) };
+    if (window.KSound) KSound.duck(true);
+    const want = ($('voiceSel') ? $('voiceSel').value : (voiceJa() ? 'browser' : ''));
+    if (want === 'game' && window.KT && KT.embed) {   // the game's voice (Settings › Voice): the line lasts as long as it speaks
+      const sp = speech; sp.claude = true; sp.est = sp.dur; sp.dur = Infinity;
+      KT.say(jp).then(() => { if (speech === sp) sp.dur = Math.max(0.3, performance.now() / 1000 - sp.start); });
+    } else if (want.startsWith('claude:') && TTS) {
+      // a Claude voice: the line lasts as long as the voice does; its position keeps the mouth in step
+      const sp = speech; sp.claude = true; sp.est = sp.dur; sp.dur = Infinity;
+      TTS.speak(jp, { language: 'ja', voice: want.slice(7), rate: 0.95 }).then(() => { if (speech === sp) sp.dur = Math.max(0.3, performance.now() / 1000 - sp.start); },
+        () => { if (speech === sp) sp.dur = sp.est; });
+    } else {
+      const v = want === 'browser' && voiceJa();
+      if (v) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(jp); u.lang = 'ja-JP'; u.voice = v; u.pitch = 1.0; u.rate = 0.95; speechSynthesis.speak(u); }
+    }
+    return new Promise(res => { speech.done = res; });
+  }
+  // where the current line is: st seconds since it began; sv the moment for the mouth (a Claude voice may outlast the
+  // estimate, and the vowels then go round again); frac how much of the text to show
+  function spClock() {
+    const st = performance.now() / 1000 - speech.start, est = speech.est || speech.dur;
+    return { st, sv: speech.dur === Infinity && st > est ? st % est : st, frac: st / est };
+  }
+  /* ---------- her voice (5 Dec): a Claude voice when this page may use one, else the browser's Japanese voice ---------- */
+  let TTS = null;
+  const CLAUDE_VOICES = [['buttery', 'Buttery'], ['airy', 'Airy'], ['glassy', 'Glassy'], ['rounded', 'Rounded']];
+  const keptVoice = () => { try { return localStorage.getItem('kotohana.voice'); } catch (e) { return null; } };
+  function fillVoices() {
+    const sel = $('voiceSel'); if (!sel) return;
+    sel.innerHTML = '';
+    const add = (parent, v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; parent.appendChild(o); };
+    if (window.KT && KT.embed) add(sel, 'game', 'Your Kotonoha voice (Settings › Voice)');
+    if (TTS) { const g = document.createElement('optgroup'); g.label = 'Claude voices (online)'; for (const [id, nm] of CLAUDE_VOICES) add(g, 'claude:' + id, 'Claude voice · ' + nm + (id === 'buttery' ? ' (default)' : '')); sel.appendChild(g); }
+    const b = voiceJa(); if (b) { const g = document.createElement('optgroup'); g.label = 'This browser'; add(g, 'browser', 'Browser voice · ' + b.name.replace(/^Microsoft\s+/, '').replace(/\s*[-–]\s*Japanese.*$/i, '').replace(/\s+Online\b/i, '').replace(/\s*\((Natural|Neural)\)/i, ' (natural)')); sel.appendChild(g); }
+    add(sel, '', 'Silent (text only)');
+    const vals = [...sel.options].map(o => o.value), want = keptVoice();
+    sel.value = want !== null && vals.includes(want) ? want : vals[0];
+    sel.title = 'Her voice. More voices (AivisSpeech, VOICEVOX, ElevenLabs, Kokoro) are in the game on your PC, under Settings › Voice.';
+    const n = $('voiceNote');
+    if (n) n.textContent = (TTS || b ? '' : 'No Japanese voice can speak on this page. ') + 'More voices (AivisSpeech, VOICEVOX, ElevenLabs, Kokoro) are in the game on your PC, under Settings › Voice.';
+  }
+
+  if ($('voiceSel')) $('voiceSel').addEventListener('change', e => { try { localStorage.setItem('kotohana.voice', e.target.value); } catch (x) {} });
+  if ($('voiceTry')) $('voiceTry').onclick = () => speak('こんにちは、コトハナです。この声でいいかしら？', 'Hello, I’m Kotohana. Does this voice suit me?', 'welcome');
+  if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', fillVoices);
+  fillVoices();
+  if (window.claude && typeof window.claude.use === 'function') window.claude.use('tts').then(t => {
+    TTS = t || null; fillVoices();
+    if (t && t.onPosition) t.onPosition(({ ms }) => { if (speech && speech.claude && ms > 0) speech.start = performance.now() / 1000 - ms / 1000; });
+  }).catch(() => {});
+  const log = $('log');
+  const nearEnd = () => log.scrollHeight - log.scrollTop - log.clientHeight < 90;
+  function addLine(who, jp, en, m) {
+    const row = document.createElement('div'); row.className = 'msg ' + who + (who === 'k' ? ' live' : '');
+    if (who === 'k') {
+      const M = MOODS[m] || MOODS.neutral;
+      row.innerHTML = '<div class="ico" title="' + M.jp + ' · ' + M.en + '"><img src="' + spr('chibi', m) + '" alt="' + M.en + '"></div><div class="b"><div class="nm">言花 <span>' + M.jp + ' · ' + M.en + '</span></div><div class="jp"></div><div class="en"></div></div>';
+    } else {
+      row.innerHTML = '<div class="b"><div class="jp"></div><div class="en"></div></div>';
+      row.querySelector('.jp').textContent = jp; row.querySelector('.en').textContent = en || '';
+    }
+    const stick = nearEnd(); log.appendChild(row); if (stick || who === 'me') log.scrollTop = log.scrollHeight;
+    return { row, jp: row.querySelector('.jp'), en: row.querySelector('.en') };
+  }
+  // the words appear as she says them; returns the vowel being said (for the 3D mouth)
+  function stepSpeech() {
+    if (!speech) return null;
+    const { st, sv, frac } = spClock(), cur = speech.tl.filter(x => x.at <= sv).pop();
+    const chars = Array.from(speech.jp), n = Math.min(chars.length, Math.floor(frac * chars.length * 1.05) + 1);
+    const text = chars.slice(0, n).join('');
+    if (speech.el.jp.textContent !== text) { const stick = nearEnd(); speech.el.jp.textContent = text; if (stick) log.scrollTop = log.scrollHeight; }
+    if (st > speech.dur) { finishLine(true); return null; }
+    return cur && cur.v ? cur.v : '';
+  }
+  function finishLine(ok) {
+    if (!speech) return;
+    const sp = speech; speech = null;
+    if (window.KSound) KSound.duck(false);
+    sp.el.jp.textContent = sp.jp; sp.el.en.textContent = sp.en || ''; sp.el.row.classList.remove('live');
+    stage.classList.remove('talking');
+    if (nearEnd()) log.scrollTop = log.scrollHeight;
+    if (sp.done) setTimeout(() => sp.done(ok), 10);
+  }
+  function voiceJa() {
+    if (!('speechSynthesis' in window)) return null;
+    const vs = speechSynthesis.getVoices().filter(v => /^ja/i.test(v.lang));
+    return vs.find(v => /Nanami|Google|Kyoko|O-ren|Haruka/i.test(v.name)) || vs[0] || null;
+  }
+
+  /* ---------- the effects drawn over her (they follow her head) ---------- */
+  const proj = v => { const p = v.clone().project(camera), r = stage.getBoundingClientRect(); return [(p.x + 1) / 2 * r.width, (1 - p.y) / 2 * r.height]; };
+  // Effects are pinned to points on the model itself, found once when it loads: each eye's surface, each cheek (a ray
+  // cast onto the face below and just outside the eye) and the top of the hair. They ride on the head bone, so they
+  // follow every tilt and turn. A model without eye bones falls back to estimates from the head.
+  let ANCH = null;
+  function buildAnchors() {
+    if (ANCH) for (const o of Object.values(ANCH)) if (o.parent) o.parent.remove(o);
+    ANCH = null;
+    const hd = raw('head'), eL = raw('leftEye'), eR = raw('rightEye');
+    if (!hd || !eL || !eR) return;
+    vrm.scene.updateMatrixWorld(true);
+    const pL = eL.getWorldPosition(new THREE.Vector3()), pR = eR.getWorldPosition(new THREE.Vector3()), mid = pL.clone().add(pR).multiplyScalar(0.5);
+    const q = hd.getWorldQuaternion(new THREE.Quaternion()), fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(q), up = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
+    if (camera.position.clone().sub(mid).dot(fwd) < 0) fwd.negate();
+    const span = pL.distanceTo(pR), rc = new THREE.Raycaster();
+    const faces = []; vrm.scene.traverse(o => { if (o.isMesh && /face/i.test(o.name + ' ' + ((o.material && o.material.name) || ''))) faces.push(o); });
+    const hair = []; vrm.scene.traverse(o => { if (o.isMesh && /hair/i.test(o.name + ' ' + ((o.material && o.material.name) || ''))) hair.push(o); });
+    for (const m of faces.concat(hair)) { if (m.computeBoundingBox) m.computeBoundingBox(); if (m.computeBoundingSphere) m.computeBoundingSphere(); }
+    const onFace = p => { if (!faces.length) return null; rc.set(p.clone().addScaledVector(fwd, 0.5), fwd.clone().negate()); const h = rc.intersectObjects(faces, false)[0]; return h ? h.point.addScaledVector(fwd, 0.004) : null; };
+    const pin = p => { const o = new THREE.Object3D(); hd.add(o); o.position.copy(hd.worldToLocal(p.clone())); return o; };
+    const out = {};
+    for (const [k, p] of [['l', pL], ['r', pR]]) {
+      const outward = p.clone().sub(mid).normalize();
+      out['e' + k] = pin(onFace(p) || p);
+      const c = p.clone().addScaledVector(up, -span * 0.75).addScaledVector(outward, span * 0.15);
+      out['c' + k] = pin(onFace(c) || c.addScaledVector(fwd, span * 0.4));
+    }
+    rc.set(mid.clone().addScaledVector(up, 0.6), up.clone().negate());
+    const ht = hair.length ? rc.intersectObjects(hair, false)[0] : null;
+    out.top = pin(ht ? ht.point.addScaledVector(up, 0.01) : mid.clone().addScaledVector(up, span * 3.2));
+    ANCH = out;
+  }
+  function anchors() {
+    const hd = wpos('head'); if (!hd) return null;
+    const r = stage.getBoundingClientRect(), fr = p => [p[0] / r.width, p[1] / r.height];
+    const hs = new THREE.Vector3().setFromMatrixScale(raw('head').matrixWorld).x || 1;
+    const ey = hd.clone().add(new THREE.Vector3(0, 0.06 * hs, 0.07 * hs));
+    // sizes stay tied to the head (a face about 13 cm wide), whatever the model's eye spacing
+    const s1 = fr(proj(ey.clone().add(new THREE.Vector3(0.032 * hs, 0, 0)))), s2 = fr(proj(ey.clone().add(new THREE.Vector3(-0.032 * hs, 0, 0))));
+    if (ANCH) { const w = o => fr(proj(o.getWorldPosition(new THREE.Vector3()))); return { l: w(ANCH.el), r: w(ANCH.er), cl: w(ANCH.cl), cr: w(ANCH.cr), top: w(ANCH.top), s1, s2 }; }
+    return { l: s1, r: s2, top: fr(proj(hd.clone().add(new THREE.Vector3(0, 0.2 * hs, 0.02 * hs)))), s1, s2 };
+  }
+  function drawFx(A) {
+    if (!A) { fx.innerHTML = ''; return; }
+    const M = MOODS[mood];
+    const r = stage.getBoundingClientRect();
+    fx.setAttribute('viewBox', '0 0 ' + r.width + ' ' + r.height);
+    const px = p => [p[0] * r.width, p[1] * r.height];
+    const pl = px(A.l), pr = px(A.r), v1 = px(A.s1 || A.l), v2 = px(A.s2 || A.r), eyeD = Math.hypot(v1[0] - v2[0], v1[1] - v2[1]) || 40, k = eyeD / 60;
+    const cheek = (p, side) => [p[0] + side * eyeD * 0.2, p[1] + eyeD * 0.62];
+    const cl = A.cl ? px(A.cl) : cheek(pl, pl[0] < pr[0] ? -1 : 1), cr = A.cr ? px(A.cr) : cheek(pr, pr[0] > pl[0] ? 1 : -1);
+    const top = px(A.top), side = [Math.max(pl[0], pr[0]) + eyeD * 1.4, top[1] + eyeD * 0.4];
+    let o = '';
+    const b = stage.classList.contains('is2d') ? blush : 0;   // in 3D the blush sits on her cheeks (KBody.blush)
+    if (b > 0.02) for (const c of [cl, cr]) o += '<ellipse cx="' + c[0] + '" cy="' + c[1] + '" rx="' + 11 * k + '" ry="' + 5 * k + '" fill="#ff8fa6" opacity="' + (0.6 * b) + '" filter="url(#soft)"/>';
+    const has = n => (M.fx || []).includes(n);
+    if (has('hatch')) for (const c of [cl, cr]) for (let i = 0; i < 3; i++) o += '<path d="M' + (c[0] - 8 * k + i * 6 * k) + ',' + (c[1] + 4 * k) + ' l' + 5 * k + ',' + (-8 * k) + '" stroke="#ff5f84" stroke-width="' + 1.6 * k + '" stroke-linecap="round"/>';
+    if (has('sweat')) o += '<path class="dr" d="M' + (side[0] - 10 * k) + ',' + (top[1] + eyeD * 0.9) + ' q' + (-8 * k) + ',' + 14 * k + ' 0,' + 20 * k + ' q' + 8 * k + ',' + (-6 * k) + ' 0,' + (-20 * k) + ' Z" fill="#b9e0ff" stroke="#5a9fe0" stroke-width="1.3"/>';
+    if (has('steam')) for (const [dx, d] of [[-0.7, 0], [-0.2, 0.4]]) o += '<g class="ri" style="animation-delay:' + d + 's"><circle cx="' + (top[0] + dx * eyeD) + '" cy="' + (top[1] - 6 * k) + '" r="' + 8 * k + '" fill="#fff" stroke="#cfd5e2" stroke-width="1.4"/><circle cx="' + (top[0] + dx * eyeD + 9 * k) + '" cy="' + (top[1] - 12 * k) + '" r="' + 6 * k + '" fill="#fff" stroke="#cfd5e2" stroke-width="1.4"/></g>';
+    if (has('bang')) o += '<g><path d="M' + side[0] + ',' + (side[1] - 22 * k) + ' l' + 8 * k + ',0 l' + (-3 * k) + ',' + 26 * k + ' l' + (-3 * k) + ',0 Z" fill="#ff6b6b" stroke="#c94141" stroke-width="1.4"/><circle cx="' + (side[0] + 3 * k) + '" cy="' + (side[1] + 12 * k) + '" r="' + 4.4 * k + '" fill="#ff6b6b" stroke="#c94141" stroke-width="1.4"/></g>';
+    if (has('question')) o += '<text x="' + side[0] + '" y="' + (side[1] + 8 * k) + '" font-size="' + 36 * k + '" font-weight="800" fill="#7b8fd6" stroke="#4f63ad" stroke-width="1.4" font-family="Georgia,serif">?</text>';
+    const spark = (x, y, s, d) => '<path class="tw" style="animation-delay:' + d + 's" d="M' + x + ',' + (y - s) + ' Q' + x + ',' + y + ' ' + (x + s) + ',' + y + ' Q' + x + ',' + y + ' ' + x + ',' + (y + s) + ' Q' + x + ',' + y + ' ' + (x - s) + ',' + y + ' Q' + x + ',' + y + ' ' + x + ',' + (y - s) + ' Z" fill="#ffe28a" stroke="#e8b64c" stroke-width="1.2"/>';
+    if (has('sparkles')) { const mx = (pl[0] + pr[0]) / 2; o += spark(side[0], side[1], 11 * k, 0) + spark(2 * mx - side[0], side[1] + 30 * k, 8 * k, 0.5) + spark(side[0] + 6 * k, side[1] + 80 * k, 6 * k, 0.9); }
+    if (has('flowers')) { const mx = (pl[0] + pr[0]) / 2; for (const [x, y, d] of [[side[0] - 6 * k, side[1] + 6 * k, 0], [2 * mx - side[0] + 4 * k, side[1] + 26 * k, 0.6]]) { let p = ''; for (let i = 0; i < 5; i++) { const a = i * 1.2566; p += '<circle cx="' + (x + Math.cos(a) * 5 * k) + '" cy="' + (y + Math.sin(a) * 5 * k) + '" r="' + 3.8 * k + '" fill="#ffb3c7"/>'; } o += '<g class="tw" style="animation-delay:' + d + 's">' + p + '<circle cx="' + x + '" cy="' + y + '" r="' + 2.6 * k + '" fill="#e8b64c"/></g>'; } }
+    if (has('gloom')) { const mx = (pl[0] + pr[0]) / 2; o += '<g stroke="#7f78b8" stroke-width="' + 2 * k + '" opacity=".45" stroke-linecap="round">' + [-2, -1, 0, 1, 2].map((i) => '<path d="M' + (mx + i * 12 * k) + ',' + (top[1] + eyeD * 0.55 + (i % 2) * 5 * k) + ' l0,' + (18 + (i % 2) * 6) * k + '"/>').join('') + '</g>'; }
+    const mxf = (pl[0] + pr[0]) / 2, far = 2 * mxf - side[0];              // far: the other side of her head
+    const drop = (x, y, s, d) => '<path class="dr" style="animation-delay:' + d + 's" d="M' + x + ',' + y + ' q' + (-5 * s) + ',' + 8 * s + ' 0,' + 11 * s + ' q' + 5 * s + ',' + (-3 * s) + ' 0,' + (-11 * s) + ' Z" fill="#b9e0ff" stroke="#5a9fe0" stroke-width="1.2"/>';
+    if (has('tear')) o += drop(pl[0] + (pl[0] < pr[0] ? -1 : 1) * eyeD * 0.22, pl[1] + eyeD * 0.18, k, 0);
+    if (has('tears')) for (const [p, d] of [[pl, 0], [pr, 0.5]]) { const sx = p[0] < mxf ? -1 : 1; o += '<path d="M' + (p[0] + sx * eyeD * 0.12) + ',' + (p[1] + eyeD * 0.12) + ' q' + sx * 3 * k + ',' + 16 * k + ' ' + sx * k + ',' + 34 * k + '" stroke="#8cc8ff" stroke-width="' + 3 * k + '" fill="none" stroke-linecap="round" opacity=".85"/>' + drop(p[0] + sx * eyeD * 0.14, p[1] + eyeD * 0.62, k, d); }
+    if (has('anger')) { const x = side[0], y = side[1] - 6 * k, a = 7 * k, g = 2.4 * k; let v = ''; for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) v += '<path d="M' + (x + sx * g) + ',' + (y + sy * (g + a)) + ' Q' + (x + sx * g) + ',' + (y + sy * g) + ' ' + (x + sx * (g + a)) + ',' + (y + sy * g) + '"/>'; o += '<g class="tw" fill="none" stroke="#e23d4f" stroke-width="' + 2.6 * k + '" stroke-linecap="round">' + v + '</g>'; }
+    if (has('shock')) o += '<g stroke="#5a7fd6" stroke-width="' + 2 * k + '" opacity=".55" stroke-linecap="round">' + [-2, -1, 0, 1, 2].map(i => '<path d="M' + (mxf + i * 9 * k) + ',' + (top[1] + eyeD * 0.25) + ' l0,' + (20 + (i % 2 ? 0 : 6)) * k + '"/>').join('') + '</g>';
+    if (has('maru')) o += '<circle class="tw" cx="' + side[0] + '" cy="' + side[1] + '" r="' + 15 * k + '" fill="none" stroke="#e23d4f" stroke-width="' + 4.5 * k + '"/>';
+    if (has('batsu')) o += '<g class="tw" stroke="#3d6fe2" stroke-width="' + 4.5 * k + '" stroke-linecap="round"><path d="M' + (side[0] - 12 * k) + ',' + (side[1] - 12 * k) + ' l' + 24 * k + ',' + 24 * k + '"/><path d="M' + (side[0] + 12 * k) + ',' + (side[1] - 12 * k) + ' l' + (-24 * k) + ',' + 24 * k + '"/></g>';
+    if (has('listen')) { const x = far, y = top[1] + eyeD * 1.1; o += '<g fill="none" stroke="#7b8fd6" stroke-width="' + 2.2 * k + '" stroke-linecap="round">' + [0, 1, 2].map(i => '<path class="tw" style="animation-delay:' + i * 0.3 + 's" d="M' + (x - (8 + i * 7) * k) + ',' + (y - (8 + i * 6) * k) + ' q' + (-(6 + i * 3) * k) + ',' + (8 + i * 6) * k + ' 0,' + (16 + i * 12) * k + '"/>').join('') + '</g>'; }
+    if (has('phew')) { const x = mxf + eyeD * 0.95, y = top[1] + eyeD * 1.75; o += '<g class="ri" fill="#fff" stroke="#cfd5e2" stroke-width="1.4"><ellipse cx="' + x + '" cy="' + y + '" rx="' + 9 * k + '" ry="' + 6 * k + '"/><ellipse cx="' + (x + 12 * k) + '" cy="' + (y - 4 * k) + '" rx="' + 6 * k + '" ry="' + 4.5 * k + '"/></g>'; }
+    const heart = (x, y, s, d) => '<path class="tw" style="animation-delay:' + d + 's" d="M' + x + ',' + (y + 6 * s) + ' C' + (x - 9 * s) + ',' + y + ' ' + (x - 6 * s) + ',' + (y - 7 * s) + ' ' + x + ',' + (y - 3 * s) + ' C' + (x + 6 * s) + ',' + (y - 7 * s) + ' ' + (x + 9 * s) + ',' + y + ' ' + x + ',' + (y + 6 * s) + ' Z" fill="#ff8fb1" stroke="#e0567f" stroke-width="1.2"/>';
+    if (has('heart')) o += heart(side[0], side[1], 1.3 * k, 0) + heart(side[0] + 14 * k, side[1] + 22 * k, 0.8 * k, 0.6);
+    if (has('notes')) o += '<g class="tw" fill="#7b8fd6"><ellipse cx="' + far + '" cy="' + (side[1] + 10 * k) + '" rx="' + 4.5 * k + '" ry="' + 3.4 * k + '"/><path d="M' + (far + 4 * k) + ',' + (side[1] + 10 * k) + ' l0,' + (-18 * k) + ' l' + 8 * k + ',' + 4 * k + '" stroke="#7b8fd6" stroke-width="' + 1.8 * k + '" fill="none"/></g>';
+    if (has('fire')) for (const [x, d] of [[side[0], 0], [far, 0.4]]) o += '<path class="tw" style="animation-delay:' + d + 's" d="M' + x + ',' + (side[1] + 12 * k) + ' c' + (-10 * k) + ',' + (-6 * k) + ' ' + (-6 * k) + ',' + (-18 * k) + ' 0,' + (-26 * k) + ' c' + 1 * k + ',' + 8 * k + ' ' + 8 * k + ',' + 8 * k + ' ' + 6 * k + ',' + 16 * k + ' c' + 4 * k + ',' + (-2 * k) + ' ' + 4 * k + ',' + (-6 * k) + ' ' + 3 * k + ',' + (-9 * k) + ' c' + 7 * k + ',' + 8 * k + ' ' + 5 * k + ',' + 18 * k + ' ' + (-9 * k) + ',' + 19 * k + ' Z" fill="#ffb347" stroke="#e8743b" stroke-width="1.3"/>';
+    fx.innerHTML = '<defs><filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="' + 3 * k + '"/></filter></defs>' + o;
+  }
+
+  /* ---------- 2D stills: the same model, pictured once per face ---------- */
+  let display = '3d', stills = null, making = null, shown = '', loadingModel = false;
+  // hand control back to the browser between heavy steps (the artifact viewer treats a page that stops answering as hung)
+  const idle = () => (window.scheduler && scheduler.yield) ? scheduler.yield() : new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
+  const VARIANTS = { base: {}, aa: { aa: 0.85 }, ih: { ih: 0.8 }, blink: { blink: 1 } };
+  async function makeStills() {
+    if (!vrm) return null;
+    if (making) return making;
+    making = (async () => {
+      const out = {}, em = vrm.expressionManager, hdB = bone('head'), nkB = bone('neck');
+      const blob = () => new Promise(res => cv.toBlob(b => res(b), 'image/webp', 0.92));
+      for (const [m, M] of Object.entries(MOODS)) {
+        // the mood exactly, held still, the hair settled
+        for (const n of EXPR.concat(VIS, ['blink'])) if (em) em.setValue(n, FACE.length ? 0 : (M.e[n] || 0));
+        const h = M.head;
+        if (hdB) { hdB.rotation.set(h[0] * 0.6 * signs.nod, h[1] * 0.6 * signs.turn, h[2] * 0.6); }
+        if (nkB) { nkB.rotation.set(h[0] * 0.4 * signs.nod, h[1] * 0.4 * signs.turn, h[2] * 0.4); }
+        const look = M.look || [0, 0];
+        lookTarget.position.set(camera.position.x + look[0] * 1.5, camera.position.y + look[1] * 1.5, camera.position.z);
+        if (window.KBody && KBody.ready) { KBody.snap(m); KBody.update(0, 0, m, false, nkB && hdB ? nkB.quaternion.clone().multiply(hdB.quaternion) : null); }
+        for (let i = 0; i < 40; i++) vrm.update(1 / 60);
+        if (window.KCloth && KCloth.ready) KCloth.settle(1.2);
+        const P0 = partsFor(M, false), keys = Object.keys(partsFor(MOODS.neutral, false)).concat(...Object.values(MOODS).map(x => Object.keys(x.p || {}))), clear = {};
+        for (const k of keys) clear[k] = 0;
+        applyParts(Object.assign(clear, P0));
+        out[m] = { A: anchors() };
+        for (const [v, w] of Object.entries(VARIANTS)) {
+          for (const n of VIS.concat(['blink'])) if (em) em.setValue(n, (w[n] || 0) * (n === 'blink' ? 1 : 1 - (M.e.happy || 0) * 0.4));
+          vrm.update(1e-4);
+          if (FACE.length) applyParts(Object.assign({}, clear, partsFor(M, v === 'aa' || v === 'ih')));
+          renderer.render(scene, camera);
+          out[m][v] = URL.createObjectURL(await blob());
+        }
+        await new Promise(r => setTimeout(r, 0));
+      }
+      return out;
+    })();
+    const s = await making; making = null; return s;
+  }
+  function dropStills() { if (stills) for (const m of Object.values(stills)) for (const v of Object.keys(VARIANTS)) URL.revokeObjectURL(m[v]); stills = null; shown = ''; }
+  let front = 'stA';
+  function showStill(url) {
+    if (url === shown) return; shown = url;
+    const a = $(front), b = $(front === 'stA' ? 'stB' : 'stA');
+    b.src = url; b.style.opacity = 1; a.style.opacity = 0; front = b.id;
+  }
+  async function setDisplay(d) {
+    display = d; $('d3').classList.toggle('on', d === '3d'); $('d2').classList.toggle('on', d === '2d');
+    if (d === '2d') {
+      if (!stills) { $('note').style.display = ''; $('note').textContent = 'Making the 2D stills…'; stills = await makeStills(); $('note').style.display = 'none'; }
+      if (!anim) stage.classList.add('flat');
+    } else stage.classList.remove('flat');
+  }
+  $('d3').onclick = () => setDisplay('3d');
+  $('d2').onclick = () => setDisplay('2d');
+
+  /* ---------- every frame ---------- */
+  const clock = new THREE.Clock();
+  let blinkAt = 2 + Math.random() * 3, blinkT = -1, fxT = 0;
+  const lerp = (a, b, s) => a + (b - a) * s;
+  function tick() {
+    requestAnimationFrame(tick);
+    const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
+    if (presenter === '2d' || !vrm) {
+      stepSpeech(); stage.classList.toggle('talking', !!speech && presenter === '2d');
+      if (presenter === '2d') { if (fx.innerHTML) fx.innerHTML = ''; return; }
+    }
+    if (display === '2d' && anim) stage.classList.remove('flat');
+    if (display === '2d' && stills && !making && !anim) {
+      const S = stills[mood] || stills.neutral;
+      let v = 'base';
+      if (speech) {
+        const { st, sv, frac } = spClock(), cur = speech.tl.filter(x => x.at <= sv).pop();
+        v = cur && cur.v ? ('ao'.includes(cur.v) ? 'aa' : 'ih') : 'base';
+        const chars = Array.from(speech.jp), shownN = Math.min(chars.length, Math.floor(frac * chars.length * 1.05) + 1);
+        $('jp').textContent = chars.slice(0, shownN).join('');
+        if (st > speech.dur) { $('jp').textContent = speech.jp; $('en').textContent = speech.en || ''; const d = speech.done; speech = null; if (d) setTimeout(() => d(true), 10); }
+      } else {
+        if (t > blinkAt && blinkT < 0) blinkT = 0;
+        if (blinkT >= 0) { blinkT += dt; if (blinkT < 0.13 && !eyesShut(MOODS[mood])) v = 'blink'; if (blinkT > 0.13) { blinkT = -1; blinkAt = t + 2 + Math.random() * 4; } }
+      }
+      showStill(S[v]);
+      fxT += dt; if (fxT > 1 / 15) { fxT = 0; drawFx(S.A); }
+      return;
+    }
+    if (making || loadingModel) return;     // the stills are being pictured, or she is being set up: hold everything
+    if (vrm && anim) {
+      const k = Math.min(1, (performance.now() - anim.t0) / 700), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      applyForm(anim.from + (anim.to - anim.from) * e);
+      if (vrm.springBoneManager) vrm.springBoneManager.setInitState();
+      if (k >= 1) { anim = null; frame(); if (display === '2d') setDisplay('2d'); }
+    }
+    if (vrm) {
+      const M = MOODS[mood], em = vrm.expressionManager;
+      // the mood's expressions, eased in
+      for (const n of EXPR) { W[n] = lerp(W[n] || 0, FACE.length ? 0 : (M.e[n] || 0), 1 - Math.exp(-dt * 10)); if (em) em.setValue(n, W[n]); }
+      const PT = FACE.length ? partsFor(M, !!speech) : {};
+      for (const k of new Set(Object.keys(PW).concat(Object.keys(PT)))) PW[k] = lerp(PW[k] || 0, PT[k] || 0, 1 - Math.exp(-dt * 10));
+      blush = lerp(blush, M.blush || 0, 1 - Math.exp(-dt * 6));
+      if (window.KBody && KBody.blush) KBody.blush(stage.classList.contains('is2d') ? 0 : blush);
+      // the mouth: the vowel being said now
+      let vis = null;
+      if (speech) { const v = stepSpeech(); vis = v ? VMAP[v] : null; }
+      for (const n of VIS) { W[n] = lerp(W[n] || 0, n === vis ? (n === 'ou' && speech ? 0.5 : 0.85) : 0, 1 - Math.exp(-dt * 22)); if (em) em.setValue(n, W[n] * (1 - (W.happy || 0) * 0.4)); }
+      // blinking (not while her eyes are already closed in a smile)
+      if (t > blinkAt && blinkT < 0) blinkT = 0;
+      let bl = 0;
+      if (blinkT >= 0) { blinkT += dt; bl = blinkT < 0.07 ? blinkT / 0.07 : blinkT < 0.16 ? 1 - (blinkT - 0.07) / 0.09 : 0; if (blinkT > 0.16) { blinkT = -1; blinkAt = t + 2 + Math.random() * 4; } }
+      if (em) em.setValue('blink', (FACE.length ? ((PW.EYE_Joy || 0) + (PW.EYE_Fun || 0)) > 0.35 : ((W.happy || 0) > 0.6 || (W.relaxed || 0) > 0.6)) ? 0 : bl);
+      // head: the mood's tilt, a little breathing and life
+      const tgt = M.head;
+      headRot = headRot.map((v, i) => lerp(v, tgt[i], 1 - Math.exp(-dt * 4)));
+      const nk = bone('neck'), hd = bone('head'), ch = bone('chest') || bone('spine');
+      if (hd) { hd.rotation.x = (headRot[0] * 0.6 + Math.sin(t * 0.9) * 0.015) * signs.nod; hd.rotation.y = (headRot[1] * 0.6 + Math.sin(t * 0.43) * 0.03) * signs.turn; hd.rotation.z = headRot[2] * 0.6 + Math.sin(t * 0.37) * 0.015; }
+      if (nk) { nk.rotation.x = headRot[0] * 0.4 * signs.nod; nk.rotation.y = headRot[1] * 0.4 * signs.turn; nk.rotation.z = headRot[2] * 0.4; }
+      if (window.KBody && KBody.ready) KBody.update(dt, t, mood, !!speech, nk && hd ? nk.quaternion.clone().multiply(hd.quaternion) : null);
+      else if (ch) ch.rotation.x = Math.sin(t * 1.6) * 0.012;
+      // where she looks: at you, or away when the mood says so
+      const look = M.look || [0, 0];
+      lookTarget.position.set(camera.position.x + look[0] * 1.5, camera.position.y + look[1] * 1.5, camera.position.z);
+      vrm.update(dt);
+      if (window.KCloth && KCloth.ready) KCloth.step(dt);
+      if (FACE.length) applyParts(PW);
+    }
+    renderer.render(scene, camera);
+    fxT += dt; if (fxT > 1 / 30) { fxT = 0; drawFx(vrm ? anchors() : null); }
+  }
+  let presenter = '2d';
+  tick();
+
+  /* ---------- models: the stand-in and the learner's own (kept in this browser) ---------- */
+  let cur = null;
+  const DB = { open: () => new Promise((res, rej) => { const r = indexedDB.open('kotohana-vrm', 1); r.onupgradeneeded = () => r.result.createObjectStore('models'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }) };
+  async function dbAll() { try { const db = await DB.open(); return await new Promise(res => { const out = []; const c = db.transaction('models').objectStore('models').openCursor(); c.onsuccess = () => { const x = c.result; if (x) { out.push({ name: x.key, blob: x.value }); x.continue(); } else res(out); }; c.onerror = () => res(out); }); } catch (e) { return []; } }
+  async function dbPut(name, blob) { try { const db = await DB.open(); await new Promise(res => { const t = db.transaction('models', 'readwrite'); t.objectStore('models').put(blob, name); t.oncomplete = res; t.onerror = res; }); } catch (e) {} }
+  async function dbDel(name) { try { const db = await DB.open(); await new Promise(res => { const t = db.transaction('models', 'readwrite'); t.objectStore('models').delete(name); t.oncomplete = res; t.onerror = res; }); } catch (e) {} }
+  let mine = [];
+  // the stand-in comes as a script (only fetched when it is shown)
+  // fetched as text, not run as a script: a 25 MB script holds up the page's load event, and the artifact viewer
+  // gives up on a page that has not loaded within about 30 seconds. Decoded in 3 MB slices so the page stays responsive
+  // what she is doing while she loads, shown in the note; if one step stalls, the note offers to try again (5 Dec)
+  let stepAt = 0, stepTxt = '', stepOn = false;
+  function loadStep(txt) { stepOn = true; stepAt = performance.now(); stepTxt = txt; const n = $('note'); n.style.display = ''; n.textContent = txt; }
+  function loadDone() { stepOn = false; }
+  function loadFail(txt) { stepOn = false; const n = $('note'); n.style.display = ''; n.innerHTML = '';
+    n.append(txt + ' '); const b = document.createElement('button'); b.textContent = 'Try again'; b.className = 'retry'; b.onclick = () => location.reload(); n.append(b); }
+  setInterval(() => { if (stepOn && performance.now() - stepAt > 25000) loadFail(stepTxt.replace(/…$/, '') + ' is taking much longer than it should.'); }, 2000);
+  async function sampleBuffer() {
+    let b64 = window.KOTOHANA_VRM;
+    if (!b64 && window.KT_MODEL) {   // in the game: her model is a script beside the outfits (a page opened from disk cannot fetch)
+      loadStep('Loading Kotohana… (13 MB, kept after the first time)');
+      await new Promise((res, rej) => { const s = document.createElement('script'); s.src = window.KT_MODEL; s.onload = res; s.onerror = () => rej(new Error('her model could not be read')); document.head.appendChild(s); });
+      b64 = window.KOTOHANA_VRM;
+    }
+    if (!b64) {
+      loadStep('Downloading Kotohana…');
+      const r = await fetch('kotohana.js'); if (!r.ok) throw new Error('her model did not download (' + r.status + ')');
+      const size = r.headers.get('content-encoding') ? 0 : +r.headers.get('content-length') || 0, MB = n => (n / 1048576).toFixed(1);
+      let t;
+      if (r.body && r.body.getReader) {
+        const rd = r.body.getReader(), parts = []; let got = 0;
+        for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; loadStep('Downloading Kotohana… ' + MB(got) + (size ? ' of ' + MB(size) : '') + ' MB'); }
+        const all = new Uint8Array(got); let o = 0; for (const q of parts) { all.set(q, o); o += q.length; }
+        t = new TextDecoder().decode(all);
+      } else t = await r.text();
+      b64 = t.slice(t.indexOf('"') + 1, t.lastIndexOf('"'));
+    }
+    loadStep('Unpacking Kotohana…');
+    const pad = b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0, out = new Uint8Array(b64.length / 4 * 3 - pad), CH = 4 * 1048576;
+    for (let i = 0, o = 0; i < b64.length; i += CH) { const s = atob(b64.slice(i, i + CH)); for (let k = 0; k < s.length; k++) out[o++] = s.charCodeAt(k); await idle(); }
+    return out.buffer;
+  }
+  renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); loadFail('Her 3D view stopped (the graphics card reset).'); });
+  renderer.domElement.addEventListener('webglcontextrestored', () => { const on = document.querySelector('#models button.on'); openModel(on ? on.dataset.k : ''); });
+  async function listModels(select) {
+    mine = await dbAll();
+    $('models').innerHTML = '<button data-k="">Kotohana (kimono)</button>' + mine.map(m => '<button data-k="' + m.name.replace(/"/g, '&quot;') + '">' + m.name.replace(/\.vrm$/i, '').replace(/</g, '&lt;') + ' <i data-del="' + m.name.replace(/"/g, '&quot;') + '" title="Remove">✕</i></button>').join('');
+    const pickName = select !== undefined ? select : '';
+    await openModel(pickName);
+  }
+  async function openModel(k) {
+    document.querySelectorAll('#models button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    if (!k) { let buf; try { buf = await sampleBuffer(); } catch (e) { return loadFail('Kotohana could not download: ' + (e.message || e) + '.'); } return useModel(buf, 'Kotohana'); }
+    const m = mine.find(x => x.name === k); if (!m) return;
+    return useModel(await m.blob.arrayBuffer(), k.replace(/\.vrm$/i, ''));
+  }
+  $('models').addEventListener('click', async e => {
+    const del = e.target.closest('[data-del]');
+    if (del) { e.stopPropagation(); await dbDel(del.dataset.del); return listModels(''); }
+    const b = e.target.closest('button'); if (b) openModel(b.dataset.k);
+  });
+  $('colours').addEventListener('change', () => { const on = document.querySelector('#models button.on'); openModel(on ? on.dataset.k : ''); });
+  $('pick').addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []); e.target.value = '';
+    for (const f of files) await dbPut(f.name, f);
+    if (files.length) listModels(files[0].name);
+  });
+  stage.addEventListener('dragover', e => e.preventDefault());
+  stage.addEventListener('drop', async e => { e.preventDefault(); const files = Array.from(e.dataTransfer.files || []).filter(f => /\.vrm$/i.test(f.name)); for (const f of files) await dbPut(f.name, f); if (files.length) listModels(files[0].name); });
+  const reframe = async f => { framing = f; $('fUpper').classList.toggle('on', f === 'upper'); $('fFull').classList.toggle('on', f === 'full'); frame(); if (stills) { dropStills(); if (display === '2d') await setDisplay('2d'); } };
+  $('fUpper').onclick = () => reframe('upper');
+  $('fFull').onclick = () => reframe('full');
+
+  /* ---------- the conversation ---------- */
+  const DIALOG = [
+    ["k", "welcome", "いらっしゃい！今日も来てくれて嬉しいわ。", "Welcome! I’m glad you came again today."],
+    ["k", "worried", "でも最近、お休みが続いていたわね。大丈夫？", "But you’ve missed a few days lately. Are you all right?"],
+    ["me", "", "はい、仕事がちょっと忙しかったです。", "Yes, work was a little busy."],
+    ["k", "sad", "そうだったのね…復習が少したまっているわ。", "I see… your reviews have piled up a little."],
+    ["k", "comfort", "大丈夫。少しずつ取り戻しましょう。", "That’s fine. Let’s catch up little by little."],
+    ["k", "neutral", "さあ、今日は「は」と「が」の練習よ。", "Now, today we’re practising は and が."],
+    ["k", "explain", "「は」は話題を、「が」は新しい情報を示すのよ。", "は marks the topic, and が marks new information."],
+    ["me", "", "私が学生です。", "I am a student. (with が)"],
+    ["k", "thinking", "うーん、その「が」、本当に合っているかしら…", "Hmm, is that が really right…"],
+    ["k", "strict", "もう一回。自己紹介なら、話題を示す助詞を使うのよ。", "Once more. When you introduce yourself, use the particle that marks the topic."],
+    ["me", "", "私は学生です。", "I am a student."],
+    ["k", "happy", "よくできました。正解です。", "Well done. That’s correct."],
+    ["k", "curious", "ところで、最近どんな歌を聞いているの？", "By the way, what songs have you been listening to lately?"],
+    ["me", "", "アニメの歌です。この一週間で単語を百個も覚えました！", "Anime songs. I learned a hundred words this week!"],
+    ["k", "surprised", "えっ、一週間で百語も覚えたの！？", "What, a hundred words in one week?!"],
+    ["k", "impressed", "あら、今の文も「も」を上手に使えているわね。", "Oh, and you used も nicely in that sentence too."],
+    ["me", "", "先生の説明が分かりやすいからです。", "It’s because your explanations are easy to understand."],
+    ["k", "embarrassed", "も、もう…そんなに褒められると照れちゃうわ。", "G-goodness… being praised like that makes me blush."],
+    ["k", "laugh", "あはは、でも本当に嬉しいわ！", "Haha, but I’m really happy!"],
+    ["k", "sorry", "あ、ごめんなさい。さっきの例文、一つ間違えていたわ。", "Oh, I’m sorry. One of my example sentences earlier was wrong."],
+    ["k", "encouraging", "さあ、その調子で続けましょう！あなたならきっとできるわ。", "Come on, let’s keep going like this! I know you can do it."],
+    ["k", "proud", "先月より発音がずっと自然になったわね。本当に誇らしいわ。", "Your pronunciation is so much more natural than last month. I’m really proud of you."],
+    ["k", "celebrate", "それから…七級に昇格よ！おめでとう！", "And… you’ve been promoted to 七級! Congratulations!"]
+  ];
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let playing = false, run = 0;
+  $('play').onclick = async () => {
+    if (playing) return; playing = true; const id = ++run;
+    log.innerHTML = '';
+    for (const [who, m, jp, en] of DIALOG) {
+      if (!playing || id !== run) break;
+      if (who === 'me') { addLine('me', jp, en); await wait(1400); }
+      else { const ok = await speak(jp, en, m); if (!ok) break; await wait(800); }
+    }
+    if (id === run) playing = false;
+  };
+  $('stop').onclick = () => { playing = false; run++; finishLine(false); if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+  $('eng').addEventListener('change', () => log.classList.toggle('noen', !$('eng').checked));
+  const CUES = [
+    ['celebrate', /おめでとう|昇格|お祝い|達成|congrat|promoted|levell?ed up|milestone/i],
+    ['welcome', /いらっしゃい|ようこそ|おかえり|こんにちは|こんばんは|おはよう|はじめまして|welcome|hello|good (morning|afternoon|evening)/i],
+    ['excited', /ねえねえ|わくわく|ワクワク|楽しみ|いよいよ|待ちきれ|can.t wait|excited/i],
+    ['grateful', /ありがとうございま|感謝|お礼|thank you (very|so) much|grateful|appreciate/i],
+    ['sorry', /ごめん|すみません|申し訳|間違えていた|sorry|apolog|my mistake/i],
+    ['shocked', /うそ[でっ！!]|嘘|信じられない|途切れ|you.re joking|you.re kidding|can.t believe|oh no/i],
+    ['worried', /大丈夫[？?]|心配|お休み|休みが続|無理しないで|疲れ|are you (ok|okay|all right)|worried|you.ve missed/i],
+    ['moved', /胸がいっぱい|感動|涙が出そう|心に響|touched my heart|moved/i],
+    ['crying', /泣|うぅ|ぐすっ|ぐすん|makes? me cry|crying|in tears|sob/i],
+    ['nervous', /緊張|ドキドキ|どきどき|nervous/i],
+    ['embarrassed', /照れ|てれ|恥ずかし|はずかし|褒め|ほめ|blush|embarrass|flatter/i],
+    ['shy', /実は私|苦手だった|内気|shy|bashful|i used to find/i],
+    ['secret', /ここだけの話|内緒|ないしょ|秘密|between you and me|secret|don.t tell/i],
+    ['smug', /ほらね|言った通り|言ったとおり|予想通り|told you|just as i said|as expected/i],
+    ['teasing', /でしょ[？?]|もしかして|ふふ[、,]|i bet|sneak peek|hehe/i],
+    ['surprised', /えっ|ええ[っ！!]|まさか|びっくり|驚|[！!][？?]|[？?][！!]|really\?|no way|wow/i],
+    ['laugh', /あはは|ははは|ふふっ|笑|面白|おもしろ|haha|funny|lol/i],
+    ['wrong', /ブブー|ぶぶー|不正解|惜しい|おしい|ほぼ正解|not quite|almost right|wrong|boo!/i],
+    ['correct', /ピンポン|ピンポーン|正解|その通り|correct|that.s right|spot on|ding-dong/i],
+    ['sad', /がっかり|残念|はあ[…。、]|たまって|まだ終わって|disappoint|unfortunately|sigh|piled up/i],
+    ['exasperated', /また同じ|何度も|やれやれ|しょうがない|うんざり|come on|not again|same mistake/i],
+    ['pouting', /むー|むぅ|ぷんぷん|ぷくー|聞いてた[？?]|hmph|pout|were you (even |actually )?listening/i],
+    ['strict', /もう一回|もう一度|気をつけて|集中|手加減|once more|again|focus|be careful/i],
+    ['determined', /よし[、,！!]|やり切|やりきる|絶対に|負けない|気合|let.s do this|fired up|let.s stick to/i],
+    ['encouraging', /頑張|がんば|その調子|できる|ファイト|you can do|keep going|the spirit|go for it/i],
+    ['proud', /誇らし|成長|上達|自然になった|立派|さすが|proud|improved|grown/i],
+    ['relieved', /ふう[…、。]|ほっと|ホッと|安心|助かった|無事|phew|relieved|thank goodness/i],
+    ['happy', /よくでき|満点|いいね|嬉し|うれし|よかった|ありがと|well done|great|glad|thank/i],
+    ['impressed', /あら、|へえ|すごい|上手|悪くない|使いこなせ|感心|impressive|not bad|nice work|you can already/i],
+    ['comfort', /大丈夫|気にしないで|平気|少しずつ|取り戻|証拠|it.s (ok|okay|fine)|that.s fine|catch up|don.t worry|no worries|take your time/i],
+    ['listening', /ちゃんと聞いてる|聞いてるわよ|声に出して|読んでみて|言ってみて|i.m listening|i.ll be listening|out loud|read it aloud/i],
+    ['curious', /どこが好き|聞かせて|教えて|どんな|気になる|tell me|what do you|curious/i],
+    ['confused', /あれ[？?]|どういう意味|どういうこと|よく分から|戸惑|huh\?|eh\?|what did you mean|confus/i],
+    ['explain', /のよ[。！]|というのは|つまり|例えば|意味は|示す|文法|means|for example|in other words|marks/i],
+    ['thinking', /うーん|かしら|かな[？?。…]?$|どう訳|hmm|i wonder|let me think|maybe/i]
+  ];
+  const moodOf = t => { for (const [m, re] of CUES) { const h = t.match(re); if (h) return [m, h[0]]; } return ['neutral', '']; };
+  const sayOwn = () => { const t = $('own').value.trim(); if (!t) return; $('own').value = ''; const [m, cue] = moodOf(t); $('why').textContent = 'Expression: ' + MOODS[m].jp + ' · ' + MOODS[m].en + (cue ? ' (from “' + cue + '”)' : ' (no strong cue, so composed)') + '. In the game the AI chooses it with each reply.'; speak(t, '', m); };
+  $('say').onclick = sayOwn; $('own').addEventListener('keydown', e => { if (e.key === 'Enter') sayOwn(); });
+
+  /* ---------- the presenter: 2D art (light, instant) or her 3D model (loaded the first time it is chosen) ---------- */
+  let loading3d = null;
+  async function setPresenter(p) {
+    presenter = p; $('p2d').classList.toggle('on', p === '2d'); $('p3d').classList.toggle('on', p === '3d');
+    stage.classList.toggle('is2d', p === '2d');
+    if (p === '2d') { $('note').style.display = 'none'; return; }
+    if (vrm) { frame(); return; }
+    if (!loading3d) { $('note').style.display = ''; $('note').textContent = 'Loading her 3D model (13 MB, the first time only)…'; loading3d = listModels(''); }
+    await loading3d;
+    if (presenter === '3d') { $('note').style.display = vrm ? 'none' : ''; applyLight(curLight); resize(); frame(); }
+  }
+  $('p2d').onclick = () => setPresenter('2d');
+  $('p3d').onclick = () => setPresenter('3d');
+
+  /* ---------- the place: where she stands, its light, ambience and music, and what progress has opened ---------- */
+  const RANKS = [[0, '十級'], [80, '九級'], [220, '八級'], [450, '七級'], [800, '六級'], [1300, '五級'], [2000, '四級'], [3000, '三級']];
+  const rankOf = p => RANKS.filter(r => p >= r[0]).pop()[1];
+  const MUSICS = [['auto', '場所に合わせて', 'Match the place', 0], ['koto', '琴の庭', 'Koto garden', 0], ['lofi', '夜のローファイ', 'Night lo-fi', 0], ['piano', '雨のピアノ', 'Rain piano', 80], ['moon', '月の雅', 'Moonlit court', 800], ['school', '教室のマリンバ', 'Classroom marimba', 0], ['gym', 'ジムのビート', 'Gym beat', 0], ['citypop', '渋谷シティポップ', 'Shibuya city pop', 0], ['off', 'なし', 'Off', 0]];
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('kotohana.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('kotohana.' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  let pts = window.KT && KT.embed ? KT.xp : store.get('pts', 300), placeId = store.get('scene', 'garden'), musicSel = store.get('music', 'auto'), curLight = null;
+  const vols = Object.assign({ music: 0.5, amb: 0.65 }, store.get('vol', {}));
+  const unlocked = need => pts >= (need || 0);
+  // light that matches the place: her 3D model's lights and outline glow, or a grade and glow on her 2D art
+  function applyLight(L) {
+    if (!L) return; curLight = L;
+    key.color.setRGB(L.key[0], L.key[1], L.key[2]); key.intensity = Math.PI * L.ki; if (L.dir) key.position.set(L.dir[0], L.dir[1], L.dir[2]);
+    fill.color.setRGB(L.fill[0], L.fill[1], L.fill[2]); fill.intensity = Math.PI * L.fi; ambL.intensity = L.amb;
+    if (vrm) vrm.scene.traverse(o => { if (!o.material) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) if (m.parametricRimColorFactor) { const k = L.ri * 0.55; m.parametricRimColorFactor.setRGB(L.rim[0] * k, L.rim[1] * k, L.rim[2] * k); m.parametricRimFresnelPowerFactor = 3.4; m.parametricRimLiftFactor = 0.02; m.rimLightingMixFactor = 0.5; } });
+    const rc = L.rim.map(v => Math.round(v * 255)).join(',');
+    stage.style.setProperty('--art-filter', (L.art && L.art !== 'none' ? L.art + ' ' : '') + 'drop-shadow(0 0 4px rgba(' + rc + ',' + (0.2 + L.ri * 0.25).toFixed(2) + '))');
+  }
+  function flash3d(d) {
+    if (!vrm || presenter !== '3d' || !curLight) return;
+    const base = curLight, c = new THREE.Color(d.col), t0 = performance.now();
+    const step = () => { const k = Math.max(0, 1 - (performance.now() - t0) / 900); if (curLight !== base) return;
+      key.intensity = Math.PI * (base.ki + 0.7 * k * (d.size || 1)); key.color.setRGB(base.key[0] + (c.r - base.key[0]) * k * 0.6, base.key[1] + (c.g - base.key[1]) * k * 0.6, base.key[2] + (c.b - base.key[2]) * k * 0.6);
+      if (k > 0) requestAnimationFrame(step); else applyLight(base); };
+    step();
+  }
+  let toastT = 0;
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); }
+  const places = KScene.list(), thumbs = new Map();
+  function renderScenes(fresh) {
+    const box = $('scenes'); box.innerHTML = '';
+    for (const [lbl, items] of [['場所 · Places', places.filter(x => !x.game)], ['ゲームの背景 · Your game backdrops', places.filter(x => x.game)]]) {
+      box.insertAdjacentHTML('beforeend', '<div class="grouplbl">' + lbl + '</div>');
+      for (const sc of items) {
+        const b = document.createElement('button'), lock = !unlocked(sc.pts);
+        b.className = (sc.id === placeId ? 'on' : '') + (lock ? ' locked' : '') + (fresh && fresh.includes(sc.id) ? ' fresh' : '');
+        b.dataset.id = sc.id; b.title = sc.jp + ' · ' + sc.en + (lock ? ' (opens at ' + rankOf(sc.pts) + ')' : '');
+        if (sc.game) { const d = document.createElement('div'); d.className = 'ksc-css'; d.dataset.scene = sc.css; b.appendChild(d); }
+        else { let c = thumbs.get(sc.id); if (!c) { c = document.createElement('canvas'); c.width = 160; c.height = 200; thumbs.set(sc.id, c); setTimeout(() => KScene.thumb(sc.id, c), 30 * thumbs.size); } b.appendChild(c); }
+        b.insertAdjacentHTML('beforeend', '<span>' + sc.jp + '<small>' + sc.en + '</small></span>' + (lock ? '<i class="lock">🔒 ' + rankOf(sc.pts) + '</i>' : ''));
+        b.onclick = () => pickPlace(sc.id);
+        box.appendChild(b);
+      }
+    }
+  }
+  function pickPlace(id) {
+    const sc = KScene.get(id); if (!sc) return;
+    if (!unlocked(sc.pts)) { toast('🔒 ' + sc.jp + ' · ' + sc.en + ' opens at ' + rankOf(sc.pts)); return; }
+    placeId = id; store.set('scene', id); KScene.set(id);
+    document.querySelectorAll('#scenes button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  }
+  function musicNow() { const sc = KScene.current; let m = musicSel === 'auto' ? ((sc && sc.music) || 'koto') : musicSel; const need = (MUSICS.find(x => x[0] === m) || [0, 0, 0, 0])[3]; return unlocked(need) ? m : 'koto'; }
+  function renderMusic() {
+    const box = $('mus'); box.innerHTML = '';
+    for (const [id, jp, en, need] of MUSICS) {
+      const b = document.createElement('button'), lock = !unlocked(need);
+      b.textContent = (lock ? '🔒 ' : '') + jp + ' · ' + en; if (lock) { b.disabled = true; b.title = 'Opens at ' + rankOf(need); }
+      if (id === 'auto') { const m = MUSICS.find(x => x[0] === musicNow()); b.title = 'Now: ' + (m ? m[1] + ' · ' + m[2] : ''); }
+      b.className = musicSel === id ? 'on' : '';
+      b.onclick = () => { musicSel = id; store.set('music', id); KSound.music(musicNow()); renderMusic(); if (!KSound.on) soundOn(true); };
+      box.appendChild(b);
+    }
+  }
+  function soundOn(on) {
+    const sc = KScene.current; if (sc) KSound.ambience(sc.amb); KSound.music(musicNow());
+    const ok = KSound.enable(on); KSound.volumes({ music: vols.music, amb: vols.amb });
+    $('snd').classList.toggle('on', on && ok); $('snd').textContent = on && ok ? '🔊 Sound on' : '🔈 Sound off'; store.set('sound', on && ok);
+  }
+  $('snd').onclick = () => soundOn(!KSound.on);
+  document.addEventListener('pointerdown', () => { if (store.get('sound', false) && !KSound.on) soundOn(true); }, { once: true });
+  $('vMus').value = vols.music; $('vAmb').value = vols.amb;
+  $('vMus').oninput = e => { vols.music = +e.target.value; KSound.volumes({ music: vols.music }); store.set('vol', vols); };
+  $('vAmb').oninput = e => { vols.amb = +e.target.value; KSound.volumes({ amb: vols.amb }); store.set('vol', vols); };
+  function showPts() { $('ptsLbl').textContent = rankOf(pts) + ' · ' + pts + ' pts'; $('rankNow').textContent = 'Rank ' + rankOf(pts) + ' · ' + places.filter(x => unlocked(x.pts)).length + ' of ' + places.length + ' open'; }
+  $('pts').value = pts;
+  $('pts').oninput = e => {
+    const before = places.filter(x => unlocked(x.pts)).map(x => x.id);
+    pts = +e.target.value; store.set('pts', pts); showPts();
+    const fresh = places.filter(x => unlocked(x.pts)).map(x => x.id).filter(id => !before.includes(id));
+    if (!unlocked((KScene.get(placeId) || {}).pts)) pickPlace('garden');
+    renderScenes(fresh); renderMusic(); KSound.music(musicNow());
+    if (fresh.length) { const sc = KScene.get(fresh[fresh.length - 1]); toast('✨ ' + sc.jp + ' · ' + sc.en + ' is open'); }
+  };
+  // a breeze outdoors moves her hair; indoors the air is nearly still
+  const OUTDOOR = new Set(['garden', 'summer', 'festival', 'shrine', 'onsen', 'g-sakura', 'g-sea', 'g-forest', 'g-dusk', 'g-night', 'shibuya', 'shibuya-night', 'harajuku', 'omotesando']);
+  KScene.mount(stage);
+  KScene.on((type, d) => {
+    if (type === 'scene') { applyLight(d.light); KSound.ambience(d.amb); if (window.KHair) KHair.wind(OUTDOOR.has(d.id) ? 0.6 : 0.12); if (musicSel === 'auto') { KSound.music(musicNow()); renderMusic(); } }
+    else if (type === 'flash') { KSound.event('flash', d); flash3d(d); }
+    else if (type === 'chime') KSound.event('chime', d);
+  });
+  renderScenes(); renderMusic(); showPts();
+  KScene.set(unlocked((KScene.get(placeId) || {}).pts) ? placeId : 'garden');
+
+  setMood('welcome');
+  { const e = addLine('k', '', '', 'welcome'); e.jp.textContent = 'いらっしゃい！今日も来てくれて嬉しいわ。'; e.en.textContent = 'Welcome! I’m glad you came again today.'; e.row.classList.remove('live'); }
+  // her outfit follows the place: the 2D art switches folder when that outfit's pictures exist
+  function outfit(name) {
+    const o = name || 'kimono', dir = 's/' + o + '/';
+    if (dir === OUT) return Promise.resolve(true);
+    const KP = () => (window.KPACK || {})[o];
+    const ready = ((window.KASSETS || {}).packs || []).includes(o)      // packed outfits load one script with all their pictures
+      ? new Promise(res => { if (KP()) return res(true); const t = document.createElement('script'); t.src = '../data/kotohana/' + o + '.js?v=' + (window.KT ? KT.packV(o) : '1'); t.onload = () => res(!!KP()); t.onerror = () => res(false); document.head.appendChild(t); })
+      : new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = dir + 'face-neutral.webp'; });
+    return ready.then(ok => { if (!ok) return false;
+      OUT = dir; artShown = ''; showArt(); const f = $('fullArt'); if (f) f.src = 'full/' + o + '.webp';
+      document.querySelectorAll('#moods button').forEach(b => { const i = b.querySelector('i'); if (i) i.style.backgroundImage = 'url(' + spr('chibi', b.dataset.m) + ')'; });
+      if (!KP()) for (const k of Object.keys(MOODS)) (new Image()).src = spr('face', k);
+      return true; });
+  }
+  function addPts(n, why) {
+    if (window.KT && KT.embed) KT.xpAdd(n, why);   // the game keeps the XP
+    const before = places.filter(x => unlocked(x.pts)).map(x => x.id);
+    pts = Math.max(0, pts + Math.round(n || 0)); store.set('pts', pts); $('pts').value = pts; showPts();
+    const fresh = places.filter(x => unlocked(x.pts)).map(x => x.id).filter(id => !before.includes(id));
+    if (fresh.length) { renderScenes(fresh); renderMusic(); const sc = KScene.get(fresh[fresh.length - 1]); toast('✨ ' + sc.jp + ' · ' + sc.en + ' is open'); }
+    else if (why) toast('+' + Math.round(n) + (window.KT && KT.embed ? ' XP · ' : ' pts · ') + why);
+    return pts;
+  }
+  function setMusic(id) { musicSel = id; store.set('music', id); KSound.music(musicNow()); renderMusic(); }
+  window.KV = { setMood, speak, addLine, toast, outfit, addPts, setMusic, store, get musicSel() { return musicSel; }, get artDir() { return OUT; }, get pts() { return pts; }, setPresenter, pickPlace, applyLight, get presenter() { return presenter; }, get vrm() { return vrm; }, MOODS, moodOf, DIALOG, cam: camera, ren: renderer, scn: scene };
+})();
+</script>
+<script src="assets.js"></script>
+<script src="fitness.js"></script>
+<script src="platforms.js"></script>
+</body>
+</html>
