@@ -21679,7 +21679,7 @@ const Tree = {
     { id: 'young', jp: '若木', kana: 'わかぎ', en: 'Young tree', line: 'N4 has given it a second tier. It has outgrown its pot and taken root in the hillside.' },
     { id: 'great', jp: '大樹', kana: 'たいじゅ', en: 'Great tree', line: 'With N3 it is broad enough to shade a traveller. Real Japanese can rest under it now.' },
     { id: 'sacred', jp: '神木', kana: 'しんぼく', en: 'Sacred tree', line: 'N2 makes it old enough to be revered: shrines tie a 注連縄 (shimenawa) rope around trees like this, where kami are said to dwell.' },
-    { id: 'world', jp: '世界樹', kana: 'せかいじゅ', en: 'World tree', line: 'N1 crowns it. Its roots hold a world and its crown holds the stars, like Yggdrasil of the Norse sagas. Its leaves take on every colour there is, and it blooms on for as long as you keep learning.' }
+    { id: 'world', jp: '世界樹', kana: 'せかいじゅ', en: 'World tree', line: 'N1 crowns it. It towers on the curve of its world, its crown filling the sky like Yggdrasil of the Norse sagas, and it blooms on for as long as you keep learning.' }
   ],
   /** What stage s asks, in words (8: full bloom). */
   needText(s) {
@@ -22268,7 +22268,7 @@ const TreeStyles = {
         let x1 = bx + this.mx(cam, j, true) * k, y1 = by - this.my(cam, j, true) * k;
         if (hid && nd.kind === 'T' && (j + 1) / 32 > rv.rT) { const f = Math.max(0, Math.min(1, rv.rT * 32 - j)); x1 = x + (x1 - x) * f; y1 = y + (y1 - y) * f; }
         const r0 = P.r[j] * k, r1 = nx >= 0 ? P.r[nx] * k : r0 * 0.55, dx = x1 - x, dy = y1 - y, L = Math.hypot(dx, dy);
-        if (L > 5) { const b = nd.bend * L * (nd.o ? 0.09 : 0.04); pts.push((x + x1) / 2 - dy / L * b, (y + y1) / 2 + dx / L * b, (r0 + r1) / 2); }
+        if (L > 5) { const b = nd.bend * L * (nd.o ? 0.09 : 0.04) * (nd.kind === 'N' ? cam.kink || 1 : 1); pts.push((x + x1) / 2 - dy / L * b, (y + y1) / 2 + dx / L * b, (r0 + r1) / 2); }
         pts.push(x1, y1, r1); x = x1; y = y1; j = nx;
       }
       if (i === 0 && cam.flare && cam.g > 0.28) {                            // the foot swells into its roots: one outline, no seam
@@ -22605,7 +22605,7 @@ const TreeStyles = {
       was drawn (for pointing at things). */
   render(c, W, H, sk, prog, g, o) {
     o = o || {};
-    const S = this.S[o.style] || this.S.story, P = TreeArt.shape(sk, prog, g), cam = this.frame(sk, P, g, W, H, o.world || 'planet', o.mini);
+    const S = this.S[o.style] || this.S.story, P = S.shape ? S.shape(sk, prog, g, o) : TreeArt.shape(sk, prog, g), cam = (S.frame || this.frame).call(this, sk, P, g, W, H, o.world || 'planet', o.mini);   // a species may reshape the tree and frame it
     let dpr = 1; try { dpr = c.getTransform().a || 1; } catch (e) {}
     Object.assign(cam, { t: o.t || 0, mini: !!o.mini, dpr, stage: o.stage || 0, prog, o, S, se: this.season(g), st: o.st || {}, xray: o.xray ? 1 : 0 });
     cam.wt = S.step ? Math.floor(cam.t * S.step) / S.step : cam.t;
@@ -22617,7 +22617,7 @@ const TreeStyles = {
     }
     cam.flare = S.flare || 0;
     cam.wind = amp ? this.wind(cam, cam.wt, amp) : null;
-    cam.prune = 0.84; cam.pc = this.padCentres(cam);
+    cam.prune = S.prune || 0.84; cam.kink = S.kink || 1; cam.pc = this.padCentres(cam);
     cam.chains = this.chains(cam, cam.wind);
     cam.groups = this.groups(cam, cam.wind, cam.wt, amp ? (S.flutter == null ? 1 : S.flutter) : 0);
     cam.roots = this.roots(cam);
@@ -25488,27 +25488,27 @@ Object.assign(TS, {
   padClip(c, cam, z) { c.beginPath(); for (const G of cam.groups) { if (z != null && (G.z < 0) !== (z < 0)) continue; for (let j = 0; j < G.n; j++) { const r = G.rs[j] * 1.12 + 1; c.moveTo(G.xs[j] + r, G.ys[j]); c.arc(G.xs[j], G.ys[j], r, 0, 6.2832); } } },
   seasonPass(c, cam) {
     const sid = this.seasonId(cam.o); if (!sid || !cam.groups || !cam.groups.length || cam.S.id === 'kotonoha') return;
-    const { W, H } = cam, lift = 1 - (cam.se && cam.se.ni || 0) * 0.5;
-    if (sid === 'autumn' && !cam.S.usesPadColour) {                      // maple and ginkgo, the outside of the crown first
+    const { W, H } = cam, lift = 1 - (cam.se && cam.se.ni || 0) * 0.5, own = !!cam.S.sp;   // a sacred tree (64-tree-yamato) keeps its species' own year
+    if (sid === 'autumn' && !cam.S.usesPadColour && !own) {                      // maple and ginkgo, the outside of the crown first
       c.save(); this.padClip(c, cam); c.clip(); c.globalCompositeOperation = 'color'; c.globalAlpha = 0.5 * lift;
       for (const G of cam.groups) { const v = ((G.L.tw * 3.1 + G.pi * 0.37) % 1); c.fillStyle = this.hsl([6, 18, 30, 42][Math.floor(v * 4) % 4], 80, 48); c.fillRect(G.left - 20, G.top - 20, G.right - G.left + 40, G.bot - G.top + 40); }
       c.restore();
     }
     if (sid === 'winter') {
-      c.save(); this.padClip(c, cam); c.clip(); c.globalCompositeOperation = 'saturation'; c.globalAlpha = 0.55 * lift; c.fillStyle = '#808080'; c.fillRect(0, 0, W, H); c.restore();
-      c.save(); c.fillStyle = 'rgba(250,252,255,0.92)';                    // snow lying on the tops of the pads
-      for (const G of cam.groups) { if (G.z < 0) continue; const top = G.top + (G.bot - G.top) * 0.4; for (let j = 0; j < G.n; j++) { if (G.ys[j] > top) continue; const r = G.rs[j]; c.beginPath(); c.ellipse(G.xs[j], G.ys[j] - r * 0.62, r * 0.82, r * 0.3, 0, Math.PI, 0); c.fill(); } }
+      if (!own) { c.save(); this.padClip(c, cam); c.clip(); c.globalCompositeOperation = 'saturation'; c.globalAlpha = 0.55 * lift; c.fillStyle = '#808080'; c.fillRect(0, 0, W, H); c.restore(); }
+      c.save(); c.fillStyle = 'rgba(250,252,255,0.92)';                    // snow lying on the tops of the pads (not on rime: it is white already)
+      if (!(own && cam.S.sp.rime)) for (const G of cam.groups) { if (G.z < 0) continue; const top = G.top + (G.bot - G.top) * 0.4; for (let j = 0; j < G.n; j++) { if (G.ys[j] > top) continue; const r = G.rs[j]; c.beginPath(); c.ellipse(G.xs[j], G.ys[j] - r * 0.62, r * 0.82, r * 0.3, 0, Math.PI, 0); c.fill(); } }
       c.restore();
     }
-    if (sid === 'spring' && !cam.mini) {                                   // a scatter of cherry blossom among the leaves
+    if (sid === 'spring' && !cam.mini && !own) {                           // a scatter of cherry blossom among the leaves
       c.save(); c.fillStyle = 'rgba(255,214,226,0.92)';
       for (const G of cam.groups) { if (G.z < 0) continue; for (let j = 0; j < G.n; j += 5) { const r = Math.max(1.2, G.rs[j] * 0.32); c.beginPath(); c.arc(G.xs[j] + r * 0.6, G.ys[j] - r * 0.4, r, 0, 6.2832); c.fill(); } }
       c.restore();
     }
     if (cam.mini) return;
     const night = (cam.T && cam.T.wn) || (cam.se && cam.se.ni) || 0;
-    if (sid === 'spring') for (const [x, y, ph, sz] of this.motes(cam, 26, 301, 0.018, 0.028)) { c.fillStyle = 'rgba(255,206,220,0.85)'; c.beginPath(); c.ellipse(x, y, 2.4 * sz, 1.3 * sz, ph, 0, 6.2832); c.fill(); }
-    if (sid === 'autumn') for (const [x, y, ph, sz] of this.motes(cam, 18, 302, 0.012, 0.03)) { c.fillStyle = this.hsl(10 + 30 * (ph % 1), 75, 45, 0.85); c.save(); c.translate(x, y); c.rotate(ph); c.beginPath(); c.moveTo(0, -3 * sz); c.quadraticCurveTo(2.4 * sz, 0, 0, 3 * sz); c.quadraticCurveTo(-2.4 * sz, 0, 0, -3 * sz); c.fill(); c.restore(); }
+    if (sid === 'spring' && !own) for (const [x, y, ph, sz] of this.motes(cam, 26, 301, 0.018, 0.028)) { c.fillStyle = 'rgba(255,206,220,0.85)'; c.beginPath(); c.ellipse(x, y, 2.4 * sz, 1.3 * sz, ph, 0, 6.2832); c.fill(); }
+    if (sid === 'autumn' && !own) for (const [x, y, ph, sz] of this.motes(cam, 18, 302, 0.012, 0.03)) { c.fillStyle = this.hsl(10 + 30 * (ph % 1), 75, 45, 0.85); c.save(); c.translate(x, y); c.rotate(ph); c.beginPath(); c.moveTo(0, -3 * sz); c.quadraticCurveTo(2.4 * sz, 0, 0, 3 * sz); c.quadraticCurveTo(-2.4 * sz, 0, 0, -3 * sz); c.fill(); c.restore(); }
     if (sid === 'winter') for (const [x, y, ph, sz] of this.motes(cam, 46, 303, 0.004, 0.022)) { c.fillStyle = 'rgba(255,255,255,0.9)'; c.beginPath(); c.arc(x, y, 1.2 * sz + 0.3, 0, 6.2832); c.fill(); }
     if (sid === 'summer' && night > 0.3) { c.save(); c.globalCompositeOperation = 'lighter'; for (const [x, y, ph, sz] of this.motes(cam, 16, 304, 0.003, -0.004)) { c.globalAlpha = 0.5 + 0.5 * Math.sin(ph * 2) ** 2; c.drawImage(TreeArt.glow(78), x - 6 * sz, y - 6 * sz, 12 * sz, 12 * sz); } c.restore(); }
   },
@@ -25538,7 +25538,7 @@ Object.assign(TS, {
     const r = _tree.call(this, c, cam, S);
     this.seasonPass(c, cam);
     const ink = S.id === 'kotonoha';
-    this.drawBlooms(c, cam, this.bloomsOf(cam), ink);
+    if (S.drawBlooms) S.drawBlooms(c, cam, this.bloomsOf(cam)); else this.drawBlooms(c, cam, this.bloomsOf(cam), ink);   // a species draws its own
     cam.buds = this.budsOf(cam); this.drawBuds(c, cam, cam.buds);
     return r;
   };
@@ -26572,35 +26572,35 @@ TS.NINE = [
   { id: 'onsei', s: 1, jp: '音星', kana: 'おんせい', ro: 'Onsei', en: 'Hitokotonushi', style: 'w-onsei', hue: 200, orb: ['#d8eef8', '#5a9a6a', '#ffffff'], motif: 'kana',
     kami: '一言主 Hitokotonushi, the Lord of One Word', line: '万の言の葉', lineEn: 'countless leaves of words', ms: 'Kana: the 46 sounds of hiragana, and katakana',
     note: 'A hillside of fifty mirror paddies laid out as the 五十音 chart: vowel terraces, consonant columns, ん a pond alone. 音 sound + 星 (it sounds like 音声, voice); in English for Hitokotonushi (一言主), the Lord of One Word.',
-    about: 'Countless leaves of words (万の言の葉), and every one is built from these sounds. The hillside is the 五十音 chart: five terraces, one per vowel row, crossed by the consonant columns, every paddy a mirror with its sound in it, and ん a pond on its own. The wind passes through them in the chart’s order. Opens with kana; its lesson is the chart itself.' },
+    about: 'Countless leaves of words (万の言の葉), and every one is built from these sounds. The hillside is the 五十音 chart: five terraces, one per vowel row, crossed by the consonant columns, every paddy a mirror with its sound in it, and ん a pond on its own. The wind passes through them in the chart’s order. Your tree is a black pine (黒松), its limbs in level clouds of needles; the wind in it is 松風, the sound of the pines. Opens with kana; its lesson is the chart itself.' },
   { id: 'kyosei', s: 2, jp: '響星', kana: 'きょうせい', ro: 'Kyōsei', en: 'Kodama', style: 'w-kyosei', hue: 150, orb: ['#9cc0b8', '#2e5444', '#eafff6'], motif: 'echo',
     kami: '木霊 Kodama, the spirits of trees, whose name is the word for echo', line: '見るもの聞くものにつけて', lineEn: 'through what we see and hear', ms: 'Your first words, heard and said',
     note: 'A cedar crater shaped like an ear round a still lake, where every word spoken comes back as rings of light. 響 echo + 星; in English for Kodama (木霊), the tree spirits whose name means echo.',
-    about: 'Through what we see and hear (見るもの聞くものにつけて). A crater walled with cedars and shaped like an ear, a still lake in it, your tree on a mossy island; every word comes back across the water as rings of light. Opens with your first words; its lesson is hearing Japanese: the beat of each mora and the rise and fall of pitch.' },
+    about: 'Through what we see and hear (見るもの聞くものにつけて). A crater walled with cedars and shaped like an ear, a still lake in it, your tree on a mossy island: a cedar (杉) as straight as a pillar, with kodama, the tree spirits, among its roots. Every word comes back across the water as rings of light. Opens with your first words; its lesson is hearing Japanese: the beat of each mora and the rise and fall of pitch.' },
   { id: 'kasei', s: 3, jp: '花星', kana: 'かせい', ro: 'Kasei', en: 'Sakuya', style: 'w-kasei', hue: 340, orb: ['#fbeef2', '#d888a0', '#c43c2c'], motif: 'ume',
     kami: '木花咲耶姫 Konohanasakuya-hime, the goddess of blossom', line: '花に鳴く鶯', lineEn: 'the warbler singing in the blossom', ms: 'N5: your first sentences (about 800 words, 100 kanji)',
     note: 'Floating islands of plum blossom joined by little bridges, which are the particles は が を に で の, and warblers singing from one to the next. 花 blossom + 星 (it sounds like 火星, Mars); in English for Sakuya, the goddess of blossom.',
-    about: 'The warbler singing in the blossom (花に鳴く鶯): your first songs. Islands of white and red plum float in a spring sky, joined by bridges of red lacquer, and each bridge is a particle: は が を に で の, the small words that join words into sentences. Warblers sing from island to island. Opens at N5; its lesson is particles.' },
+    about: 'The warbler singing in the blossom (花に鳴く鶯): your first songs. Islands of white and red plum float in a spring sky, joined by bridges of red lacquer, and each bridge is a particle: は が を に で の, the small words that join words into sentences. Warblers sing from island to island. Your tree is a plum (梅), dark and crooked, in white and red blossom: the first flower of the year, and the warbler’s own (梅に鶯). Opens at N5; its lesson is particles.' },
   { id: 'sensei', s: 4, jp: '泉星', kana: 'せんせい', ro: 'Sensei', en: 'Benzaiten', style: 'w-sensei', hue: 170, orb: ['#a8e4d8', '#1e6a64', '#eafffa'], motif: 'spring',
     kami: '弁才天 Benzaiten, goddess of flowing water, music and eloquence', line: '水に住む蛙の声', lineEn: 'the voice of the frog that lives in the water', ms: 'N4: verbs change form (about 1,500 words, 300 kanji)',
     note: 'Springs, falls, mist and rain: one water in every form, as a verb takes its forms; frogs call from the lily pads. 泉 spring + 星 (it sounds like 先生, teacher); in English for Benzaiten, goddess of flowing water and of eloquence.',
-    about: 'The voice of the frog in the water (水に住む蛙の声). Cliffs of falls, pools spilling into pools, mist and a fine rain: one water in every form, as a verb takes its plain, て, past, conditional and potential forms. Frogs sit on the lily pads. Opens at N4; its lesson is verb forms, and Bashō’s 古池や蛙飛び込む水の音 read word by word.' },
+    about: 'The voice of the frog in the water (水に住む蛙の声). Cliffs of falls, pools spilling into pools, mist and a fine rain: one water in every form, as a verb takes its plain, て, past, conditional and potential forms. Frogs sit on the lily pads. Your tree is a weeping willow (柳) at the pools’ edge; a frog leaps again and again for its strands, as one did for the calligrapher Ono no Michikaze, who took heart from it and kept practising (柳に蛙). Opens at N4; its lesson is verb forms, and Bashō’s 古池や蛙飛び込む水の音 read word by word.' },
   { id: 'meisei', s: 5, jp: '鳴星', kana: 'めいせい', ro: 'Meisei', en: 'Uzume', style: 'w-meisei', hue: 30, orb: ['#2a3470', '#080c26', '#ffc070'], motif: 'chorus',
     kami: '天宇受売 Ame-no-Uzume, whose dance brought the sun back', line: '生きとし生けるもの、いづれか歌をよまざりける', lineEn: 'every living thing: which of them does not sing?', ms: 'N3: real Japanese, in all its voices (about 3,750 words, 650 kanji)',
     note: 'A summer night of cicadas, crickets, lanterns, drums and fireworks, every voice a thread of light in one chorus. 鳴 to sing, as birds and insects do, + 星; in English for Ame-no-Uzume, whose dance brought the sun back.',
-    about: 'Every living thing sings (生きとし生けるもの、いづれか歌をよまざりける). A festival town on a summer night: lanterns, roofs alight, fireworks, crickets and fireflies in the grass, and every voice a thread of light rising into one chorus. Opens at N3, where real Japanese begins: songs, anime, friends talking. Its lesson is registers: casual, polite, rough, and the ways young people and the regions speak.' },
+    about: 'Every living thing sings (生きとし生けるもの、いづれか歌をよまざりける). A festival town on a summer night: lanterns, roofs alight, fireworks, crickets and fireflies in the grass, and every voice a thread of light rising into one chorus. Your tree is a zelkova (欅), the festival tree, its limbs rising and spreading like a fan, hung with lanterns. Opens at N3, where real Japanese begins: songs, anime, friends talking. Its lesson is registers: casual, polite, rough, and the ways young people and the regions speak.' },
   { id: 'bunsei', s: 6, jp: '文星', kana: 'ぶんせい', ro: 'Bunsei', en: 'Omoikane', style: 'w-bunsei', hue: 40, orb: ['#fbf4e4', '#c8b48a', '#1c1a18'], motif: 'kanji',
     kami: '思兼 Omoikane, the kami of wisdom', line: '力をも入れずして天地を動かし', lineEn: 'without force, it moves heaven and earth', ms: 'N2: the common kanji (about 6,000 words, 1,000 kanji)',
     note: 'A land drawn from the pictures the kanji came from: 山 mountains, 川 rivers, 木 forests, 田 fields, 雨 rain and a 日 sun, in ink and gold on washi. 文 writing + 星; in English for Omoikane, the kami of wisdom.',
-    about: 'Without force, it moves heaven and earth (力をも入れずして天地を動かし). The land is made of kanji: ranges that are 山, a river in the three strokes of 川, forests of 木 (two make 林, three 森), fields of 田, rain falling from 雨, under a sun that is 日, in sumi and gold leaf on washi. Opens at N2, when the common kanji are yours; its lesson is how kanji grew from pictures and join to make more.' },
+    about: 'Without force, it moves heaven and earth (力をも入れずして天地を動かし). The land is made of kanji: ranges that are 山, a river in the three strokes of 川, forests of 木 (two make 林, three 森), fields of 田, rain falling from 雨, under a sun that is 日, in sumi and gold leaf on washi. Your tree is a ginkgo (銀杏), the temple tree of scholars and the oldest kind of tree there is, its fan-shaped leaves turning to gold. Opens at N2, when the common kanji are yours; its lesson is how kanji grew from pictures and join to make more.' },
   { id: 'yusei', s: 7, jp: '幽星', kana: 'ゆうせい', ro: 'Yūsei', en: 'Minakanushi', style: 'w-yusei', hue: 220, orb: ['#eef0f3', '#9aa2b0', '#ffe2a0'], motif: 'mist',
     kami: '天之御中主 Ame-no-Minakanushi, the first kami, who hid at once', line: '目に見えぬ鬼神をもあはれと思はせ', lineEn: 'it moves even unseen spirits to feel', ms: 'N1: nuance and what is left unsaid (about 10,000 words, 2,000 kanji)',
     note: 'A world in mist where almost nothing is drawn: kami glow in rocks, falls and trees, and the empty space says the rest. 幽 faint and deep + 星 (it sounds like 遊星, an old word for planet); in English for Ame-no-Minakanushi, the first kami.',
-    about: 'It moves even unseen spirits (目に見えぬ鬼神をもあはれと思はせ). Ridge after ridge sinks into mist; lights of the kami breathe in the rocks and a roped sacred stone; a far waterfall is a thread of white. Almost nothing is drawn, and the space says the rest. Opens at N1; its lesson is あはれ and the unsaid: classical phrases, and reading between the lines.' },
+    about: 'It moves even unseen spirits (目に見えぬ鬼神をもあはれと思はせ). Ridge after ridge sinks into mist; lights of the kami breathe in the rocks and a roped sacred stone; a far waterfall is a thread of white. Almost nothing is drawn, and the space says the rest. Your tree is a Japanese maple (紅葉), layered and delicate, its red the one colour in the grey. Opens at N1; its lesson is あはれ and the unsaid: classical phrases, and reading between the lines.' },
   { id: 'wasei', s: 8, jp: '和星', kana: 'わせい', ro: 'Wasei', en: 'Ōkuninushi', style: 'w-wasei', hue: 40, orb: ['#ffe8c0', '#c87858', '#e8c060'], motif: 'seasons',
     kami: '大国主 Ōkuninushi, who ties people together (縁結び)', line: '男女の仲をもやはらげ、猛き武士の心をもなぐさむる', lineEn: 'it softens lovers, and comforts the hearts of fierce warriors', ms: 'Full bloom: Japanese for people',
     note: 'Every season in flower at once, and the paths of all eight worlds meeting under lanterns. 和 harmony, Japan and 和歌 + 星 (it sounds like 和製, made in Japan); in English for Ōkuninushi, who ties people together.',
-    about: 'It softens lovers and comforts warriors (男女の仲をもやはらげ、猛き武士の心をもなぐさむる). At golden hour the paths of the eight worlds meet at your tree, each in its world’s colour; the four seasons flower together, red threads tie place to place, and its pot is mended in gold from shards of all eight. Opens at full bloom; its lesson is writing your own poem, 5-7-5-7-7, for someone.' }
+    about: 'It softens lovers and comforts warriors (男女の仲をもやはらげ、猛き武士の心をもなぐさむる). At golden hour the paths of the eight worlds meet at your tree, each in its world’s colour; the four seasons flower together, red threads tie place to place, and its pot is mended in gold from shards of all eight. Your tree is a camphor (楠), the greatest of the sacred trees (御神木), roped with a shimenawa. Opens at full bloom; its lesson is writing your own poem, 5-7-5-7-7, for someone.' }
 ];
 
 /* ----- the nine as small worlds circling the tree ----- */
@@ -27005,6 +27005,569 @@ TS.SYS = {
     return !best ? null : best.sun ? { kind: 'sun' } : best.moon ? { kind: 'moon' } : { kind: 'orb', w: best.w.id };
   }
 };
+
+/* ===== 64-tree-yamato.js ===== */
+/* ---------- 64-tree-yamato: the nine sacred trees ----------
+   やまとうたは、人の心を種として、万の言の葉とぞなれりける. The learner asked (12 Dec 2026) for the nine worlds to be one
+   grand design, with trees and leaves that are not all alike. So each world grows its own sacred tree, a species chosen
+   for that world, and all nine are painted as the panels of one golden folding screen (金地屏風): clouds of gold leaf
+   before and behind, mineral colours, and the tree monumental on the curve of its world, as Kanō Eitoku painted his
+   cypress.
+     種星 katsura (桂), whose leaves are hearts           音星 black pine (黒松); its wind is 松風, the sound of the pines
+     響星 cedar (杉), where the kodama live              花星 plum (梅), with the warbler (梅に鶯)
+     泉星 weeping willow (柳), with the frog (柳に蛙)       鳴星 zelkova (欅), the festival tree, hung with lanterns
+     文星 ginkgo (銀杏), the scholars' temple tree          幽星 maple (紅葉) in mist: あはれ
+     和星 camphor (楠), the greatest of the sacred trees (御神木), roped
+   The learner's record still makes the tree: the levels up the trunk, a limb for each path at each level, a node for
+   each thing learned. The species gives it its habit (YM.warp: how it spreads, tapers, sways and weighs), its bark and
+   its leaves (YM.pads: leaf clusters, needles, sprays, blossoms or hanging strands, in the season's colours, lit from
+   the upper left), what falls from it, and the props of its world. */
+'use strict';
+
+/* woods the five older ones don't cover */
+TS.WOODS.push(
+  { id: 'ume', jp: '梅', kana: 'うめ', en: 'Plum', kind: 'plates', base: [34, 26, 26], tones: [[78, 70, 66], [56, 48, 46], [104, 110, 90], [44, 38, 36]], twig: [58, 40, 38],
+    line: 'Plum (梅, ume): dark, rough bark that splits and twists with age, grey with lichen in patches; the more broken, the more it is prized.' },
+  { id: 'yanagi', jp: '柳', kana: 'やなぎ', en: 'Willow', kind: 'fibres', base: [50, 44, 38], tones: [[118, 108, 92], [94, 86, 74], [138, 128, 110], [78, 70, 60]], twig: [140, 132, 74], twist: 0.25,
+    line: 'Weeping willow (柳, yanagi): grey-brown bark in deep criss-cross ridges, and long yellow-green shoots.' },
+  { id: 'keyaki', jp: '欅', kana: 'けやき', en: 'Zelkova', kind: 'plates', base: [70, 66, 60], tones: [[150, 144, 134], [124, 118, 108], [196, 140, 92], [102, 96, 88]], twig: [110, 96, 84],
+    line: 'Zelkova (欅, keyaki), the tree of shrines and festivals: smooth grey bark that flakes in patches, orange beneath.' },
+  { id: 'icho', jp: '銀杏', kana: 'いちょう', en: 'Ginkgo', kind: 'fibres', base: [58, 48, 40], tones: [[132, 118, 100], [110, 98, 84], [152, 138, 118], [92, 82, 70]], twig: [120, 104, 86], twist: 0.15,
+    line: 'Ginkgo (銀杏, ichō), the living fossil of temple grounds: grey-brown bark in deep, cork-like furrows.' },
+  { id: 'momiji', jp: '紅葉', kana: 'もみじ', en: 'Maple', kind: 'lenticels', base: [82, 80, 74], tones: [[150, 152, 140], [104, 104, 96], [58, 56, 52]], twig: [128, 58, 48],
+    line: 'Japanese maple (紅葉, momiji): smooth grey-green bark, its thin twigs red.' },
+  { id: 'kusu', jp: '楠', kana: 'くすのき', en: 'Camphor', kind: 'plates', base: [44, 34, 28], tones: [[118, 98, 80], [94, 78, 64], [140, 120, 98], [74, 60, 50]], twig: [96, 76, 58],
+    line: 'Camphor (楠, kusunoki), the greatest of Japan’s sacred trees: brown bark in long vertical plates, and the scent of camphor.' }
+);
+{ const gold = TS.TRUNKS.find(x => x.id === 'gold'); TS.TRUNKS = TS.WOODS.concat(gold ? [gold] : []); }
+
+const YM = {
+  /* ----- the nine species ----- */
+  /* fx(u): the crown's width at height u (0 the foot, 1 the top); sy: its height; padX/padY: a pad's spread around its
+     limb; bend: the trunk's sway; girth: the trunk's thickness; prune: how far pads are pulled into separate clouds
+     (1: none); leafS: a cluster's size against its node; pal: per season [mid, lit, shadow] as [h, s, l]. */
+  SP: {
+    shusei: { id: 'katsura', jp: '桂', kana: 'かつら', en: 'Katsura', wood: 'katsura', leaf: 'heart',
+      fx: u => 0.92 + 0.34 * Math.sin(Math.PI * Math.min(1, u)), sy: 1.06, padX: 0.95, padY: 0.95, bend: 0.75, girth: 1.12, prune: 0.93, leafS: 2.3,
+      pal: { spring: [[94, 50, 50], [78, 62, 66], [118, 40, 28]], summer: [[114, 40, 38], [96, 50, 54], [138, 34, 20]], autumn: [[38, 82, 56], [48, 94, 70], [18, 64, 40]], winter: [[206, 30, 84], [200, 44, 95], [214, 22, 64]] }, rime: true,
+      accent: [350, 56, 64], fall: { autumn: 'heart' },
+      line: 'A katsura (桂), whose leaves are hearts: round-crowned, lit by the dawn.' },
+    onsei: { id: 'kuromatsu', jp: '黒松', kana: 'くろまつ', en: 'Black pine', wood: 'kuromatsu', leaf: 'needle',
+      fx: u => 1.24 - 0.26 * Math.min(1, u), sy: 0.94, padX: 1.28, padY: 0.42, bend: 1.6, girth: 1.18, prune: 0.8, leafS: 2.05, mass: 0.86,
+      pal: { spring: [[126, 34, 28], [92, 50, 52], [150, 34, 12]], summer: [[132, 34, 25], [104, 42, 46], [152, 32, 10]], autumn: [[120, 30, 26], [86, 42, 46], [146, 28, 11]], winter: [[140, 22, 24], [118, 20, 42], [160, 24, 10]] },
+      line: 'A black pine (黒松): its limbs in level clouds of needles, its wind 松風, the sound of the pines.' },
+    kyosei: { id: 'sugi', jp: '杉', kana: 'すぎ', en: 'Cedar', wood: 'sugi', leaf: 'spray',
+      fx: u => 0.62 * (1.1 - 0.86 * Math.min(1, u)), sy: 1.32, padX: 0.72, padY: 0.66, bend: 0.12, girth: 1.28, prune: 0.9, leafS: 2.25,
+      pal: { spring: [[126, 36, 30], [102, 44, 46], [148, 34, 13]], summer: [[132, 36, 27], [108, 40, 42], [152, 34, 11]], autumn: [[112, 30, 28], [84, 38, 42], [140, 28, 13]], winter: [[26, 34, 30], [32, 42, 42], [18, 30, 15]] },
+      line: 'A cedar (杉): straight as a pillar, its sprays in a tall cone; the kodama live in it.' },
+    kasei: { id: 'ume', jp: '梅', kana: 'うめ', en: 'Plum', wood: 'ume', leaf: 'blossom', kink: 3.6,
+      fx: () => 1.1, sy: 0.92, padX: 1.15, padY: 0.86, bend: 1.5, girth: 0.92, prune: 0.96, leafS: 1,
+      pal: { spring: [[96, 40, 42], [84, 50, 56], [118, 36, 26]], summer: [[98, 40, 38], [86, 48, 52], [120, 36, 24]], autumn: [[52, 50, 50], [56, 62, 62], [40, 40, 34]], winter: [[60, 20, 40], [60, 24, 54], [50, 18, 28]] },
+      bloom: { winter: 1, spring: 1, summer: 0, autumn: 0 },
+      line: 'A plum (梅): dark, crooked limbs in white and red blossom, the first flower of the year; the warbler sings in it.' },
+    sensei: { id: 'yanagi', jp: '柳', kana: 'やなぎ', en: 'Weeping willow', wood: 'yanagi', leaf: 'strand',
+      fx: u => 1.0 + 0.14 * Math.min(1, u), sy: 1.0, padX: 1.0, padY: 0.7, bend: 1.05, girth: 1.12, prune: 0.92,
+      pal: { spring: [[76, 48, 52], [68, 60, 66], [96, 38, 32]], summer: [[94, 38, 40], [82, 46, 54], [112, 34, 24]], autumn: [[52, 52, 52], [56, 64, 64], [44, 40, 34]], winter: [[48, 22, 56], [50, 26, 68], [40, 18, 38]] },
+      line: 'A weeping willow (柳) by the water: its long strands hang to the pools, and a frog leaps for them (柳に蛙).' },
+    meisei: { id: 'keyaki', jp: '欅', kana: 'けやき', en: 'Zelkova', wood: 'keyaki', leaf: 'small',
+      fx: u => 0.42 + 0.92 * Math.min(1.1, u), sy: 1.12, padX: 1.05, padY: 0.78, bend: 0.5, girth: 1.32, prune: 0.9, leafS: 2.25,
+      pal: { spring: [[90, 50, 48], [78, 60, 62], [112, 40, 26]], summer: [[112, 40, 32], [96, 48, 46], [134, 36, 16]], autumn: [[22, 64, 46], [34, 78, 58], [12, 50, 28]], winter: [[206, 30, 84], [200, 44, 95], [214, 22, 64]] }, rime: true,
+      lanterns: true,
+      line: 'A zelkova (欅), the festival tree: its limbs rise and spread like a fan, hung with lanterns.' },
+    bunsei: { id: 'icho', jp: '銀杏', kana: 'いちょう', en: 'Ginkgo', wood: 'icho', leaf: 'fan',
+      fx: u => 0.74 + 0.16 * Math.sin(Math.PI * Math.min(1, u)), sy: 1.22, padX: 0.86, padY: 0.9, bend: 0.4, girth: 1.26, prune: 0.88, leafS: 2.3,
+      pal: { spring: [[86, 56, 54], [74, 66, 66], [104, 44, 32]], summer: [[100, 46, 40], [86, 54, 52], [120, 40, 24]], autumn: [[47, 92, 54], [52, 100, 68], [38, 82, 38]], winter: [[206, 30, 84], [200, 44, 95], [214, 22, 64]] }, rime: true,
+      fall: { autumn: 'fan', winter: 'fan' },
+      line: 'A ginkgo (銀杏), the temple tree of scholars and the oldest of trees: fan-shaped leaves that turn to gold.' },
+    yusei: { id: 'momiji', jp: '紅葉', kana: 'もみじ', en: 'Japanese maple', wood: 'momiji', leaf: 'star',
+      fx: u => 1.24 - 0.12 * Math.min(1, u), sy: 0.92, padX: 1.2, padY: 0.62, bend: 0.95, girth: 1.0, prune: 0.86, leafS: 2.25,
+      pal: { spring: [[84, 56, 52], [70, 66, 64], [100, 44, 30]], summer: [[104, 44, 38], [90, 52, 50], [122, 40, 22]], autumn: [[356, 76, 46], [10, 88, 58], [346, 66, 28]], winter: [[206, 30, 84], [200, 44, 95], [214, 22, 64]] }, rime: true,
+      fall: { autumn: 'star', winter: 'star' },
+      line: 'A Japanese maple (紅葉) in the mist: layered and delicate, red against the grey, as あはれ asks.' },
+    wasei: { id: 'kusu', jp: '楠', kana: 'くすのき', en: 'Camphor', wood: 'kusu', leaf: 'gloss',
+      fx: u => 1.34 + 0.12 * Math.sin(Math.PI * Math.min(1, u)), sy: 1.02, padX: 1.08, padY: 1.0, bend: 0.85, girth: 1.8, prune: 0.97, leafS: 2.3, mass: 0.95,
+      pal: { spring: [[96, 44, 36], [78, 58, 54], [124, 36, 17]], summer: [[106, 42, 32], [86, 52, 50], [130, 36, 15]], autumn: [[98, 40, 32], [72, 52, 50], [124, 34, 15]], winter: [[112, 30, 30], [96, 36, 46], [134, 28, 13]] },
+      accent: [16, 62, 48], rope: true,
+      line: 'A camphor (楠), the greatest of the sacred trees (御神木): a vast dome of glossy leaves on a trunk wide as a house, roped with a shimenawa.' }
+  },
+  sp(cam) { return cam.S.sp || null; },
+
+  /* ----- the habit: the posed tree reshaped by its species ----- */
+  _w: { n: 0 },
+  /** After TreeArt.shape: the trunk's sway and thickness, the crown's outline (fx, sy), each limb's pad spread
+      around its centre (padX, padY). Every piece keeps its parent's end as its start, so the tree stays whole. */
+  warp(P, sk, sp) {
+    if (!P || !(P.total > 0) || !sp) return P;
+    const N = sk.N, n = N.length, top = Math.max(P.top, 1e-4), sy = sp.sy || 1, bend = sp.bend == null ? 1 : sp.bend, fx = sp.fx || (() => 1);
+    const S = this._w; if (S.n < n) { S.n = n; S.x = new Float32Array(n); S.y = new Float32Array(n); }
+    const X = S.x, Y = S.y, F = (x, y) => [x * fx(y / top), y * sy];
+    const pc = new Map();
+    for (const L of sk.limbs) if (L.cx != null && P.f[L.a] > 0) pc.set(L, F(L.cx, L.cy));
+    for (let i = 0; i < n; i++) {
+      if (!(P.f[i] > 0)) continue;
+      const nd = N[i];
+      if (nd.kind === 'T') { X[i] = P.x1[i] * bend; Y[i] = P.y1[i] * sy; continue; }
+      if (nd.kind === 'L') { const [x, y] = F(P.x1[i], P.y1[i]); X[i] = x; Y[i] = y; continue; }
+      const L = nd.L, c = pc.get(L);
+      if (!c) { const [x, y] = F(P.x1[i], P.y1[i]); X[i] = x; Y[i] = y; continue; }
+      const u = Math.min(1.2, Math.max(0, L.cy / top)), w = fx(u);
+      X[i] = c[0] + (P.x1[i] - L.cx) * (sp.padX || 1) * w; Y[i] = c[1] + (P.y1[i] - L.cy) * (sp.padY || 1) * sy;
+    }
+    let tp = 0, left = 0, right = 0, cbot = Infinity, maxD = 0;
+    for (let i = 0; i < n; i++) {
+      if (!(P.f[i] > 0)) continue;
+      const p = N[i].p, x0 = p >= 0 ? X[p] : P.x0[i] * bend, y0 = p >= 0 ? Y[p] : P.y0[i] * sy;
+      P.x0[i] = x0; P.y0[i] = y0; P.x1[i] = X[i]; P.y1[i] = Y[i];
+      const dx = X[i] - x0, dy = Y[i] - y0; P.L[i] = Math.hypot(dx, dy); P.a[i] = Math.atan2(dx, dy); if (P.f[i] >= 1) P.Lm[i] = P.L[i];
+      P.d[i] = (p >= 0 ? P.d[p] : 0) + P.L[i]; if (P.d[i] > maxD) maxD = P.d[i];
+      if (N[i].kind === 'T') P.r[i] *= sp.girth || 1; else if (N[i].kind === 'L') P.r[i] *= 1 + ((sp.girth || 1) - 1) * 0.45;
+      if (Y[i] > tp) tp = Y[i]; if (X[i] < left) left = X[i]; if (X[i] > right) right = X[i];
+      if (N[i].kind === 'N') {
+        const cr = P.cr[i]; P.cx[i] = X[i]; P.cy[i] = Y[i] + cr * 0.12;
+        if (Y[i] + cr > tp) tp = Y[i] + cr; if (X[i] - cr < left) left = X[i] - cr; if (X[i] + cr > right) right = X[i] + cr; if (Y[i] - cr < cbot) cbot = Y[i] - cr;
+      }
+    }
+    for (const L of sk.limbs) { const c = pc.get(L); if (c) { L.cx = c[0]; L.cy = c[1]; } }
+    Object.assign(P, { top: tp, left, right, maxD, cbot: cbot === Infinity ? tp * 0.5 : cbot });
+    return P;
+  },
+
+  /* ----- colour: the season's palette, the path's tint, the level's freshness ----- */
+  mixHsl(list) {
+    let x = 0, y = 0, s = 0, l = 0, w = 0;
+    for (const [k, c] of list) { if (!(k > 0)) continue; const a = c[0] * Math.PI / 180; x += Math.cos(a) * k * c[1]; y += Math.sin(a) * k * c[1]; s += c[1] * k; l += c[2] * k; w += k; }
+    if (!w) return list.length ? list[0][1].slice() : [100, 40, 40];
+    return [((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360, s / w, l / w];
+  },
+  /** [mid, lit, shadow] for the season (the calendar's when one is chosen, else the tree's growth). */
+  pal(cam, sp) {
+    const se = cam.se || {}, P = sp.pal, sid = TS.seasonId(cam.o), k = { spring: se.sp || 0, summer: se.su || 0, autumn: se.au || 0, winter: se.wi || 0 };
+    if (sid) { for (const x in k) k[x] = 0; k[sid] = 1; }                  // a chosen season (the calendar's) holds at every stage, the world tree's night too
+    else if (!(k.spring + k.summer + k.autumn + k.winter > 0.001)) k.summer = 1;
+    const key = sp.id + [k.spring, k.summer, k.autumn, k.winter].map(v => v.toFixed(2)).join(','); if (cam._palK === key) return cam._pal;
+    const out = [0, 1, 2].map(i => this.mixHsl(Object.keys(k).map(s => [k[s], P[s][i]])));
+    cam._palK = key; cam._pal = out; return out;
+  },
+  season(cam) { const sid = TS.seasonId(cam.o); if (sid) return sid; const se = cam.se || {}, m = Math.max(se.sp || 0, se.su || 0, se.au || 0, se.wi || 0); return m <= 0 ? 'summer' : m === se.wi ? 'winter' : m === se.au ? 'autumn' : m === se.sp ? 'spring' : 'summer'; },
+  q(h, s, l) { return [Math.round(((h % 360) + 360) % 360 / 6) * 6, Math.round(TS.clamp(s, 0, 100) / 6) * 6, Math.round(TS.clamp(l, 2, 96) / 4) * 4]; },
+
+  /* ----- leaves, drawn once into small sprites ----- */
+  _sp: new Map(),
+  spr(kind, h, s, l, v) {
+    const [qh, qs, ql] = this.q(h, s, l), key = kind + '|' + qh + '|' + qs + '|' + ql + '|' + v;
+    let im = this._sp.get(key);
+    if (!im) {
+      if (this._sp.size > 1400) { let k = 0; for (const x of this._sp.keys()) { if (k++ > 700) break; this._sp.delete(x); } }
+      im = document.createElement('canvas'); im.width = im.height = 48;
+      const c = im.getContext('2d'), R = TS.rng(v * 977 + kind.length * 31 + 7), col = { m: TS.hsl(qh, qs, ql), d: TS.hsl(qh + 4, qs * 1.05, ql * 0.66), l: TS.hsl(qh - 6, qs * 0.92, Math.min(94, ql * 1.28 + 6)), h: qh, s: qs, lt: ql };
+      this.draw[kind].call(this, c, col, R);
+      this._sp.set(key, im);
+    }
+    return im;
+  },
+  leafPath: {
+    heart(c, s) { c.moveTo(0, -s * 0.08); c.bezierCurveTo(-s * 0.5, -s * 0.6, -s * 1.0, s * 0.05, 0, s * 0.56); c.bezierCurveTo(s * 1.0, s * 0.05, s * 0.5, -s * 0.6, 0, -s * 0.08); },
+    oval(c, s, w) { c.moveTo(0, 0); c.quadraticCurveTo(-s * w, s * 0.45, 0, s); c.quadraticCurveTo(s * w, s * 0.45, 0, 0); },
+    fan(c, s) { const a0 = Math.PI / 2 - 0.95, a1 = Math.PI / 2 + 0.95; c.moveTo(0, 0); c.lineTo(Math.cos(a0) * s, Math.sin(a0) * s); c.arc(0, 0, s, a0, Math.PI / 2 - 0.07); c.lineTo(0, s * 0.8); c.lineTo(Math.cos(Math.PI / 2 + 0.07) * s, Math.sin(Math.PI / 2 + 0.07) * s); c.arc(0, 0, s, Math.PI / 2 + 0.07, a1); c.closePath(); },
+    fan2(c, s) { c.save(); c.translate(0, s * 0.4); YM.leafPath.fan(c, s * 0.75); c.restore(); },
+    star(c, s) {
+      const n = 7, span = 2.9, rin = 0.42; c.moveTo(0, s * 0.1);
+      for (let i = 0; i <= n * 2; i++) { const a = Math.PI / 2 - span / 2 + span * i / (n * 2), r = i % 2 ? s * rin : s * (i === n ? 1 : 0.82 + 0.12 * Math.sin(i)); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      c.closePath();
+    }
+  },
+  /** Leaves scattered through a cluster: each points out from the centre and a little down, the ones behind darker,
+      the ones on top lit, one half of each a shade lighter (so it turns), with its midrib. */
+  scatter(c, col, R, n, shape, size, droop, veins, gloss) {
+    const L = [];
+    for (let k = 0; k < n; k++) { const a = R() * 6.2832, d = Math.sqrt(R()) * 12.5; L.push({ x: 24 + Math.cos(a) * d, y: 24 + Math.sin(a) * d * 0.82, a: Math.atan2(Math.sin(a) + droop, Math.cos(a)) + (R() - 0.5) * 0.9, s: size * (0.78 + R() * 0.44), z: R() }); }
+    L.sort((p, q) => p.z - q.z);
+    const lit = TS.hsl(col.h - 8, col.s * 0.9, Math.min(95, col.lt * 1.45 + 10));
+    for (const p of L) {
+      const fill = p.z < 0.35 ? col.d : p.y < 21 ? col.l : col.m;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.a - Math.PI / 2);
+      c.fillStyle = fill; c.beginPath(); shape(c, p.s); c.fill();
+      if (p.z >= 0.35) { c.save(); c.beginPath(); c.rect(-p.s * 2, -p.s, p.s * 2, p.s * 3); c.clip(); c.globalAlpha = 0.28; c.fillStyle = lit; c.beginPath(); shape(c, p.s); c.fill(); c.restore(); }
+      if (gloss && p.z > 0.5) { c.globalAlpha = 0.5; c.fillStyle = TS.hsl(col.h - 12, col.s * 0.5, Math.min(96, col.lt * 1.8 + 16)); c.beginPath(); c.ellipse(-p.s * 0.1, p.s * 0.45, p.s * 0.07, p.s * 0.3, 0, 0, 6.2832); c.fill(); c.globalAlpha = 1; }
+      c.strokeStyle = col.d; c.globalAlpha = veins ? 0.45 : 0.6; c.lineWidth = 0.55; c.beginPath();
+      if (veins) for (let v = -2; v <= 2; v++) { const b = Math.PI / 2 + v * 0.42; c.moveTo(0, p.s * 0.08); c.lineTo(Math.cos(b) * p.s * 0.75, Math.sin(b) * p.s * 0.75); }
+      else { c.moveTo(0, 0); c.lineTo(0, p.s * 0.85); }
+      c.stroke(); c.globalAlpha = 1; c.restore();
+    }
+  },
+  /** Each draws a cluster into a 48×48 sprite, centred, about 20 px across. col: m (mid), d (dark), l (light). */
+  draw: {
+    heart(c, col, R) { YM.scatter(c, col, R, 11, (c, z) => YM.leafPath.heart(c, z), 8.6, 0.55); },
+    needle(c, col, R) {
+      for (const [bx, by, sc, cl] of [[20, 30, 0.8, col.d], [28, 31, 0.9, col.m], [24, 33, 1, null]]) {
+        const n = 22, spread = 2.5;
+        for (let k = 0; k < n; k++) {
+          const a = -Math.PI / 2 + (k / (n - 1) - 0.5) * spread + (R() - 0.5) * 0.12, L = (14 + R() * 6) * sc, x1 = bx + Math.cos(a) * L, y1 = by + Math.sin(a) * L;
+          c.strokeStyle = cl || col.m; c.lineWidth = 1.05; c.beginPath(); c.moveTo(bx, by); c.lineTo(x1, y1); c.stroke();
+          if (!cl) { c.strokeStyle = col.l; c.beginPath(); c.moveTo(bx + (x1 - bx) * 0.55, by + (y1 - by) * 0.55); c.lineTo(x1, y1); c.stroke(); }
+        }
+      }
+    },
+    spray(c, col, R) {
+      for (let f = 0; f < 4; f++) {
+        const side = f % 2 ? 1 : -1, x0 = 24 + (R() - 0.5) * 6, y0 = 14 + f * 3, len = 16 + R() * 5, cl = f < 2 ? col.d : f === 3 ? col.l : col.m;
+        c.strokeStyle = cl; c.lineWidth = 1.2; c.beginPath();
+        const pts = []; for (let q = 0; q <= 10; q++) { const u = q / 10; pts.push([x0 + side * len * 0.6 * u, y0 + len * (0.15 * u + 0.6 * u * u)]); }
+        c.moveTo(pts[0][0], pts[0][1]); for (const p of pts) c.lineTo(p[0], p[1]); c.stroke();
+        c.lineWidth = 1.0;
+        for (let q = 1; q < pts.length; q++) for (const s2 of [-1, 1]) { const [x, y] = pts[q], L = 4.2 * (1 - q / 13); c.beginPath(); c.moveTo(x, y); c.lineTo(x + s2 * L * 0.7, y + L * 0.75); c.stroke(); }
+      }
+    },
+    small(c, col, R) {
+      for (let t = 0; t < 2; t++) {
+        const x0 = 8 + R() * 6, y0 = 30 - t * 10 + R() * 4, x1 = 40 - R() * 6, y1 = 18 - t * 4 + R() * 6, n = 7;
+        c.strokeStyle = col.d; c.lineWidth = 0.8; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+        for (let k = 1; k <= n; k++) {
+          const u = k / (n + 1), x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u, a = Math.atan2(y1 - y0, x1 - x0) + (k % 2 ? -1 : 1) * 0.9;
+          c.save(); c.translate(x, y); c.rotate(a - Math.PI / 2); c.fillStyle = k % 3 === 0 ? col.l : t ? col.m : col.d; c.beginPath(); YM.leafPath.oval(c, 7 + R() * 2, 0.42); c.fill(); c.restore();
+        }
+      }
+    },
+    fan(c, col, R) { YM.scatter(c, col, R, 9, (c, z) => { c.moveTo(0, 0); c.lineTo(0, z * 0.45); c.moveTo(0, z * 0.4); YM.leafPath.fan2(c, z); }, 9, 0.35, true); },
+    star(c, col, R) { YM.scatter(c, col, R, 8, (c, z) => YM.leafPath.star(c, z), 9.2, 0.5, true); },
+    gloss(c, col, R) { YM.scatter(c, col, R, 13, (c, z) => YM.leafPath.oval(c, z, 0.4), 10.5, 0.4, false, true); },
+    rime(c, col, R) {                                                       // winter on a bare tree: twigs furred with needles of ice (霧氷), and a glint
+      for (let t = 0; t < 4; t++) {
+        const a = R() * 6.2832, L = 9 + R() * 8, x0 = 24 + Math.cos(a) * 2, y0 = 24 + Math.sin(a) * 2, x1 = x0 + Math.cos(a) * L, y1 = y0 + Math.sin(a) * L;
+        c.strokeStyle = 'rgba(70,64,70,0.75)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+        for (let q = 1; q <= 9; q++) {
+          const u = q / 10, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u, b = a + (q % 2 ? 0.95 : -0.95) + (R() - 0.5) * 0.5, l = 2.2 + R() * 3.4;
+          c.strokeStyle = q % 3 ? col.l : col.m; c.lineWidth = 1.15; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(b) * l, y + Math.sin(b) * l); c.stroke();
+        }
+      }
+      c.fillStyle = 'rgba(255,255,255,0.95)';
+      for (let k = 0; k < 3; k++) { const x = 12 + R() * 24, y = 12 + R() * 24, r = 1.2 + R() * 1.4; c.beginPath(); c.moveTo(x, y - r * 2); c.lineTo(x + r * 0.35, y - r * 0.35); c.lineTo(x + r * 2, y); c.lineTo(x + r * 0.35, y + r * 0.35); c.lineTo(x, y + r * 2); c.lineTo(x - r * 0.35, y + r * 0.35); c.lineTo(x - r * 2, y); c.lineTo(x - r * 0.35, y - r * 0.35); c.closePath(); c.fill(); }
+    },
+    blossom(c, col, R) {                                                    // plum: five round petals, stamens, a red calyx
+      for (const [x, y, s] of [[24, 24, 1], [13, 15, 0.62], [35, 33, 0.55]]) {
+        if (s < 1 && R() < 0.35) { c.fillStyle = TS.hsl(350, 60, 40); c.beginPath(); c.arc(x, y, 3.2 * s + 1, 0, 6.2832); c.fill(); continue; }
+        const r0 = R() * 6.283;
+        for (let p = 0; p < 5; p++) { const a = r0 + p * 1.2566, px = x + Math.cos(a) * 4.6 * s, py = y + Math.sin(a) * 4.6 * s; c.fillStyle = p % 2 ? col.m : col.l; c.beginPath(); c.arc(px, py, 4.1 * s, 0, 6.2832); c.fill(); }
+        c.fillStyle = col.d; c.beginPath(); c.arc(x, y, 2.2 * s, 0, 6.2832); c.fill();
+        c.fillStyle = 'rgba(250,214,120,0.95)'; for (let q = 0; q < 9; q++) { const a = q / 9 * 6.283 + r0, d = (2.6 + R() * 1.6) * s; c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 0.7 * s + 0.2, 0, 6.2832); c.fill(); }
+      }
+    }
+  },
+
+  /* ----- painting the foliage ----- */
+  /** Every pad: its mass in shadow, then a cluster for each node, lit by its place in the pad (the upper left lit, the
+      underside in shadow), back pads dimmer and cooler, the path tinting its leaves a little, higher levels fresher. */
+  pads(c, cam, z) {
+    const S = cam.S, sp = S.sp; if (!sp) return;
+    const pad = TS.ss(0.305, 0.4, cam.g); if (pad <= 0) return;
+    if (sp.leaf === 'blossom') return this.plum(c, cam, z, pad);
+    if (sp.leaf === 'strand') return this.willow(c, cam, z, pad);
+    const back = z < 0, [M, Lt, D] = this.pal(cam, sp), mini = cam.mini, N = cam.sk.N, rime = sp.rime && this.season(cam) === 'winter', kind = rime ? 'rime' : sp.leaf, mass = (sp.mass || 0.8) * (rime ? 0.75 : 1);
+    const lx = -0.55, ly = -0.83, size = sp.leafS || 2.3;
+    c.globalAlpha = pad;
+    for (const G of cam.groups) {
+      if ((G.z < 0) !== back) continue;
+      const L = G.L, th = Math.round((TS.OFF[L.c] || 0) * 0.45 / 6) * 6, tl = L.t >= 3 ? 4 : L.t >= 1 ? 2 : 0, dim = back ? 0.74 : 1, cool = back ? 6 : 0;
+      c.fillStyle = TS.hsl(D[0] + th + cool, D[1] * (back ? 0.8 : 1), D[2] * dim, rime ? 0.45 : 1);
+      c.beginPath(); TS.circles(c, G, mass * (kind === 'needle' ? 0.9 : 0.6), 0, kind === 'needle' ? -0.05 : 0.08); c.fill();
+      if (mini) continue;
+      const R = G.maxD + G.rs[0];
+      for (let j = 0; j < G.n; j++) {
+        const r = G.rs[j] * pad; if (r < 0.9) continue;
+        const nd = N[G.ids[j]], nx = (G.xs[j] - G.cx) / R, ny = (G.ys[j] - G.cy) / R, lit = TS.clamp(0.5 + 0.9 * (nx * lx + ny * ly) - 0.25 * ny, 0, 1);
+        const v = lit < 0.32 ? 0 : lit < 0.68 ? 1 : 2, base = v === 0 ? D : v === 1 ? M : Lt;
+        const hh = base[0] + th + cool, ss = base[1] * (back ? 0.82 : 1), ll = (base[2] + tl) * dim;
+        const im = this.spr(kind, hh, ss, ll, Math.floor(nd.r0 * 4)), s = r * size;
+        c.drawImage(im, G.xs[j] - s / 2, G.ys[j] - s / 2 - (kind === 'needle' ? s * 0.12 : 0), s, s);
+      }
+      if (sp.accent && cam.se && (cam.se.sp || 0) > 0.3 && !back) {          // new leaves flushing red-bronze at the tips in spring
+        const a = sp.accent; c.globalAlpha = pad * 0.85 * cam.se.sp;
+        for (let j = 0; j < G.n; j += 3) { const r = G.rs[j] * pad; if (r < 1.6 || G.ys[j] > G.cy) continue; const s = r * size * 0.6; c.drawImage(this.spr(kind, a[0], a[1], a[2], j & 3), G.xs[j] - s / 2, G.ys[j] - s * 0.8, s, s); }
+        c.globalAlpha = pad;
+      }
+    }
+    c.globalAlpha = 1;
+  },
+  /** Plum: blossom on bare dark twigs in winter and spring (white 白梅 and red 紅梅), small leaves in summer and autumn. */
+  plum(c, cam, z, pad) {
+    const sp = cam.S.sp, back = z < 0, N = cam.sk.N, se = cam.se || {}, bl = TS.clamp((se.wi || 0) + (se.sp || 0) + (se.su || se.au || se.sp || se.wi ? 0 : 1), 0, 1), [M, Lt, D] = this.pal(cam, sp);
+    for (const G of cam.groups) {
+      if ((G.z < 0) !== back) continue;
+      const red = ((G.L.tw * 7 + G.pi * 3) % 1) < 0.38, h = red ? 350 : 340, s = red ? 72 : 30, l = red ? 56 : 95;
+      for (let j = 0; j < G.n; j++) {
+        const r = G.rs[j] * pad; if (r < 0.7) continue;
+        const nd = N[G.ids[j]];
+        if (bl < 1) {                                                        // leaves
+          c.globalAlpha = (1 - bl) * pad * (back ? 0.75 : 1); const base = nd.r2 < 0.3 ? D : nd.r2 < 0.75 ? M : Lt, sz = r * 1.7;
+          c.drawImage(this.spr('small', base[0], base[1], base[2] * (back ? 0.8 : 1), Math.floor(nd.r0 * 4)), G.xs[j] - sz / 2, G.ys[j] - sz / 2, sz, sz);
+        }
+        if (bl > 0) {
+          c.globalAlpha = bl * pad * (back ? 0.7 : 1); const sz = r * (1.15 + 0.5 * nd.r3);
+          c.drawImage(this.spr('blossom', h, s, l * (back ? 0.9 : 1), Math.floor(nd.r0 * 4)), G.xs[j] - sz / 2, G.ys[j] - sz / 2, sz, sz);
+        }
+      }
+    }
+    c.globalAlpha = 1;
+  },
+  /** Willow: from every node a strand hangs to the water, its leaves along it, swaying. */
+  willow(c, cam, z, pad) {
+    const sp = cam.S.sp, back = z < 0, N = cam.sk.N, [M, Lt, D] = this.pal(cam, sp), wind = cam.wind, H = cam.H;
+    const tones = [D, M, Lt].map(p => [p, []]);
+    for (const G of cam.groups) {
+      if ((G.z < 0) !== back) continue;
+      for (let j = 0; j < G.n; j++) {
+        const r = G.rs[j] * pad; if (r < 0.7) continue;
+        const nd = N[G.ids[j]], x = G.xs[j], y = G.ys[j], out = (x - cam.bx) / Math.max(1, cam.cw * 0.5), Ls = r * (2.4 + 2.6 * nd.r2) * (1 + 0.6 * Math.abs(out)) * (cam.mini ? 0.7 : 1);
+        const v = (G.ys[j] - G.cy) < -G.maxD * 0.2 ? 2 : nd.r1 < 0.45 ? 0 : 1, sw = wind ? wind(x, y + Ls) * 1.4 : 0;
+        tones[v][1].push([x, y, x + out * r * 0.8 + sw * 0.4, y + Ls * 0.45, x + out * r * 1.1 + sw, y + Ls, r]);
+        if (nd.r3 > 0.45) { const L2 = Ls * (0.55 + 0.3 * nd.r1), dx = (nd.r0 - 0.5) * r * 1.6; tones[(v + 1) % 3][1].push([x + dx * 0.3, y, x + dx + out * r * 0.5 + sw * 0.3, y + L2 * 0.5, x + dx + out * r * 0.7 + sw * 0.8, y + L2, r * 0.8]); }
+      }
+    }
+    c.lineCap = 'round';
+    for (const [p, list] of tones) {
+      if (!list.length) continue;
+      c.strokeStyle = TS.hsl(p[0], p[1] * (back ? 0.8 : 1), p[2] * (back ? 0.76 : 1));
+      c.globalAlpha = pad * 0.5; c.lineWidth = Math.max(0.5, H * 0.0011); c.beginPath();   // the strand
+      for (const [x, y, cx, cy, ex, ey] of list) { c.moveTo(x, y); c.quadraticCurveTo(cx, cy, ex, ey); }
+      c.stroke();
+      const byW = new Map();                                                 // its leaves along it, as short dashes, grouped by width
+      for (const q of list) { const w = Math.max(0.8, Math.round(q[6] * 0.17 * 4) / 4); let a = byW.get(w); if (!a) byW.set(w, a = []); a.push(q); }
+      c.globalAlpha = pad * (back ? 0.6 : 0.85);
+      for (const [w, L] of byW) { c.lineWidth = w; c.setLineDash([w * 2.4, w * 0.9]); c.beginPath(); for (const [x, y, cx, cy, ex, ey] of L) { c.moveTo(x, y); c.quadraticCurveTo(cx, cy, ex, ey); } c.stroke(); }
+    }
+    c.setLineDash([]); c.globalAlpha = 1;
+    if (!back && !cam.mini) {                                                // a little mass where the strands spring from
+      c.globalAlpha = pad * 0.85;
+      for (const G of cam.groups) { if (G.z < 0) continue; for (let j = 0; j < G.n; j += 2) { const r = G.rs[j] * pad; if (r < 1) continue; const p = j % 4 ? M : Lt, s = r * 1.6; c.drawImage(this.spr('small', p[0], p[1], p[2], j & 3), G.xs[j] - s / 2, G.ys[j] - s / 2, s, s); } }
+      c.globalAlpha = 1;
+    }
+  },
+  /** The seedling's first leaves, in the species' own shape. */
+  leaves(c, cam) {
+    const S = cam.S, sp = S.sp, list = cam.leaves; if (!sp || !list.length) return;
+    const [M, , D] = this.pal(cam, sp), kind = sp.rime && this.season(cam) === 'winter' ? 'oval' : sp.leaf;
+    c.globalAlpha = list.alpha;
+    for (const [x, y, ang, len, w] of list) {
+      if (len < 1) continue;
+      c.save(); c.translate(x, y); c.rotate(ang + Math.PI);
+      if (kind === 'needle' || kind === 'spray') { c.strokeStyle = TS.hsl(M[0], M[1], M[2]); c.lineWidth = Math.max(0.6, w * 0.14); c.beginPath(); for (let k = -4; k <= 4; k++) { const L2 = len * (0.55 + 0.1 * (4 - Math.abs(k)) / 4); c.moveTo(0, 0); c.lineTo(Math.sin(k * 0.16) * L2, Math.cos(k * 0.16) * L2); } c.stroke(); }
+      else {
+        c.fillStyle = TS.hsl(M[0], M[1], M[2]); c.beginPath();
+        if (kind === 'heart') { c.translate(0, len * 0.45); YM.leafPath.heart(c, len * 0.8); }
+        else if (kind === 'fan') YM.leafPath.fan(c, len * 0.8);
+        else if (kind === 'star') YM.leafPath.star(c, len * 0.75);
+        else YM.leafPath.oval(c, len, kind === 'strand' ? 0.22 : 0.4);
+        c.fill(); c.strokeStyle = TS.hsl(D[0], D[1], D[2], 0.7); c.lineWidth = 0.7; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, len * 0.8); c.stroke();
+      }
+      c.restore();
+    }
+    c.globalAlpha = 1;
+  },
+
+  /* ----- what falls from each tree ----- */
+  falling(c, cam) {
+    const sp = cam.S.sp; if (!sp || cam.mini || cam.g < 0.3) return;
+    const sid = this.season(cam), bl = sp.bloom && sp.bloom[sid];
+    const kind = bl ? 'petal' : sp.fall && sp.fall[sid]; if (!kind) return;
+    const [M, Lt] = this.pal(cam, sp), n = kind === 'petal' ? 18 : 12;
+    for (const [x, y, ph, sz] of TS.motes(cam, n, 61 + sp.id.length, 0.006, 0.012)) {
+      const s = (cam.H * 0.008 + sz * cam.H * 0.008) * (kind === 'petal' ? 0.8 : 1.3), a = ph * 6.283 + cam.t * (0.8 + sz);
+      c.save(); c.translate(x, y); c.rotate(a); c.scale(1, 0.55 + 0.45 * Math.cos(cam.t * 2 + ph * 9));
+      c.globalAlpha = 0.85;
+      if (kind === 'petal') { c.fillStyle = ph < 0.4 ? 'rgba(206,54,72,0.9)' : 'rgba(252,246,246,0.95)'; c.beginPath(); c.arc(0, 0, s * 0.6, 0, 6.2832); c.fill(); }
+      else { const p = ph < 0.5 ? M : Lt; c.fillStyle = TS.hsl(p[0], p[1], p[2]); c.beginPath(); if (kind === 'heart') YM.leafPath.heart(c, s); else if (kind === 'fan') YM.leafPath.fan(c, s); else if (kind === 'star') YM.leafPath.star(c, s); else YM.leafPath.oval(c, s, 0.4); c.fill(); }
+      c.restore();
+    }
+    c.globalAlpha = 1;
+  },
+
+  /* ----- the screen: clouds of gold leaf (金雲), behind the tree and before it ----- */
+  /** One repeat of gold leaf (金箔): squares of q px, each catching the light a little differently and shading from
+      one corner to the other, with fine seams where the leaves overlap. q follows the screen, so the leaves stay
+      small against the cloud bands at any size. */
+  leafTile(tint, q) {
+    const key = 'kinpaku3' + tint.join(',') + '/' + q, w = q * 4;
+    return TreeArt.sprite(key, w, w, c => {
+      const R = TS.rng(31);
+      for (let y = 0; y < w; y += q) for (let x = 0; x < w; x += q) {
+        const v = 0.94 + 0.1 * R(), g = c.createLinearGradient(x, y, x + q, y + q);
+        g.addColorStop(0, TS.rgb([tint[0] * v * 1.05, tint[1] * v * 1.05, tint[2] * v * 1.03]));
+        g.addColorStop(1, TS.rgb([tint[0] * v * 0.93, tint[1] * v * 0.92, tint[2] * v * 0.86]));
+        c.fillStyle = g; c.fillRect(x, y, q, q);
+      }
+      c.lineWidth = Math.max(0.5, q / 22); c.beginPath();
+      for (let p = 0; p <= w; p += q) { c.moveTo(p + 0.5, 0); c.lineTo(p + 0.5, w); c.moveTo(0, p + 0.5); c.lineTo(w, p + 0.5); }
+      c.strokeStyle = TS.rgb(TS.mixC(tint, [110, 70, 20], 0.45), 0.26); c.stroke();
+    });
+  },
+  /** A cloud band as the screens paint them (すやり霞): a long body with rounded ends, a shorter step above it and
+      often one below, so its outline climbs and falls in level terraces. */
+  cloud(c, x0, x1, y, h, seed) {
+    const R = TS.rng(seed), L = x1 - x0;
+    const band = (a, b, yy, hh) => { const r = hh / 2; if (b - a < hh) return; c.moveTo(a + r, yy - r); c.lineTo(b - r, yy - r); c.arc(b - r, yy, r, -Math.PI / 2, Math.PI / 2); c.lineTo(a + r, yy + r); c.arc(a + r, yy, r, Math.PI / 2, Math.PI * 1.5); c.closePath(); };
+    band(x0, x1, y, h);
+    const s1 = 0.08 + R() * 0.22, e1 = s1 + 0.3 + R() * 0.25; band(x0 + L * s1, x0 + L * Math.min(0.92, e1), y - h * 0.6, h * 0.84);
+    if (R() < 0.75) { const s2 = 0.35 + R() * 0.3, e2 = s2 + 0.2 + R() * 0.2; band(x0 + L * s2, x0 + L * Math.min(0.97, e2), y + h * 0.56, h * 0.78); }
+  },
+  /** where: 'back' (after the sky) or 'front' (after the tree). The bands drift slowly; a world sets its leaf's tint. */
+  kinun(c, cam, where) {
+    const S = cam.S, k = S.kin; if (!k) return;
+    const { W, H, t } = cam, mini = cam.mini, dr = Math.sin(t * 0.05) * W * 0.01, tile = this.leafTile(k.col, Math.max(5, Math.round(H * 0.024)));
+    const bands = where === 'back' ? (k.back || [[0.02, 0.44, 0.58, 0.058, 1], [0.6, 1.02, 0.68, 0.052, 2]]) : (k.front || [[-0.05, 0.3, 0.06, 0.05, 3], [0.7, 1.06, 0.95, 0.055, 4]]);
+    const a = (where === 'back' ? (k.ab == null ? 0.92 : k.ab) : (k.af == null ? 0.95 : k.af)) * (mini ? 0.85 : 1);
+    if (!(a > 0)) return;
+    if (where === 'back') {   // 砂子 and 切箔: gold dust and small cut flakes scattered about the clouds, thinning away from them
+      const lit = TS.mixC(k.col, [255, 246, 214], 0.35);
+      for (const [u0, u1, v, hh, sd] of bands) {
+        const R = TS.rng(sd * 131 + (k.seed || 0)), n = mini ? 14 : 34, d = dr * (sd % 2 ? 1 : -1);
+        for (let i = 0; i < n; i++) {
+          const x = (u0 + (u1 - u0) * (R() * 1.2 - 0.1)) * W + d, side = R() < 0.5 ? -1 : 1, y = v * H + side * hh * H * (0.7 + 1.9 * R() * R());
+          const z = H * (R() < 0.22 ? 0.006 + 0.005 * R() : 0.0016 + 0.002 * R());
+          c.globalAlpha = a * (0.35 + 0.5 * R()); c.fillStyle = TS.rgb(R() < 0.5 ? k.col : lit);
+          c.save(); c.translate(x, y); c.rotate(R() * 1.6); c.fillRect(-z / 2, -z / 2, z, z); c.restore();
+        }
+      }
+      c.globalAlpha = 1;
+    }
+    const path = () => { c.beginPath(); for (const [u0, u1, v, hh, sd] of bands) { const d = dr * (sd % 2 ? 1 : -1); this.cloud(c, u0 * W + d, u1 * W + d, v * H, hh * H, sd * 17 + (k.seed || 0)); } };
+    c.save(); c.globalAlpha = a;
+    path(); c.strokeStyle = TS.rgb(TS.mixC(k.col, [96, 64, 26], 0.5), 0.8); c.lineWidth = Math.max(1, H * 0.003); c.lineJoin = 'round'; c.stroke();   // the edge: stroked, then the fill covers its inner half and every seam
+    let pat = null; try { pat = c.createPattern(tile, 'repeat'); } catch (e) {}
+    c.fillStyle = pat || TS.rgb(k.col); c.fill();
+    c.save(); c.clip();
+    for (const [, , v, hh] of bands) { const y = v * H, g = c.createLinearGradient(0, y - hh * H * 1.4, 0, y + hh * H); g.addColorStop(0, 'rgba(255,250,226,0.55)'); g.addColorStop(0.3, 'rgba(255,240,196,0.12)'); g.addColorStop(0.62, 'rgba(255,230,170,0)'); g.addColorStop(1, 'rgba(120,76,16,0.22)'); c.fillStyle = g; c.fillRect(0, y - hh * H * 1.6, W, hh * H * 3); }
+    const o = Math.sin(t * 0.04) * 0.08, gx = c.createLinearGradient(0, 0, W, H * 0.4);   // the metal's sheen: one broad glint across the whole screen
+    gx.addColorStop(0, 'rgba(96,60,12,0.12)'); gx.addColorStop(Math.max(0.05, 0.3 + o), 'rgba(255,248,220,0.3)'); gx.addColorStop(Math.min(0.9, 0.48 + o), 'rgba(255,248,220,0)');
+    gx.addColorStop(0.78, 'rgba(255,240,200,0.1)'); gx.addColorStop(1, 'rgba(96,60,12,0.16)'); c.fillStyle = gx; c.fillRect(0, 0, W, H);
+    c.restore(); c.restore();
+  },
+
+  /* ----- the framing: monumental, on the curve of its world ----- */
+  /** At full growth the world is a great curve under the tree (not a small ball), the trunk's foot near the bottom,
+      the crown filling the sky; before that, TreeStyles.frame as it was. */
+  frame(sk, P, g, W, H, world, mini) {
+    if (world !== 'planet') return TS.frame.call(this, sk, P, g, W, H, world, mini);
+    const cam = TreeArt.camera(sk, P, g, W, H, mini), e = TS.ss(0.8, 0.875, g);
+    const R1 = H * (mini ? 0.6 : 0.95), by1 = H * (mini ? 0.8 : 0.83);
+    cam.world = world; cam.e = e; cam.R1 = R1;
+    if (e > 0) {
+      let kW = cam.k;
+      if (cam.P) kW = Math.min((by1 - H * 0.04) / Math.max(P.top, 1e-6), W * 0.47 / Math.max(-P.left, P.right, 1e-6));
+      cam.k = Math.exp(TS.lerp(Math.log(cam.k), Math.log(kW), e));
+      cam.by = TS.lerp(cam.by, by1, e); cam.bx = TS.lerp(cam.bx, W / 2, e);
+      cam.Rp = Math.exp(TS.lerp(Math.log(60 * H), Math.log(R1), e));
+    } else cam.Rp = Infinity;
+    cam.pcx = cam.bx; cam.pcy = cam.by + cam.Rp; cam.round = cam.Rp < 30 * H;
+    return cam;
+  },
+
+  /* ----- what has stayed with you (TS.garden's flowers), in the species' own form ----- */
+  bloom(c, sp, x, y, s, v) {
+    const k = sp.id;
+    if (k === 'ume') { const red = v < 0.45, im = this.spr('blossom', red ? 350 : 340, red ? 74 : 28, red ? 52 : 96, Math.floor(v * 4) & 3), z = s * 3.2; c.drawImage(im, x - z / 2, y - z / 2, z, z); return; }
+    c.save(); c.translate(x, y);
+    if (k === 'katsura') { c.strokeStyle = 'rgba(150,26,44,0.85)'; c.lineWidth = Math.max(0.5, s * 0.14); c.beginPath(); for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (i - 2.5) * 0.3; c.moveTo(0, s * 0.3); c.lineTo(Math.cos(a) * s * 0.9, s * 0.3 + Math.sin(a) * s * 0.9); } c.stroke(); }
+    else if (k === 'kuromatsu' || k === 'sugi') {                           // a cone
+      const big = k === 'kuromatsu'; c.fillStyle = big ? '#5e3c22' : '#5a5232'; c.beginPath(); c.ellipse(0, 0, s * (big ? 0.62 : 0.6), s * (big ? 0.95 : 0.62), 0, 0, 6.2832); c.fill();
+      c.strokeStyle = 'rgba(40,24,12,0.7)'; c.lineWidth = Math.max(0.5, s * 0.12); c.beginPath(); for (const d of [-0.35, 0.05, 0.45]) { c.moveTo(-s * 0.5, d * s); c.lineTo(s * 0.5, d * s - s * 0.2); } c.stroke();
+    }
+    else if (k === 'yanagi') { c.fillStyle = '#d8d890'; c.beginPath(); c.ellipse(0, s * 0.4, s * 0.32, s * 1.0, 0.15, 0, 6.2832); c.fill(); }
+    else if (k === 'icho') { const g = c.createRadialGradient(-s * 0.25, -s * 0.25, 0, 0, 0, s * 0.7); g.addColorStop(0, '#ffe9a0'); g.addColorStop(1, '#d89a30'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, s * 0.62, 0, 6.2832); c.fill(); }
+    else if (k === 'momiji') { c.fillStyle = 'rgba(176,58,44,0.85)'; for (const sd of [-1, 1]) { c.save(); c.rotate(sd * 0.55); c.beginPath(); c.ellipse(0, -s * 0.7, s * 0.28, s * 0.75, 0, 0, 6.2832); c.fill(); c.restore(); } }
+    else if (k === 'kusu') { c.fillStyle = 'rgba(250,246,214,0.95)'; for (const [dx, dy] of [[0, 0], [-0.55, 0.35], [0.55, 0.35], [0, 0.7]]) { c.beginPath(); c.arc(dx * s, dy * s, s * 0.32, 0, 6.2832); c.fill(); } }
+    else { c.globalCompositeOperation = 'lighter'; const z = s * 3; c.drawImage(TreeArt.glow(42), -z / 2, -z / 2, z, z); }
+    c.restore();
+  },
+  marks(c, cam) {
+    const sp = cam.S.sp, gd = TS.garden(cam);
+    for (const [x, y, R, v] of gd.bl) this.bloom(c, sp, x, y, Math.max(1.4, Math.min(4, R * 0.24)), v);
+    c.save(); c.globalCompositeOperation = 'lighter'; for (const [x, y, R] of gd.fr) { const r = Math.max(1.6, Math.min(4, R * 0.2)); c.drawImage(TreeArt.glow(40), x - r * 2.5, y - r * 2.5, r * 5, r * 5); } c.restore();
+  },
+
+  /** An outline in sumi round a painted shape: the path stroked at twice the width, then the shape painted over its
+      inner half, so only the outer edge shows and no seam is left where pieces overlap. */
+  inked(c, cam, path, paint) {
+    if (!cam.mini) { path(); c.strokeStyle = 'rgba(26,18,14,0.55)'; c.lineWidth = Math.max(1.2, cam.H * 0.0032); c.lineJoin = 'round'; c.stroke(); }
+    paint();
+  },
+
+  /* ----- props of a world's tree ----- */
+  lanterns(c, cam) {                                                       // the zelkova at the festival: paper lanterns hung under its limbs
+    if (cam.g < 0.42) return;
+    const a = TS.ss(0.42, 0.55, cam.g), Gs = cam.groups.filter(G => G.z >= 0 && G.n > 6); if (!Gs.length) return;
+    const s = Math.max(2.5, Math.min(cam.H * 0.016, cam.k * 0.05)), t = cam.t;
+    for (const G of Gs) {
+      const x = G.cx + (G.L.tw - 3) * s * 0.3, y = G.bot - G.rs[0] * 0.2, sw = Math.sin(t * 1.3 + G.L.tw) * s * 0.15;
+      c.save(); c.globalAlpha = a; c.strokeStyle = 'rgba(40,30,24,0.8)'; c.lineWidth = Math.max(0.6, s * 0.08); c.beginPath(); c.moveTo(x, y - s * 0.6); c.lineTo(x + sw, y + s * 0.6); c.stroke();
+      c.globalCompositeOperation = 'lighter'; c.drawImage(TreeArt.glow(28), x + sw - s * 2.2, y + s * 1.1 - s * 2.2, s * 4.4, s * 4.4); c.globalCompositeOperation = 'source-over';
+      const gr = c.createLinearGradient(x - s * 0.6, 0, x + s * 0.6, 0); gr.addColorStop(0, '#b8321e'); gr.addColorStop(0.5, '#ff8a4a'); gr.addColorStop(1, '#b8321e');
+      c.fillStyle = gr; c.beginPath(); c.ellipse(x + sw, y + s * 1.1, s * 0.55, s * 0.75, 0, 0, 6.2832); c.fill();
+      c.fillStyle = '#2a1a14'; c.fillRect(x + sw - s * 0.3, y + s * 0.3, s * 0.6, s * 0.12); c.fillRect(x + sw - s * 0.3, y + s * 1.8, s * 0.6, s * 0.12);
+      c.restore();
+    }
+  },
+  rope(c, cam) {                                                           // the camphor's shimenawa, once it is a great tree
+    if (cam.g < 0.5 || !cam.P || cam.mini) return;
+    const a = TS.ss(0.5, 0.6, cam.g), { P, k, bx, by } = cam, i = 3, x = bx + P.x1[i] * k, y = by - P.y1[i] * k, r = P.r[i] * k * 1.05;
+    c.save(); c.globalAlpha = a;
+    c.strokeStyle = '#e8d8a8'; c.lineWidth = Math.max(2, r * 0.16); c.beginPath(); c.moveTo(x - r, y); c.quadraticCurveTo(x, y + r * 0.22, x + r, y); c.stroke();
+    c.strokeStyle = 'rgba(150,120,60,0.6)'; c.lineWidth = Math.max(0.6, r * 0.03); for (let q = -4; q <= 4; q++) { const u = q / 4.5; c.beginPath(); c.moveTo(x + u * r - r * 0.05, y - r * 0.06 + r * 0.22 * (1 - u * u) * 0.5); c.lineTo(x + u * r + r * 0.05, y + r * 0.06 + r * 0.22 * (1 - u * u) * 0.5); c.stroke(); }
+    c.fillStyle = '#fbf8ee'; for (const u of [-0.5, 0.05, 0.6]) { const px = x + u * r, py = y + r * 0.11 * (1 - u * u) + r * 0.04, s = r * 0.13; c.beginPath(); c.moveTo(px, py); c.lineTo(px + s * 0.6, py + s); c.lineTo(px, py + s * 1.1); c.lineTo(px + s * 0.6, py + s * 2.1); c.lineTo(px, py + s * 2.2); c.lineTo(px + s * 0.45, py + s * 3.1); c.lineTo(px - s * 0.2, py + s * 2.2); c.lineTo(px + s * 0.2, py + s * 1.1); c.lineTo(px - s * 0.2, py + s * 0.2); c.closePath(); c.fill(); }
+    c.restore();
+  },
+  kodama(c, cam) {                                                         // tree spirits among the cedar's roots
+    if (cam.g < 0.45 || cam.mini) return;
+    const a = TS.ss(0.45, 0.6, cam.g), s = Math.max(3, cam.H * 0.014), t = cam.t, y0 = cam.round ? cam.by : TS.hillY(cam, cam.bx);
+    for (let i = 0; i < 4; i++) {
+      const side = i % 2 ? 1 : -1, x = cam.bx + side * (cam.P ? cam.P.r[0] * cam.k : 10) * (1.6 + i * 0.7), y = y0 - s * (1.2 + 0.2 * Math.sin(t * 1.7 + i)), tilt = Math.sin(t * 0.9 + i * 2) * 0.35;
+      c.save(); c.globalAlpha = a * 0.92; c.translate(x, y); c.rotate(tilt);
+      c.fillStyle = 'rgba(246,250,244,0.95)'; c.beginPath(); c.ellipse(0, 0, s * 0.62, s * 0.7, 0, 0, 6.2832); c.fill(); c.beginPath(); c.ellipse(0, s * 1.05, s * 0.42, s * 0.55, 0, 0, 6.2832); c.fill();
+      c.fillStyle = 'rgba(30,34,30,0.85)'; for (const [dx, dy, r] of [[-0.22, -0.05, 0.09], [0.22, -0.05, 0.09], [0, 0.25, 0.11]]) { c.beginPath(); c.arc(dx * s, dy * s, r * s, 0, 6.2832); c.fill(); }
+      c.restore();
+    }
+  }
+};
+
+/* ----- the nine worlds' styles take their tree from YM ----- */
+{
+  const KIN = {
+    shusei: { col: [232, 186, 112], seed: 1 },
+    onsei: { col: [226, 184, 96], seed: 2 },
+    kyosei: { col: [214, 180, 98], seed: 3, ab: 0.85 },
+    kasei: { col: [230, 186, 96], seed: 4 },
+    sensei: { col: [214, 182, 104], seed: 5, ab: 0.82 },
+    meisei: { col: [206, 160, 76], seed: 6, ab: 0.62, af: 0.85 },
+    bunsei: { col: [222, 180, 90], seed: 7 },
+    yusei: { col: [206, 210, 216], seed: 8, ab: 0.7, af: 0.82 },
+    wasei: { col: [234, 188, 92], seed: 9 }
+  };
+  for (const w of TS.NINE) {
+    const id = w.style, base = TS.S[id], sp = YM.SP[w.id]; if (!base || !sp) continue;
+    TS.S[id] = TS.mix(base, {
+      sp, kin: KIN[w.id], prune: sp.prune, kink: sp.kink || 1, frame: YM.frame, usesPadColour: true,
+      veinA(cam) { return 0.28 * (base.veinA ? base.veinA.call(this, cam) : 1); },
+      shape(sk, prog, g, o) { return YM.warp(TreeArt.shape(sk, prog, g), sk, sp); },
+      woodId(cam) { return cam.o.wood || sp.wood; },
+      sky(c, cam) { base.sky.call(this, c, cam); YM.kinun(c, cam, 'back'); },
+      pads(c, cam, z) { YM.pads(c, cam, z); },
+      ...(base.rim ? {                                                       // real bark with a fine ink outline, instead of the bonsai's rim of light
+        wood(c, cam, z) { YM.inked(c, cam, () => TS.woodPath(c, cam.chains, z, 0, 0.7), () => TS.realWood(c, cam, z, this.woodId(cam), this.woodLt(cam))); },
+        roots(c, cam) {
+          const R = cam.roots; if (!R.length) return;
+          if (R.soil != null) return base.roots.call(this, c, cam);
+          YM.inked(c, cam, () => { c.beginPath(); for (const r of R) TS.chainPath(c, r.pts, 0, 0, 0); }, () => TS.realRoots(c, cam, R, this.woodId(cam), this.woodLt(cam)));
+        }
+      } : {}),
+      leaves(c, cam) { YM.leaves(c, cam); },
+      prePads() {},
+      drawBlooms(c, cam, list) { const few = sp.id !== 'ume' && sp.id !== 'kusu'; for (let i = 0; i < list.length; i++) { if (few && i % 2) continue; const f = list[i]; YM.bloom(c, sp, f.x, f.y, f.s * (few ? 0.62 : 0.78), f.r / 6.2832); } },
+      marks(c, cam) { YM.marks(c, cam); if (sp.lanterns) YM.lanterns(c, cam); if (sp.rope) YM.rope(c, cam); if (w.id === 'kyosei') YM.kodama(c, cam); },
+      front(c, cam) { if (base.front) base.front.call(this, c, cam); YM.falling(c, cam); YM.kinun(c, cam, 'front'); }
+    });
+    const st = TS.STYLES.find(x => x.id === id); if (st) Object.assign(st, { en: sp.en, jp: sp.jp, line: sp.line });
+    w.tree = sp.id;
+  }
+}
 
 /* ===== 65-player.js ===== */
 /* ---------- 65-player: plays the learner's own audio or video file, one line at a time ----------
