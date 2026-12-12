@@ -25497,7 +25497,7 @@ Object.assign(TS, {
     if (sid === 'winter') {
       if (!own) { c.save(); this.padClip(c, cam); c.clip(); c.globalCompositeOperation = 'saturation'; c.globalAlpha = 0.55 * lift; c.fillStyle = '#808080'; c.fillRect(0, 0, W, H); c.restore(); }
       c.save(); c.fillStyle = 'rgba(250,252,255,0.92)';                    // snow lying on the tops of the pads (not on rime: it is white already)
-      if (!(own && cam.S.sp.rime)) for (const G of cam.groups) { if (G.z < 0) continue; const top = G.top + (G.bot - G.top) * 0.4; for (let j = 0; j < G.n; j++) { if (G.ys[j] > top) continue; const r = G.rs[j]; c.beginPath(); c.ellipse(G.xs[j], G.ys[j] - r * 0.62, r * 0.82, r * 0.3, 0, Math.PI, 0); c.fill(); } }
+      if (!own) for (const G of cam.groups) { if (G.z < 0) continue; const top = G.top + (G.bot - G.top) * 0.4; for (let j = 0; j < G.n; j++) { if (G.ys[j] > top) continue; const r = G.rs[j]; c.beginPath(); c.ellipse(G.xs[j], G.ys[j] - r * 0.62, r * 0.82, r * 0.3, 0, Math.PI, 0); c.fill(); } }
       c.restore();
     }
     if (sid === 'spring' && !cam.mini && !own) {                           // a scatter of cherry blossom among the leaves
@@ -25981,62 +25981,101 @@ TS.S['w-kasei'] = TS.mix(TS.S.glow, {
   id: 'w-kasei', seedCol: ['#6a4038', null],
   woodId(cam) { return cam.o.wood || 'sakura'; },
   lightCol() { return [255, 238, 242]; },
-  /** The floating islands far off, as [x, y, size] shares of the picture, and the bridges between them, each a particle. */
-  ISLES: [[0.08, 0.5, 0.065], [0.2, 0.28, 0.048], [0.36, 0.11, 0.03], [0.64, 0.1, 0.03], [0.8, 0.27, 0.05], [0.93, 0.52, 0.07]],
+  /** One scene, in depth (12 Dec): the tree's island in front, two islands of plum at middle distance, four far off
+      sinking into a sea of clouds, all joined by arched bridges of red lacquer, each bridge a particle (は が を に, and
+      で の from the tree's own island). [x, y, size, depth]: shares of the picture; depth 2 far, 1 middle. */
+  ISLES: [[0.04, 0.6, 0.022, 2], [0.19, 0.588, 0.027, 2], [0.36, 0.606, 0.018, 2], [0.64, 0.606, 0.018, 2], [0.81, 0.588, 0.027, 2], [0.96, 0.6, 0.022, 2]],
   BRIDGES: [[0, 1, 0], [1, 2, 1], [3, 4, 2], [4, 5, 3]],
-  /** A floating island: a cut of rock with its strata, roots hanging below, and plum trees on its grass. */
-  isle(c, x, y, s, seed, mini) {
-    const R = TS.rng(seed), rim = [], n = 9;
-    for (let i = 0; i <= n; i++) { const u = i / n, a = Math.PI * u; rim.push([x - Math.cos(a) * s, y + Math.sin(a) * s * (0.7 + 0.9 * Math.pow(Math.sin(a), 3)) * (0.75 + 0.35 * R())]); }
+  /** The two islands either side of the tree's own, at its level and half out of the picture, joined to it by で and の. */
+  near(cam) { const { W, H, by } = cam, s = H * 0.075; return [[-W * 0.005, by + H * 0.012, s], [W * 1.005, by + H * 0.012, s]]; },
+  /** A floating island: a cut of rock with its strata, roots hanging below, mist about its foot, plum trees on its grass. */
+  isle(c, x, y, s, seed, mini, haze) {
+    const R = TS.rng(seed), rim = [], n = 11;
+    for (let i = 0; i <= n; i++) { const u = i / n, a = Math.PI * u; rim.push([x - Math.cos(a) * s, y + Math.sin(a) * s * (0.6 + 1.0 * Math.pow(Math.sin(a), 3)) * (0.75 + 0.35 * R())]); }
     c.beginPath(); c.moveTo(x - s, y); for (const p of rim) c.lineTo(p[0], p[1]); c.closePath();
-    const g = c.createLinearGradient(0, y, 0, y + s * 1.6); g.addColorStop(0, '#b29c8c'); g.addColorStop(0.5, '#7a6458'); g.addColorStop(1, '#4a3a36'); c.fillStyle = g; c.fill();
-    c.save(); c.clip(); c.strokeStyle = 'rgba(240,224,214,0.35)'; c.lineWidth = 1;
-    for (let k = 1; k < 4; k++) { c.beginPath(); for (let q = 0; q <= 10; q++) { const u = q / 10; c.lineTo(x - s + 2 * s * u, y + s * 0.22 * k + Math.sin(u * 7 + k + seed) * s * 0.04); } c.stroke(); }
+    const g = c.createLinearGradient(0, y, 0, y + s * 1.6); g.addColorStop(0, '#a89284'); g.addColorStop(0.45, '#77625a'); g.addColorStop(1, '#4a3c3a'); c.fillStyle = g; c.fill();
+    c.save(); c.clip(); c.strokeStyle = 'rgba(240,224,214,0.32)'; c.lineWidth = Math.max(0.6, s * 0.02);
+    for (let k = 1; k < 5; k++) { c.beginPath(); for (let q = 0; q <= 12; q++) { const u = q / 12; c.lineTo(x - s + 2 * s * u, y + s * 0.2 * k + Math.sin(u * 7 + k + seed) * s * 0.04); } c.stroke(); }
+    const sh = c.createLinearGradient(x - s, 0, x + s, 0); sh.addColorStop(0, 'rgba(255,240,236,0.18)'); sh.addColorStop(0.6, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(40,24,30,0.3)'); c.fillStyle = sh; c.fillRect(x - s, y, s * 2, s * 1.8);
     c.restore();
-    if (!mini) { c.strokeStyle = 'rgba(80,60,50,0.55)'; c.lineWidth = 1; for (let i = 0; i < 5; i++) { const p = rim[1 + Math.floor(R() * (n - 2))]; c.beginPath(); c.moveTo(p[0], p[1] - 2); c.quadraticCurveTo(p[0] + s * 0.06, p[1] + s * 0.3, p[0] - s * 0.04, p[1] + s * (0.3 + 0.4 * R())); c.stroke(); } }
-    c.fillStyle = '#8fb874'; c.beginPath(); c.ellipse(x, y, s, s * 0.2, 0, 0, 6.2832); c.fill();
-    c.fillStyle = '#b8d89a'; c.beginPath(); c.ellipse(x - s * 0.1, y - s * 0.04, s * 0.85, s * 0.11, 0, 0, 6.2832); c.fill();
+    if (!mini) { c.strokeStyle = 'rgba(80,60,50,0.5)'; c.lineWidth = Math.max(0.6, s * 0.018); for (let i = 0; i < 6; i++) { const p = rim[2 + Math.floor(R() * (n - 3))]; c.beginPath(); c.moveTo(p[0], p[1] - 2); c.quadraticCurveTo(p[0] + s * 0.06, p[1] + s * 0.3, p[0] - s * 0.04, p[1] + s * (0.3 + 0.4 * R())); c.stroke(); } }
+    c.fillStyle = '#86ad6c'; c.beginPath(); c.ellipse(x, y, s, s * 0.18, 0, 0, 6.2832); c.fill();
+    c.fillStyle = '#afd090'; c.beginPath(); c.ellipse(x - s * 0.1, y - s * 0.035, s * 0.86, s * 0.1, 0, 0, 6.2832); c.fill();
     const nt = mini ? 2 : 2 + Math.floor(R() * 2);
-    for (let k = 0; k < nt; k++) {                                         // a plum tree: a crooked trunk and a cloud of blossom, white or red
-      const tx = x + (k - (nt - 1) / 2) * s * 0.62 + (R() - 0.5) * s * 0.15, th = s * (0.55 + 0.3 * R()), red = R() < 0.4;
-      c.strokeStyle = '#4a3430'; c.lineWidth = Math.max(1, s * 0.07); c.beginPath(); c.moveTo(tx, y - s * 0.02); c.quadraticCurveTo(tx + s * 0.12, y - th * 0.5, tx - s * 0.05, y - th); c.stroke();
-      for (let q = 0; q < 9; q++) { const a = R() * 6.2832, d = R() * s * 0.28; c.fillStyle = red ? (q % 3 ? 'rgba(220,70,104,0.92)' : 'rgba(255,170,190,0.95)') : (q % 3 ? 'rgba(255,252,252,0.96)' : 'rgba(255,214,226,0.95)'); c.beginPath(); c.arc(tx + Math.cos(a) * d, y - th + Math.sin(a) * d * 0.7, s * (0.1 + 0.07 * R()), 0, 6.2832); c.fill(); }
+    for (let k = 0; k < nt; k++) {                                         // a plum: a dark crooked trunk, limbs, and blossom set along them
+      const tx = x + (k - (nt - 1) / 2) * s * 0.6 + (R() - 0.5) * s * 0.15, th = s * (0.6 + 0.3 * R()), red = R() < 0.4, lw = Math.max(0.8, s * 0.07);
+      c.strokeStyle = '#3e2c2a'; c.lineCap = 'round'; c.lineWidth = lw; c.beginPath(); c.moveTo(tx, y - s * 0.02); c.quadraticCurveTo(tx + s * 0.14, y - th * 0.5, tx - s * 0.04, y - th); c.stroke();
+      const tips = []; c.lineWidth = lw * 0.55; c.beginPath();
+      for (let q = 0; q < 4; q++) { const bx = tx + s * 0.03, by = y - th * (0.45 + 0.15 * q), a = (q % 2 ? -1 : 1) * (0.6 + 0.5 * R()) - Math.PI / 2, L = s * (0.22 + 0.16 * R()), ex = bx + Math.cos(a) * L, ey = by + Math.sin(a) * L; c.moveTo(bx, by); c.lineTo(ex, ey); tips.push([bx, by, ex, ey]); }
+      c.stroke();
+      for (const [bx, by, ex, ey] of tips.concat([[tx, y - th * 0.6, tx - s * 0.04, y - th]])) for (let q = 0; q < 5; q++) {
+        const u = 0.3 + 0.7 * R(), px = bx + (ex - bx) * u + (R() - 0.5) * s * 0.06, py = by + (ey - by) * u + (R() - 0.5) * s * 0.05, r = s * (0.045 + 0.03 * R());
+        c.fillStyle = red ? (q % 3 ? 'rgba(214,64,98,0.95)' : 'rgba(250,170,190,0.95)') : (q % 3 ? 'rgba(255,253,252,0.97)' : 'rgba(255,220,230,0.95)'); c.beginPath(); c.arc(px, py, r, 0, 6.2832); c.fill();
+      }
+    }
+    if (!mini) {                                                             // mist about its foot: it floats in the clouds
+      const m = c.createRadialGradient(x, y + s * 0.9, s * 0.1, x, y + s * 0.9, s * 1.3); m.addColorStop(0, 'rgba(255,250,252,0.85)'); m.addColorStop(1, 'rgba(255,250,252,0)');
+      c.fillStyle = m; c.beginPath(); c.ellipse(x, y + s * 0.95, s * 1.6, s * 0.6, 0, 0, 6.2832); c.fill();
+    }
+    if (haze) { c.fillStyle = 'rgba(244,236,244,' + haze + ')'; c.beginPath(); c.ellipse(x, y + s * 0.3, s * 1.2, s * 1.3, 0, 0, 6.2832); c.fill(); }
+  },
+  /** An arched bridge of red lacquer (太鼓橋) between two islands: its deck, its rail on posts, and its particle on a
+      board at the crown of the arch. */
+  bridge(c, x0, y0, x1, y1, k, H, mini, far) {
+    const span = Math.abs(x1 - x0), mx = (x0 + x1) / 2, my = Math.min(y0, y1) - span * 0.16 - H * 0.004, d = Math.max(1, H * (far ? 0.0035 : 0.007)), rail = H * (far ? 0.006 : 0.014);
+    const Q = (u, o) => { const iu = 1 - u; return [iu * iu * x0 + 2 * u * iu * mx + u * u * x1, iu * iu * (y0 - o) + 2 * u * iu * (my - o) + u * u * (y1 - o)]; };
+    c.lineCap = 'round';
+    c.fillStyle = '#b8342a'; c.beginPath();                                   // the deck, a thick band along the arch
+    for (let q = 0; q <= 20; q++) { const [x, y] = Q(q / 20, 0); q ? c.lineTo(x, y) : c.moveTo(x, y); }
+    for (let q = 20; q >= 0; q--) { const [x, y] = Q(q / 20, -d); c.lineTo(x, y); }
+    c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(110,24,20,0.8)'; c.lineWidth = Math.max(0.6, d * 0.35); c.beginPath(); for (let q = 0; q <= 20; q++) { const [x, y] = Q(q / 20, -d); q ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+    c.strokeStyle = '#c63c2e'; c.lineWidth = Math.max(0.7, H * (far ? 0.0014 : 0.0024)); c.beginPath();
+    for (let q = 0; q <= 20; q++) { const [x, y] = Q(q / 20, rail); q ? c.lineTo(x, y) : c.moveTo(x, y); }
+    if (!mini) for (let q = 0; q <= (far ? 4 : 8); q++) { const u = q / (far ? 4 : 8), [x, y] = Q(u, 0), [, yt] = Q(u, rail * 1.15); c.moveTo(x, y); c.lineTo(x, yt); }
+    c.stroke();
+    if (mini) return;
+    const [bx, by0] = Q(0.5, rail), by = by0, s = H * (far ? 0.016 : 0.03);
+    c.strokeStyle = 'rgba(70,50,40,0.8)'; c.lineWidth = 1; c.beginPath(); c.moveTo(bx - s * 0.3, by); c.lineTo(bx - s * 0.3, by + s * 0.35); c.moveTo(bx + s * 0.3, by); c.lineTo(bx + s * 0.3, by + s * 0.35); c.stroke();
+    c.fillStyle = '#f4e6cc'; c.strokeStyle = 'rgba(120,80,50,0.9)'; c.beginPath(); c.moveTo(bx - s * 0.55, by - s * 1.2); c.lineTo(bx - s * 0.55, by - s * 0.3); c.lineTo(bx + s * 0.55, by - s * 0.3); c.lineTo(bx + s * 0.55, by - s * 1.2); c.lineTo(bx, by - s * 1.45); c.closePath(); c.fill(); c.stroke();
+    WX.text(c, WX.PARTICLES[k], bx, by - s * 0.74, s * 0.6, 'rgba(36,26,22,0.95)', WX.MIN, 700);
+  },
+  /** The sea of clouds (雲海) the islands float in: rolling banks, lit pink-white on top, lavender in their shade. */
+  cloudSea(c, W, H, y0, seed, a) {
+    const R = TS.rng(seed);
+    const body = c.createLinearGradient(0, y0, 0, H); body.addColorStop(0, 'rgba(250,240,246,' + (0.0 * a) + ')'); body.addColorStop(0.12, 'rgba(250,240,246,' + (0.92 * a) + ')'); body.addColorStop(1, 'rgba(232,218,236,' + (0.95 * a) + ')');
+    c.fillStyle = body; c.fillRect(0, y0, W, H - y0);
+    for (let layer = 0; layer < 3; layer++) {
+      const yy = y0 + H * (0.012 + layer * 0.03), n = 8 + layer * 3;
+      for (let i = 0; i < n; i++) {
+        const x = (i + (R() - 0.5) * 0.8) / (n - 1) * W, r = H * (0.045 + 0.03 * R()) * (1 + layer * 0.22), g = c.createRadialGradient(x - r * 0.25, yy - r * 0.35, r * 0.08, x, yy, r * 1.2);
+        g.addColorStop(0, 'rgba(255,253,252,' + (0.97 * a) + ')'); g.addColorStop(0.55, 'rgba(250,236,244,' + (0.9 * a) + ')'); g.addColorStop(1, 'rgba(236,220,236,0)');
+        c.fillStyle = g; c.beginPath(); c.ellipse(x, yy, r * 1.6, r * 0.66, 0, 0, 6.2832); c.fill();
+      }
     }
   },
-  /** A bridge between two islands: an arch of red lacquer with its rails, and its particle on a board hung at the top. */
-  bridge(c, x0, y0, x1, y1, k, H, mini) {
-    const mx = (x0 + x1) / 2, my = Math.min(y0, y1) - Math.abs(x1 - x0) * 0.14 - H * 0.01, rail = H * 0.012;
-    c.strokeStyle = 'rgba(190,52,40,0.95)'; c.lineWidth = Math.max(1.2, H * 0.004); c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx, my, x1, y1); c.stroke();
-    c.lineWidth = Math.max(0.8, H * 0.0018); c.beginPath(); c.moveTo(x0, y0 - rail); c.quadraticCurveTo(mx, my - rail, x1, y1 - rail); c.stroke();
-    if (!mini) for (let q = 1; q < 8; q++) { const u = q / 8, px = (1 - u) * (1 - u) * x0 + 2 * u * (1 - u) * mx + u * u * x1, py = (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * my + u * u * y1; c.beginPath(); c.moveTo(px, py); c.lineTo(px, py - rail); c.stroke(); }
-    if (mini) return;
-    const bx = (x0 + 2 * mx + x1) / 4, by = (y0 + 2 * my + y1) / 4 - rail, s = H * 0.034;
-    c.strokeStyle = 'rgba(70,50,40,0.8)'; c.lineWidth = 1; c.beginPath(); c.moveTo(bx - s * 0.3, by); c.lineTo(bx - s * 0.3, by + s * 0.35); c.moveTo(bx + s * 0.3, by); c.lineTo(bx + s * 0.3, by + s * 0.35); c.stroke();
-    c.fillStyle = '#f4e6cc'; c.strokeStyle = 'rgba(120,80,50,0.9)'; c.beginPath(); c.moveTo(bx - s * 0.55, by + s * 0.35); c.lineTo(bx - s * 0.55, by + s * 1.2); c.lineTo(bx + s * 0.55, by + s * 1.2); c.lineTo(bx + s * 0.55, by + s * 0.35); c.lineTo(bx, by + s * 0.1); c.closePath(); c.fill(); c.stroke();
-    WX.text(c, WX.PARTICLES[k], bx, by + s * 0.78, s * 0.62, 'rgba(36,26,22,0.95)', WX.MIN, 700);
-  },
-  birds(c, cam) {                                                          // warblers (鶯), olive green, singing between the islands
-    const { W, H, t } = cam;
-    for (let i = 0; i < 3; i++) {
-      const [a, b] = this.BRIDGES[(i * 2) % this.BRIDGES.length], A = this.ISLES[a], B = this.ISLES[b], u = (t * 0.06 + i * 0.37) % 1, x = (A[0] + (B[0] - A[0]) * u) * W, y = (A[1] + (B[1] - A[1]) * u) * H - Math.sin(u * Math.PI) * H * 0.08 - H * 0.03, s = H * 0.011, f = Math.sin(t * 12 + i);
-      c.fillStyle = 'rgba(255,214,120,0.6)'; for (let q = 1; q < 6; q++) { const uu = Math.max(0, u - q * 0.025), xx = (A[0] + (B[0] - A[0]) * uu) * W, yy = (A[1] + (B[1] - A[1]) * uu) * H - Math.sin(uu * Math.PI) * H * 0.08 - H * 0.03; c.beginPath(); c.arc(xx, yy, 1.2 * (1 - q / 7), 0, 6.2832); c.fill(); }
+  birds(c, cam) {                                                          // warblers (鶯), olive green, flying from island to island
+    const { W, H, t } = cam, L = this.ISLES;
+    for (let i = 0; i < 2; i++) {
+      const [a, b] = this.BRIDGES[(i * 2) % this.BRIDGES.length], A = L[a], B = L[b], u = (t * 0.06 + i * 0.47) % 1, x = (A[0] + (B[0] - A[0]) * u) * W, y = (A[1] + (B[1] - A[1]) * u) * H - Math.sin(u * Math.PI) * H * 0.06 - H * 0.03, s = H * 0.009, f = Math.sin(t * 12 + i);
       const dir = B[0] >= A[0] ? 1 : -1; c.fillStyle = '#7d8a3c'; c.beginPath(); c.ellipse(x, y, s * 1.3, s * 0.75, 0, 0, 6.2832); c.fill();
       c.beginPath(); c.arc(x + dir * s * 1.1, y - s * 0.4, s * 0.55, 0, 6.2832); c.fill();
       c.beginPath(); c.moveTo(x - dir * s, y); c.lineTo(x - dir * s * 2.3, y - s * 0.3); c.lineTo(x - dir * s * 2.2, y + s * 0.3); c.fill();
       c.fillStyle = '#5e6a2a'; c.beginPath(); c.moveTo(x - s * 0.3, y - s * 0.3); c.lineTo(x - dir * s * 0.2, y - s * (1.4 + f)); c.lineTo(x + dir * s * 0.7, y - s * 0.2); c.fill();
     }
   },
-  isles(cam) { const { W, H, t } = cam; return this.ISLES.map(([x, y, s], i) => [x * W, y * H + Math.sin(t * 0.5 + i * 1.7) * H * 0.006, s * H]); },
+  isles(cam) { const { W, H, t } = cam; return this.ISLES.map(([x, y, s, d], i) => [x * W, y * H + Math.sin(t * 0.5 + i * 1.7) * H * 0.004 * d, s * H, d]); },
   sky(c, cam) {
     WX.T(cam, 0.3);
     const { W, H } = cam;
-    WX.vgrad(c, 0, 0, W, H, [[0, '#c4d8ee'], [0.5, '#efe0ea'], [1, '#fbf1e8']]);
-    for (let k = 0; k < 3; k++) WX.mist(c, W, H * (0.35 + 0.2 * k), H * 0.05, [255, 246, 250], 0.5);
+    WX.vgrad(c, 0, 0, W, H, [[0, '#a8c3e6'], [0.36, '#e8d8ea'], [0.56, '#f8e2e0'], [0.62, '#fbeadf'], [1, '#fdf3ea']]);
+    for (let k = 0; k < 2; k++) WX.mist(c, W, H * (0.3 + 0.14 * k), H * 0.045, [255, 246, 250], 0.42);
     WX.backLight(c, cam, this, 0.4);
-    const far = 1 - 0.7 * TS.ss(0.5, 0.9, cam.e), P = this.isles(cam);
+    const far = 1 - 0.7 * TS.ss(0.5, 0.9, cam.e), P = this.isles(cam), edge = (i, j) => P[i][0] + P[i][2] * (P[j][0] > P[i][0] ? 0.82 : -0.82);
     c.save(); c.globalAlpha = far;
-    for (const [a, b, k] of this.BRIDGES) this.bridge(c, P[a][0] + P[a][2] * (P[b][0] > P[a][0] ? 0.8 : -0.8), P[a][1], P[b][0] + P[b][2] * (P[b][0] > P[a][0] ? -0.8 : 0.8), P[b][1], k, H, cam.mini);
-    P.forEach(([x, y, s], i) => this.isle(c, x, y, s, 300 + i, cam.mini));
+    for (const [i, j, k] of this.BRIDGES) if (P[i][3] === 2 && P[j][3] === 2) this.bridge(c, edge(i, j), P[i][1], edge(j, i), P[j][1], k, H, cam.mini, true);
+    P.forEach(([x, y, s, d], i) => { if (d === 2) this.isle(c, x, y, s, 300 + i, cam.mini, 0.32); });
+    this.cloudSea(c, W, H, H * 0.6, 41, 1);
     if (!cam.mini) this.birds(c, cam);
     c.restore();
   },
@@ -26054,8 +26093,10 @@ TS.S['w-kasei'] = TS.mix(TS.S.glow, {
       c.fillStyle = fg; c.beginPath(); c.moveTo(fx - 2, fy); c.quadraticCurveTo(fx - 8, fy + H * 0.1, fx - 6, fy + H * 0.3); c.lineTo(fx + 2, fy + H * 0.3); c.quadraticCurveTo(fx, fy + H * 0.1, fx + 3, fy); c.closePath(); c.fill();
     }
     if (!cam.mini) { c.strokeStyle = 'rgba(70,52,44,0.6)'; c.lineWidth = 1; for (let i = 0; i < 8; i++) { const p = under[1 + Math.floor(R() * 20)]; c.beginPath(); c.moveTo(p[0], p[1] - 3); c.quadraticCurveTo(p[0] + 6, p[1] + H * 0.05, p[0] - 3, p[1] + H * (0.05 + 0.06 * R())); c.stroke(); } }
-    this.bridge(c, bx - w * 0.97, TS.hillY(cam, bx - w * 0.97), P[0][0] + P[0][2] * 0.8, P[0][1], 4, H, cam.mini);    // で and の join it to the islands either side
-    this.bridge(c, bx + w * 0.97, TS.hillY(cam, bx + w * 0.97), P[5][0] - P[5][2] * 0.8, P[5][1], 5, H, cam.mini);
+    const Nr = this.near(cam);                                              // the islands either side, at its level, joined to it by で and の
+    Nr.forEach(([x, y, s], i) => this.isle(c, x, y, s, 320 + i, cam.mini, 0));
+    this.bridge(c, bx - w * 0.97, TS.hillY(cam, bx - w * 0.97), Nr[0][0] + Nr[0][2] * 0.84, Nr[0][1], 4, H, cam.mini);
+    this.bridge(c, bx + w * 0.97, TS.hillY(cam, bx + w * 0.97), Nr[1][0] - Nr[1][2] * 0.84, Nr[1][1], 5, H, cam.mini);
     if (!cam.mini) { for (let i = 0; i < 46; i++) { const x = bx + (R() - 0.5) * 2 * w * 0.95, y = TS.hillY(cam, x) + 1 + R() * H * 0.012; c.fillStyle = R() < 0.4 ? 'rgba(226,92,120,0.85)' : 'rgba(255,244,246,0.95)'; c.beginPath(); c.arc(x, y, 1.1 + R() * 1.4, 0, 6.2832); c.fill(); } }
     c.restore();
   },
@@ -27049,16 +27090,16 @@ const YM = {
   SP: {
     shusei: { id: 'katsura', jp: '桂', kana: 'かつら', en: 'Katsura', wood: 'katsura', leaf: 'heart',
       fx: u => 0.92 + 0.34 * Math.sin(Math.PI * Math.min(1, u)), sy: 1.06, padX: 0.95, padY: 0.95, bend: 0.75, girth: 1.12, prune: 0.93, leafS: 2.3,
-      pal: { spring: [[94, 50, 50], [78, 62, 66], [118, 40, 28]], summer: [[114, 40, 38], [96, 50, 54], [138, 34, 20]], autumn: [[38, 82, 56], [48, 94, 70], [18, 64, 40]], winter: [[206, 30, 84], [200, 44, 95], [214, 22, 64]] }, rime: true,
+      pal: { spring: [[118, 34, 46], [96, 44, 62], [146, 30, 26]], summer: [[148, 26, 36], [126, 30, 54], [168, 30, 18]], autumn: [[36, 80, 56], [46, 92, 68], [20, 62, 38]], winter: [[206, 30, 84], [200, 44, 95], [214, 22, 64]] }, rime: true, dens: 0.8, leafK: 1.22, bodyA: 0.72, vary: { autumn: 26 },
       accent: [350, 56, 64], fall: { autumn: 'heart' },
       line: 'A katsura (桂), whose leaves are hearts: round-crowned, lit by the dawn.' },
     onsei: { id: 'kuromatsu', jp: '黒松', kana: 'くろまつ', en: 'Black pine', wood: 'kuromatsu', leaf: 'needle',
       fx: u => 1.24 - 0.26 * Math.min(1, u), sy: 0.94, padX: 1.28, padY: 0.42, bend: 1.6, girth: 1.18, prune: 0.8, leafS: 2.05, mass: 0.86,
-      pal: { spring: [[126, 34, 28], [92, 50, 52], [150, 34, 12]], summer: [[132, 34, 25], [104, 42, 46], [152, 32, 10]], autumn: [[120, 30, 26], [86, 42, 46], [146, 28, 11]], winter: [[140, 22, 24], [118, 20, 42], [160, 24, 10]] },
+      pal: { spring: [[130, 34, 24], [90, 46, 48], [152, 34, 9]], summer: [[134, 34, 22], [98, 40, 42], [156, 34, 8]], autumn: [[126, 30, 22], [90, 38, 40], [150, 30, 9]], winter: [[140, 24, 22], [110, 24, 38], [160, 26, 8]] }, snow: true, accent: [70, 34, 74],
       line: 'A black pine (黒松): its limbs in level clouds of needles, its wind 松風, the sound of the pines.' },
     kyosei: { id: 'sugi', jp: '杉', kana: 'すぎ', en: 'Cedar', wood: 'sugi', leaf: 'spray',
       fx: u => 0.62 * (1.1 - 0.86 * Math.min(1, u)), sy: 1.32, padX: 0.72, padY: 0.66, bend: 0.12, girth: 1.28, prune: 0.9, leafS: 2.25,
-      pal: { spring: [[126, 36, 30], [102, 44, 46], [148, 34, 13]], summer: [[132, 36, 27], [108, 40, 42], [152, 34, 11]], autumn: [[112, 30, 28], [84, 38, 42], [140, 28, 13]], winter: [[26, 34, 30], [32, 42, 42], [18, 30, 15]] },
+      pal: { spring: [[118, 36, 28], [96, 42, 44], [146, 36, 10]], summer: [[124, 36, 24], [104, 40, 40], [150, 36, 9]], autumn: [[96, 30, 26], [74, 36, 40], [130, 30, 10]], winter: [[52, 30, 26], [44, 36, 38], [84, 28, 11]] }, snow: true,
       line: 'A cedar (杉): straight as a pillar, its sprays in a tall cone; the kodama live in it.' },
     kasei: { id: 'ume', jp: '梅', kana: 'うめ', en: 'Plum', wood: 'ume', leaf: 'blossom', kink: 3.6,
       fx: () => 1.1, sy: 0.92, padX: 1.15, padY: 0.86, bend: 1.5, girth: 0.92, prune: 0.96, leafS: 1,
@@ -27071,22 +27112,22 @@ const YM = {
       line: 'A weeping willow (柳) by the water: its long strands hang to the pools, and a frog leaps for them (柳に蛙).' },
     meisei: { id: 'keyaki', jp: '欅', kana: 'けやき', en: 'Zelkova', wood: 'keyaki', leaf: 'small',
       fx: u => 0.42 + 0.92 * Math.min(1.1, u), sy: 1.12, padX: 1.05, padY: 0.78, bend: 0.5, girth: 1.32, prune: 0.9, leafS: 2.25,
-      pal: { spring: [[90, 50, 48], [78, 60, 62], [112, 40, 26]], summer: [[112, 40, 32], [96, 48, 46], [134, 36, 16]], autumn: [[22, 64, 46], [34, 78, 58], [12, 50, 28]], winter: [[206, 30, 84], [200, 44, 95], [214, 22, 64]] }, rime: true,
+      pal: { spring: [[92, 44, 44], [80, 52, 60], [112, 38, 24]], summer: [[104, 36, 32], [90, 42, 48], [126, 32, 15]], autumn: [[26, 66, 46], [38, 80, 58], [12, 54, 28]], winter: [[206, 30, 84], [200, 44, 95], [214, 22, 64]] }, rime: true, dens: 0.84, leafK: 1.08, bodyA: 0.78, vary: { autumn: 30 },
       lanterns: true,
       line: 'A zelkova (欅), the festival tree: its limbs rise and spread like a fan, hung with lanterns.' },
     bunsei: { id: 'icho', jp: '銀杏', kana: 'いちょう', en: 'Ginkgo', wood: 'icho', leaf: 'fan',
       fx: u => 0.74 + 0.16 * Math.sin(Math.PI * Math.min(1, u)), sy: 1.22, padX: 0.86, padY: 0.9, bend: 0.4, girth: 1.26, prune: 0.88, leafS: 2.3,
-      pal: { spring: [[86, 56, 54], [74, 66, 66], [104, 44, 32]], summer: [[100, 46, 40], [86, 54, 52], [120, 40, 24]], autumn: [[47, 92, 54], [52, 100, 68], [38, 82, 38]], winter: [[206, 30, 84], [200, 44, 95], [214, 22, 64]] }, rime: true,
+      pal: { spring: [[80, 54, 50], [68, 62, 64], [98, 44, 28]], summer: [[86, 46, 40], [72, 54, 54], [104, 40, 22]], autumn: [[48, 92, 54], [52, 100, 68], [40, 84, 36]], winter: [[206, 30, 84], [200, 44, 95], [214, 22, 64]] }, rime: true, dens: 0.86, leafK: 1.2, bodyA: 0.74, vary: { autumn: 8 },
       fall: { autumn: 'fan', winter: 'fan' },
       line: 'A ginkgo (銀杏), the temple tree of scholars and the oldest of trees: fan-shaped leaves that turn to gold.' },
     yusei: { id: 'momiji', jp: '紅葉', kana: 'もみじ', en: 'Japanese maple', wood: 'momiji', leaf: 'star',
       fx: u => 1.24 - 0.12 * Math.min(1, u), sy: 0.92, padX: 1.2, padY: 0.62, bend: 0.95, girth: 1.0, prune: 0.86, leafS: 2.25,
-      pal: { spring: [[84, 56, 52], [70, 66, 64], [100, 44, 30]], summer: [[104, 44, 38], [90, 52, 50], [122, 40, 22]], autumn: [[356, 76, 46], [10, 88, 58], [346, 66, 28]], winter: [[206, 30, 84], [200, 44, 95], [214, 22, 64]] }, rime: true,
+      pal: { spring: [[78, 54, 50], [66, 64, 64], [96, 44, 28]], summer: [[90, 46, 44], [76, 56, 58], [110, 40, 24]], autumn: [[356, 74, 44], [10, 86, 56], [346, 64, 26]], winter: [[206, 30, 84], [200, 44, 95], [214, 22, 64]] }, rime: true, dens: 0.74, leafK: 1.28, bodyA: 0.62, vary: { autumn: 24 },
       fall: { autumn: 'star', winter: 'star' },
       line: 'A Japanese maple (紅葉) in the mist: layered and delicate, red against the grey, as あはれ asks.' },
     wasei: { id: 'kusu', jp: '楠', kana: 'くすのき', en: 'Camphor', wood: 'kusu', leaf: 'gloss',
       fx: u => 1.34 + 0.12 * Math.sin(Math.PI * Math.min(1, u)), sy: 1.02, padX: 1.08, padY: 1.0, bend: 0.85, girth: 1.8, prune: 0.97, leafS: 2.3, mass: 0.95,
-      pal: { spring: [[96, 44, 36], [78, 58, 54], [124, 36, 17]], summer: [[106, 42, 32], [86, 52, 50], [130, 36, 15]], autumn: [[98, 40, 32], [72, 52, 50], [124, 34, 15]], winter: [[112, 30, 30], [96, 36, 46], [134, 28, 13]] },
+      pal: { spring: [[100, 50, 36], [84, 58, 52], [124, 44, 15]], summer: [[110, 50, 32], [92, 58, 48], [130, 46, 13]], autumn: [[104, 44, 30], [84, 52, 46], [126, 40, 13]], winter: [[116, 34, 28], [98, 40, 44], [136, 32, 12]] }, snow: true, leafK: 1.0, bodyA: 1,
       accent: [16, 62, 48], rope: true,
       line: 'A camphor (楠), the greatest of the sacred trees (御神木): a vast dome of glossy leaves on a trunk wide as a house, roped with a shimenawa.' }
   },
@@ -27131,6 +27172,202 @@ const YM = {
     Object.assign(P, { top: tp, left, right, maxD, cbot: cbot === Infinity ? tp * 0.5 : cbot });
     return P;
   },
+
+  /* ----- bark, as the real tree's: a tile of texture for each species, wrapped round every run and lit as a cylinder ----- */
+  NZ: {
+    h(x, y, s) { let n = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1274126177)) | 0; n = Math.imul(n ^ (n >>> 13), 1103515245); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; },
+    v(x, y, px, py, s) {
+      const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), w = fy * fy * (3 - 2 * fy);
+      const x0 = ((xi % px) + px) % px, y0 = ((yi % py) + py) % py, x1 = (x0 + 1) % px, y1 = (y0 + 1) % py;
+      const a = this.h(x0, y0, s), b = this.h(x1, y0, s), c = this.h(x0, y1, s), d = this.h(x1, y1, s);
+      return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w;
+    },
+    f(x, y, px, py, o, s) { let t = 0, a = 0.5, n = 0, k = 1; for (let i = 0; i < o; i++) { t += a * this.v(x * k, y * k, px * k, py * k, s + i * 17); n += a; a *= 0.5; k *= 2; } return t / n; },
+    w(x, y, px, py, s, jit) {
+      const xi = Math.floor(x), yi = Math.floor(y); let f1 = 9, f2 = 9, id = 0, vx = 0, vy = 0;
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+        const cx = xi + i, cy = yi + j, wx = ((cx % px) + px) % px, wy = ((cy % py) + py) % py;
+        const ox = cx + 0.5 + (this.h(wx, wy, s) - 0.5) * jit, oy = cy + 0.5 + (this.h(wx, wy, s + 1) - 0.5) * jit, d = Math.hypot(x - ox, y - oy);
+        if (d < f1) { f2 = f1; f1 = d; id = wx * 131 + wy * 7 + 1; vx = x - ox; vy = y - oy; } else if (d < f2) f2 = d;
+      }
+      return [f1, f2, id, vx, vy];
+    },
+    ss(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); },
+    mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  },
+  /* Each bark: u runs round the trunk, v along it (0..1; the tile repeats both ways). barkPx returns [r, g, b, glow]:
+     glow is how deep in a fissure the point lies, where the tree's light shows as it grows. */
+  BARKS: {
+    // 黒松: thick, near-black plates, long and irregular, split by deep fissures, flaking in layers; red-brown in the cracks
+    kuromatsu: { kind: 'plates', cu: 5, cv: 3, warp: 0.55, fw: [0.05, 0.2], top: [66, 60, 58], top2: [128, 120, 112], fis: [18, 12, 10], rim: [120, 62, 40], grain: 0.45, wear: 0.5, layers: 0.5, bevel: 0.5, lichen: 0.06 },
+    // 杉: red-brown bark of long fibres in strips that peel, greyed where it weathers
+    sugi: { kind: 'fibre', cu: 8, cv: 2, warp: 0.6, fw: [0.02, 0.09], top: [116, 66, 46], top2: [166, 116, 88], grey: [132, 120, 108], fis: [44, 22, 16], grain: 0.5, wear: 0.4, peel: 0.8 },
+    // 桂: grey-brown, shaggy in old age, in long narrow strips
+    katsura: { kind: 'fibre', cu: 7, cv: 2, warp: 0.5, fw: [0.03, 0.12], top: [104, 94, 86], top2: [150, 140, 130], grey: [140, 136, 128], fis: [36, 30, 26], grain: 0.4, wear: 0.4, peel: 0.55, moss: 0.08 },
+    // 梅: charcoal bark, rough and cracked into small scales, grey-green lichen in patches
+    ume: { kind: 'plates', cu: 8, cv: 7, warp: 0.6, fw: [0.05, 0.16], top: [48, 42, 42], top2: [92, 86, 84], fis: [16, 12, 12], rim: [56, 38, 34], grain: 0.55, wear: 0.35, bevel: 0.45, lichen: 0.36 },
+    // 柳: grey-brown, deep furrows that part and meet again like a net
+    yanagi: { kind: 'net', cu: 6, cv: 4, warp: 0.45, fw: [0.12, 0.46], top: [122, 112, 98], top2: [164, 154, 136], fis: [38, 32, 28], grain: 0.45, wear: 0.4, moss: 0.06 },
+    // 欅: smooth grey that sheds in round scales, orange-brown and tan beneath
+    keyaki: { kind: 'flakes', top: [142, 138, 128], top2: [174, 170, 160], under: [160, 116, 84], under2: [190, 158, 122], fis: [88, 82, 74], grain: 0.2, wear: 0.35, flaked: 0.36 },
+    // 銀杏: grey-brown, corky ridges between deep vertical furrows
+    icho: { kind: 'ridges', cu: 6, cv: 2, warp: 0.5, fw: [0.08, 0.36], top: [122, 108, 92], top2: [160, 148, 130], fis: [44, 36, 30], grain: 0.6, wear: 0.4, moss: 0.05 },
+    // 紅葉: thin, smooth, grey-green bark with faint stripes, pale lenticels and moss
+    momiji: { kind: 'smooth', top: [118, 122, 106], top2: [156, 160, 146], fis: [80, 84, 74], grain: 0.18, wear: 0.35, lent: 0.4, moss: 0.22, stripe: 0.5 },
+    // 楠: brown-grey, in long narrow plates split by deep vertical fissures
+    kusu: { kind: 'plates', cu: 9, cv: 2, warp: 0.32, fw: [0.06, 0.2], top: [104, 90, 74], top2: [148, 132, 114], fis: [30, 22, 18], rim: [70, 50, 38], grain: 0.5, wear: 0.4, bevel: 0.4, layers: 0.25, moss: 0.08 },
+    // 桜: glossy red-brown with the horizontal bands of lenticels cherries have
+    sakura: { kind: 'smooth', top: [94, 56, 54], top2: [148, 104, 96], fis: [50, 28, 28], grain: 0.15, wear: 0.25, bands: 0.75, lent: 0.2 }
+  },
+  barkPx(B, u, v) {
+    const N = this.NZ;
+    const T = (a, b, t) => N.mix(a, b, t), sc = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+    let col, glow = 0;
+    const grain = N.f(u * 40, v * 20, 40, 20, 3, 9) - 0.5, wear = N.f(u * 6, v * 6, 6, 6, 3, 31), lit = N.f(u * 3, v * 3, 3, 3, 2, 71);
+    const weathered = (a, b) => T(a, b, N.ss(0.42, 0.92, wear) * B.wear * 1.7);
+    if (B.kind === 'plates') {
+      const wu = B.warp * (N.f(u * 4, v * 4, 4, 4, 3, 3) - 0.5) * 2, wv = B.warp * (N.f(u * 4, v * 4, 4, 4, 3, 5) - 0.5) * 2;
+      const p = N.w(u * B.cu + wu, v * B.cv + wv, B.cu, B.cv, 11, 1), e = p[1] - p[0], cell = N.h(p[2], 3, 5);
+      const fw = B.fw[1] * (0.6 + 0.9 * N.f(u * 7, v * 5, 7, 5, 2, 15));                  // the fissures widen and narrow
+      const fis = 1 - N.ss(B.fw[0], fw, e + grain * 0.05);
+      let top = weathered(B.top, B.top2); top = sc(top, 0.86 + 0.24 * (cell - 0.5) * 2 * 0.5 + grain * B.grain);
+      if (B.layers) top = sc(top, 1 + B.layers * (N.f(u * 5, v * 40, 5, 40, 2, 23) - 0.5));  // flaking layers across each plate
+      if (B.bevel) { const d = Math.hypot(p[3], p[4]) || 1, face = (-p[3] * 0.6 + p[4] * 0.8) / d, near = 1 - N.ss(0, fw * 2.6, e); top = sc(top, 1 + B.bevel * face * near * 0.55); }
+      const rimT = fis * (1 - fis) * 4;
+      col = T(top, B.fis, fis); if (B.rim) col = T(col, B.rim, rimT * 0.5); glow = fis;
+    } else if (B.kind === 'fibre') {
+      const wu = B.warp * (N.f(u * 3, v * 2, 3, 2, 3, 3) - 0.5) * 2;
+      const p = N.w(u * B.cu + wu, v * B.cv, B.cu, B.cv, 13, 1), e = p[1] - p[0], cell = N.h(p[2], 3, 5);
+      const fis = 1 - N.ss(B.fw[0], B.fw[1] * (0.6 + 0.8 * N.f(u * 9, v * 3, 9, 3, 2, 17)), e);
+      const fib = N.f(u * 110, v * 5, 110, 5, 2, 13) - 0.5, fib2 = N.f(u * 40, v * 3, 40, 3, 2, 14) - 0.5;
+      let top = T(B.top, B.top2, N.ss(0.35, 0.85, 0.5 + fib2 * 1.2 + (cell - 0.5) * 0.4) * B.peel);
+      top = T(top, B.grey, N.ss(0.5, 0.95, wear) * B.wear * 1.4);
+      const edge = N.ss(0, 0.25, e) * (1 - N.ss(0.25, 0.5, e));                            // a strip's lifted edge catches the light
+      top = sc(top, 0.88 + fib * 0.5 + grain * B.grain * 0.5 + edge * 0.12);
+      col = T(top, B.fis, fis); glow = fis;
+    } else if (B.kind === 'flakes') {
+      const pf = N.f(u * 7, v * 6, 7, 6, 4, 43), pf2 = N.f(u * 16, v * 14, 16, 14, 2, 47);
+      const k = N.ss(1 - B.flaked - 0.02, 1 - B.flaked + 0.02, pf * 0.8 + pf2 * 0.2), edge = Math.abs(pf * 0.8 + pf2 * 0.2 - (1 - B.flaked));
+      const under = T(B.under, B.under2, N.ss(0.3, 0.8, N.f(u * 10, v * 10, 10, 10, 3, 49)));
+      let top = weathered(B.top, B.top2); top = sc(top, 0.94 + grain * B.grain + 0.1 * (pf2 - 0.5));
+      col = T(top, under, k); const line = 1 - N.ss(0.004, 0.02, edge); col = T(col, B.fis, line * 0.55); glow = line;
+    } else if (B.kind === 'ridges' || B.kind === 'net') {
+      const w1 = B.warp * (N.f(u * 3, v * 2, 3, 2, 3, 3) - 0.5) * 2;
+      const fr = x => ((x % 1) + 1) % 1, r = x => Math.sin(Math.PI * fr(x));
+      let h = r(u * B.cu + w1);
+      if (B.kind === 'net') { const w2 = B.warp * (N.f(u * 3, v * 2, 3, 2, 3, 8) - 0.5) * 2; h = Math.min(r(u * B.cu + w1 + v * B.cv * 0.5), r(u * B.cu + w2 - v * B.cv * 0.5 + 0.5)); }
+      h = Math.pow(Math.max(0, h + grain * 0.3), 0.8);
+      const fis = 1 - N.ss(B.fw[0], B.fw[1], h), cork = N.f(u * 30, v * 60, 30, 60, 2, 19) - 0.5;
+      let top = weathered(B.top, B.top2); top = sc(top, 0.82 + 0.24 * h + (grain + cork) * B.grain * 0.6);
+      col = T(top, B.fis, fis); glow = fis;
+    } else {
+      const st = N.f(u * 24, v * 2, 24, 2, 3, 41) - 0.5;
+      let top = weathered(B.top, B.top2); top = sc(top, 1 + st * (B.stripe || 0.2) + grain * B.grain);
+      col = top;
+      if (B.bands) { const bd = Math.sin(v * Math.PI * 2 * 14 + 2 * N.f(u * 4, v * 6, 4, 6, 2, 61)), lb = N.ss(0.75, 0.95, bd) * (N.f(u * 5, v * 14, 5, 14, 2, 63) > 0.4 ? 1 : 0); col = T(col, B.fis, lb * B.bands); glow = lb; }
+      if (B.lent) { const lx = N.f(u * 16, v * 64, 16, 64, 1, 81), ln = N.ss(0.78, 0.86, lx) * N.ss(0.5, 0.7, N.f(u * 64, v * 16, 64, 16, 1, 83)); col = T(col, B.top2.map(x => Math.min(255, x * 1.15)), ln * B.lent); }
+      glow = Math.max(glow, Math.max(0, -st) * 0.6);
+    }
+    if (B.lichen) { const lf = N.f(u * 5, v * 5, 5, 5, 4, 91), lk = N.ss(1 - B.lichen - 0.05, 1 - B.lichen + 0.12, lf) * (0.6 + 0.4 * N.f(u * 50, v * 50, 50, 50, 1, 93)); col = T(col, [150, 160, 136], lk * 0.85 * (1 - glow * 0.7)); }
+    if (B.moss) { const mf = N.f(u * 4, v * 3, 4, 3, 4, 97), mk = N.ss(1 - B.moss - 0.04, 1 - B.moss + 0.14, mf); col = T(col, [80, 100, 50], mk * 0.65); }
+    col = sc(col, 0.93 + 0.14 * lit);
+    return [col[0], col[1], col[2], glow];
+
+  },
+  _bt: new Map(),
+  /** The species' tile (192 px round, 192 along) and its fissure mask, painted once; ink: in the worlds drawn in sumi,
+      the same bark in ink tones. */
+  barkTile(id, ink) {
+    const B = this.BARKS[id]; if (!B || typeof document === 'undefined') return null;
+    const key = id + (ink ? '|ink' : ''); let t = this._bt.get(key); if (t) return t;
+    const T = 192, cv = document.createElement('canvas'), g = document.createElement('canvas'); cv.width = cv.height = g.width = g.height = T;
+    const c = cv.getContext('2d'), gc = g.getContext('2d'), im = c.createImageData(T, T), gm = gc.createImageData(T, T), d = im.data, e = gm.data;
+    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+      let [r, gg, b, gl] = this.barkPx(B, x / T, y / T); const o = (y * T + x) * 4;
+      if (ink) { const L = 0.3 * r + 0.59 * gg + 0.11 * b; r = L * 0.98 + 4; gg = L * 0.96 + 2; b = L * 0.9; }
+      d[o] = r; d[o + 1] = gg; d[o + 2] = b; d[o + 3] = 255; e[o] = e[o + 1] = e[o + 2] = 255; e[o + 3] = 255 * Math.pow(Math.min(1, gl), 2.5);
+    }
+    for (let pass = 0; pass < 2; pass++) {                                   // the light in the fissures is soft: blur the mask (it wraps)
+      const src = new Uint8ClampedArray(T * T); for (let i = 0; i < T * T; i++) src[i] = e[i * 4 + 3];
+      for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { let sum = 0; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) sum += src[((y + j + T) % T) * T + ((x + i + T) % T)]; e[(y * T + x) * 4 + 3] = sum / 25; }
+    }
+    c.putImageData(im, 0, 0); gc.putImageData(gm, 0, 0);
+    const avg = (k0, k1) => { let r = 0, gg = 0, b = 0, n = 0; for (let o = k0; o < k1; o += 4 * 7) { r += d[o]; gg += d[o + 1]; b += d[o + 2]; n++; } return [r / n, gg / n, b / n]; };
+    t = { T, tex: cv, mask: g, B, base: avg(0, d.length), tint: new Map() }; this._bt.set(key, t); return t;
+  },
+  /** The fissure mask in a colour: the light that wells up in the bark as the tree grows. */
+  glowTile(t, col) {
+    const k = col.join(','); let g = t.tint.get(k); if (g) return g;
+    g = document.createElement('canvas'); g.width = g.height = t.T; const c = g.getContext('2d');
+    c.drawImage(t.mask, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = TS.rgb(col); c.fillRect(0, 0, t.T, t.T); t.tint.set(k, g); return g;
+  },
+  _nrm(a, k, m) { const k0 = k ? k - 1 : 0, k1 = k < m - 1 ? k + 1 : m - 1, dx = a[k1 * 3] - a[k0 * 3], dy = a[k1 * 3 + 1] - a[k0 * 3 + 1], d = Math.hypot(dx, dy) || 1; return [-dy / d, dx / d]; },
+  /** The tile along one run: each step a quad, the tile turned to run along it and sized to its girth (half the tile
+      round the front), so the bark follows every bend and a thin limb's is finer. */
+  wrap(c, pat, q, T, minR) {
+    const a = q.tp && q.tp.length >= 6 ? q.tp : q.pts, m = a.length / 3; if (m < 2) return;   // a limb's bark starts where it leaves its parent
+    const uo = ((q.i * 0.6180339 + 0.25) % 1) * T; let vacc = ((q.i * 0.3137) % 1) * T;
+    for (let k = 0; k < m - 1; k++) {
+      const x0 = a[k * 3], y0 = a[k * 3 + 1], r0 = a[k * 3 + 2], x1 = a[k * 3 + 3], y1 = a[k * 3 + 4], r1 = a[k * 3 + 5];
+      const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy); if (d < 0.05) continue;
+      const ux = dx / d, uy = dy / d, nx = -uy, ny = ux, r = (r0 + r1) * 0.5, sc = Math.max(0.04, Math.min(1.15, 4 * r / T));   // a flared foot doesn't stretch the bark
+      if (r >= minR) {
+        pat.setTransform(new DOMMatrix([nx * sc, ny * sc, ux * sc, uy * sc, x0 - nx * uo * sc - ux * vacc * sc, y0 - ny * uo * sc - uy * vacc * sc]));
+        const [ax, ay] = this._nrm(a, k, m), [bx, by] = this._nrm(a, k + 1, m), e = 0.6, s0 = r0 * 1.06, s1 = r1 * 1.06;
+        const px0 = x0 - ux * e, py0 = y0 - uy * e, px1 = x1 + ux * e, py1 = y1 + uy * e;
+        c.fillStyle = pat; c.beginPath(); c.moveTo(px0 + ax * s0, py0 + ay * s0); c.lineTo(px1 + bx * s1, py1 + by * s1); c.lineTo(px1 - bx * s1, py1 - by * s1); c.lineTo(px0 - ax * s0, py0 - ay * s0); c.closePath(); c.fill();
+      }
+      vacc += d / sc;
+    }
+  },
+  /** Light on the runs as cylinders lit from the upper left: the far side in shadow, a lit band and a sheen, the
+      edges dark where the bark turns away. */
+  cylLight(c, list, lc, back) {
+    const thick = list.filter(q => q.r > 1.2); if (!thick.length) return;
+    const band = (o0, o1, st) => { c.fillStyle = st; c.beginPath(); for (const q of thick) TS.band(c, q.tp && q.tp.length >= 6 ? q.tp : q.pts, o0, o1); c.fill(); };
+    const k = back ? 1.25 : 1;
+    band(-1, -0.5, 'rgba(10,8,12,' + (0.46 * k).toFixed(2) + ')'); band(-0.5, -0.12, 'rgba(10,8,12,' + (0.24 * k).toFixed(2) + ')'); band(-0.12, 0.16, 'rgba(10,8,12,0.07)');
+    if (!back) { band(0.22, 0.66, TS.rgb(lc, 0.17)); band(0.34, 0.52, TS.rgb(lc, 0.12)); }
+    band(0.86, 1, 'rgba(10,8,12,0.2)');
+  },
+  /** A side of the tree (z) in the species' bark: twigs as strokes, the runs filled with the bark's own colour, then
+      the tile wrapped round each, the light, and, as the tree grows, its light in the fissures. */
+  wood(c, cam, z, S) { try { return this.wood_(c, cam, z, S); } catch (e) { if (!this._warned) { this._warned = 1; console.warn('ERR wood ' + e.stack); } } },
+  wood_(c, cam, z, S) {
+    const id = S.woodId(cam), ink = !!S.inkBark, t = this.barkTile(id, ink);
+    if (!t) return TS.realWood(c, cam, z, id, S.woodLt(cam));
+    const ch = cam.chains, back = z < 0, list = ch.filter(q => (q.z < 0) === back && q.r >= 0.7), W = TS.woodOf(id) || {};
+    const dim = x => back ? TS.mixC(x, [16, 18, 30], 0.42) : x, base = dim(TS.mixC(t.base, [0, 0, 0], 0.18));
+    TS.twigs(c, ch, z, 0.7, TS.rgb(dim(W.twig || t.base)), 1.3);
+    TS.woodPath(c, ch, z, 0, 0.7); c.fillStyle = TS.rgb(base); c.fill();
+    const lc = S.lightCol ? S.lightCol(cam) : [255, 236, 200];
+    c.save(); TS.woodPath(c, ch, z, 0, 0.7); c.clip();
+    if (!cam.mini) {
+      const pat = c.createPattern(t.tex, 'repeat'); c.globalAlpha = back ? 0.6 : 1;
+      for (const q of list) this.wrap(c, pat, q, t.T, 1.3);
+      c.globalAlpha = 1;
+      const m = this.magic(cam) * (back ? 0.35 : 1) * (S.fissureGlow || 0), gc = S.glow;
+      if (m > 0.02 && gc) {
+        const gp = c.createPattern(this.glowTile(t, gc), 'repeat'); c.globalCompositeOperation = 'lighter';
+        c.globalAlpha = Math.min(0.42, m * 0.42 * (0.8 + 0.2 * Math.sin(cam.t * 1.1)));
+        for (const q of list) if (q.r > 4) this.wrap(c, gp, q, t.T, 4);
+        c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+      }
+    }
+    this.cylLight(c, list, lc, back);
+    c.restore();
+  },
+  roots(c, cam, S) {
+    const R = cam.roots; if (!R.length) return;
+    const id = S.woodId(cam), t = this.barkTile(id, !!S.inkBark); if (!t) return TS.realRoots(c, cam, R, id, S.woodLt(cam));
+    const list = R.map((r, i) => ({ pts: r.pts, r: r.pts[2], i: 900 + i, z: 1 })), base = TS.mixC(t.base, [0, 0, 0], 0.22);
+    const path = () => { c.beginPath(); for (const q of list) TS.chainPath(c, q.pts, 0, 0, 0); };
+    path(); c.fillStyle = TS.rgb(base); c.fill(); if (cam.mini) return;
+    c.save(); path(); c.clip(); const pat = c.createPattern(t.tex, 'repeat'); for (const q of list) this.wrap(c, pat, q, t.T, 1.3);
+    this.cylLight(c, list, S.lightCol ? S.lightCol(cam) : [255, 236, 200], false); c.restore();
+  },
+  /** How far the tree's magic has come: none for a young tree, all of it for the world tree. */
+  magic(cam) { return cam.o && cam.o.magic === false ? 0 : TS.ss(0.36, 0.98, cam.g); },
 
   /* ----- colour: the season's palette, the path's tint, the level's freshness ----- */
   mixHsl(list) {
@@ -27254,114 +27491,449 @@ const YM = {
     }
   },
 
-  /* ----- painting the foliage ----- */
-  /** Every pad: its mass in shadow, then a cluster for each node, lit by its place in the pad (the upper left lit, the
-      underside in shadow), back pads dimmer and cooler, the path tinting its leaves a little, higher levels fresher. */
-  pads(c, cam, z) {
+  /* ----- painting the foliage, as the real trees carry it ----- */
+  /* Five tones of light for a species' leaves, from the deep shadow inside the crown to the sunlit tips. Each sprite is
+     drawn once, in one tone, with leaves a tone darker behind and a tone lighter in front, so a pad built from them has
+     the depth of a real crown: dark inside, lit at the upper left, single leaves against the sky at its edges. */
+  tones(cam, sp) {
+    const [M, Lt, D] = this.pal(cam, sp), key = cam._palK + '|5';
+    if (cam._tnK === key) return cam._tn;
+    const L = [[D[0] + 8, D[1] * 0.9, D[2] * 0.7], D, M, Lt, [Lt[0] - 6, Math.min(100, Lt[1] * 1.06), Math.min(92, Lt[2] * 1.13 + 5)]].map(c => this.q(c[0], c[1], c[2]));
+    cam._tnK = key; cam._tn = L; cam._tnS = L.map(c => c.join(',')).join('/'); return L;
+  },
+  _s2: new Map(),
+  /** kind's sprite in tone i of the five (L), variant v: 64 px, the cluster centred. */
+  spr2(kind, L, i, v, twig, key) {
+    const k = kind + '|' + key + '|' + i + '|' + v; let im = this._s2.get(k);
+    if (im) return im;
+    if (this._s2.size > 900) { let n = 0; for (const x of this._s2.keys()) { if (n++ > 450) break; this._s2.delete(x); } }
+    im = document.createElement('canvas'); im.width = im.height = 64;
+    const c = im.getContext('2d'), hs = (t, dl, a) => TS.hsl(t[0], t[1], Math.max(2, Math.min(97, t[2] + (dl || 0))), a), f = L[i], d = L[Math.max(0, i - 1)], l = L[Math.min(4, i + 1)];
+    const P = { f: hs(f), d: hs(d), l: hs(l), dd: hs(L[Math.max(0, i - 2)]), v: hs(f, -f[2] * 0.3, 0.55), hl: TS.hsl(l[0] - 10, l[1] * 0.5, Math.min(97, l[2] * 1.5 + 18), 0.85), tw: TS.rgb(TS.mixC(twig, [0, 0, 0], 0.35 - i * 0.07)), i };
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    this.DRAW2[kind].call(this, c, P, TS.rng(v * 7919 + kind.length * 131 + 17));
+    this._s2.set(k, im); return im;
+  },
+  /* the painters: each draws one cluster of the species into a 64 px sprite */
+  DRAW2: {
+    needle(c, P, R) {                                                        // 黒松: a shoot's brush of paired needles fanning up, the tips lit
+      const cx = 32, cy = 44;
+      c.strokeStyle = P.tw; c.lineWidth = 2.4; c.beginPath(); c.moveTo(cx - 4, 63); c.quadraticCurveTo(cx - 1, 54, cx, cy); c.stroke();
+      for (const layer of [0, 1]) {
+        const n = layer ? 36 : 30, span = layer ? 2.45 : 2.95;
+        for (let k = 0; k < n; k++) {
+          const t = (k + R() * 0.9) / n, a = -Math.PI / 2 + (t - 0.5) * span + (R() - 0.5) * 0.14, L = (layer ? 22 : 26) * (0.72 + 0.32 * R()) * (1 - 0.28 * Math.abs(t - 0.5) * 2);
+          const cv = (t - 0.5) * 0.4, x1 = cx + Math.cos(a) * L, y1 = cy + Math.sin(a) * L, mx = cx + Math.cos(a - cv) * L * 0.5, my = cy + Math.sin(a - cv) * L * 0.5;
+          c.strokeStyle = layer ? P.f : P.d; c.lineWidth = layer ? 1.3 : 1.5; c.beginPath(); c.moveTo(cx, cy); c.quadraticCurveTo(mx, my, x1, y1); c.stroke();
+          if (layer && R() < 0.72) { const u = 0.5 + 0.2 * R(); c.strokeStyle = P.l; c.lineWidth = 1.1; c.beginPath(); c.moveTo(cx + (x1 - cx) * u, cy + (y1 - cy) * u); c.lineTo(x1, y1); c.stroke(); }
+        }
+      }
+      c.fillStyle = P.tw; c.beginPath(); c.ellipse(cx, cy + 1, 2.2, 3.2, 0, 0, 6.2832); c.fill();
+    },
+    spray(c, P, R) {                                                         // 杉: shoots clad in short awl-shaped needles, arching out and drooping, tips turned up
+      const shoots = 7;
+      for (let f = 0; f < shoots; f++) {
+        const back = f < 3, a0 = -Math.PI / 2 + ((f + 0.5) / shoots - 0.5) * 2.7 + (R() - 0.5) * 0.3, len = 19 + R() * 9, steps = 13;
+        let x = 32 + (R() - 0.5) * 5, y = 28 + (R() - 0.5) * 5, dx = Math.cos(a0), dy = Math.sin(a0);
+        const col = back ? P.d : f % 2 ? P.f : P.l;
+        c.strokeStyle = col; c.lineWidth = 1.25; c.beginPath();
+        for (let k = 0; k < steps; k++) {
+          const u = k / steps, st = len / steps;
+          dy += u < 0.78 ? 0.085 : -0.16; const dn = Math.hypot(dx, dy); dx /= dn; dy /= dn;
+          const nx = x + dx * st, ny = y + dy * st, nl = 3.6 * (1 - 0.55 * u);
+          for (const s of [-1, 1]) { const ax = dx * Math.cos(s * 0.95) - dy * Math.sin(s * 0.95), ay = dx * Math.sin(s * 0.95) + dy * Math.cos(s * 0.95); c.moveTo(x, y); c.lineTo(x + ax * nl, y + ay * nl); }
+          c.moveTo(x, y); c.lineTo(nx, ny); x = nx; y = ny;
+        }
+        c.stroke();
+      }
+    },
+    heart(c, P, R) {                                                         // 桂: round heart-shaped leaves in pairs on long stalks, along slender shoots
+      const leaves = [];
+      for (let t = 0; t < 3; t++) {
+        const a = -Math.PI / 2 + (t - 1) * 1.1 + (R() - 0.5) * 0.4, L = 20 + R() * 6;
+        for (let k = 1; k <= 3; k++) {
+          const u = k / 3.2, x = 32 + Math.cos(a) * L * u, y = 33 + Math.sin(a) * L * u;
+          for (const s of k === 3 ? [0] : [-1, 1]) { const b = a + s * 1.05 + (R() - 0.5) * 0.3 + 0.35; leaves.push({ x, y, b, s: 7.8 + R() * 2.4, z: R() + (y < 30 ? 0.3 : 0) }); }
+        }
+        c.strokeStyle = P.tw; c.lineWidth = 1.1; c.beginPath(); c.moveTo(32, 33); c.lineTo(32 + Math.cos(a) * L * 0.95, 33 + Math.sin(a) * L * 0.95); c.stroke();
+      }
+      leaves.sort((p, q) => p.z - q.z);
+      for (const p of leaves) {
+        c.save(); c.translate(p.x, p.y); c.rotate(p.b - Math.PI / 2);
+        c.strokeStyle = P.tw; c.lineWidth = 0.8; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, p.s * 0.5); c.stroke();
+        c.translate(0, p.s * 0.45);
+        c.fillStyle = p.z < 0.35 ? P.d : p.z > 0.95 ? P.l : P.f; c.beginPath(); c.moveTo(0, p.s * 0.06); c.bezierCurveTo(-p.s * 0.95, -p.s * 0.2, -p.s * 0.75, p.s * 1.05, 0, p.s * 1.12); c.bezierCurveTo(p.s * 0.75, p.s * 1.05, p.s * 0.95, -p.s * 0.2, 0, p.s * 0.06); c.fill();
+        c.strokeStyle = P.v; c.lineWidth = 0.5; c.beginPath(); for (const vv of [-0.6, -0.25, 0, 0.25, 0.6]) { c.moveTo(0, p.s * 0.1); c.lineTo(Math.sin(vv) * p.s * 0.7, p.s * (0.1 + Math.cos(vv) * 0.75)); } c.stroke();
+        c.restore();
+      }
+    },
+    small(c, P, R) {                                                         // 欅: fine zigzag shoots with small toothed leaves in two rows
+      for (let t = 0; t < 3; t++) {
+        let x = 32 + (R() - 0.5) * 6, y = 34 + (R() - 0.5) * 4; const a = -Math.PI / 2 + (t - 1) * 1.05 + (R() - 0.5) * 0.3;
+        for (let k = 0; k < 6; k++) {
+          const zz = (k % 2 ? 0.28 : -0.28), nx = x + Math.cos(a + zz) * 4.4, ny = y + Math.sin(a + zz) * 4.4;
+          c.strokeStyle = P.tw; c.lineWidth = 0.9; c.beginPath(); c.moveTo(x, y); c.lineTo(nx, ny); c.stroke();
+          const s = k % 2 ? 1 : -1, b = a + s * 0.95 + (R() - 0.5) * 0.3, L = 7.4 * (1 - k * 0.06);
+          c.save(); c.translate(nx, ny); c.rotate(b - Math.PI / 2);
+          c.fillStyle = (t + k) % 4 === 0 ? P.d : k > 3 ? P.l : P.f; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-L * 0.42, L * 0.38, 0, L); c.quadraticCurveTo(L * 0.42, L * 0.38, 0, 0); c.fill();
+          c.strokeStyle = P.v; c.lineWidth = 0.45; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, L * 0.9); c.stroke(); c.restore();
+          x = nx; y = ny;
+        }
+      }
+    },
+    fan(c, P, R) {                                                           // 銀杏: fan-shaped leaves in rosettes on short spurs
+      for (let t = 0; t < 3; t++) {
+        const sx = 32 + (t - 1) * 9 + (R() - 0.5) * 4, sy = 36 + (R() - 0.5) * 6 - (t === 1 ? 6 : 0), n = 4 + (R() < 0.5 ? 1 : 0);
+        for (let k = 0; k < n; k++) {
+          const a = -Math.PI / 2 + (k / (n - 1) - 0.5) * 2.2 + (R() - 0.5) * 0.3, pl = 5 + R() * 2, x = sx + Math.cos(a) * pl, y = sy + Math.sin(a) * pl, s = 8.8 + R() * 2.2;
+          c.strokeStyle = P.tw; c.lineWidth = 0.7; c.beginPath(); c.moveTo(sx, sy); c.lineTo(x, y); c.stroke();
+          c.save(); c.translate(x, y); c.rotate(a + Math.PI / 2 + Math.PI);
+          const fill = (k + t) % 3 === 0 ? P.d : k === n - 1 ? P.l : P.f; c.fillStyle = fill; c.beginPath();
+          c.moveTo(0, 0); c.lineTo(-s * 0.72, s * 0.62); c.quadraticCurveTo(-s * 0.4, s * 1.02, -s * 0.04, s * 0.92); c.lineTo(0, s * 0.7); c.lineTo(s * 0.04, s * 0.92); c.quadraticCurveTo(s * 0.4, s * 1.02, s * 0.72, s * 0.62); c.closePath(); c.fill();
+          c.strokeStyle = P.v; c.lineWidth = 0.4; c.beginPath(); for (let q = -3; q <= 3; q++) { const b = q * 0.2; c.moveTo(0, 0); c.lineTo(Math.sin(b) * s * 0.9, Math.cos(b) * s * 0.9); } c.stroke(); c.restore();
+        }
+      }
+    },
+    star(c, P, R) {                                                          // 紅葉: palmate leaves of seven pointed lobes, in a light layer on fine red stalks
+      const L = []; for (let k = 0; k < 5; k++) L.push({ x: 32 + (R() - 0.5) * 28, y: 32 + (R() - 0.5) * 16, a: (R() - 0.5) * 1.2, s: 9.6 + R() * 3, z: R() });
+      L.sort((p, q) => p.z - q.z);
+      for (const p of L) {
+        c.strokeStyle = P.tw; c.lineWidth = 0.7; c.beginPath(); c.moveTo(32, 40); c.lineTo(p.x, p.y + p.s * 0.2); c.stroke();
+        c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.fillStyle = p.z < 0.3 ? P.d : p.z > 0.8 ? P.l : P.f; c.beginPath();
+        const n = 7, span = 4.4; c.moveTo(0, p.s * 0.22);
+        for (let i = 0; i <= n * 2; i++) { const a = Math.PI / 2 + span / 2 - span * i / (n * 2), r = i % 2 ? p.s * 0.36 : p.s * (1 - Math.abs(i / (n * 2) - 0.5) * 0.55); c.lineTo(Math.cos(a) * r * (i % 2 ? 1 : 1), -Math.sin(a) * r + p.s * 0.1); }
+        c.closePath(); c.fill();
+        c.strokeStyle = P.v; c.lineWidth = 0.45; c.beginPath(); for (let i = 0; i < n; i++) { const a = Math.PI / 2 + span / 2 - span * (i * 2) / (n * 2); c.moveTo(0, p.s * 0.1); c.lineTo(Math.cos(a) * p.s * 0.7, -Math.sin(a) * p.s * 0.7 + p.s * 0.1); } c.stroke(); c.restore();
+      }
+    },
+    gloss(c, P, R) {                                                         // 楠: glossy oval leaves, pointed, crowded on two or three shoots, each with a shine
+      const L = [];
+      for (let sh = 0; sh < 3; sh++) {
+        let x = 32 + (sh - 1) * 4, y = 46; const a = -Math.PI / 2 + (sh - 1) * 0.75 + (R() - 0.5) * 0.25;
+        c.strokeStyle = P.tw; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y);
+        for (let k = 0; k < 6; k++) { const s = k % 2 ? 1 : -1, len = 11.5 - k * 0.5 + R() * 1.6; L.push({ x, y, b: a + s * 0.95 + (R() - 0.5) * 0.4, len, z: R() + k * 0.05 + (sh === 1 ? 0.1 : 0) }); x += Math.cos(a) * 3.2; y += Math.sin(a) * 3.2; }
+        c.lineTo(x, y); c.stroke();
+        L.push({ x, y, b: a, len: 10, z: 0.9 + R() * 0.2 });
+      }
+      L.sort((p, q) => p.z - q.z);
+      for (const p of L) {
+        c.save(); c.translate(p.x, p.y); c.rotate(p.b - Math.PI / 2);
+        c.fillStyle = p.z < 0.35 ? P.d : p.z > 0.85 ? P.l : P.f; c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-p.len * 0.42, p.len * 0.22, -p.len * 0.3, p.len * 0.8, 0, p.len * 1.05); c.bezierCurveTo(p.len * 0.3, p.len * 0.8, p.len * 0.42, p.len * 0.22, 0, 0); c.fill();
+        if (p.z > 0.5) { c.strokeStyle = P.hl; c.lineWidth = 0.8; c.beginPath(); c.moveTo(-p.len * 0.12, p.len * 0.3); c.quadraticCurveTo(-p.len * 0.19, p.len * 0.55, -p.len * 0.08, p.len * 0.8); c.stroke(); }
+        c.strokeStyle = P.v; c.lineWidth = 0.45; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, p.len * 0.95); c.moveTo(0, p.len * 0.12); c.lineTo(-p.len * 0.2, p.len * 0.55); c.moveTo(0, p.len * 0.12); c.lineTo(p.len * 0.2, p.len * 0.55); c.stroke();
+        c.restore();
+      }
+    },
+    rime(c, P, R) {                                                          // 霧氷: a bare twig network furred white with frost
+      const tw = (x, y, a, L, d) => {
+        const x1 = x + Math.cos(a) * L, y1 = y + Math.sin(a) * L;
+        c.strokeStyle = 'rgba(60,56,62,0.85)'; c.lineWidth = Math.max(0.6, 1.4 - d * 0.4); c.beginPath(); c.moveTo(x, y); c.lineTo(x1, y1); c.stroke();
+        c.strokeStyle = d ? P.l : P.f; c.lineWidth = 1; c.beginPath();
+        for (let q = 1; q <= 8; q++) { const u = q / 9, px = x + (x1 - x) * u, py = y + (y1 - y) * u, b = a + (q % 2 ? 1.1 : -1.1) - 0.3, l = 1.6 + R() * 2.6; c.moveTo(px, py); c.lineTo(px + Math.cos(b) * l, py + Math.sin(b) * l); }
+        c.stroke();
+        if (d < 2) for (let k = 0; k < 2; k++) tw(x + (x1 - x) * (0.45 + 0.4 * k), y + (y1 - y) * (0.45 + 0.4 * k), a + (k ? 0.6 : -0.6) + (R() - 0.5) * 0.4, L * 0.55, d + 1);
+      };
+      for (let t = 0; t < 3; t++) tw(32 + (R() - 0.5) * 4, 40, -Math.PI / 2 + (t - 1) * 0.9 + (R() - 0.5) * 0.3, 18 + R() * 5, 0);
+      c.fillStyle = 'rgba(255,255,255,0.95)'; for (let k = 0; k < 2; k++) { const x = 14 + R() * 36, y = 10 + R() * 30, r = 0.9 + R() * 1.2; c.beginPath(); c.moveTo(x, y - r * 2.4); c.lineTo(x + r * 0.4, y - r * 0.4); c.lineTo(x + r * 2.4, y); c.lineTo(x + r * 0.4, y + r * 0.4); c.lineTo(x, y + r * 2.4); c.lineTo(x - r * 0.4, y + r * 0.4); c.lineTo(x - r * 2.4, y); c.lineTo(x - r * 0.4, y - r * 0.4); c.closePath(); c.fill(); }
+    },
+    blossom(c, P, R) {                                                       // 梅: a straight shoot with flowers set close along it, five round petals, long stamens, and buds
+      const a = -Math.PI / 2 + (R() - 0.5) * 0.9, x0 = 32 - Math.cos(a) * 22, y0 = 34 - Math.sin(a) * 22, x1 = 32 + Math.cos(a) * 24, y1 = 34 + Math.sin(a) * 24;
+      c.strokeStyle = P.tw; c.lineWidth = 1.8; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+      const fl = [0.18, 0.42, 0.66, 0.88];
+      fl.forEach((u, k) => {
+        const x = x0 + (x1 - x0) * u + (k % 2 ? 3 : -3), y = y0 + (y1 - y0) * u, s = k === 3 ? 0 : 1 - k * 0.1;
+        if (!s || R() < 0.18) { c.fillStyle = P.dd; c.beginPath(); c.arc(x, y, 2.6, 0, 6.2832); c.fill(); c.fillStyle = P.f; c.beginPath(); c.arc(x - 0.6, y - 0.6, 1.8, 0, 6.2832); c.fill(); return; }
+        const r0 = R() * 6.283, pr = 4.4 * s, pd = 4.2 * s;
+        for (let p = 0; p < 5; p++) { const b = r0 + p * 1.2566, px = x + Math.cos(b) * pd, py = y + Math.sin(b) * pd; const g = c.createRadialGradient(px - pr * 0.3, py - pr * 0.3, pr * 0.1, px, py, pr); g.addColorStop(0, P.l); g.addColorStop(1, P.f); c.fillStyle = g; c.beginPath(); c.arc(px, py, pr, 0, 6.2832); c.fill(); }
+        c.fillStyle = P.dd; c.beginPath(); c.arc(x, y, 1.8 * s, 0, 6.2832); c.fill();
+        c.strokeStyle = 'rgba(250,236,200,0.9)'; c.lineWidth = 0.45; c.beginPath(); for (let q = 0; q < 14; q++) { const b = q / 14 * 6.283 + r0, d = (3.4 + R() * 1.6) * s; c.moveTo(x, y); c.lineTo(x + Math.cos(b) * d, y + Math.sin(b) * d); } c.stroke();
+        c.fillStyle = 'rgba(244,196,72,0.95)'; for (let q = 0; q < 14; q++) { const b = q / 14 * 6.283 + r0, d = (3.4 + R() * 1.6) * s; c.beginPath(); c.arc(x + Math.cos(b) * d, y + Math.sin(b) * d, 0.55, 0, 6.2832); c.fill(); }
+      });
+    }
+  },
+  _blob: new Map(),
+  /** A soft round shadow: the crown's mass behind its leaves, never a hard disc. */
+  blob(t) {
+    const k = t.join(','); let im = this._blob.get(k); if (im) return im;
+    im = document.createElement('canvas'); im.width = im.height = 48; const c = im.getContext('2d'), g = c.createRadialGradient(24, 24, 2, 24, 24, 24);
+    g.addColorStop(0, TS.hsl(t[0], t[1], t[2], 0.9)); g.addColorStop(0.45, TS.hsl(t[0], t[1], t[2], 0.72)); g.addColorStop(0.8, TS.hsl(t[0], t[1], t[2], 0)); g.addColorStop(1, TS.hsl(t[0], t[1], t[2], 0));
+    c.fillStyle = g; c.fillRect(0, 0, 48, 48); this._blob.set(k, im); return im;
+  },
+  /** Every pad, as the species carries it: its mass in soft shadow, then its clusters from the darkest to the most lit,
+      each node lit by where it sits (the upper left catching the sun, the underside and the inside dark, the higher
+      pads brighter), and on the sunlit rim a few tips lit brighter still. Back pads are dimmer and lower in contrast. */
+  pads(c, cam, z) { try { return this.pads_(c, cam, z); } catch (e) { if (!this._warned) { this._warned = 1; console.warn('ERR pads ' + e.stack); } } },
+  pads_(c, cam, z) {
     const S = cam.S, sp = S.sp; if (!sp) return;
     const pad = TS.ss(0.305, 0.4, cam.g); if (pad <= 0) return;
     if (sp.leaf === 'blossom') return this.plum(c, cam, z, pad);
     if (sp.leaf === 'strand') return this.willow(c, cam, z, pad);
-    const back = z < 0, [M, Lt, D] = this.pal(cam, sp), mini = cam.mini, N = cam.sk.N, rime = sp.rime && this.season(cam) === 'winter', kind = rime ? 'rime' : sp.leaf, mass = (sp.mass || 0.8) * (rime ? 0.75 : 1);
-    const lx = -0.55, ly = -0.83, size = sp.leafS || 2.3;
+    const back = z < 0, N = cam.sk.N, sid = this.season(cam), rime = sp.rime && sid === 'winter', kind = rime ? 'rime' : sp.leaf;
+    const L = this.tones(cam, sp), key = cam._tnS + (back ? 'b' : ''), Tn = back ? L.map(t => this.q(t[0] + 6, t[1] * 0.78, t[2] * 0.78)) : L, twig = (TS.woodOf(sp.wood) || {}).twig || [70, 56, 46];
+    const size = (sp.leafS || 2.3) * (kind === 'needle' ? 1.12 : kind === 'spray' ? 1.08 : 1), pine = kind === 'needle', cedar = kind === 'spray';
+    const lx = -0.55, ly = -0.83, top = cam.by - (cam.P ? cam.P.top * cam.k : 0), hgt = Math.max(1, cam.by - top);
+    const body = this.blob(rime ? this.q(Tn[1][0], Tn[1][1], Tn[1][2]) : Tn[0]), vary = (sp.vary && sp.vary[sid]) || 0;
+    const cw = Math.max(8, (cam.P ? Math.max(-cam.P.left, cam.P.right) * cam.k : 40)), cyC = cam.by - (cam.P ? cam.P.top * cam.k * 0.62 : 0), chh = Math.max(8, hgt * 0.45);
     c.globalAlpha = pad;
     for (const G of cam.groups) {
       if ((G.z < 0) !== back) continue;
-      const L = G.L, th = Math.round((TS.OFF[L.c] || 0) * 0.45 / 6) * 6, tl = L.t >= 3 ? 4 : L.t >= 1 ? 2 : 0, dim = back ? 0.74 : 1, cool = back ? 6 : 0;
-      c.fillStyle = TS.hsl(D[0] + th + cool, D[1] * (back ? 0.8 : 1), D[2] * dim, rime ? 0.45 : 1);
-      c.beginPath(); TS.circles(c, G, mass * (kind === 'needle' ? 0.9 : 0.6), 0, kind === 'needle' ? -0.05 : 0.08); c.fill();
-      if (mini) continue;
-      const R = G.maxD + G.rs[0];
-      for (let j = 0; j < G.n; j++) {
-        const r = G.rs[j] * pad; if (r < 0.9) continue;
-        const nd = N[G.ids[j]], nx = (G.xs[j] - G.cx) / R, ny = (G.ys[j] - G.cy) / R, lit = TS.clamp(0.5 + 0.9 * (nx * lx + ny * ly) - 0.25 * ny, 0, 1);
-        const v = lit < 0.32 ? 0 : lit < 0.68 ? 1 : 2, base = v === 0 ? D : v === 1 ? M : Lt;
-        const hh = base[0] + th + cool, ss = base[1] * (back ? 0.82 : 1), ll = (base[2] + tl) * dim;
-        const im = this.spr(kind, hh, ss, ll, Math.floor(nd.r0 * 4)), s = r * size;
-        c.drawImage(im, G.xs[j] - s / 2, G.ys[j] - s / 2 - (kind === 'needle' ? s * 0.12 : 0), s, s);
-      }
-      if (sp.accent && cam.se && (cam.se.sp || 0) > 0.3 && !back) {          // new leaves flushing red-bronze at the tips in spring
-        const a = sp.accent; c.globalAlpha = pad * 0.85 * cam.se.sp;
-        for (let j = 0; j < G.n; j += 3) { const r = G.rs[j] * pad; if (r < 1.6 || G.ys[j] > G.cy) continue; const s = r * size * 0.6; c.drawImage(this.spr(kind, a[0], a[1], a[2], j & 3), G.xs[j] - s / 2, G.ys[j] - s * 0.8, s, s); }
+      const R = G.maxD + G.rs[0], hk = TS.clamp((cam.by - G.cy) / hgt, 0, 1), dens = sp.dens || 1, lk = sp.leafK || 1;
+      if (!rime) {                                                           // the pad's body in soft shadow
+        c.globalAlpha = pad * (back ? 0.8 : 0.92) * (sp.bodyA || 0.95);
+        for (let j = 0; j < G.n; j++) {
+          const r = G.rs[j] * pad; if (r < 0.8) continue; const s = r * size * (pine ? 1.0 : cedar ? 0.95 : 0.9), w = s, h = s * (pine ? 0.6 : cedar ? 1.0 : 0.88);
+          c.drawImage(body, G.xs[j] - w / 2 + r * 0.12, G.ys[j] - h / 2 + r * (pine ? 0.42 : 0.24), w, h);
+        }
         c.globalAlpha = pad;
       }
-    }
-    c.globalAlpha = 1;
-  },
-  /** Plum: blossom on bare dark twigs in winter and spring (white 白梅 and red 紅梅), small leaves in summer and autumn. */
-  plum(c, cam, z, pad) {
-    const sp = cam.S.sp, back = z < 0, N = cam.sk.N, se = cam.se || {}, bl = TS.clamp((se.wi || 0) + (se.sp || 0) + (se.su || se.au || se.sp || se.wi ? 0 : 1), 0, 1), [M, Lt, D] = this.pal(cam, sp);
-    for (const G of cam.groups) {
-      if ((G.z < 0) !== back) continue;
-      const red = ((G.L.tw * 7 + G.pi * 3) % 1) < 0.38, h = red ? 350 : 340, s = red ? 72 : 30, l = red ? 56 : 95;
+      if (cam.mini) {                                                        // small: the pad as soft masses, lit on the upper left
+        for (const [ti, ox, oy, k] of [[2, 0, 0, 0.8], [3, -0.25, -0.3, 0.55]]) {
+          const b = this.blob(rime ? this.q(Tn[4][0], Tn[4][1], Tn[4][2]) : Tn[ti]); c.globalAlpha = pad * (ti === 3 ? 0.75 : 0.95);
+          for (let j = 0; j < G.n; j++) { const r = G.rs[j] * pad; if (r < 0.6 || (ti === 3 && G.ys[j] > G.cy)) continue; const s = r * size * k; c.drawImage(b, G.xs[j] - s / 2 + ox * r, G.ys[j] - s / 2 + oy * r, s, s * (pine ? 0.7 : 1)); }
+        }
+        c.globalAlpha = pad; continue;
+      }
+      const ord = [];
       for (let j = 0; j < G.n; j++) {
-        const r = G.rs[j] * pad; if (r < 0.7) continue;
-        const nd = N[G.ids[j]];
-        if (bl < 1) {                                                        // leaves
-          c.globalAlpha = (1 - bl) * pad * (back ? 0.75 : 1); const base = nd.r2 < 0.3 ? D : nd.r2 < 0.75 ? M : Lt, sz = r * 1.7;
-          c.drawImage(this.spr('small', base[0], base[1], base[2] * (back ? 0.8 : 1), Math.floor(nd.r0 * 4)), G.xs[j] - sz / 2, G.ys[j] - sz / 2, sz, sz);
+        const r = G.rs[j] * pad; if (r < 0.9) continue;
+        const nd = N[G.ids[j]], nx = (G.xs[j] - G.cx) / R, ny = (G.ys[j] - G.cy) / R, rr = Math.hypot(nx, ny);
+        if (nd.r2 > dens && !rime) continue;                                 // airy crowns: sky between the clusters
+        const gx = (G.xs[j] - cam.bx) / cw, gy = (G.ys[j] - cyC) / chh;           // where it sits in the whole crown: the sunlit side, the shaded side
+        let lit = 0.44 + 0.78 * (nx * lx + ny * ly) - (pine ? 0.45 : 0.22) * ny + 0.2 * (hk - 0.5) + 0.32 * (gx * lx + gy * ly) + 0.26 * (nd.r1 - 0.5) - 0.18 * (1 - Math.min(1, rr * 1.6));
+        ord.push([lit, j, r, nd, rr]);
+      }
+      ord.sort((a, b) => a[0] - b[0]);
+      for (const [lit, j, r, nd, rr] of ord) {
+        const i = TS.clamp(Math.round(lit * 4.2 - 0.3), 0, 4), v = Math.floor(nd.r0 * 3) % 3;
+        let Ti = Tn, kk = key;
+        if (vary) { const h = Math.round((nd.r3 - 0.5) * vary / 6) * 6; if (h) { Ti = Tn.map(t => [t[0] + h, t[1], t[2]]); kk = key + '~' + h; } }
+        const im = this.spr2(kind, Ti, i, v, twig, kk), s = r * size * lk * (0.86 + 0.3 * nd.r2) * (rr > 0.7 ? 1.08 : 1), x = G.xs[j], y = G.ys[j];
+        if (pine) c.drawImage(im, x - s / 2 + (nd.r3 - 0.5) * r * 0.3, y - s * 0.62, s, s);
+        else { const a = (nd.r3 - 0.5) * (cedar ? 0.7 : 1.6) + (cedar ? (x - G.cx) / R * 0.5 : 0); c.save(); c.translate(x, y); c.rotate(a); c.drawImage(im, -s / 2, -s / 2, s, s); c.restore(); }
+      }
+      if (!back) {                                                           // the sunlit rim: a few tips lit brighter
+        for (const [lit, j, r, nd] of ord) {
+          if (lit < 0.82 || nd.r2 < 0.45) continue;
+          const im = this.spr2(kind, Tn, 4, (Math.floor(nd.r0 * 3) + 1) % 3, twig, key), s = r * size * 0.62, x = G.xs[j] - r * 0.35, y = G.ys[j] - r * 0.4;
+          if (pine) c.drawImage(im, x - s / 2, y - s * 0.62, s, s); else c.drawImage(im, x - s / 2, y - s / 2, s, s);
         }
-        if (bl > 0) {
-          c.globalAlpha = bl * pad * (back ? 0.7 : 1); const sz = r * (1.15 + 0.5 * nd.r3);
-          c.drawImage(this.spr('blossom', h, s, l * (back ? 0.9 : 1), Math.floor(nd.r0 * 4)), G.xs[j] - sz / 2, G.ys[j] - sz / 2, sz, sz);
-        }
+      }
+      if (sp.snow && sid === 'winter' && !back) this.snow(c, cam, G, pad, size, pine);
+      if (sp.accent && !back && cam.se && ((sid === 'spring') || (cam.se.sp || 0) > 0.3)) {   // spring flush: the new leaves bronze-red (or the pine's pale candles)
+        const a = sp.accent, A = [a, a, a, [a[0], a[1], Math.min(90, a[2] * 1.15)], [a[0], a[1], Math.min(92, a[2] * 1.3)]].map(t => this.q(t[0], t[1], t[2]));
+        for (let j = 0; j < G.n; j += 3) { const r = G.rs[j] * pad; if (r < 1.4 || G.ys[j] > G.cy) continue; const s = r * size * 0.55; c.drawImage(this.spr2(kind, A, 3, j % 3, twig, 'acc' + a.join(',')), G.xs[j] - s / 2, G.ys[j] - s * 0.8, s, s); }
       }
     }
     c.globalAlpha = 1;
   },
-  /** Willow: from every node a strand hangs to the water, its leaves along it, swaying. */
+  _snow: null,
+  /** Snow on an evergreen pad: soft drifts lying on the upper side of its clusters, lit white above and blue-grey in
+      their shade, thinning toward the underside. */
+  snow(c, cam, G, pad, size, pine) {
+    if (!this._snow) { const im = document.createElement('canvas'); im.width = 64; im.height = 40; const x = im.getContext('2d'), g = x.createLinearGradient(0, 4, 0, 36); g.addColorStop(0, 'rgba(255,255,255,0.98)'); g.addColorStop(0.55, 'rgba(236,242,250,0.92)'); g.addColorStop(1, 'rgba(176,192,214,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(4, 30); x.bezierCurveTo(6, 10, 18, 6, 26, 9); x.bezierCurveTo(32, 3, 46, 4, 50, 11); x.bezierCurveTo(58, 10, 62, 22, 60, 30); x.bezierCurveTo(44, 36, 20, 36, 4, 30); x.fill(); this._snow = im; }
+    const top = G.top + (G.bot - G.top) * (pine ? 0.5 : 0.42);
+    for (let j = 0; j < G.n; j++) {
+      if (G.ys[j] > top) continue; const r = G.rs[j] * pad; if (r < 1) continue;
+      const k = 1 - (G.ys[j] - G.top) / Math.max(1, top - G.top) * 0.5, w = r * size * (pine ? 0.82 : 0.66) * k, h = w * 0.5;
+      c.globalAlpha = pad * (0.75 + 0.25 * k); c.drawImage(this._snow, G.xs[j] - w / 2 - r * 0.1, G.ys[j] - r * (pine ? 0.95 : 0.7) - h * 0.2, w, h);
+    }
+    c.globalAlpha = pad;
+  },
+  /** Plum: in winter and spring, flowers set along bare dark shoots (白梅 white, 紅梅 red); leaves in summer and autumn. */
+  plum(c, cam, z, pad) {
+    const sp = cam.S.sp, back = z < 0, N = cam.sk.N, sid = this.season(cam), bl = sp.bloom ? (sp.bloom[sid] ? 1 : 0) : 0, twig = (TS.woodOf(sp.wood) || {}).twig || [58, 40, 38];
+    const whites = [[40, 30, 70], [36, 26, 84], [30, 34, 93], [24, 40, 97], [20, 60, 98]].map(t => this.q(t[0], t[1], t[2])), reds = [[346, 56, 30], [348, 64, 40], [350, 72, 52], [352, 74, 64], [354, 76, 76]].map(t => this.q(t[0], t[1], t[2]));
+    const Lf = bl < 1 ? this.tones(cam, sp) : null;
+    for (const G of cam.groups) {
+      if ((G.z < 0) !== back) continue;
+      const red = ((G.L.tw * 7 + G.pi * 3) % 1) < 0.38, T = red ? reds : whites, key = (red ? 'r' : 'w') + (back ? 'b' : '');
+      const R = G.maxD + G.rs[0];
+      for (let j = 0; j < G.n; j++) {
+        const r = G.rs[j] * pad; if (r < 0.7) continue;
+        const nd = N[G.ids[j]], nx = (G.xs[j] - G.cx) / R, ny = (G.ys[j] - G.cy) / R, lit = TS.clamp(0.5 + 0.8 * (nx * -0.55 + ny * -0.83) + 0.3 * (nd.r1 - 0.5), 0, 1), i = Math.round(lit * 3.6) + (back ? -1 : 0);
+        const ti = TS.clamp(i, 0, 4), x = G.xs[j], y = G.ys[j];
+        if (bl > 0 && (nd.r2 > 0.5 || (nd.r1 > 0.7 && j % 2))) continue;                     // 梅 blooms sparely: the dark limbs between the flowers are the point
+        if (bl > 0) { c.globalAlpha = pad * (back ? 0.75 : 1); const s = r * (1.75 + 0.6 * nd.r3); c.save(); c.translate(x, y); c.rotate((nd.r2 - 0.5) * 1.4); c.drawImage(this.spr2('blossom', T, ti, Math.floor(nd.r0 * 3), twig, key), -s / 2, -s / 2, s, s); c.restore(); }
+        else { c.globalAlpha = pad * (back ? 0.75 : 1); const s = r * 1.9; c.save(); c.translate(x, y); c.rotate((nd.r2 - 0.5) * 1.6); c.drawImage(this.spr2('small', Lf, ti, Math.floor(nd.r0 * 3), twig, cam._tnS + (back ? 'b' : '')), -s / 2, -s / 2, s, s); c.restore(); }
+      }
+    }
+    c.globalAlpha = 1;
+  },
+  /** Willow: from every node a branchlet hangs toward the water, its narrow leaves along it in pairs, swaying; the
+      strands behind darker, the outer ones catching the light. */
   willow(c, cam, z, pad) {
-    const sp = cam.S.sp, back = z < 0, N = cam.sk.N, [M, Lt, D] = this.pal(cam, sp), wind = cam.wind, H = cam.H;
-    const tones = [D, M, Lt].map(p => [p, []]);
+    const sp = cam.S.sp, back = z < 0, N = cam.sk.N, L = this.tones(cam, sp), wind = cam.wind, H = cam.H;
+    const groups = [[], [], [], []];
     for (const G of cam.groups) {
       if ((G.z < 0) !== back) continue;
       for (let j = 0; j < G.n; j++) {
         const r = G.rs[j] * pad; if (r < 0.7) continue;
-        const nd = N[G.ids[j]], x = G.xs[j], y = G.ys[j], out = (x - cam.bx) / Math.max(1, cam.cw * 0.5), Ls = r * (2.4 + 2.6 * nd.r2) * (1 + 0.6 * Math.abs(out)) * (cam.mini ? 0.7 : 1);
-        const v = (G.ys[j] - G.cy) < -G.maxD * 0.2 ? 2 : nd.r1 < 0.45 ? 0 : 1, sw = wind ? wind(x, y + Ls) * 1.4 : 0;
-        tones[v][1].push([x, y, x + out * r * 0.8 + sw * 0.4, y + Ls * 0.45, x + out * r * 1.1 + sw, y + Ls, r]);
-        if (nd.r3 > 0.45) { const L2 = Ls * (0.55 + 0.3 * nd.r1), dx = (nd.r0 - 0.5) * r * 1.6; tones[(v + 1) % 3][1].push([x + dx * 0.3, y, x + dx + out * r * 0.5 + sw * 0.3, y + L2 * 0.5, x + dx + out * r * 0.7 + sw * 0.8, y + L2, r * 0.8]); }
+        const nd = N[G.ids[j]], x = G.xs[j], y = G.ys[j], out = (x - cam.bx) / Math.max(1, cam.cw * 0.5), Ls = r * (2.6 + 2.8 * nd.r2) * (1 + 0.6 * Math.abs(out)) * (cam.mini ? 0.7 : 1);
+        const v = TS.clamp(Math.round(1.6 + 1.4 * ((G.cy - y) / Math.max(1, G.maxD)) * 0.5 + (nd.r1 - 0.5) * 1.6 + out * (out < 0 ? -0.6 : 0.2)), 0, 3), sw = wind ? wind(x, y + Ls) * 1.4 : 0;
+        groups[v].push([x, y, x + out * r * 0.8 + sw * 0.4, y + Ls * 0.45, x + out * r * 1.1 + sw, y + Ls, r]);
+        if (nd.r3 > 0.4) { const L2 = Ls * (0.55 + 0.3 * nd.r1), dx = (nd.r0 - 0.5) * r * 1.6; groups[Math.max(0, v - 1)].push([x + dx * 0.3, y, x + dx + out * r * 0.5 + sw * 0.3, y + L2 * 0.5, x + dx + out * r * 0.7 + sw * 0.8, y + L2, r * 0.8]); }
       }
     }
     c.lineCap = 'round';
-    for (const [p, list] of tones) {
-      if (!list.length) continue;
-      c.strokeStyle = TS.hsl(p[0], p[1] * (back ? 0.8 : 1), p[2] * (back ? 0.76 : 1));
-      c.globalAlpha = pad * 0.5; c.lineWidth = Math.max(0.5, H * 0.0011); c.beginPath();   // the strand
+    groups.forEach((list, gi) => {
+      if (!list.length) return;
+      const t = L[Math.min(4, gi + (back ? 0 : 1))], col = TS.hsl(t[0], t[1] * (back ? 0.8 : 1), t[2] * (back ? 0.78 : 1)), dark = TS.hsl(t[0] + 6, t[1], t[2] * 0.62);
+      c.globalAlpha = pad * 0.55; c.strokeStyle = dark; c.lineWidth = Math.max(0.45, H * 0.0009); c.beginPath();
       for (const [x, y, cx, cy, ex, ey] of list) { c.moveTo(x, y); c.quadraticCurveTo(cx, cy, ex, ey); }
       c.stroke();
-      const byW = new Map();                                                 // its leaves along it, as short dashes, grouped by width
-      for (const q of list) { const w = Math.max(0.8, Math.round(q[6] * 0.17 * 4) / 4); let a = byW.get(w); if (!a) byW.set(w, a = []); a.push(q); }
-      c.globalAlpha = pad * (back ? 0.6 : 0.85);
-      for (const [w, L] of byW) { c.lineWidth = w; c.setLineDash([w * 2.4, w * 0.9]); c.beginPath(); for (const [x, y, cx, cy, ex, ey] of L) { c.moveTo(x, y); c.quadraticCurveTo(cx, cy, ex, ey); } c.stroke(); }
-    }
-    c.setLineDash([]); c.globalAlpha = 1;
-    if (!back && !cam.mini) {                                                // a little mass where the strands spring from
-      c.globalAlpha = pad * 0.85;
-      for (const G of cam.groups) { if (G.z < 0) continue; for (let j = 0; j < G.n; j += 2) { const r = G.rs[j] * pad; if (r < 1) continue; const p = j % 4 ? M : Lt, s = r * 1.6; c.drawImage(this.spr('small', p[0], p[1], p[2], j & 3), G.xs[j] - s / 2, G.ys[j] - s / 2, s, s); } }
-      c.globalAlpha = 1;
-    }
+      c.globalAlpha = pad * (back ? 0.62 : 0.9); c.strokeStyle = col; c.beginPath();
+      for (const [x, y, cx, cy, ex, ey, r] of list) {                         // the leaves: narrow blades in pairs along the strand, pointing down and out
+        const n = Math.max(4, Math.min(14, Math.round(Math.hypot(ex - x, ey - y) / Math.max(2, r * 0.55)))), ll = Math.max(1.2, r * 0.62);
+        for (let k = 1; k <= n; k++) {
+          const u = k / (n + 0.5), iu = 1 - u, px = iu * iu * x + 2 * iu * u * cx + u * u * ex, py = iu * iu * y + 2 * iu * u * cy + u * u * ey;
+          const tx = 2 * iu * (cx - x) + 2 * u * (ex - cx), ty = 2 * iu * (cy - y) + 2 * u * (ey - cy), tl = Math.hypot(tx, ty) || 1, dx = tx / tl, dy = ty / tl, s = k % 2 ? 1 : -1, ca = 0.82, sa = 0.45 * s;
+          const lx = dx * ca - dy * sa, ly = dx * sa + dy * ca; c.moveTo(px, py); c.lineTo(px + lx * ll, py + ly * ll);
+        }
+      }
+      c.lineWidth = Math.max(0.6, H * 0.0016); c.stroke();
+    });
+    c.globalAlpha = 1;
   },
-  /** The seedling's first leaves, in the species' own shape. */
+  /** The seedling's first leaves: a few small clusters of the species' own, as it really sprouts. */
   leaves(c, cam) {
     const S = cam.S, sp = S.sp, list = cam.leaves; if (!sp || !list.length) return;
-    const [M, , D] = this.pal(cam, sp), kind = sp.rime && this.season(cam) === 'winter' ? 'oval' : sp.leaf;
+    const sid = this.season(cam), winterBare = sp.rime && sid === 'winter', plumBloom = sp.leaf === 'blossom' && sp.bloom && sp.bloom[sid];
+    const kind = winterBare ? 'rime' : plumBloom ? 'blossom' : sp.leaf === 'strand' ? 'small' : sp.leaf === 'blossom' ? 'small' : sp.leaf;
+    const L = plumBloom ? [[40, 30, 70], [36, 26, 84], [30, 34, 93], [24, 40, 97], [20, 60, 98]].map(t => this.q(t[0], t[1], t[2])) : this.tones(cam, sp), key = plumBloom ? 'w' : cam._tnS, twig = (TS.woodOf(sp.wood) || {}).twig || [70, 56, 46];
     c.globalAlpha = list.alpha;
-    for (const [x, y, ang, len, w] of list) {
-      if (len < 1) continue;
-      c.save(); c.translate(x, y); c.rotate(ang + Math.PI);
-      if (kind === 'needle' || kind === 'spray') { c.strokeStyle = TS.hsl(M[0], M[1], M[2]); c.lineWidth = Math.max(0.6, w * 0.14); c.beginPath(); for (let k = -4; k <= 4; k++) { const L2 = len * (0.55 + 0.1 * (4 - Math.abs(k)) / 4); c.moveTo(0, 0); c.lineTo(Math.sin(k * 0.16) * L2, Math.cos(k * 0.16) * L2); } c.stroke(); }
-      else {
-        c.fillStyle = TS.hsl(M[0], M[1], M[2]); c.beginPath();
-        if (kind === 'heart') { c.translate(0, len * 0.45); YM.leafPath.heart(c, len * 0.8); }
-        else if (kind === 'fan') YM.leafPath.fan(c, len * 0.8);
-        else if (kind === 'star') YM.leafPath.star(c, len * 0.75);
-        else YM.leafPath.oval(c, len, kind === 'strand' ? 0.22 : 0.4);
-        c.fill(); c.strokeStyle = TS.hsl(D[0], D[1], D[2], 0.7); c.lineWidth = 0.7; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, len * 0.8); c.stroke();
+    list.forEach(([x, y, ang, len], k) => {
+      if (len < 1) return;
+      const s = len * (kind === 'needle' ? 1.5 : kind === 'spray' ? 1.35 : 1.15), i = 2 + (k % 3 === 0 ? 1 : 0) - (k % 4 === 1 ? 1 : 0);
+      c.save(); c.translate(x, y); c.rotate(kind === 'needle' ? 0 : ang + Math.PI * 0.5 + (k % 2 ? 0.3 : -0.3));
+      c.drawImage(this.spr2(kind, L, TS.clamp(i, 0, 4), k % 3, twig, key), -s / 2, kind === 'needle' ? -s * 0.65 : -s / 2, s, s); c.restore();
+    });
+    c.globalAlpha = 1;
+  },
+
+  /* ----- the tree's magic: as it grows, its world's light gathers in it ----- */
+  /* Nothing for a young tree (a real tree, in its real bark and leaves); from the great tree on, more with every stage:
+     a glow of the world's light behind the crown, motes of it drifting through the leaves, a few leaves catching it,
+     and each world's own wonder. So the tree the learner is growing toward is always more marvellous than the one
+     they have. */
+  MAGIC: {
+    shusei: { col: [255, 196, 120], motes: 'heart' },                       // wishes rising as warm sparks
+    onsei: { col: [160, 232, 255], motes: 'kana', wind: 3 },                 // 松風: the wind through the pines, carrying the kana
+    kyosei: { col: [196, 255, 206], motes: 'firefly', rings: 3 },            // echoes ringing out from the cedar, kodama in it
+    kasei: { col: [255, 196, 218], motes: 'petal', birds: 2 },               // petals of light, warblers singing in the plum
+    sensei: { col: [168, 242, 238], motes: 'dew' },                          // dew shining on the strands, fireflies over the water
+    meisei: { col: [255, 196, 120], motes: 'firefly' },                      // the festival's fireflies round the lanterns
+    bunsei: { col: [255, 216, 132], motes: 'kanji', dark: true },            // the kanji the world is drawn in, as gold leaf
+    yusei: { col: [200, 216, 255], motes: 'onibi', dark: true },             // spirit lights in the mist
+    wasei: { col: [255, 216, 140], motes: 'petal4', rays: 5 }                // light through the sacred tree, the four seasons' petals
+  },
+  crown(cam) {
+    const P = cam.P; if (!P) return null;
+    const k = cam.k, cx = cam.bx + (P.left + P.right) * 0.5 * k, top = cam.by - P.top * k, bot = cam.by - (P.cbot != null ? P.cbot : P.top * 0.4) * k;
+    const w = (P.right - P.left) * k * 0.5, cy = (top + bot) * 0.5, h = Math.max(8, (bot - top) * 0.5);
+    return { cx, cy, w: Math.max(8, w), h, top, bot };
+  },
+  /** Behind the tree: a soft glow of the world's light round the crown. */
+  aura(c, cam, wid) {
+    const m = this.magic(cam), M = this.MAGIC[wid], C = this.crown(cam); if (m < 0.03 || !M || !C || cam.mini) return;
+    const r = Math.max(C.w, C.h) * 1.25, g = c.createRadialGradient(C.cx, C.cy, r * 0.1, C.cx, C.cy, r);
+    const col = M.col; g.addColorStop(0, TS.rgb(col, 0.32 * m)); g.addColorStop(0.5, TS.rgb(col, 0.14 * m)); g.addColorStop(1, TS.rgb(col, 0));
+    c.save(); c.globalCompositeOperation = M.dark ? 'source-over' : 'screen'; c.fillStyle = g; c.fillRect(C.cx - r, C.cy - r, r * 2, r * 2); c.restore();
+  },
+  /** In front of the tree: the motes, the glints and the world's own wonder. */
+  magicFront(c, cam, wid) {
+    const m = this.magic(cam), M = this.MAGIC[wid], C = this.crown(cam); if (m < 0.03 || !M || !C || cam.mini) return;
+    const { H, t } = cam, R = TS.rng(wid.length * 977 + 3), col = M.col, add = M.dark ? 'source-over' : 'lighter';
+    c.save();
+    if (M.rays) {                                                            // shafts of light through the crown, from the upper left
+      c.globalCompositeOperation = 'screen';
+      for (let i = 0; i < M.rays; i++) {
+        const x0 = C.cx - C.w * (0.9 - i * 0.42) + Math.sin(t * 0.07 + i) * C.w * 0.03, w = C.w * (0.05 + 0.05 * R()), L = C.h * 4.2, a = 0.5;
+        const g = c.createLinearGradient(x0, C.top - C.h * 0.4, x0 + L * Math.sin(a), C.top + L * Math.cos(a));
+        g.addColorStop(0, TS.rgb(col, 0)); g.addColorStop(0.3, TS.rgb(col, 0.16 * m)); g.addColorStop(1, TS.rgb(col, 0));
+        c.fillStyle = g; c.beginPath(); c.moveTo(x0, C.top - C.h * 0.4); c.lineTo(x0 + w, C.top - C.h * 0.4); c.lineTo(x0 + w * 2.6 + L * Math.sin(a), C.top + L * Math.cos(a)); c.lineTo(x0 + L * Math.sin(a), C.top + L * Math.cos(a)); c.closePath(); c.fill();
       }
+    }
+    if (M.wind) {                                                            // 松風: ribbons of wind through the pads, kana carried on them
+      c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+      for (let i = 0; i < M.wind; i++) {
+        const y0 = C.top + C.h * (0.45 + 0.55 * i), ph = t * 0.35 + i * 2.1, pts = [];
+        for (let q = 0; q <= 24; q++) { const u = q / 24, x = C.cx - C.w * 1.25 + C.w * 2.5 * u, y = y0 + Math.sin(u * 5 + ph) * C.h * 0.12 - u * C.h * 0.15; pts.push([x, y]); }
+        for (const [lw, a] of [[H * 0.012, 0.05], [H * 0.004, 0.16]]) { c.strokeStyle = TS.rgb(col, a * m); c.lineWidth = lw; c.beginPath(); pts.forEach(([x, y], q) => q ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }
+        const kana = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん';
+        c.fillStyle = TS.rgb([255, 255, 255], 0.75 * m); c.font = Math.round(H * 0.022) + 'px ' + (typeof WX !== 'undefined' && WX.MIN ? WX.MIN : 'serif'); c.textAlign = 'center'; c.textBaseline = 'middle';
+        for (let q = 0; q < 4; q++) { const u = ((t * 0.04 + q * 0.25 + i * 0.13) % 1), p = pts[Math.floor(u * 24)]; if (Math.abs(p[0] - cam.bx) < C.w * 0.3) continue; c.globalAlpha = Math.sin(u * Math.PI); c.fillText(kana[(i * 7 + q * 11 + Math.floor(t * 0.04 + q * 0.25 + i * 0.13)) % kana.length], p[0], p[1] - H * 0.006); }
+        c.globalAlpha = 1;
+      }
+    }
+    if (M.rings) {                                                           // 木霊: echoes ringing out from the cedar
+      c.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < M.rings; i++) {
+        const x = C.cx + (i - 1) * C.w * 0.55, y = C.cy + (i % 2 ? -1 : 0.4) * C.h * 0.35, base = ((t * 0.12 + i * 0.33) % 1);
+        for (let k = 0; k < 3; k++) { const u = (base + k / 3) % 1, rr = C.w * (0.08 + 0.55 * u); c.strokeStyle = TS.rgb(col, 0.32 * m * (1 - u)); c.lineWidth = Math.max(0.6, H * 0.0022); c.beginPath(); c.ellipse(x, y, rr, rr * 0.36, 0, 0, 6.2832); c.stroke(); }
+      }
+    }
+    // motes drifting up through the crown
+    const n = Math.round((cam.H > 500 ? 34 : 22) * m), gl = TreeArt.glow(M.dark ? 40 : 46);
+    for (let i = 0; i < n; i++) {
+      const a = R(), b = R(), sp = 0.02 + 0.03 * R(), ph = R() * 6.283, u = (b - t * sp) % 1, v = u < 0 ? u + 1 : u;
+      const x = C.cx + (a - 0.5) * C.w * 2.3 + Math.sin(t * 0.6 + ph) * C.w * 0.05, y = C.top - C.h * 0.3 + v * C.h * 2.9, s = H * (0.006 + 0.006 * R()), fade = Math.sin(v * Math.PI);
+      c.globalAlpha = Math.min(1, m * 1.2) * fade;
+      this.mote(c, M.motes, x, y, s, col, t, ph, gl, add, i);
+    }
+    // a few leaves catching the light: glints on the sunlit side of the crown
+    if (!M.dark) {
+      c.globalCompositeOperation = 'lighter';
+      const gn = Math.round(16 * m); let k = 0;
+      for (const G of cam.groups) {
+        if (G.z < 0) continue;
+        for (let j = 0; j < G.n && k < gn; j += 7) {
+          if (((G.ids[j] * 2654435761) >>> 0) % 5) continue; const x = G.xs[j], y = G.ys[j]; if (x > C.cx + C.w * 0.2 || y > C.cy) continue;
+          const tw = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.7 + G.ids[j])), s = H * 0.008 * tw; c.globalAlpha = 0.85 * m * tw;
+          c.fillStyle = TS.rgb([255, 252, 236]); c.beginPath(); c.moveTo(x, y - s * 2.2); c.lineTo(x + s * 0.3, y - s * 0.3); c.lineTo(x + s * 2.2, y); c.lineTo(x + s * 0.3, y + s * 0.3); c.lineTo(x, y + s * 2.2); c.lineTo(x - s * 0.3, y + s * 0.3); c.lineTo(x - s * 2.2, y); c.lineTo(x - s * 0.3, y - s * 0.3); c.closePath(); c.fill(); k++;
+        }
+      }
+    }
+    c.restore();
+    if (M.birds) this.warblers(c, cam, C, M.birds);
+  },
+  mote(c, kind, x, y, s, col, t, ph, gl, add, i) {
+    c.globalCompositeOperation = 'lighter'; c.drawImage(gl, x - s * 3, y - s * 3, s * 6, s * 6);
+    c.globalCompositeOperation = add === 'lighter' ? 'source-over' : add;
+    if (kind === 'heart') { c.fillStyle = TS.rgb([255, 226, 180]); c.save(); c.translate(x, y - s * 0.3); c.beginPath(); YM.leafPath.heart(c, s * 1.1); c.fill(); c.restore(); }
+    else if (kind === 'petal' || kind === 'petal4') {
+      const cols = kind === 'petal4' ? [[255, 222, 232], [255, 250, 240], [255, 214, 120], [236, 120, 96]] : [[255, 236, 242], [255, 196, 214]], cc = cols[i % cols.length];
+      c.save(); c.translate(x, y); c.rotate(ph + t * 0.8); c.scale(1, 0.55 + 0.45 * Math.cos(t * 2 + ph)); c.fillStyle = TS.rgb(cc, 0.95); c.beginPath(); c.ellipse(0, 0, s * 0.9, s * 0.55, 0, 0, 6.2832); c.fill(); c.restore();
+    }
+    else if (kind === 'kana' || kind === 'kanji') {
+      const set = kind === 'kanji' ? '山川木日月雨人口目田火水林森明' : 'あいうえおかきくけこさしすせそ', ch = set[(i * 7) % set.length];
+      c.fillStyle = kind === 'kanji' ? 'rgba(206,150,44,0.92)' : 'rgba(255,255,255,0.9)'; c.font = Math.round(s * 3) + 'px ' + (typeof WX !== 'undefined' && WX.MIN ? WX.MIN : 'serif'); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, x, y);
+    }
+    else if (kind === 'onibi') {                                             // a pale flame, flickering
+      const f = 1 + 0.15 * Math.sin(t * 6 + ph), g = c.createRadialGradient(x, y + s * 0.4, 0, x, y, s * 1.8 * f);
+      g.addColorStop(0, 'rgba(240,248,255,0.95)'); g.addColorStop(0.45, 'rgba(150,190,255,0.6)'); g.addColorStop(1, 'rgba(120,160,255,0)');
+      c.fillStyle = g; c.beginPath(); c.moveTo(x, y - s * 2.4 * f); c.quadraticCurveTo(x + s * 1.3, y, x, y + s * 1.2); c.quadraticCurveTo(x - s * 1.3, y, x, y - s * 2.4 * f); c.fill();
+    }
+    else if (kind === 'dew') { c.fillStyle = 'rgba(255,255,255,0.95)'; c.beginPath(); c.moveTo(x, y - s * 1.8); c.lineTo(x + s * 0.3, y - s * 0.3); c.lineTo(x + s * 1.8, y); c.lineTo(x + s * 0.3, y + s * 0.3); c.lineTo(x, y + s * 1.8); c.lineTo(x - s * 0.3, y + s * 0.3); c.lineTo(x - s * 1.8, y); c.lineTo(x - s * 0.3, y - s * 0.3); c.closePath(); c.fill(); }
+    else { c.fillStyle = TS.rgb(col.map(v => Math.min(255, v + 30)), 0.95); c.beginPath(); c.arc(x, y, s * 0.45, 0, 6.2832); c.fill(); }   // fireflies
+    c.globalCompositeOperation = 'source-over';
+  },
+  /** 梅に鶯: warblers perched on the plum's outer twigs, olive green with a pale brow, one singing. */
+  warblers(c, cam, C, n) {
+    const m = this.magic(cam), G = cam.groups.filter(g => g.z >= 0 && g.n > 4).sort((a, b) => a.top - b.top); if (!G.length || m < 0.1) return;
+    const s = Math.max(2.4, cam.H * 0.011), t = cam.t;
+    for (let i = 0; i < Math.min(n, G.length); i++) {
+      const g = G[Math.floor(i * G.length / n)], j = Math.floor(g.n * 0.8), x = g.xs[j], y = g.ys[j] - s * 0.8, dir = x < C.cx ? -1 : 1, sing = i === 0 && Math.sin(t * 2.2) > 0.2;
+      c.save(); c.globalAlpha = Math.min(1, m * 1.5); c.translate(x, y); c.scale(dir, 1);
+      c.fillStyle = '#6f7a36'; c.beginPath(); c.ellipse(0, 0, s * 1.25, s * 0.78, -0.25, 0, 6.2832); c.fill();       // body
+      c.beginPath(); c.moveTo(-s * 0.9, s * 0.1); c.lineTo(-s * 2.4, s * 0.55); c.lineTo(-s * 2.3, s * 0.95); c.lineTo(-s * 0.7, s * 0.45); c.fill();   // tail
+      c.fillStyle = '#7c8840'; c.beginPath(); c.arc(s * 1.0, -s * 0.55, s * 0.6, 0, 6.2832); c.fill();                     // head
+      c.fillStyle = '#c9c79a'; c.beginPath(); c.ellipse(s * 0.2, s * 0.28, s * 0.8, s * 0.36, -0.2, 0, 6.2832); c.fill(); // pale belly
+      c.strokeStyle = 'rgba(236,230,190,0.9)'; c.lineWidth = Math.max(0.5, s * 0.12); c.beginPath(); c.moveTo(s * 0.75, -s * 0.78); c.lineTo(s * 1.4, -s * 0.72); c.stroke();   // brow
+      c.fillStyle = '#1e1a14'; c.beginPath(); c.arc(s * 1.2, -s * 0.6, s * 0.11, 0, 6.2832); c.fill();
+      c.fillStyle = '#3a3428'; c.beginPath(); c.moveTo(s * 1.52, -s * 0.6); c.lineTo(s * (sing ? 2.05 : 1.95), -s * (sing ? 0.75 : 0.55)); c.lineTo(s * 1.5, -s * 0.45); c.fill();
+      if (sing) { c.fillStyle = 'rgba(255,240,200,0.9)'; for (let q = 0; q < 3; q++) { c.beginPath(); c.arc(s * (2.6 + q * 0.7), -s * (1.1 + q * 0.45), s * 0.13 * (1 - q * 0.2), 0, 6.2832); c.fill(); } }
       c.restore();
     }
-    c.globalAlpha = 1;
   },
 
   /* ----- what falls from each tree ----- */
@@ -27528,40 +28100,378 @@ const YM = {
   }
 };
 
+/* ----- the world tree's ground (13 Dec): its roots come toward us over the planet, and the planet's own life lives
+   among them. The learner asked for the roots to hide where the trunk met the planet, and for each planet to have its
+   own plants and animals; most are the classic Japanese pairings (松に鶴, 柳に蛙, 紅葉に鹿, 因幡の白兎). ----- */
+YM.LIFE = {
+  rng(seed) { let a = seed >>> 0 || 1; return () => { a ^= a << 13; a ^= a >>> 17; a ^= a << 5; return ((a >>> 0) % 100000) / 100000; }; },
+  hsl(h, s, l, a) { return a == null ? `hsl(${h},${s}%,${l}%)` : `hsla(${h},${s}%,${l}%,${a})`; },
+  /* ----- plants ----- */
+  grass(c, x, y, s, h, R, n) {                                               // a tuft of blades arching out
+    c.lineCap = 'round';
+    for (let k = 0; k < (n || 9); k++) {
+      const a = -Math.PI / 2 + (R() - 0.5) * 1.5, L = s * (0.55 + 0.45 * R()), bend = (R() - 0.5) * 0.9 + (a + Math.PI / 2) * 0.8;
+      const ex = x + Math.cos(a) * L * 0.6 + Math.sin(bend) * L * 0.4, ey = y + Math.sin(a) * L * 0.9 + L * 0.15 * Math.abs(bend);
+      c.strokeStyle = this.hsl(h + (R() - 0.5) * 16, 38 + R() * 16, 26 + R() * 22); c.lineWidth = Math.max(0.6, s * 0.035);
+      c.beginPath(); c.moveTo(x + (R() - 0.5) * s * 0.1, y); c.quadraticCurveTo(x + Math.cos(a) * L * 0.5, y + Math.sin(a) * L * 0.6, ex, ey); c.stroke();
+    }
+  },
+  susuki(c, x, y, s, R, col) {                                               // pampas grass (芒): long blades and silver plumes bowing
+    this.grass(c, x, y, s * 0.7, 80, R, 10);
+    for (let k = 0; k < 3; k++) {
+      const a = -Math.PI / 2 + (k - 1) * 0.35 + (R() - 0.5) * 0.2, L = s * (0.85 + 0.25 * R()), tx = x + Math.cos(a) * L + L * 0.25, ty = y + Math.sin(a) * L + L * 0.12;
+      c.strokeStyle = 'rgba(150,138,96,0.9)'; c.lineWidth = Math.max(0.6, s * 0.022); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * L * 0.7, y + Math.sin(a) * L * 0.8, tx, ty); c.stroke();
+      for (let q = 0; q < 9; q++) { const u = q / 9, px = tx - (tx - x) * 0.25 * u, py = ty - (ty - y) * 0.2 * u, b = a + 0.9 + (R() - 0.5) * 0.5; c.strokeStyle = col || 'rgba(236,226,206,0.85)'; c.lineWidth = Math.max(0.6, s * 0.03); c.beginPath(); c.moveTo(px, py); c.lineTo(px + Math.cos(b) * s * 0.16, py + Math.sin(b) * s * 0.16); c.stroke(); }
+    }
+  },
+  sprout(c, x, y, s, R) {                                                    // 双葉: a seedling's first two leaves
+    c.strokeStyle = '#6a8a3e'; c.lineWidth = Math.max(0.6, s * 0.07); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + s * 0.08, y - s * 0.5, x, y - s * 0.7); c.stroke();
+    for (const d of [-1, 1]) { c.save(); c.translate(x, y - s * 0.7); c.rotate(d * 1.0); const g = c.createLinearGradient(0, 0, 0, -s * 0.5); g.addColorStop(0, '#5c8a32'); g.addColorStop(1, '#9cc65a'); c.fillStyle = g; c.beginPath(); c.ellipse(0, -s * 0.24, s * 0.17, s * 0.27, 0, 0, 6.2832); c.fill(); c.restore(); }
+  },
+  dandelion(c, x, y, s, R, puff) {                                            // 蒲公英: a yellow head or a clock of seeds
+    c.strokeStyle = '#6e8a40'; c.lineWidth = Math.max(0.6, s * 0.04); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + s * 0.1, y - s * 0.5, x + s * 0.05, y - s); c.stroke();
+    const hx = x + s * 0.05, hy = y - s;
+    if (puff) { c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 0.6; c.beginPath(); for (let k = 0; k < 22; k++) { const a = k / 22 * 6.283; c.moveTo(hx, hy); c.lineTo(hx + Math.cos(a) * s * 0.22, hy + Math.sin(a) * s * 0.22); } c.stroke(); c.fillStyle = 'rgba(255,255,255,0.9)'; for (let k = 0; k < 22; k++) { const a = k / 22 * 6.283; c.beginPath(); c.arc(hx + Math.cos(a) * s * 0.22, hy + Math.sin(a) * s * 0.22, Math.max(0.5, s * 0.025), 0, 6.283); c.fill(); } }
+    else { for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283; c.fillStyle = k % 2 ? '#f2c22c' : '#ffd84a'; c.beginPath(); c.ellipse(hx + Math.cos(a) * s * 0.09, hy + Math.sin(a) * s * 0.06, s * 0.08, s * 0.035, a, 0, 6.283); c.fill(); } c.fillStyle = '#e8a818'; c.beginPath(); c.arc(hx, hy, s * 0.05, 0, 6.283); c.fill(); }
+    c.fillStyle = '#5e8034'; for (const d of [-1, 1]) { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + d * s * 0.35, y - s * 0.12, x + d * s * 0.5, y - s * 0.02); c.quadraticCurveTo(x + d * s * 0.25, y + s * 0.01, x, y); c.fill(); }
+  },
+  fern(c, x, y, s, R, col) {                                                 // シダ: fronds arching out, leaflets in pairs
+    for (let f = 0; f < 5; f++) {
+      const a = -Math.PI / 2 + (f - 2) * 0.42 + (R() - 0.5) * 0.15, L = s * (0.8 + 0.3 * R()); let px = x, py = y, dx = Math.cos(a), dy = Math.sin(a);
+      c.strokeStyle = col || '#3e6a2c'; c.lineWidth = Math.max(0.5, s * 0.02); c.beginPath(); c.moveTo(px, py);
+      const pts = [];
+      for (let q = 0; q < 14; q++) { dy += 0.06 * (dx > 0 ? 1 : 1); const d = Math.hypot(dx, dy); dx /= d; dy /= d; px += dx * L / 14; py += dy * L / 14; c.lineTo(px, py); pts.push([px, py, dx, dy, q]); }
+      c.stroke();
+      c.fillStyle = col || this.hsl(110, 40, 30 + f * 3);
+      for (const [qx, qy, ddx, ddy, q] of pts) { const ll = s * 0.14 * (1 - q / 15); for (const sd of [-1, 1]) { const nx = -ddy * sd, ny = ddx * sd; c.beginPath(); c.moveTo(qx, qy); c.quadraticCurveTo(qx + nx * ll * 0.6 + ddx * ll * 0.3, qy + ny * ll * 0.6 + ddy * ll * 0.3, qx + nx * ll + ddx * ll * 0.4, qy + ny * ll + ddy * ll * 0.4); c.quadraticCurveTo(qx + nx * ll * 0.4 + ddx * ll * 0.6, qy + ny * ll * 0.4 + ddy * ll * 0.6, qx + ddx * ll * 0.3, qy + ddy * ll * 0.3); c.fill(); } }
+    }
+  },
+  mushroom(c, x, y, s, R, col) {                                             // a little mushroom of the forest floor
+    c.fillStyle = '#efe6d2'; c.beginPath(); c.moveTo(x - s * 0.08, y); c.quadraticCurveTo(x - s * 0.06, y - s * 0.5, x - s * 0.05, y - s * 0.6); c.lineTo(x + s * 0.05, y - s * 0.6); c.quadraticCurveTo(x + s * 0.06, y - s * 0.5, x + s * 0.08, y); c.fill();
+    const g = c.createRadialGradient(x - s * 0.1, y - s * 0.75, s * 0.02, x, y - s * 0.6, s * 0.35); g.addColorStop(0, col ? col[0] : '#d8905a'); g.addColorStop(1, col ? col[1] : '#8a4a26');
+    c.fillStyle = g; c.beginPath(); c.ellipse(x, y - s * 0.6, s * 0.32, s * 0.22, 0, Math.PI, 0); c.closePath(); c.fill();
+  },
+  moss(c, x, y, s, R, h) { for (let k = 0; k < 7; k++) { const px = x + (R() - 0.5) * s * 1.6, py = y + (R() - 0.5) * s * 0.25, r = s * (0.15 + 0.2 * R()), g = c.createRadialGradient(px - r * 0.3, py - r * 0.4, r * 0.1, px, py, r); g.addColorStop(0, this.hsl(h || 92, 44, 46)); g.addColorStop(1, this.hsl(h || 96, 46, 24)); c.fillStyle = g; c.beginPath(); c.ellipse(px, py, r * 1.2, r * 0.7, 0, Math.PI, 0); c.fill(); } },
+  flower5(c, x, y, r, col, eye, rot) { for (let p = 0; p < 5; p++) { const a = (rot || 0) + p * 1.2566; c.fillStyle = col; c.beginPath(); c.ellipse(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, r * 0.5, r * 0.36, a, 0, 6.283); c.fill(); } c.fillStyle = eye; c.beginPath(); c.arc(x, y, r * 0.22, 0, 6.283); c.fill(); },
+  violet(c, x, y, s, R) {                                                    // 菫: little violets among heart-shaped leaves
+    c.fillStyle = '#4e7a34'; for (let k = 0; k < 4; k++) { const a = -Math.PI / 2 + (k - 1.5) * 0.7; c.save(); c.translate(x + Math.cos(a) * s * 0.2, y + Math.sin(a) * s * 0.1); c.rotate(a + Math.PI / 2); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-s * 0.2, -s * 0.15, -s * 0.15, -s * 0.38, 0, -s * 0.32); c.bezierCurveTo(s * 0.15, -s * 0.38, s * 0.2, -s * 0.15, 0, 0); c.fill(); c.restore(); }
+    for (let k = 0; k < 3; k++) { const fx = x + (k - 1) * s * 0.28, fy = y - s * (0.45 + 0.12 * R()); c.strokeStyle = '#5a7a3a'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(fx, y); c.lineTo(fx, fy); c.stroke(); this.flower5(c, fx, fy, s * 0.13, '#7a4cb4', '#f4e2a0', 0.3); }
+  },
+  iris(c, x, y, s, R) {                                                      // 杜若: sword leaves and blue-violet flowers by the water
+    for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + (k - 2.5) * 0.12, L = s * (0.6 + 0.35 * R()); c.fillStyle = this.hsl(118 + R() * 14, 40, 28 + R() * 10); c.beginPath(); c.moveTo(x - s * 0.02, y); c.quadraticCurveTo(x + Math.cos(a) * L * 0.5 - s * 0.03, y + Math.sin(a) * L * 0.5, x + Math.cos(a) * L, y + Math.sin(a) * L); c.quadraticCurveTo(x + Math.cos(a) * L * 0.5 + s * 0.03, y + Math.sin(a) * L * 0.5, x + s * 0.02, y); c.fill(); }
+    for (let k = 0; k < 2; k++) {
+      const fx = x + (k ? 1 : -1) * s * 0.12, fy = y - s * (0.75 + 0.12 * k);
+      c.strokeStyle = '#4e7a34'; c.lineWidth = Math.max(0.6, s * 0.025); c.beginPath(); c.moveTo(x, y); c.lineTo(fx, fy); c.stroke();
+      for (const d of [-1, 0, 1]) { c.fillStyle = d ? '#4a3ca8' : '#6a5ad0'; c.beginPath(); c.ellipse(fx + d * s * 0.09, fy + (d ? s * 0.06 : -s * 0.06), s * 0.07, s * 0.13, d * 0.9, 0, 6.283); c.fill(); }
+      c.fillStyle = '#f4d460'; c.beginPath(); c.ellipse(fx, fy + s * 0.02, s * 0.02, s * 0.05, 0, 0, 6.283); c.fill();
+    }
+  },
+  lotus(c, x, y, s, R) {                                                     // 蓮: a round pad on the water, and a bud
+    const g = c.createRadialGradient(x - s * 0.1, y - s * 0.04, s * 0.05, x, y, s * 0.5); g.addColorStop(0, '#6ea84a'); g.addColorStop(1, '#3a6a2a');
+    c.fillStyle = g; c.beginPath(); c.ellipse(x, y, s * 0.5, s * 0.17, 0, 0.25, 6.03); c.lineTo(x, y); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(200,230,170,0.5)'; c.lineWidth = 0.6; c.beginPath(); for (let k = 0; k < 7; k++) { const a = 0.3 + k * 0.85; c.moveTo(x, y); c.lineTo(x + Math.cos(a) * s * 0.45, y + Math.sin(a) * s * 0.15); } c.stroke();
+    if (R() < 0.6) { c.strokeStyle = '#4e7a34'; c.lineWidth = Math.max(0.6, s * 0.03); c.beginPath(); c.moveTo(x + s * 0.3, y - s * 0.05); c.lineTo(x + s * 0.32, y - s * 0.55); c.stroke(); const bg = c.createLinearGradient(0, y - s * 0.75, 0, y - s * 0.55); bg.addColorStop(0, '#f8c8d8'); bg.addColorStop(1, '#e07898'); c.fillStyle = bg; c.beginPath(); c.moveTo(x + s * 0.32, y - s * 0.82); c.quadraticCurveTo(x + s * 0.44, y - s * 0.62, x + s * 0.32, y - s * 0.54); c.quadraticCurveTo(x + s * 0.2, y - s * 0.62, x + s * 0.32, y - s * 0.82); c.fill(); }
+  },
+  kikyo(c, x, y, s, R) {                                                     // 桔梗: balloon flowers, blue-violet stars, on summer grass
+    this.grass(c, x, y, s * 0.6, 90, R, 6);
+    for (let k = 0; k < 3; k++) { const fx = x + (k - 1) * s * 0.22, fy = y - s * (0.6 + 0.2 * R()); c.strokeStyle = '#5a7a3a'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(x, y); c.lineTo(fx, fy); c.stroke(); this.flower5(c, fx, fy, s * 0.14, '#5a5ad8', '#e8e0ff', R()); }
+  },
+  bamboo(c, x, y, s, R, ink) {                                               // 竹: stalks with their nodes, leaves in sprays (in ink, in the world of kanji)
+    for (let k = 0; k < 3; k++) {
+      const bx = x + (k - 1) * s * 0.14, h = s * (0.8 + 0.25 * R()), w = Math.max(1, s * 0.04), lean = (k - 1) * 0.06;
+      c.strokeStyle = ink ? 'rgba(40,38,34,0.85)' : '#6e9a4a'; c.lineWidth = w; c.lineCap = 'butt'; c.beginPath(); c.moveTo(bx, y); c.lineTo(bx + h * lean, y - h); c.stroke();
+      c.strokeStyle = ink ? 'rgba(20,18,16,0.9)' : '#4e7234'; c.lineWidth = Math.max(0.6, w * 0.4);
+      for (let q = 1; q < 6; q++) { const u = q / 6, nx = bx + h * lean * u, ny = y - h * u; c.beginPath(); c.moveTo(nx - w * 0.7, ny); c.lineTo(nx + w * 0.7, ny); c.stroke(); }
+      for (let q = 0; q < 3; q++) { const u = 0.55 + q * 0.17, nx = bx + h * lean * u, ny = y - h * u, d = (q + k) % 2 ? 1 : -1; for (let l = 0; l < 3; l++) { const a = d * (0.4 + l * 0.35) + Math.PI * (d < 0 ? 1 : 0) * 0, L = s * 0.2; c.fillStyle = ink ? `rgba(30,28,24,${0.75 - l * 0.12})` : this.hsl(100, 40, 28 + l * 6); c.save(); c.translate(nx, ny); c.rotate(d * (0.5 + l * 0.4)); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(d * L * 0.5, -L * 0.1, d * L, L * 0.1); c.quadraticCurveTo(d * L * 0.5, L * 0.12, 0, 0); c.fill(); c.restore(); } }
+    }
+    c.lineCap = 'round';
+  },
+  orchid(c, x, y, s, R, ink) {                                               // 蘭: long leaves arching in single strokes, a few small flowers
+    for (let k = 0; k < 6; k++) { const d = k % 2 ? 1 : -1, L = s * (0.6 + 0.5 * R()); c.strokeStyle = ink ? 'rgba(28,26,22,0.85)' : '#3e6a2c'; c.lineWidth = Math.max(0.6, s * 0.03); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + d * L * 0.25, y - L * 0.9, x + d * L * (0.6 + 0.2 * R()), y - L * (0.4 + 0.3 * R())); c.stroke(); }
+    for (let k = 0; k < 3; k++) { const fx = x + (k - 1) * s * 0.12, fy = y - s * (0.4 + 0.1 * k); c.fillStyle = ink ? 'rgba(60,56,50,0.8)' : '#e6dcae'; c.beginPath(); c.ellipse(fx, fy, s * 0.05, s * 0.03, 0.5, 0, 6.283); c.ellipse(fx + s * 0.04, fy - s * 0.02, s * 0.05, s * 0.03, -0.4, 0, 6.283); c.fill(); }
+  },
+  higanbana(c, x, y, s, R) {                                                 // 彼岸花: red spider lilies on bare stems, the flower of the other shore
+    for (let k = 0; k < 2; k++) {
+      const fx = x + (k ? s * 0.18 : -s * 0.1), fy = y - s * (0.75 + 0.15 * k);
+      c.strokeStyle = '#5a7a3a'; c.lineWidth = Math.max(0.6, s * 0.03); c.beginPath(); c.moveTo(fx - s * 0.02, y); c.lineTo(fx, fy); c.stroke();
+      for (let p = 0; p < 6; p++) { const a = -Math.PI / 2 + (p - 2.5) * 0.55; c.strokeStyle = '#d0202a'; c.lineWidth = Math.max(0.7, s * 0.04); c.beginPath(); c.moveTo(fx, fy); c.quadraticCurveTo(fx + Math.cos(a) * s * 0.14, fy + Math.sin(a) * s * 0.14, fx + Math.cos(a + 0.6) * s * 0.18, fy + Math.sin(a + 0.6) * s * 0.18 + s * 0.04); c.stroke(); c.strokeStyle = 'rgba(232,40,46,0.85)'; c.lineWidth = Math.max(0.4, s * 0.012); c.beginPath(); c.moveTo(fx, fy); c.quadraticCurveTo(fx + Math.cos(a) * s * 0.25, fy + Math.sin(a) * s * 0.3, fx + Math.cos(a - 0.2) * s * 0.3, fy + Math.sin(a - 0.2) * s * 0.28 - s * 0.05); c.stroke(); }
+    }
+  },
+  camellia(c, x, y, s, R) {                                                  // 椿: a bush of dark glossy leaves with red flowers (winter)
+    for (let k = 0; k < 9; k++) { const a = R() * 6.283, d = R() * s * 0.3; c.fillStyle = this.hsl(130, 40, 18 + R() * 10); c.beginPath(); c.ellipse(x + Math.cos(a) * d, y - s * 0.3 + Math.sin(a) * d * 0.7, s * 0.12, s * 0.07, a, 0, 6.283); c.fill(); }
+    for (let k = 0; k < 3; k++) { const fx = x + (k - 1) * s * 0.18, fy = y - s * (0.32 + 0.1 * R()); for (let p = 0; p < 5; p++) { const a = p * 1.2566; c.fillStyle = p % 2 ? '#c41a30' : '#e02a40'; c.beginPath(); c.arc(fx + Math.cos(a) * s * 0.05, fy + Math.sin(a) * s * 0.05, s * 0.065, 0, 6.283); c.fill(); } c.fillStyle = '#f4d040'; c.beginPath(); c.arc(fx, fy, s * 0.03, 0, 6.283); c.fill(); }
+  },
+  hydrangea(c, x, y, s, R) {                                                 // 紫陽花: blue mopheads (rainy June)
+    for (let k = 0; k < 7; k++) { const a = R() * 6.283, d = R() * s * 0.25; c.fillStyle = this.hsl(120, 34, 22 + R() * 8); c.beginPath(); c.ellipse(x + Math.cos(a) * d, y - s * 0.18 + Math.sin(a) * d * 0.5, s * 0.14, s * 0.08, a, 0, 6.283); c.fill(); }
+    for (let k = 0; k < 2; k++) { const fx = x + (k ? s * 0.16 : -s * 0.12), fy = y - s * (0.42 + 0.06 * k); for (let q = 0; q < 16; q++) { const a = R() * 6.283, d = Math.sqrt(R()) * s * 0.15; c.fillStyle = this.hsl(220 + R() * 50, 50, 56 + R() * 16); c.beginPath(); c.arc(fx + Math.cos(a) * d, fy + Math.sin(a) * d * 0.8, s * 0.035, 0, 6.283); c.fill(); } }
+  },
+  chrysanthemum(c, x, y, s, R) {                                             // 菊: autumn chrysanthemums, many-petalled
+    this.grass(c, x, y, s * 0.5, 100, R, 5);
+    for (let k = 0; k < 3; k++) { const fx = x + (k - 1) * s * 0.2, fy = y - s * (0.5 + 0.15 * R()); c.strokeStyle = '#4e7234'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(x, y); c.lineTo(fx, fy); c.stroke(); for (let p = 0; p < 16; p++) { const a = p / 16 * 6.283; c.strokeStyle = k === 1 ? '#f0f0e8' : '#f2c030'; c.lineWidth = Math.max(0.8, s * 0.035); c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx + Math.cos(a) * s * 0.1, fy + Math.sin(a) * s * 0.08); c.stroke(); } c.fillStyle = '#d89a18'; c.beginPath(); c.arc(fx, fy, s * 0.035, 0, 6.283); c.fill(); }
+  },
+  /* ----- animals ----- */
+  crane(c, x, y, s, d, head) {                                               // 丹頂: white body, black neck and tertials, a red crown; standing on long legs
+    c.save(); c.translate(x, y); c.scale(d, 1);
+    c.strokeStyle = '#2a2622'; c.lineWidth = Math.max(0.7, s * 0.018); c.beginPath(); c.moveTo(-s * 0.04, 0); c.lineTo(-s * 0.02, -s * 0.36); c.moveTo(s * 0.06, 0); c.lineTo(s * 0.03, -s * 0.36); c.stroke();
+    const g = c.createLinearGradient(0, -s * 0.62, 0, -s * 0.34); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#d8dce4');
+    c.fillStyle = g; c.beginPath(); c.moveTo(s * 0.2, -s * 0.52); c.bezierCurveTo(s * 0.18, -s * 0.66, -s * 0.12, -s * 0.66, -s * 0.24, -s * 0.48); c.bezierCurveTo(-s * 0.3, -s * 0.4, -s * 0.1, -s * 0.33, s * 0.08, -s * 0.36); c.bezierCurveTo(s * 0.16, -s * 0.38, s * 0.22, -s * 0.44, s * 0.2, -s * 0.52); c.fill();
+    c.fillStyle = '#1e1a18'; c.beginPath(); c.moveTo(-s * 0.18, -s * 0.5); c.bezierCurveTo(-s * 0.3, -s * 0.5, -s * 0.36, -s * 0.42, -s * 0.34, -s * 0.36); c.bezierCurveTo(-s * 0.26, -s * 0.4, -s * 0.18, -s * 0.42, -s * 0.12, -s * 0.44); c.fill();   // the black tertials over the tail
+    const hy = head === 'down' ? -s * 0.35 : -s * 0.98, hx = head === 'down' ? s * 0.42 : s * 0.24;
+    c.strokeStyle = '#1e1a18'; c.lineWidth = Math.max(1, s * 0.05); c.lineCap = 'round'; c.beginPath(); c.moveTo(s * 0.14, -s * 0.56); c.bezierCurveTo(s * 0.26, -s * 0.66, head === 'down' ? s * 0.42 : s * 0.12, head === 'down' ? -s * 0.6 : -s * 0.8, hx, hy); c.stroke();
+    c.fillStyle = '#fbfbf8'; c.beginPath(); c.arc(hx, hy, s * 0.045, 0, 6.283); c.fill();
+    c.fillStyle = '#d4202a'; c.beginPath(); c.arc(hx - s * 0.005, hy - s * 0.03, s * 0.022, 0, 6.283); c.fill();
+    c.strokeStyle = '#7a6e5a'; c.lineWidth = Math.max(0.7, s * 0.018); c.beginPath(); c.moveTo(hx + s * 0.03, hy); c.lineTo(hx + s * 0.14, hy + (head === 'down' ? s * 0.06 : s * 0.02)); c.stroke();
+    c.restore();
+  },
+  deer(c, x, y, s, d, graze, stag) {                                         // 鹿: a sika deer, chestnut with white spots
+    c.save(); c.translate(x, y); c.scale(d, 1);
+    c.strokeStyle = '#6a4630'; c.lineWidth = Math.max(0.8, s * 0.045); c.lineCap = 'round';
+    for (const [lx, b] of [[-0.3, 0.02], [-0.22, -0.03], [0.24, 0.03], [0.32, -0.02]]) { c.beginPath(); c.moveTo(s * lx, -s * 0.45); c.lineTo(s * (lx + b), -s * 0.2); c.lineTo(s * (lx + b * 0.5), 0); c.stroke(); }
+    const g = c.createLinearGradient(0, -s * 0.74, 0, -s * 0.4); g.addColorStop(0, '#ad6c3c'); g.addColorStop(1, '#78482a');
+    c.fillStyle = g; c.beginPath(); c.moveTo(-s * 0.4, -s * 0.6);                    // the body: rump, a dip behind the withers, the deep chest, the tucked belly
+    c.bezierCurveTo(-s * 0.36, -s * 0.72, -s * 0.12, -s * 0.66, s * 0.08, -s * 0.66); c.bezierCurveTo(s * 0.22, -s * 0.68, s * 0.34, -s * 0.68, s * 0.38, -s * 0.58);
+    c.bezierCurveTo(s * 0.4, -s * 0.48, s * 0.34, -s * 0.42, s * 0.26, -s * 0.42); c.bezierCurveTo(s * 0.1, -s * 0.44, -s * 0.12, -s * 0.42, -s * 0.28, -s * 0.44); c.bezierCurveTo(-s * 0.4, -s * 0.46, -s * 0.44, -s * 0.52, -s * 0.4, -s * 0.6); c.fill();
+    c.fillStyle = '#f4e8d8'; c.beginPath(); c.ellipse(-s * 0.4, -s * 0.58, s * 0.045, s * 0.07, 0.3, 0, 6.283); c.fill();
+    c.fillStyle = 'rgba(250,240,220,0.85)'; for (let k = 0; k < 12; k++) { c.beginPath(); c.arc(-s * 0.26 + (k % 6) * s * 0.1 + (k > 5 ? s * 0.05 : 0), -s * (0.62 - (k > 5 ? 0.06 : 0)), s * 0.015, 0, 6.283); c.fill(); }
+    const hx = graze ? s * 0.5 : s * 0.5, hy = graze ? -s * 0.14 : -s * 0.98;
+    c.fillStyle = '#9c6036'; c.beginPath();                                           // the neck, tapering to the head
+    if (graze) { c.moveTo(s * 0.26, -s * 0.66); c.quadraticCurveTo(s * 0.46, -s * 0.5, hx - s * 0.02, hy - s * 0.02); c.lineTo(hx + s * 0.06, hy + s * 0.02); c.quadraticCurveTo(s * 0.46, -s * 0.36, s * 0.36, -s * 0.48); }
+    else { c.moveTo(s * 0.24, -s * 0.64); c.quadraticCurveTo(s * 0.36, -s * 0.8, hx - s * 0.05, hy + s * 0.04); c.lineTo(hx + s * 0.04, hy + s * 0.06); c.quadraticCurveTo(s * 0.42, -s * 0.72, s * 0.38, -s * 0.56); }
+    c.closePath(); c.fill();
+    c.save(); c.translate(hx, hy); c.rotate(graze ? 1.3 : 0.25);                       // the head: a long muzzle, a dark nose, the ear back
+    c.fillStyle = '#9c6036'; c.beginPath(); c.moveTo(-s * 0.06, -s * 0.04); c.quadraticCurveTo(s * 0.05, -s * 0.07, s * 0.14, -s * 0.01); c.quadraticCurveTo(s * 0.15, s * 0.03, s * 0.12, s * 0.04); c.quadraticCurveTo(0, s * 0.06, -s * 0.06, s * 0.04); c.closePath(); c.fill();
+    c.fillStyle = '#2a1a12'; c.beginPath(); c.arc(s * 0.135, s * 0.005, s * 0.018, 0, 6.283); c.fill(); c.beginPath(); c.arc(s * 0.02, -s * 0.02, s * 0.014, 0, 6.283); c.fill();
+    c.fillStyle = '#8a5230'; c.beginPath(); c.ellipse(-s * 0.05, -s * 0.06, s * 0.03, s * 0.065, -0.9, 0, 6.283); c.fill();
+    c.restore();
+    if (stag && !graze) { c.strokeStyle = '#d8c8a8'; c.lineWidth = Math.max(0.7, s * 0.02); c.beginPath(); c.moveTo(hx - s * 0.02, hy - s * 0.04); c.lineTo(hx - s * 0.08, hy - s * 0.3); c.moveTo(hx - s * 0.05, hy - s * 0.16); c.lineTo(hx + s * 0.04, hy - s * 0.26); c.moveTo(hx - s * 0.07, hy - s * 0.25); c.lineTo(hx - s * 0.16, hy - s * 0.32); c.stroke(); }
+    c.restore();
+  },
+  frog(c, x, y, s, d, leap) {                                                // 蛙: a green frog, crouched to leap for the willow (柳に蛙)
+    c.save(); c.translate(x, y); c.scale(d, 1); if (leap) c.rotate(-0.5);
+    const g = c.createRadialGradient(-s * 0.1, -s * 0.5, s * 0.05, 0, -s * 0.35, s * 0.6); g.addColorStop(0, '#9cc84a'); g.addColorStop(1, '#4a7a24');
+    c.fillStyle = '#5a8a2c'; c.beginPath(); c.ellipse(-s * 0.3, -s * 0.12, s * 0.28, s * 0.12, -0.3, 0, 6.283); c.fill();   // the hind leg
+    c.fillStyle = g; c.beginPath(); c.ellipse(0, -s * 0.35, s * 0.42, s * 0.28, -0.2, 0, 6.283); c.fill();
+    c.fillStyle = '#e8e4b0'; c.beginPath(); c.ellipse(s * 0.12, -s * 0.22, s * 0.25, s * 0.12, -0.2, 0, 6.283); c.fill();
+    c.fillStyle = '#4a7a24'; c.beginPath(); c.ellipse(s * 0.3, -s * 0.08, s * 0.08, s * 0.14, 0.4, 0, 6.283); c.fill();     // the foreleg
+    c.fillStyle = '#7aaa3a'; c.beginPath(); c.arc(s * 0.22, -s * 0.58, s * 0.11, 0, 6.283); c.fill();
+    c.fillStyle = '#1a1a10'; c.beginPath(); c.arc(s * 0.25, -s * 0.6, s * 0.05, 0, 6.283); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(s * 0.26, -s * 0.62, s * 0.015, 0, 6.283); c.fill();
+    c.restore();
+  },
+  tanuki(c, x, y, s, d) {                                                    // 狸: round, grizzled grey-brown, a dark mask and legs
+    c.save(); c.translate(x, y); c.scale(d, 1);
+    c.fillStyle = '#2e2620'; for (const lx of [-0.18, 0.16]) { c.beginPath(); c.ellipse(s * lx, -s * 0.08, s * 0.07, s * 0.1, 0, 0, 6.283); c.fill(); }
+    c.fillStyle = '#5a4a3a'; c.beginPath(); c.ellipse(-s * 0.36, -s * 0.3, s * 0.18, s * 0.12, -0.5, 0, 6.283); c.fill();   // the bushy tail
+    const g = c.createRadialGradient(-s * 0.05, -s * 0.5, s * 0.05, 0, -s * 0.35, s * 0.5); g.addColorStop(0, '#a89070'); g.addColorStop(1, '#6a5640');
+    c.fillStyle = g; c.beginPath(); c.ellipse(0, -s * 0.34, s * 0.34, s * 0.28, 0, 0, 6.283); c.fill();
+    c.fillStyle = '#9a8264'; c.beginPath(); c.ellipse(s * 0.24, -s * 0.6, s * 0.17, s * 0.15, 0, 0, 6.283); c.fill();
+    c.fillStyle = '#2a221c'; c.beginPath(); c.ellipse(s * 0.28, -s * 0.6, s * 0.11, s * 0.06, 0, 0, 6.283); c.fill();       // the mask
+    c.fillStyle = '#f0e6d0'; c.beginPath(); c.ellipse(s * 0.38, -s * 0.56, s * 0.05, s * 0.04, 0, 0, 6.283); c.fill();
+    c.fillStyle = '#1a1410'; c.beginPath(); c.arc(s * 0.42, -s * 0.57, s * 0.02, 0, 6.283); c.fill();
+    c.fillStyle = '#3a2e24'; for (const ex of [0.15, 0.3]) { c.beginPath(); c.ellipse(s * ex, -s * 0.74, s * 0.04, s * 0.05, 0, 0, 6.283); c.fill(); }
+    c.restore();
+  },
+  tortoise(c, x, y, s, d, ink) {                                             // 亀: a tortoise, its shell in scutes (long life; the scholar's emblem)
+    c.save(); c.translate(x, y); c.scale(d, 1);
+    const sk = ink ? '#4a463e' : '#6a6a44', sh = ink ? ['#5a564c', '#2a2824'] : ['#8a7a4a', '#4a3e22'];
+    c.fillStyle = sk; c.beginPath(); c.ellipse(s * 0.42, -s * 0.18, s * 0.12, s * 0.08, 0.2, 0, 6.283); c.fill();
+    for (const lx of [-0.25, 0.22]) { c.beginPath(); c.ellipse(s * lx, -s * 0.04, s * 0.08, s * 0.05, 0, 0, 6.283); c.fill(); }
+    const g = c.createLinearGradient(0, -s * 0.5, 0, -s * 0.05); g.addColorStop(0, sh[0]); g.addColorStop(1, sh[1]);
+    c.fillStyle = g; c.beginPath(); c.ellipse(0, -s * 0.12, s * 0.38, s * 0.3, 0, Math.PI, 0); c.closePath(); c.fill();
+    c.strokeStyle = ink ? 'rgba(20,18,16,0.8)' : 'rgba(40,30,16,0.7)'; c.lineWidth = Math.max(0.6, s * 0.02); c.beginPath();
+    for (const [cx, cy] of [[-0.18, -0.24], [0, -0.3], [0.18, -0.24], [-0.1, -0.14], [0.1, -0.14]]) { const r = s * 0.08; for (let k = 0; k <= 6; k++) { const a = k / 6 * 6.283; k ? c.lineTo(s * cx + Math.cos(a) * r, s * cy + Math.sin(a) * r * 0.7) : c.moveTo(s * cx + r, s * cy); } }
+    c.stroke(); c.fillStyle = '#1a1410'; c.beginPath(); c.arc(s * 0.48, -s * 0.2, s * 0.015, 0, 6.283); c.fill();
+    c.restore();
+  },
+  fox(c, x, y, s, d, glow) {                                                 // 狐: a white fox, messenger of the kami, sitting upright, its brush curled round its feet
+    c.save(); c.translate(x, y); c.scale(d, 1);
+    if (glow) { const g = c.createRadialGradient(0, -s * 0.45, s * 0.05, 0, -s * 0.45, s * 0.8); g.addColorStop(0, 'rgba(220,232,255,0.42)'); g.addColorStop(1, 'rgba(220,232,255,0)'); c.fillStyle = g; c.fillRect(-s, -s * 1.3, s * 2, s * 1.4); }
+    const fur = glow ? ['#ffffff', '#d4dae8'] : ['#e8a060', '#b8662a'], g = c.createLinearGradient(0, -s * 0.9, 0, 0); g.addColorStop(0, fur[0]); g.addColorStop(1, fur[1]);
+    c.fillStyle = g;
+    c.beginPath(); c.moveTo(-s * 0.2, 0); c.bezierCurveTo(-s * 0.26, -s * 0.24, -s * 0.16, -s * 0.5, -s * 0.02, -s * 0.6); c.bezierCurveTo(s * 0.06, -s * 0.62, s * 0.14, -s * 0.56, s * 0.14, -s * 0.46); c.bezierCurveTo(s * 0.12, -s * 0.3, s * 0.16, -s * 0.12, s * 0.12, 0); c.closePath(); c.fill();   // the seated body, chest forward
+    c.beginPath(); c.moveTo(s * 0.12, -s * 0.02); c.bezierCurveTo(s * 0.4, -s * 0.02, s * 0.52, -s * 0.14, s * 0.42, -s * 0.3); c.bezierCurveTo(s * 0.36, -s * 0.18, s * 0.2, -s * 0.1, s * 0.0, -s * 0.06); c.fill();   // the brush, curled round in front
+    c.fillStyle = glow ? '#fdfdff' : '#f4e8d8'; c.beginPath(); c.ellipse(s * 0.4, -s * 0.26, s * 0.05, s * 0.035, -0.8, 0, 6.283); c.fill();
+    c.fillStyle = g; c.beginPath(); c.moveTo(-s * 0.04, -s * 0.58); c.bezierCurveTo(-s * 0.06, -s * 0.7, s * 0.02, -s * 0.78, s * 0.1, -s * 0.76); c.lineTo(s * 0.3, -s * 0.7); c.lineTo(s * 0.12, -s * 0.62); c.closePath(); c.fill();   // the head and long snout
+    c.beginPath(); c.moveTo(-s * 0.02, -s * 0.72); c.lineTo(-s * 0.04, -s * 0.92); c.lineTo(s * 0.06, -s * 0.76); c.closePath(); c.fill(); c.beginPath(); c.moveTo(s * 0.06, -s * 0.76); c.lineTo(s * 0.1, -s * 0.95); c.lineTo(s * 0.15, -s * 0.75); c.closePath(); c.fill();   // the ears
+    c.fillStyle = glow ? '#c8202a' : '#2a1a10'; c.beginPath(); c.moveTo(s * 0.1, -s * 0.73); c.lineTo(s * 0.19, -s * 0.72); c.lineTo(s * 0.1, -s * 0.7); c.closePath(); c.fill();   // a red eye-line, as the shrines paint it
+    c.fillStyle = '#1a1210'; c.beginPath(); c.arc(s * 0.3, -s * 0.7, s * 0.018, 0, 6.283); c.fill();
+    c.restore();
+  },
+  hare(c, x, y, s, d) {                                                      // 白兎: the white hare of Inaba, whom Ōkuninushi healed
+    c.save(); c.translate(x, y); c.scale(d, 1);
+    const g = c.createRadialGradient(-s * 0.05, -s * 0.45, s * 0.05, 0, -s * 0.3, s * 0.5); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#d6d8e2');
+    c.fillStyle = g; c.beginPath(); c.ellipse(-s * 0.02, -s * 0.26, s * 0.3, s * 0.24, -0.1, 0, 6.283); c.fill();
+    c.beginPath(); c.ellipse(s * 0.22, -s * 0.48, s * 0.14, s * 0.12, 0.2, 0, 6.283); c.fill();
+    for (const [ex, a] of [[0.17, -0.25], [0.25, 0.05]]) { c.fillStyle = '#eceef4'; c.beginPath(); c.ellipse(s * ex, -s * 0.72, s * 0.045, s * 0.16, a, 0, 6.283); c.fill(); c.fillStyle = 'rgba(240,170,180,0.7)'; c.beginPath(); c.ellipse(s * ex, -s * 0.72, s * 0.02, s * 0.11, a, 0, 6.283); c.fill(); }
+    c.fillStyle = '#c0283a'; c.beginPath(); c.arc(s * 0.3, -s * 0.5, s * 0.022, 0, 6.283); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(-s * 0.3, -s * 0.24, s * 0.06, 0, 6.283); c.fill();
+    c.restore();
+  },
+  sparrow(c, x, y, s, d) {                                                   // 雀: a tree sparrow, brown cap and black cheek spot
+    c.save(); c.translate(x, y); c.scale(d, 1);
+    c.fillStyle = '#8a6a48'; c.beginPath(); c.ellipse(0, -s * 0.4, s * 0.32, s * 0.24, -0.2, 0, 6.283); c.fill();
+    c.fillStyle = '#5a4430'; c.beginPath(); c.moveTo(-s * 0.25, -s * 0.38); c.lineTo(-s * 0.55, -s * 0.28); c.lineTo(-s * 0.5, -s * 0.2); c.closePath(); c.fill();
+    c.fillStyle = '#e8e0d0'; c.beginPath(); c.ellipse(s * 0.05, -s * 0.3, s * 0.2, s * 0.12, -0.2, 0, 6.283); c.fill();
+    c.fillStyle = '#7a4a2a'; c.beginPath(); c.arc(s * 0.24, -s * 0.62, s * 0.15, 0, 6.283); c.fill();
+    c.fillStyle = '#f0ece2'; c.beginPath(); c.arc(s * 0.27, -s * 0.56, s * 0.1, 0, 6.283); c.fill();
+    c.fillStyle = '#1a1410'; c.beginPath(); c.arc(s * 0.26, -s * 0.54, s * 0.035, 0, 6.283); c.fill(); c.beginPath(); c.arc(s * 0.3, -s * 0.64, s * 0.025, 0, 6.283); c.fill();
+    c.fillStyle = '#2a2018'; c.beginPath(); c.moveTo(s * 0.38, -s * 0.62); c.lineTo(s * 0.48, -s * 0.6); c.lineTo(s * 0.38, -s * 0.57); c.fill();
+    c.strokeStyle = '#6a5040'; c.lineWidth = Math.max(0.5, s * 0.03); c.beginPath(); c.moveTo(0, -s * 0.18); c.lineTo(-s * 0.02, 0); c.moveTo(s * 0.08, -s * 0.18); c.lineTo(s * 0.1, 0); c.stroke();
+    c.restore();
+  }
+};
+Object.assign(YM, {
+  /* Each world's life: [what, dx, dy (shares of H from the trunk's foot; dy down toward us), size (share of H),
+     seasons it shows in (all if left out), and a flag or two]. Plants first, then animals. */
+  GROUND: {
+    shusei: { col: [[132, 116, 70], [112, 132, 70]], items: [['sprout', -0.15, 0.1, 0.035, 'spring summer autumn'], ['sprout', 0.13, 0.12, 0.03, 'spring summer autumn'], ['sprout', -0.28, 0.06, 0.03, 'spring summer'], ['dandelion', 0.24, 0.07, 0.05, 'spring summer'], ['puff', -0.33, 0.04, 0.055, 'spring summer autumn'], ['puff', 0.36, 0.05, 0.05, 'spring summer'], ['grass', -0.22, 0.13, 0.04], ['grass', 0.3, 0.12, 0.04], ['sparrow', -0.2, 0.08, 0.03, '', 1], ['sparrow', -0.12, 0.13, 0.028, '', -1]], seeds: true },
+    onsei: { col: [[96, 136, 70], [124, 152, 84]], items: [['susuki', -0.36, 0.04, 0.09, 'summer autumn winter'], ['susuki', 0.4, 0.05, 0.085, 'summer autumn winter'], ['grass', -0.18, 0.12, 0.04], ['grass', 0.16, 0.13, 0.045], ['crane', -0.26, 0.09, 0.17, '', 1, 'up'], ['crane', 0.27, 0.11, 0.16, '', -1, 'down']] },
+    kyosei: { col: [[64, 104, 56], [84, 122, 66]], items: [['fern', -0.3, 0.06, 0.07], ['fern', 0.32, 0.07, 0.065], ['fern', -0.14, 0.13, 0.05], ['moss', 0.15, 0.12, 0.05], ['moss', -0.22, 0.1, 0.05], ['mushroom', 0.22, 0.1, 0.028, 'summer autumn'], ['mushroom', 0.25, 0.11, 0.022, 'summer autumn'], ['mushroom', -0.36, 0.05, 0.024, 'autumn'], ['deer', 0.3, 0.1, 0.12, '', -1, 'graze']] },
+    kasei: { col: [[118, 156, 92], [138, 170, 104]], items: [['violet', -0.24, 0.1, 0.045, 'spring'], ['violet', 0.2, 0.12, 0.045, 'spring winter'], ['dandelion', 0.32, 0.06, 0.05, 'spring summer'], ['dandelion', -0.34, 0.05, 0.045, 'spring'], ['grass', -0.14, 0.13, 0.04], ['grass', 0.12, 0.13, 0.04], ['petals', 0, 0.1, 0.4, 'winter spring']] },
+    sensei: { col: [[70, 120, 90], [96, 140, 100]], water: [74, 150, 150], items: [['lotus', -0.26, 0.1, 0.07, 'spring summer autumn'], ['lotus', 0.22, 0.12, 0.08, 'spring summer autumn'], ['lotus', 0.36, 0.06, 0.06, 'summer'], ['iris', -0.36, 0.05, 0.08, 'spring summer'], ['iris', 0.31, 0.08, 0.075, 'summer'], ['frog', -0.18, 0.11, 0.035, '', 1, 'leap'], ['dragonfly', 0.12, 0.02, 0.03, 'summer autumn'], ['dragonfly', -0.32, -0.04, 0.025, 'summer']] },
+    meisei: { col: [[34, 62, 44], [46, 78, 54]], items: [['kikyo', -0.3, 0.06, 0.06, 'summer autumn'], ['kikyo', 0.33, 0.07, 0.055, 'summer'], ['susuki', 0.4, 0.04, 0.08, 'autumn'], ['grass', -0.18, 0.12, 0.04], ['grass', 0.18, 0.13, 0.04], ['tanuki', -0.22, 0.1, 0.07, '', 1]] },
+    bunsei: { col: [[222, 212, 188], [206, 196, 172]], ink: true, items: [['bamboo', -0.36, 0.04, 0.13, '', 1], ['bamboo', 0.39, 0.05, 0.12, '', 1], ['orchid', -0.2, 0.11, 0.06, '', 1], ['orchid', 0.24, 0.12, 0.055, '', 1], ['tortoise', 0.2, 0.1, 0.05, '', -1, 1]] },
+    yusei: { col: [[132, 140, 128], [150, 158, 146]], items: [['higanbana', -0.3, 0.06, 0.07, 'autumn summer'], ['higanbana', -0.22, 0.1, 0.06, 'autumn'], ['higanbana', 0.36, 0.07, 0.065, 'autumn'], ['moss', 0.16, 0.13, 0.05], ['fern', 0.3, 0.1, 0.05, 'spring summer autumn'], ['deer', 0.26, 0.1, 0.13, '', -1, 'stag'], ['deer', 0.36, 0.08, 0.11, '', -1, 'graze'], ['fox', -0.34, 0.05, 0.08, '', 1, 1]] },
+    wasei: { col: [[130, 146, 74], [150, 160, 88]], items: [['camellia', -0.36, 0.05, 0.06], ['hydrangea', 0.36, 0.06, 0.06, 'spring summer autumn'], ['chrysanthemum', 0.24, 0.11, 0.05, 'summer autumn'], ['violet', -0.22, 0.12, 0.04, 'spring'], ['petals', 0, 0.1, 0.4, 'spring'], ['grass', 0.12, 0.13, 0.04], ['hare', -0.18, 0.11, 0.06, '', 1], ['hare', -0.26, 0.08, 0.045, '', 1]] }
+  },
+  surfY(cam, x) { const dx = x - cam.pcx, R = cam.Rp; return cam.pcy - Math.sqrt(Math.max(0, R * R - dx * dx)); },
+  /** After the trunk, before the crown's front: the ground round the foot, the roots coming toward us, the world's life. */
+  groundLife(c, cam, wid, S) {
+    const e = cam.e || 0; if (e < 0.02 || !cam.P || cam.mini || !(cam.Rp < 1e6)) return;
+    const G = this.GROUND[wid]; if (!G) return;
+    const a = TS.ss(0.25, 0.95, e), { W, H, bx, by } = cam, sid = this.season(cam), snow = sid === 'winter' && wid !== 'sensei', L = this.LIFE;
+    const show = it => !it[4] || it[4].split(' ').includes(sid);
+    c.save(); c.globalAlpha = a;
+    c.save(); c.beginPath(); c.arc(cam.pcx, cam.pcy, cam.Rp, 0, 6.2832); c.clip();          // the ground on the planet's face, round the foot
+    const gx = bx, gy = by + H * 0.1, rx = W * 0.62, ry = H * 0.34, gc = snow ? [[236, 240, 246], [214, 222, 236]] : G.col;
+    const gg = c.createRadialGradient(gx, gy, 0, gx, gy, rx); gg.addColorStop(0, TS.rgb(gc[1])); gg.addColorStop(0.45, TS.rgb(gc[0], 0.96)); gg.addColorStop(0.8, TS.rgb(gc[0], 0.55)); gg.addColorStop(1, TS.rgb(gc[0], 0));
+    c.fillStyle = gg; c.save(); c.translate(gx, gy); c.scale(1, ry / rx); c.translate(-gx, -gy); c.beginPath(); c.arc(gx, gy, rx, 0, 6.2832); c.fill(); c.restore();
+    if (G.water && !snow) {                                                // the willow's water, toward us, with its shine
+      const wy = by + H * 0.075, wg = c.createLinearGradient(0, wy, 0, H); wg.addColorStop(0, TS.rgb(G.water, 0)); wg.addColorStop(0.15, TS.rgb(G.water, 0.85)); wg.addColorStop(1, TS.rgb(TS.mixC(G.water, [20, 40, 60], 0.4), 0.95));
+      c.fillStyle = wg; c.fillRect(0, wy, W, H - wy);
+      c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = Math.max(0.8, H * 0.002); for (let k = 0; k < 7; k++) { const y = wy + H * (0.03 + k * 0.022), x0 = bx - W * (0.3 - k * 0.02); c.beginPath(); c.moveTo(x0 + Math.sin(cam.t + k) * 4, y); c.lineTo(x0 + W * 0.12, y); c.moveTo(bx + W * (0.08 + k * 0.03), y); c.lineTo(bx + W * (0.18 + k * 0.03), y); c.stroke(); }
+    }
+    if (!G.ink) {                                                          // grain of the ground: tufts and pebbles, a little shade
+      const R = TS.rng(wid.length * 31 + 5);
+      for (let k = 0; k < 60; k++) { const x = bx + (R() - 0.5) * W * 0.9, y = Math.max(this.surfY(cam, x) + H * 0.01, by + R() * H * 0.18); c.fillStyle = TS.rgb(TS.mixC(gc[0], [0, 0, 0], 0.25 + 0.2 * R()), 0.5); c.beginPath(); c.ellipse(x, y, H * (0.004 + 0.006 * R()), H * 0.002, 0, 0, 6.2832); c.fill(); }
+    } else {                                                               // in the world of ink: a wash of sumi round the foot
+      const ig = c.createRadialGradient(bx, by + H * 0.04, 0, bx, by + H * 0.04, W * 0.3); ig.addColorStop(0, 'rgba(60,56,50,0.18)'); ig.addColorStop(1, 'rgba(60,56,50,0)'); c.fillStyle = ig; c.fillRect(0, by - H * 0.05, W, H);
+    }
+    c.restore();
+    const R = TS.rng(wid.length * 977 + 13), place = (dx, dy) => { const x = bx + dx * H; return [x, Math.max(this.surfY(cam, x) + H * 0.012, by + dy * H)]; };
+    const items = G.items.filter(show).map(it => { const [x, y] = place(it[1], it[2]); return { it, x, y }; }).filter(o => o.y < H * 0.995).sort((p, q) => p.y - q.y);
+    const animal = n => ['crane', 'deer', 'frog', 'tanuki', 'tortoise', 'fox', 'hare', 'sparrow'].includes(n);
+    for (const o of items) if (!animal(o.it[0])) this.plant(c, cam, o, R, snow, G);
+    this.frontRoots(c, cam, wid, S);
+    for (const o of items) if (animal(o.it[0])) this.creature(c, cam, o, G);
+    if (G.seeds && sid !== 'winter') {                                    // 種星: dandelion seeds drifting up from the ground
+      c.strokeStyle = 'rgba(255,255,255,0.8)'; c.fillStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 0.6;
+      for (let k = 0; k < 14; k++) { const u = ((R() + cam.t * 0.015 * (0.6 + R())) % 1), x = bx + (R() - 0.5) * W * 0.8 + Math.sin(cam.t * 0.5 + k) * H * 0.02, y = by + H * 0.08 - u * H * 0.7, s = H * 0.006; c.globalAlpha = a * Math.sin(u * Math.PI); c.beginPath(); c.moveTo(x, y + s * 2); c.lineTo(x, y); for (let q = 0; q < 6; q++) { const b = -Math.PI / 2 + (q - 2.5) * 0.4; c.moveTo(x, y); c.lineTo(x + Math.cos(b) * s * 1.6, y + Math.sin(b) * s * 1.6); } c.stroke(); }
+    }
+    c.restore();
+  },
+  plant(c, cam, o, R, snow, G) {
+    const [n, , , sz, , f] = o.it, H = cam.H, s = sz * H * (1 + Math.max(0, o.y - cam.by) / H * 1.6), L = this.LIFE, r = TS.rng(Math.floor(o.x * 13 + o.y * 7));
+    if (snow && !['camellia', 'bamboo', 'susuki', 'orchid'].includes(n)) return;
+    if (n === 'puff') return L.dandelion(c, o.x, o.y, s, r, true);
+    if (n === 'grass') return L.grass(c, o.x, o.y, s, 90, r, 9);
+    if (n === 'petals') { for (let k = 0; k < 40; k++) { const x = cam.bx + (r() - 0.5) * cam.W * 0.8, y = Math.max(this.surfY(cam, x) + H * 0.01, cam.by + r() * H * 0.16); c.fillStyle = r() < 0.4 ? 'rgba(226,92,120,0.9)' : 'rgba(255,244,246,0.95)'; c.beginPath(); c.ellipse(x, y, H * 0.005, H * 0.003, r() * 3, 0, 6.2832); c.fill(); } return; }
+    if (n === 'dragonfly') {                                               // 蜻蛉: a slender body, four glassy wings
+      const x = o.x, y = o.y - H * 0.06 + Math.sin(cam.t * 2 + o.x) * H * 0.01; c.strokeStyle = '#2a5aa8'; c.lineWidth = Math.max(0.8, s * 0.08); c.beginPath(); c.moveTo(x - s * 0.5, y); c.lineTo(x + s * 0.5, y); c.stroke();
+      c.fillStyle = 'rgba(220,236,255,0.6)'; for (const [dx, d] of [[0.05, 1], [0.05, -1], [-0.1, 1], [-0.1, -1]]) { c.beginPath(); c.ellipse(x + dx * s, y + d * s * 0.22, s * 0.32, s * 0.09, d * 0.35, 0, 6.2832); c.fill(); }
+      return;
+    }
+    const fn = L[n]; if (fn) fn.call(L, c, o.x, o.y, s, r, n === 'fern' && G.ink ? 'rgba(40,38,34,0.85)' : f);
+  },
+  creature(c, cam, o, G) {
+    const [n, , , sz, , d, x2] = o.it, H = cam.H, s = sz * H * (1 + Math.max(0, o.y - cam.by) / H * 1.4), L = this.LIFE;
+    c.save(); c.globalAlpha *= 0.35; c.fillStyle = 'rgba(20,16,12,1)'; c.beginPath(); c.ellipse(o.x, o.y, s * (n === 'crane' ? 0.18 : n === 'deer' ? 0.42 : 0.36), s * 0.06, 0, 0, 6.2832); c.fill(); c.restore();   // its shadow on the ground
+    if (n === 'crane') L.crane(c, o.x, o.y, s, d, x2);
+    else if (n === 'deer') L.deer(c, o.x, o.y, s, d, x2 === 'graze', x2 === 'stag');
+    else if (n === 'frog') L.frog(c, o.x, o.y, s, d, x2 === 'leap');
+    else if (n === 'tanuki') L.tanuki(c, o.x, o.y, s, d);
+    else if (n === 'tortoise') L.tortoise(c, o.x, o.y, s, d, !!x2);
+    else if (n === 'fox') L.fox(c, o.x, o.y, s, d, !!x2);
+    else if (n === 'hare') L.hare(c, o.x, o.y, s, d);
+    else if (n === 'sparrow') L.sparrow(c, o.x, o.y, s, d);
+  },
+  /** The great roots: two along the planet's curve either side, and more coming toward us, thick at the trunk and
+      tapering, in the species' bark, lit from the upper left, a shadow under each, moss on the mossy worlds. */
+  frontRoots(c, cam, wid, S) {
+    const P = cam.P, k = cam.k, { W, H, bx, by } = cam, rT = Math.max(H * 0.035, Math.min(H * 0.12, P.r[0] * k * 0.8)), R = TS.rng(wid.length * 131 + 7);
+    /* [side, angle (0: straight toward us, 1.5: along the ground), length (share of H), girth]: the roots of an old tree,
+       no two alike, curving as they go, some splitting, the ones along the ground hugging the planet's curve. */
+    const spec = [[-1, 1.45, 0.62, 0.34], [1, 1.42, 0.66, 0.32], [-1, 0.95, 0.3, 0.3], [1, 0.82, 0.34, 0.29], [-1, 0.42, 0.2, 0.26], [1, 0.3, 0.17, 0.25], [1, 1.12, 0.24, 0.2], [-1, 0.12, 0.13, 0.2]];
+    const roots = [];
+    const grow = (x0, y0, side, a0, Lr, r0, seed, n, depth) => {
+      let x = x0, y = y0, a = a0; const pts = [], m = depth ? 10 : 18, along = Math.min(1, a0 / 1.5);
+      for (let q = 0; q <= m; q++) {
+        const u = q / m;
+        if (q) { a += (Math.sin(u * 4.2 + seed) * 0.18 + (R() - 0.5) * 0.08) * (1 - along * 0.6); const dx = side * Math.sin(a), dy = Math.cos(a) * (0.62 - 0.3 * along); x += dx * Lr / m; y += dy * Lr / m; }
+        const sy = this.surfY(cam, x); y = Math.max(y, sy + rT * (along > 0.6 ? 0.1 * (1 - u) : 0.04));
+        const r = r0 * Math.pow(1 - u * 0.94, 1.25) * (1 + 0.5 * u * (1 - along)) + Math.max(0.6, H * 0.0012);
+        pts.push(x, y, r);
+        if (!depth && q === Math.round(m * (0.42 + 0.12 * R())) && r0 > rT * 0.22) grow(x, y, side, a + (R() < 0.5 ? -0.55 : 0.5) * (1 - along * 0.5), Lr * 0.45, r * 0.5, seed + 2, n + 50, 1);
+      }
+      if (pts[pts.length - 2] > H * 0.985) { let cut = pts.length; while (cut > 6 && pts[cut - 2] > H * 0.985) cut -= 3; pts.length = cut; }
+      if (pts.length >= 6) roots.push({ pts, r: r0, i: 1000 + n, z: 1, end: pts[pts.length - 2] });
+    };
+    spec.forEach(([side, a0, lf, gf], n) => {
+      const along = Math.min(1, a0 / 1.5);
+      grow(bx + side * rT * (0.3 + 0.55 * Math.sin(a0)), by - rT * 0.12, side, a0 + (R() - 0.5) * 0.12, H * lf * (0.9 + 0.2 * R()) + rT * along, rT * gf, R() * 6.283, n, 0);
+    });
+    roots.sort((p, q) => p.end - q.end);
+    const id = S.woodId(cam), t = this.barkTile(id, !!S.inkBark), base = t ? TS.mixC(t.base, [0, 0, 0], 0.2) : [70, 56, 46], lc = S.lightCol ? S.lightCol(cam) : [255, 236, 200];
+    const mossy = { kyosei: 1, yusei: 0.8, sensei: 0.6, shusei: 0.4, onsei: 0.3, wasei: 0.5, kasei: 0.4 }[wid] || 0;
+    for (const q of roots) {
+      c.save(); c.translate(rT * 0.04, rT * 0.12); c.fillStyle = 'rgba(16,12,10,0.28)'; c.beginPath(); TS.chainPath(c, q.pts, rT * 0.05, 0, 0); c.fill(); c.restore();
+      c.fillStyle = TS.rgb(base); c.beginPath(); TS.chainPath(c, q.pts, 0, 0.08, q.i); c.fill();
+      if (t) { c.save(); c.beginPath(); TS.chainPath(c, q.pts, 0, 0.08, q.i); c.clip(); const pat = c.createPattern(t.tex, 'repeat'); this.wrap(c, pat, q, t.T, 1); this.cylLight(c, [q], lc, false);
+        if (mossy) { c.fillStyle = 'rgba(92,124,56,' + (0.42 * mossy).toFixed(2) + ')'; c.beginPath(); TS.band(c, q.pts, 0.45, 1); c.fill(); }
+        c.restore(); }
+    }
+  }
+});
+
 /* ----- the nine worlds' styles take their tree from YM ----- */
 {
   const KIN = {
     shusei: { col: [232, 186, 112], seed: 1 },
     onsei: { col: [226, 184, 96], seed: 2 },
     kyosei: { col: [214, 180, 98], seed: 3, ab: 0.85 },
-    kasei: { col: [230, 186, 96], seed: 4 },
+    kasei: { col: [230, 186, 96], seed: 4, back: [[-0.02, 0.34, 0.24, 0.05, 1], [0.68, 1.03, 0.33, 0.046, 2]] },   // high, so the sea of clouds shows
     sensei: { col: [214, 182, 104], seed: 5, ab: 0.82 },
     meisei: { col: [206, 160, 76], seed: 6, ab: 0.62, af: 0.85 },
     bunsei: { col: [222, 180, 90], seed: 7 },
     yusei: { col: [206, 210, 216], seed: 8, ab: 0.7, af: 0.82 },
     wasei: { col: [234, 188, 92], seed: 9 }
   };
+  const GLOW = {                                                             // the light that wells up in each tree's bark as it grows
+    shusei: [255, 188, 112], onsei: [120, 226, 255], kyosei: [168, 255, 196], kasei: [255, 168, 204], sensei: [128, 240, 232],
+    meisei: [255, 168, 92], bunsei: [255, 212, 120], yusei: [184, 206, 255], wasei: [255, 204, 116]
+  };
   for (const w of TS.NINE) {
     const id = w.style, base = TS.S[id], sp = YM.SP[w.id]; if (!base || !sp) continue;
     TS.S[id] = TS.mix(base, {
       sp, kin: KIN[w.id], prune: sp.prune, kink: sp.kink || 1, frame: YM.frame, usesPadColour: true,
-      veinA(cam) { return 0.28 * (base.veinA ? base.veinA.call(this, cam) : 1); },
+      veinA() { return 0; }, starA() { return 0; },                           // the bonsai style's veins and stars give way to the tree's own light (YM.magic)
       shape(sk, prog, g, o) { return YM.warp(TreeArt.shape(sk, prog, g), sk, sp); },
       woodId(cam) { return cam.o.wood || sp.wood; },
-      sky(c, cam) { base.sky.call(this, c, cam); YM.kinun(c, cam, 'back'); },
+      sky(c, cam) { base.sky.call(this, c, cam); YM.kinun(c, cam, 'back'); YM.aura(c, cam, w.id); },
       pads(c, cam, z) { YM.pads(c, cam, z); },
-      ...(base.rim ? {                                                       // real bark with a fine ink outline, instead of the bonsai's rim of light
-        wood(c, cam, z) { YM.inked(c, cam, () => TS.woodPath(c, cam.chains, z, 0, 0.7), () => TS.realWood(c, cam, z, this.woodId(cam), this.woodLt(cam))); },
-        roots(c, cam) {
-          const R = cam.roots; if (!R.length) return;
-          if (R.soil != null) return base.roots.call(this, c, cam);
-          YM.inked(c, cam, () => { c.beginPath(); for (const r of R) TS.chainPath(c, r.pts, 0, 0, 0); }, () => TS.realRoots(c, cam, R, this.woodId(cam), this.woodLt(cam)));
-        }
-      } : {}),
+      inkBark: !base.rim, glow: GLOW[w.id],
+      wood(c, cam, z) { YM.inked(c, cam, () => TS.woodPath(c, cam.chains, z, 0, 0.7), () => YM.wood(c, cam, z, this)); },   // the species' bark, with a fine ink outline
+      roots(c, cam) {
+        const R = cam.roots; if (!R.length) return;
+        if (R.soil != null) return base.roots.call(this, c, cam);
+        const fade = 1 - TS.ss(0.05, 0.6, cam.e || 0); if (fade <= 0.01) return;   // on the planet, the roots come toward us instead (YM.frontRoots)
+        c.save(); c.globalAlpha *= fade;
+        YM.inked(c, cam, () => { c.beginPath(); for (const r of R) TS.chainPath(c, r.pts, 0, 0, 0); }, () => YM.roots(c, cam, this));
+        c.restore();
+      },
       leaves(c, cam) { YM.leaves(c, cam); },
-      prePads() {},
+      prePads(c, cam) { YM.groundLife(c, cam, w.id, this); },
       drawBlooms(c, cam, list) { const few = sp.id !== 'ume' && sp.id !== 'kusu'; for (let i = 0; i < list.length; i++) { if (few && i % 2) continue; const f = list[i]; YM.bloom(c, sp, f.x, f.y, f.s * (few ? 0.62 : 0.78), f.r / 6.2832); } },
-      marks(c, cam) { YM.marks(c, cam); if (sp.lanterns) YM.lanterns(c, cam); if (sp.rope) YM.rope(c, cam); if (w.id === 'kyosei') YM.kodama(c, cam); },
+      marks(c, cam) { YM.marks(c, cam); if (sp.lanterns) YM.lanterns(c, cam); if (sp.rope) YM.rope(c, cam); if (w.id === 'kyosei') YM.kodama(c, cam); YM.magicFront(c, cam, w.id); },
       front(c, cam) { if (base.front) base.front.call(this, c, cam); YM.falling(c, cam); YM.kinun(c, cam, 'front'); }
     });
     const st = TS.STYLES.find(x => x.id === id); if (st) Object.assign(st, { en: sp.en, jp: sp.jp, line: sp.line });
