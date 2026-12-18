@@ -402,6 +402,7 @@
     { id: 'school', jp: '教室', kana: 'きょうしつ', en: 'Classroom', sub: 'Teacher Kotohana; you’re the student', scene: 'classroom', outfit: 'suit', music: 'school', kind: 'story', story: 'classroom' },
     { id: 'gym', jp: 'ジム', kana: 'ジム', en: 'Gym', sub: 'Workouts, meals and body words in Japanese', scene: 'gym', outfit: 'fitness', music: 'gym', kind: 'fitness' },
     { id: 'konbini', jp: 'コンビニ', kana: 'コンビニ', en: 'Konbini', sub: 'After the gym: いらっしゃいませ, bags and paying', scene: 'shibuya', outfit: 'fitness', music: 'citypop', kind: 'story', story: 'konbini', icon: '🏪' },
+    { id: 'food', jp: '食', kana: 'しょく', en: 'Food', sub: 'Shopping, labels, cooking, the table and eating out', scene: 'room', outfit: 'yukata', music: 'lofi', kind: 'story', story: 'food', icon: '🍳', kitchen: true },
     { id: 'shibuya', jp: '渋谷さんぽ', kana: 'しぶや さんぽ', en: 'Shibuya walk', sub: 'Gyaru Kotohana shows you Tokyo', scene: 'shibuya', outfit: 'gyaru', music: 'citypop', kind: 'story', story: 'shibuya' },
     { id: 'ramen', jp: 'ラーメン屋', kana: 'ラーメンや', en: 'Ramen shop', sub: 'Meal tickets, 〜め and いただきます', scene: 'shibuya-night', outfit: 'gyaru', music: 'lofi', kind: 'story', story: 'ramen', icon: '🍜' },
     { id: 'office', jp: 'オフィス', kana: 'オフィス', en: 'Office', sub: 'Business Japanese and keigo', scene: 'cafe', outfit: 'suit', music: 'lofi', kind: 'story', story: 'office' },
@@ -460,14 +461,14 @@
   sheet.querySelector('[data-x="min"]').onclick = e => { e.stopPropagation(); sheet.classList.toggle('min'); };
   sheet.querySelector('[data-x="close"]').onclick = e => { e.stopPropagation(); close(); };
   sheet.addEventListener('click', e => { if (sheet.classList.contains('min') && !e.target.closest('[data-x]')) sheet.classList.remove('min'); });
-  function close() { if (window.KFit) KFit.unmount(); run = null; cur = null; sheet.classList.remove('open', 'min'); renderBar(); }
+  function close() { if (window.KFit) KFit.unmount(); if (window.KFood) KFood.unmount(); run = null; cur = null; sheet.classList.remove('open', 'min'); renderBar(); }
   const ctx = { say, pts: (n, why) => KV.addPts(n, why), speak: t => jaSpeak(t), cue: jaCue, quiz };
 
   async function enter(id) {
     const pl = PLATFORMS.find(p => p.id === id); if (!pl) return;
     if (pl.kind === 'soon') { KV.toast('🌱 ' + pl.jp + ' · ' + pl.en + ': coming soon'); return; }
     if (window.KT && KT.locked(pl)) { KV.toast('🔒 ' + pl.jp + ' · ' + pl.en + ' opens at ' + KT.need(pl) + ' XP, with her ' + (OUTFITS[pl.outfit] || pl.outfit) + '. You have ' + KT.xp + '.'); return; }
-    if (window.KFit) KFit.unmount();
+    if (window.KFit) KFit.unmount(); if (window.KFood) KFood.unmount();
     cur = pl; run = null; renderBar();
     place(pl.scene);
     if (pl.music && window.KSound && KV.musicSel === 'auto') KSound.music(pl.music);
@@ -499,6 +500,7 @@
     sBody.innerHTML = '<div class="kp-box"><h3>' + H(st.title[0]) + '<small>' + H(st.title[2]) + '</small></h3><p>' + H(st.about) + '</p><ol class="kp-stops">' + st.stops.map(s => '<li>' + H(s.t[0]) + ' <span class="rd">' + H(s.t[2]) + '</span></li>').join('') + '</ol>' + (rec ? '<p class="rd">Played ' + rec.done + ' times · best quiz ' + rec.best + '%</p>' : '') + arcNote(pl) + '<button class="primary big" data-go>▶ 始める · Start</button><label class="kp-cb"><input type="checkbox" data-en' + (KV.store.get('enHide', true) ? ' checked' : '') + '> Hide the English until I tap it (try first!)</label></div>';
     sBody.querySelector('[data-go]').onclick = () => { run = { pl, st, k: 0, right: 0 }; if (arcDue(pl.id) && !arcGet().seen[pl.id]) arcPro(run); else showStop(run); };
     sBody.querySelector('[data-en]').onchange = e => KV.store.set('enHide', e.target.checked);
+    if (pl.kitchen && window.KFood) KFood.door(sBody, ctx, () => storyIntro(pl));   // 食: the kitchen (food.js) beside the story
     say(st.hello[0], st.hello[1], st.hello[2]);
   }
   function addL(box, ln) {

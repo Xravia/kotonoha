@@ -5,6 +5,33 @@
   "start_url": "./",
   "scope": "./",
   "description": "Learn Japanese from your own songs and episodes: lyrics taken apart word by word, games timed to the music, kanji writing practice.",
+  "share_target": {
+    "action": "./share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "media",
+          "accept": [
+            "audio/*",
+            "text/plain",
+            ".txt",
+            ".srt",
+            ".vtt",
+            ".m4a",
+            ".mp3",
+            ".wav",
+            ".aac",
+            ".3gp"
+          ]
+        }
+      ]
+    }
+  },
   "display": "standalone",
   "orientation": "any",
   "background_color": "#f1f3f8",
