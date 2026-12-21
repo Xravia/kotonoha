@@ -2012,6 +2012,22 @@ dialog.pl-dlg::backdrop { background: #000; }
 .share-card { padding: 16px 18px; margin: 0 0 16px; border: 1px solid var(--ai); border-radius: 14px; background: var(--ai-soft); }
 .share-card p { margin: 6px 0; }
 
+/* 惑星の葉 a world's planet leaves (66-tree-game Worlds.leaves) */
+.pl .pl-sub { color: var(--ink-3); margin: 0 0 8px; }
+.pl .pl-line { margin: 8px 0; }
+.pl .pl-jp { display: flex; align-items: flex-start; gap: 6px; } .pl .pl-jp .jp-line { flex: 1; font-size: 17px; line-height: 1.9; }
+.pl .pl-say { flex: none; padding: 2px 8px; }
+.pl .pl-en { margin: 0; color: var(--ink-3); font-size: 14px; }
+.pl .pl-renew { background: var(--good-soft); border-radius: 10px; padding: 6px 10px; }
+.pl .pl-muted { color: var(--ink-3); font-style: italic; }
+.pl h4 { margin: 16px 0 6px; }
+.pl .pl-words { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.pl .pl-chip { display: flex; flex-direction: column; align-items: flex-start; padding: 5px 10px; border-radius: 10px; border: 1px solid var(--rule); background: var(--surface); color: inherit; cursor: pointer; text-align: left; }
+.pl .pl-chip b { font-size: 16px; } .pl .pl-chip small { font-size: 11.5px; color: var(--ink-3); }
+.pl .pl-opts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.pl .pl-opts .pl-ok { background: var(--good); color: #fff; } .pl .pl-opts .pl-no { background: var(--bad); color: #fff; }
+.pl .pl-good .pl-en, .pl .pl-miss .pl-en { font-size: 13.5px; }
+
 </style>
 </head>
 <body>
@@ -12711,7 +12727,7 @@ dialog.pl-dlg::backdrop { background: #000; }
 比率	ひりつ	ratio, proportion, percentage	1	0
 </script>
 <script>
-window.KTN_BUILD = {"target":"local","v":"2.0","built":"2026-12-18","hosted":true,"web":"https://xravia.github.io/kotonoha/"};
+window.KTN_BUILD = {"target":"local","v":"2.0","built":"2026-12-21","hosted":true,"web":"https://xravia.github.io/kotonoha/"};
 </script>
 <script>
 /* ===== 00-util.js ===== */
@@ -29013,7 +29029,7 @@ const YM = {
   frame(sk, P, g, W, H, world, mini) {
     if (world !== 'planet') return TS.frame.call(this, sk, P, g, W, H, world, mini);
     const cam = TreeArt.camera(sk, P, g, W, H, mini), e = TS.ss(0.8, 0.875, g);
-    const R1 = H * (mini ? 0.42 : 0.4), by1 = H * (mini ? 0.7 : 0.68);           // a whole small world under a giant tree: the planet is there to be known
+    const lw = !mini && YM.icons, R1 = H * (mini ? 0.42 : lw ? 0.46 : 0.4), by1 = H * (mini ? 0.7 : lw ? 0.5 : 0.68);   // 19 Dec: the living planet is pulled back, the tree a little smaller, so its world fills the picture           // a whole small world under a giant tree: the planet is there to be known
     cam.world = world; cam.e = e; cam.R1 = R1;
     const Rp0 = H * Math.exp(TS.lerp(Math.log(16), Math.log(2.4), TS.ss(0.05, 0.8, g)));   // the tree's own world under it from the seed on, its horizon curving as it grows
     if (e > 0) {
@@ -29408,6 +29424,17 @@ Object.assign(YM, {
     const fine = []; if (sph) for (let k = roots.length - 1; k >= 0; k--) if (roots[k].dep >= 2 || (roots[k].dep === 1 && roots[k].r < H * 0.011)) fine.push(roots.splice(k, 1)[0]);   // on a globe the third and fourth orders, the fibrous roots an atlas draws, are drawn lightly, under the rest
     const key = p => p.par ? Math.min(p.end, key(p.par) - 0.01) : p.end; roots.sort((p, q) => key(p) - key(q));   // a branch goes under the root it grew from, so no seam shows where it leaves                                     // nearest us last
     this._roots = roots;
+    // 18 Dec (Aaron's world tree, which brings its dead planet to life): on a globe, past its ridge each root is glass, tinted
+    // with the world's light so the planet shows through, the light running in it, the learner's kanji inside
+    const glass = !!sph && this.glass !== false, gcol = (this.MAGIC[wid] || {}).col || [200, 230, 255], gm = this.glowM(cam);
+    if (!glass && !cam.mini && this._kanjiAt) this._kanjiAt[cam.W + 'x' + cam.H] = null;
+    let G2 = null;
+    if (glass) {
+      const list = (TS.rootKanji && TS.rootKanji()) || this.KANJI, fresh = new Set((TS.freshKanji && TS.freshKanji()) || []);
+      const od = new Set(((TS.overdue && TS.overdue()) || []).filter(o => o.c === 'k').map(o => o.w)), glyphs = this.dealKanji(roots, list, H, (x, y) => Math.hypot(x - bx, y - by - dF * 0.5) > rF * 1.9);   // only out in the glass
+      if (!cam.mini) (this._kanjiAt || (this._kanjiAt = {}))[cam.W + 'x' + cam.H] = [...glyphs.values()].flat();   // where each kanji lies, for a tap (66-tree-game)
+      G2 = { col: gcol, m: gm, glyphs, fresh, dim: q => (glyphs.get(q) || []).some(g => od.has(g[3])), cx: bx, cy: by + dF * 0.5, d0: rF * 1.0, d1: rF * 1.9 };   // d0..d1: where the wood turns to glass
+    }
     const id = S.woodId(cam), t = this.barkTile(id, !!S.inkBark), base = t ? TS.mixC(t.base, [0, 0, 0], 0.18) : [70, 56, 46];
     const mossy = { kyosei: 1, yusei: 0.8, sensei: 0.6, shusei: 0.4, onsei: 0.3, wasei: 0.5, kasei: 0.4 }[wid] || 0;
     const cover = this.rootCover(cam, wid, roots, Math.max(1.2, H * 0.0032), rb * 0.1);   // the ground takes each root's last third: the wood wears away from its sides
@@ -29418,6 +29445,7 @@ Object.assign(YM, {
     // shadows on the ground itself (not the foot's layer, so they stay where a root wears away): soft under the foot, a soft cast shadow under each root
     const sg = c.createRadialGradient(bx + rb * 0.3, by + dF, rb * 0.2, bx + rb * 0.3, by + dF, rF * 1.8); sg.addColorStop(0, 'rgba(16,12,10,0.4)'); sg.addColorStop(1, 'rgba(16,12,10,0)');
     c.fillStyle = sg; c.save(); c.translate(bx, by + dF); c.scale(1, 0.3); c.translate(-bx, -(by + dF)); c.beginPath(); c.arc(bx + rb * 0.3, by + dF, rF * 1.8, 0, 6.2832); c.fill(); c.restore();
+    c.save(); if (glass) c.globalCompositeOperation = 'lighter';         // glass throws light, not shade
     for (const q of roots) {                                              // a soft cast shadow under each root, down and to the right, fading as the root goes under
       if (q.r < H * 0.006) continue;                                      // (the fine ones cast none worth drawing)
       const a = q.pts, m = a.length / 3, k1 = q.ridge ? q.ridge - 1 : 0, uc = 0.5;
@@ -29426,24 +29454,28 @@ Object.assign(YM, {
         for (let t = 0; t < st; t++) {
           const v = t / st, u = (k - k1 + v) / Math.max(1, m - 1 - k1), r = r0 + (r1 - r0) * v, f = 1 - TS.ss(uc, 0.95, u); if (f <= 0) continue;
           const x = x0 + (x1 - x0) * v + r * 0.35, y = y0 + (y1 - y0) * v + r * 0.45, R0 = r * 1.7, g = c.createRadialGradient(x, y, 0, x, y, R0);
-          g.addColorStop(0, 'rgba(16,12,10,' + (0.05 * f).toFixed(3) + ')'); g.addColorStop(1, 'rgba(16,12,10,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, R0, 0, 6.2832); c.fill();
+          g.addColorStop(0, glass ? TS.rgb(gcol, 0.1 * f * gm) : 'rgba(16,12,10,' + (0.05 * f).toFixed(3) + ')'); g.addColorStop(1, glass ? TS.rgb(gcol, 0) : 'rgba(16,12,10,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, R0, 0, 6.2832); c.fill();
         }
       }
     }
+    c.restore();
     if (fine.length) {                                                    // each a tapering line in the bark's darker tone, fading as it goes down into the ground
-      const fc = t ? TS.mixC(t.base, [20, 14, 10], 0.35) : [52, 40, 32];
+      const fc = glass ? TS.mixC(gcol, [34, 26, 52], 0.45) : t ? TS.mixC(t.base, [20, 14, 10], 0.35) : [52, 40, 32], fa = glass ? [0.26, 0.09] : [0.8, 0.38];   // under glass: faint veins of the glass's deep tone in the crust
+      c.save();
       for (const q of fine) {
         const a = q.pts, m = a.length / 3; if (m < 2) continue; const L = [], Rr = [];
         for (let k = 0; k < m; k++) { const k0 = Math.max(0, k - 1), k1 = Math.min(m - 1, k + 1), dx = a[k1 * 3] - a[k0 * 3], dy = a[k1 * 3 + 1] - a[k0 * 3 + 1], d = Math.hypot(dx, dy) || 1, r = Math.max(0.3, Math.min(a[k * 3 + 2], H * 0.0026) * (1 - 0.85 * k / (m - 1))); L.push(a[k * 3] - dy / d * r, a[k * 3 + 1] + dx / d * r); Rr.push(a[k * 3] + dy / d * r, a[k * 3 + 1] - dx / d * r); }
-        const g = c.createLinearGradient(a[0], a[1], a[(m - 1) * 3], a[(m - 1) * 3 + 1]); g.addColorStop(0, TS.rgb(fc, 0.8)); g.addColorStop(0.4, TS.rgb(fc, 0.38)); g.addColorStop(0.75, TS.rgb(fc, 0));   // gone into the ground before its tip: no fringe of ends at one height
+        const g = c.createLinearGradient(a[0], a[1], a[(m - 1) * 3], a[(m - 1) * 3 + 1]); g.addColorStop(0, TS.rgb(fc, fa[0])); g.addColorStop(0.4, TS.rgb(fc, fa[1])); g.addColorStop(0.75, TS.rgb(fc, 0));   // gone into the ground before its tip: no fringe of ends at one height
         c.fillStyle = g; c.beginPath(); c.moveTo(L[0], L[1]); for (let k = 2; k < L.length; k += 2) c.lineTo(L[k], L[k + 1]); for (let k = Rr.length - 2; k >= 0; k -= 2) c.lineTo(Rr[k], Rr[k + 1]); c.closePath(); c.fill();
       }
+      c.restore();
     }
     cover.soil(c);                                                        // the earth along each root's last third, under the wood, so it shows where the bark wears away
     c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(m0);
     // one ink outline round the whole foot, as the trunk has; then the wood
-    if (!cam.mini) { body(); c.strokeStyle = 'rgba(26,18,14,0.55)'; c.lineWidth = Math.max(1.2, H * 0.0032); c.lineJoin = 'round'; c.stroke(); }
-    body(); c.fillStyle = TS.rgb(base); c.fill();
+    const shared = glass ? (x = c) => { x.beginPath(); flarePath(x); } : body;
+    if (!cam.mini) { shared(); c.strokeStyle = 'rgba(26,18,14,0.55)'; c.lineWidth = Math.max(1.2, H * 0.0032); c.lineJoin = 'round'; c.stroke(); }
+    shared(); c.fillStyle = TS.rgb(base); c.fill();
     cover.erase(c, null, true);                                           // the shared fill and ink outline give way where each root goes under
     const tcv = this._rootCv || (this._rootCv = document.createElement('canvas'));
     if (tcv.width !== cv.width || tcv.height !== cv.height) { tcv.width = cv.width; tcv.height = cv.height; }
@@ -29464,7 +29496,7 @@ Object.assign(YM, {
       c.fillStyle = cg; c.beginPath(); flarePath(); c.fill();
       for (const q of roots) {                                              // each ridge and its root: a soft shadow on what lies behind it, then its bark, then its light
         const lc = c; c = tc; const bb = sheetBox(q); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(bb[0], bb[1], bb[2], bb[3]); c.setTransform(m0);   // each root on its own sheet, so where it goes under, what lies behind it shows
-        lc.save(); lc.globalCompositeOperation = 'source-atop'; lc.translate(rb * 0.05, rb * 0.03); lc.globalAlpha = 0.35; lc.fillStyle = 'rgba(10,8,12,1)'; lc.beginPath(); TS.chainPath(lc, q.par ? q.pts : q.pts.slice(0, cover.start(q) * 3), rb * 0.04, 0, 0); lc.fill(); lc.restore();   // only on the wood already behind it, never on the ground
+        if (!glass) { lc.save(); lc.globalCompositeOperation = 'source-atop'; lc.translate(rb * 0.05, rb * 0.03); lc.globalAlpha = 0.35; lc.fillStyle = 'rgba(10,8,12,1)'; lc.beginPath(); TS.chainPath(lc, q.par ? q.pts : q.pts.slice(0, cover.start(q) * 3), rb * 0.04, 0, 0); lc.fill(); lc.restore(); }   // only on the wood already behind it, never on the ground
         c.fillStyle = TS.rgb(base); c.beginPath(); TS.chainPath(c, q.pts, 0, jt, q.i); c.fill();
         c.save(); c.beginPath(); TS.chainPath(c, q.pts, 0, jt, q.i); c.clip();
         const r0q = q.pts[(q.ridge ? q.ridge - 1 : 0) * 3 + 2] || q.r;                // the root's girth where it leaves its ridge (or its parent)
@@ -29472,6 +29504,7 @@ Object.assign(YM, {
         this.matteLight(c, [q]);
         if (mossy) { c.fillStyle = 'rgba(92,124,56,' + (0.36 * mossy).toFixed(2) + ')'; c.beginPath(); TS.band(c, q.pts, 0.5, 1); c.fill(); }
         c.restore();
+        if (glass) this.glassRoot(c, q, cam, G2, bb, m0);                   // past its ridge, the bark gives way to glass
         cover.erase(c, q); c = lc; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); if (bb[2] > 0 && bb[3] > 0) c.drawImage(tcv, bb[0], bb[1], bb[2], bb[3], bb[0], bb[1], bb[2], bb[3]); c.restore();
       }
       c.restore();
@@ -29491,13 +29524,72 @@ Object.assign(YM, {
     c = o; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(cv, 0, 0); c.restore();
     cover.dress(c);
   },
+  /* ----- glass roots (18 Dec): the world tree brings its planet to life, and its roots are see-through, lit from within ----- */
+  KANJI: '木林森本休体花草竹石山川田水火土金雨空天日月星光風雪声音言語字文学読書話聞見思心愛夢旅道人口目耳手足力生命',
+  /** The kanji in the glass roots of the picture W x H that lies under (x, y), if any. */
+  kanjiHit(W, H, x, y) {
+    const g = this._kanjiAt && this._kanjiAt[W + 'x' + H]; if (!g) return null;
+    let best = null, bd = 1e9;
+    for (const [gx, gy, sz, ch] of g) { const d = Math.hypot(gx - x, gy - y); if (d < Math.max(sz * 0.8, 11) && d < bd) { bd = d; best = ch; } }
+    return best;
+  },
+  /** The learner's kanji, dealt out along the bigger roots, newest first into the biggest: [x, y, size, kanji]. */
+  dealKanji(roots, list, H, ok) {
+    const out = new Map(); if (!list || !list.length) return out;
+    const big = roots.filter(q => q.dep == null || q.dep <= 1).sort((p, q) => q.r - p.r); let n = 0;
+    for (const q of big) {
+      const a = q.pts, m = a.length / 3, k0 = Math.min(m - 1, (q.ridge ? q.ridge - 1 : 0) + 3), r0 = a[k0 * 3 + 2]; if (r0 < H * 0.007) continue;
+      const step = Math.max(r0 * 3.2, H * 0.055), gs = []; let acc = step * 0.5;
+      for (let k = k0 + 1; k < m; k++) {
+        acc += Math.hypot(a[k * 3] - a[k * 3 - 3], a[k * 3 + 1] - a[k * 3 - 2]); if (acc < step || (ok && !ok(a[k * 3], a[k * 3 + 1]))) continue; acc = 0;
+        const r = a[k * 3 + 2]; if (r < H * 0.0055) break;
+        gs.push([a[k * 3], a[k * 3 + 1], TS.clamp(r * 1.2, H * 0.011, H * 0.034), list[n++ % list.length]]);
+      }
+      if (gs.length) out.set(q, gs);
+    }
+    return out;
+  },
+  /** One root's glass, on its own sheet c, where its bark is already drawn: the bark gives way to glass a little past its
+      ridge (a branch is glass from its start); the glass is tinted with the world's light, so the planet shows through,
+      with the light running down its middle, a sheen on its lit side and a crisp edge. Its kanji glow faintly inside,
+      brightly when just earned, and the whole root dims while any of them waits for review. */
+  glassRoot(c, q, cam, gl, bb, m0) {
+    const a = q.pts, m = a.length / 3; if (m < 2 || !gl || bb[2] <= 0 || bb[3] <= 0) return;
+    const H = cam.H, col = gl.col, gm = gl.m;
+    c.save(); c.globalCompositeOperation = 'destination-out';            // the wood gives way to glass from d0 to d1 out from the trunk's foot
+    const rg = c.createRadialGradient(gl.cx, gl.cy, gl.d0, gl.cx, gl.cy, gl.d1); rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, TS.rgb([0, 0, 0], 1 - 0.8 * YM.thrive(cam)));   // on a thriving world the living wood stays
+    c.fillStyle = rg; c.beginPath(); TS.chainPath(c, a, 0, 0, q.i); c.fill(); c.restore();
+    const gv = this._glassCv || (this._glassCv = document.createElement('canvas'));
+    if (gv.width !== c.canvas.width || gv.height !== c.canvas.height) { gv.width = c.canvas.width; gv.height = c.canvas.height; }
+    const x = gv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(bb[0], bb[1], bb[2], bb[3]); x.setTransform(m0);
+    const dim = gl.dim(q) ? 0.45 : 1, path = () => { x.beginPath(); TS.chainPath(x, a, 0, 0, q.i); };
+    const sat = TS.mixC(col, [Math.min(255, col[0] * 1.1), col[1] * 0.78, col[2] * 0.62], 0.55), deep = TS.mixC(sat, [34, 26, 52], 0.55);   // the glass's own colour, richer than the light; its edge, deeper
+    path(); x.fillStyle = TS.rgb(sat, (0.2 + 0.1 * gm) * (0.6 + 0.4 * dim)); x.fill();   // the glass: the planet shows through it
+    x.save(); path(); x.clip();
+    const core = a.slice(); for (let k = 2; k < core.length; k += 3) core[k] *= 0.42;
+    x.fillStyle = TS.rgb(TS.mixC(col, [255, 255, 255], 0.25), 0.5 * gm * dim); x.beginPath(); TS.chainPath(x, core, 0, 0, 0); x.fill();   // the light running in it
+    x.globalCompositeOperation = 'lighter'; x.fillStyle = TS.rgb([255, 255, 255], 0.09 * (0.5 + 0.5 * dim)); x.beginPath(); TS.band(x, a, 0.62, 0.92); x.fill();   // a sheen on its lit side
+    const fil = a.slice(); for (let k = 2; k < fil.length; k += 3) fil[k] = Math.max(0.6, fil[k] * 0.11);
+    x.fillStyle = TS.rgb(col, 0.6 * gm * dim); x.beginPath(); TS.chainPath(x, fil, 0, 0, 0); x.fill(); x.globalCompositeOperation = 'source-over';   // a filament of the world's light down its middle
+    const gs = gl.glyphs.get(q) || [], font = sz => '600 ' + sz.toFixed(1) + 'px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif';
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (const [px, py, sz, ch] of gs) if (!gl.fresh.has(ch)) { x.font = font(sz); x.fillStyle = TS.rgb(TS.mixC(col, [24, 18, 40], 0.55), 0.34 * dim); x.fillText(ch, px, py); }   // faint, like a grain in the glass
+    x.restore();
+    x.lineWidth = Math.max(0.8, H * 0.0014); x.lineJoin = 'round'; x.strokeStyle = TS.rgb(deep, 0.5); path(); x.stroke();   // its edge, as glass shows one
+    for (const [px, py, sz, ch] of gs) if (gl.fresh.has(ch)) {             // just earned: bright and readable, with a dark halo for pale worlds and the world's light round it
+      const S2 = Math.max(sz, H * 0.034); x.font = font(S2); x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.shadowColor = TS.rgb(TS.mixC(col, [20, 16, 36], 0.7), 0.85); x.shadowBlur = S2 * 0.45; x.fillStyle = TS.rgb([255, 252, 236], 1); x.fillText(ch, px, py);
+      x.shadowColor = TS.rgb(col, 1); x.shadowBlur = S2 * 1.1; x.fillText(ch, px, py); x.shadowBlur = 0;
+    }
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha *= 1 - 0.75 * YM.thrive(cam); c.globalCompositeOperation = 'destination-over'; c.drawImage(gv, bb[0], bb[1], bb[2], bb[3], bb[0], bb[1], bb[2], bb[3]); c.restore();
+  },
   /** Where each root goes under (13 Dec, fourth round): over its last third the ground climbs its sides, an earth-
       coloured cover with a soft, uneven edge and a few tufts along it, until only a thin ridge of bark shows and then
       none. In winter the cover is snow, and a long drift lies along the root's top, thinning out. c is the foot's
       layer; the ground's colour is read from the picture under it (o). */
   rootCover(cam, wid, roots, ink, pad) {
     const surfY = (cm, x) => this.surfY(cm, x);
-    const H = cam.H, G = this.GROUND[wid] || {}, snow = this.season(cam) === 'winter' && wid !== 'sensei', L = this.LIFE, list = [];
+    const H = cam.H, G = this.GROUND[wid] || {}, snow = this.season(cam) === 'winter' && wid !== 'sensei' && this.thrive(cam) < 0.5, L = this.LIFE, list = [];   // (on a thriving world the roots lie under the sea, where no snow settles)
     for (const q of roots) {
       const a = q.pts, m = a.length / 3; if (m < 4 || q.off) continue;   // a root that runs out of the frame goes on, uncovered
       const D = [], sub = 8;                                              // the root's line, finely and smoothly resampled, so the edges have no facets
@@ -29607,6 +29699,9 @@ YM.space = function (c, cam, wid) {
   const a = P.sky ? 1 - TS.ss(0.05, 0.75, e) : 0;
   if (a > 0) { const g = c.createLinearGradient(0, 0, 0, cam.by); g.addColorStop(0, TS.rgb(P.sky[0], a)); g.addColorStop(1, TS.rgb(P.sky[1], a)); c.fillStyle = g; c.fillRect(0, 0, W, H); }
 };
+/** How alive the tree's planet has become: none until the tree has grown a while, then more with every stage, whole at
+    full bloom (what the learner has grown on this world, as the tree's growth g measures it). The Earth is alive already. */
+YM.life = function (cam, wid) { return wid === 'kyosei' || !isFinite(cam.g) || !isFinite(cam.bx) || !isFinite(cam.by) || (cam.o && cam.o.magic === false) ? 0 : TS.ss(0.3, 1, cam.g); };   // (not on the system view's planets)
 /** A planet as it is: its colours and markings, lit by the sun from the upper left, its night side falling away. */
 YM.realPlanet = function (c, cam, wid) {
   const P = this.PLANET[wid], x = cam.pcx, y = cam.pcy, R = cam.Rp; if (!(R > 0) || !isFinite(R)) return;
@@ -29631,13 +29726,25 @@ YM.realPlanet = function (c, cam, wid) {
     c.fillStyle = TS.rgb(P.base); c.fillRect(x - R, y - R, 2 * R, 2 * R);
     if (P.soft) { for (let i = 0; i < 7; i++) { c.fillStyle = TS.rgb(P.soft, 0.25); const y0 = y - R + (i * 2 + 1) * R / 7; c.fillRect(x - R, y0, 2 * R, R / 9); } }
   }
+  const th0 = this.thrive(cam), useArc = P.land && th0 > 0.01 && typeof Path2D === 'function';
+  let landP = P.land && typeof Path2D === 'function' ? new Path2D() : null;
   if (P.land) {                                                            // continents: ragged rounded masses, green inland and tan to the dry side
     for (let i = 0; i < 6; i++) {
       const u = (rng() - 0.5) * 1.5, v = -0.2 + rng() * 1.1, f = spot(u, v); if (f <= 0) continue;
       const cx = x + u * R, cy = y + v * R, r = R * (0.14 + rng() * 0.2), col = P.land[i % P.land.length];
-      c.fillStyle = TS.rgb(col); c.beginPath();
-      for (let k = 0; k <= 18; k++) { const a = k / 18 * TAU, rr = r * (0.7 + 0.5 * Math.abs(Math.sin(a * 3 + i)) + 0.15 * rng()); const px = cx + Math.cos(a) * rr * f, py = cy + Math.sin(a) * rr * 0.8; k ? c.lineTo(px, py) : c.moveTo(px, py); }
-      c.fill();
+      const th = 0, pts = []; c.save(); c.globalAlpha *= 1 - th0;   // 20 Dec: the old random lands give way to the island arc (YM.arc) as the world thrives
+      for (let k = 0; k <= 18; k++) { const a = k / 18 * TAU, n = rng(), rr = th > 0 ? r * (0.85 + 0.22 * Math.sin(a * 3 + i) + 0.1 * Math.sin(a * 5 + i * 2) + 0.12 * n) : r * (0.7 + 0.5 * Math.abs(Math.sin(a * 3 + i)) + 0.15 * n); pts.push([cx + Math.cos(a) * rr * f, cy + Math.sin(a) * rr * 0.8]); }
+      const shape = th > 0 && typeof Path2D === 'function' ? new Path2D() : null;
+      if (shape) {                                                          // 19 Dec: as the planet thrives its lands are smooth islands with beaches and shallows
+        const m = j => { const p = pts[j % 18], q = pts[(j + 1) % 18]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; };
+        let s0 = m(17); shape.moveTo(s0[0], s0[1]); for (let j = 0; j < 18; j++) { const e = m(j); shape.quadraticCurveTo(pts[j][0], pts[j][1], e[0], e[1]); } shape.closePath();
+        c.save(); c.globalAlpha *= th; c.lineJoin = 'round'; c.strokeStyle = 'rgba(120,200,220,0.45)'; c.lineWidth = R * 0.03; c.stroke(shape); c.strokeStyle = '#e8d9a8'; c.lineWidth = R * 0.012; c.stroke(shape); c.restore();
+        const sid2 = this.season(cam), tg = sid2 === 'winter' ? [244, 248, 253] : sid2 === 'autumn' ? [150, 140, 72] : [92, 148, 78]; c.fillStyle = TS.rgb(col.map((v, j) => TS.lerp(v, tg[j], 0.85 * th))); c.fill(shape); if (landP) landP.addPath(shape);   // the old lands take the season too
+      } else {
+        c.fillStyle = TS.rgb(col); c.beginPath(); pts.forEach((p, k) => k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.fill();
+        if (landP) { const lp = new Path2D(); pts.forEach((p, k) => k ? lp.lineTo(p[0], p[1]) : lp.moveTo(p[0], p[1])); lp.closePath(); landP.addPath(lp); }
+      }
+      c.restore();
     }
   }
   if (P.dark) {                                                            // darker lands and maria
@@ -29655,16 +29762,31 @@ YM.realPlanet = function (c, cam, wid) {
       c.fillStyle = 'rgba(255,255,255,0.12)'; c.beginPath(); c.ellipse(cx + r * 0.18, cy + r * 0.18, r * 0.75 * f, r * 0.75, Math.atan2(v, u), 0, TAU); c.fill();
     }
   }
+  if (useArc) { const ap = this.arcLand(c, cam, th0); if (th0 > 0.5) landP = ap; }
+  const thrive = this.thrive(cam); this.wagara(c, cam, wid, P, landP, thrive);   // 19 Dec: the living planet's patterns
   if (P.swirl) { c.globalAlpha = 0.22; c.strokeStyle = TS.rgb(P.dark); c.lineWidth = R * 0.03; for (let i = 0; i < 9; i++) { const yy = y - R * 0.6 + i * R * 0.15; c.beginPath(); c.moveTo(x - R, yy); c.quadraticCurveTo(x, yy + R * 0.18, x + R, yy); c.stroke(); } c.globalAlpha = 1; }
   if (P.cap) { c.fillStyle = 'rgba(250,248,244,0.92)'; c.beginPath(); c.ellipse(x, y + R * 0.97, R * 0.3, R * 0.12, 0, 0, TAU); c.fill(); }   // the south polar cap (the tree stands at the north)
   if (P.spot && !P.bands) { c.fillStyle = TS.rgb(P.spot, 0.85); c.beginPath(); c.ellipse(x - R * 0.2, y + R * 0.25, R * 0.13, R * 0.07, -0.1, 0, TAU); c.fill(); }
   if (P.streaks) { c.strokeStyle = 'rgba(240,248,255,0.55)'; c.lineWidth = Math.max(0.8, R * 0.008); for (let i = 0; i < 6; i++) { const yy = y - R * 0.3 + rng() * R * 0.9, xx = x - R * 0.6 + rng() * R; c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx + R * (0.1 + rng() * 0.2), yy - R * 0.01); c.stroke(); } }
-  if (P.clouds) { c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineCap = 'round'; for (let i = 0; i < 16; i++) { const u = (rng() - 0.5) * 1.8, v = (rng() - 0.5) * 1.8, f = spot(u, v); if (f <= 0) continue; c.lineWidth = R * (0.015 + rng() * 0.03); c.beginPath(); c.arc(x + u * R, y + v * R, R * (0.08 + rng() * 0.15), rng() * 3, rng() * 3 + 1.6); c.stroke(); } }
+  if (P.clouds && this.thrive(cam) < 0.95) { c.strokeStyle = TS.rgb([255, 255, 255], 0.7 * (1 - this.thrive(cam)));   // the plain cloud strokes give way to the auspicious clouds (YM.kumo)
+   c.lineCap = 'round'; for (let i = 0; i < 16; i++) { const u = (rng() - 0.5) * 1.8, v = (rng() - 0.5) * 1.8, f = spot(u, v); if (f <= 0) continue; c.lineWidth = R * (0.015 + rng() * 0.03); c.beginPath(); c.arc(x + u * R, y + v * R, R * (0.08 + rng() * 0.15), rng() * 3, rng() * 3 + 1.6); c.stroke(); } }
+  const life = this.life(cam, wid);                                         // 18 Dec: the world tree brings its dead planet to life, as far as the learner has grown it
+  if (life > 0) {
+    const fx = cam.bx, fy = Math.max(y - R, cam.by), gas = !!P.bands, rr = R * (0.18 + 1.5 * life), lg = c.createRadialGradient(fx, fy, R * 0.02, fx, fy, rr);
+    const green = gas ? [120, 196, 170] : [96, 156, 84], deep = gas ? [90, 160, 150] : [64, 124, 76], k = (gas ? 0.22 : 0.42) * Math.min(1, life * 1.4);
+    lg.addColorStop(0, TS.rgb(green, k)); lg.addColorStop(0.55, TS.rgb(deep, k * 0.55)); lg.addColorStop(1, TS.rgb(deep, 0));
+    c.fillStyle = lg; c.fillRect(x - R, y - R, 2 * R, 2 * R);                // a wash of green spreading out from the roots
+    if (!gas) { const R2 = TS.rng(P.seed + 7); c.fillStyle = TS.rgb([122, 176, 96], 0.5 * life); for (let i = 0; i < 70 * life; i++) { const a2 = R2() * 6.2832, d = rr * Math.sqrt(R2()) * 0.85, px = fx + Math.cos(a2) * d, py = fy + Math.abs(Math.sin(a2)) * d * 0.9; c.beginPath(); c.ellipse(px, py, R * 0.012, R * 0.006, 0, 0, 6.2832); c.fill(); } }   // and patches of green
+  }
+  this.livingWorld(c, cam, wid, thrive, landP);                                    // 19 Dec: lands with towns, parks, mountains, a shinkansen and koi
+  { const N = this.nightK(cam) * thrive; if (N > 0.01) { c.fillStyle = TS.rgb([6, 12, 38], 0.55 * N); c.fillRect(x - R, y - R, 2 * R, 2 * R); } }   // night falls on the living world (YM.nightK)
   const sh = c.createRadialGradient(x - R * 0.45, y - R * 0.6, R * 0.1, x - R * 0.2, y - R * 0.25, R * 1.45);   // the sun from the upper left; night falls on the far side
   sh.addColorStop(0, 'rgba(255,250,236,0.18)'); sh.addColorStop(0.45, 'rgba(0,0,0,0)'); sh.addColorStop(0.8, 'rgba(4,6,16,0.55)'); sh.addColorStop(1, 'rgba(2,3,10,0.88)');
   c.fillStyle = sh; c.fillRect(x - R, y - R, 2 * R, 2 * R);
+  this.townLights(c, cam, wid, thrive);
   if (P.rings) { c.fillStyle = 'rgba(30,24,16,0.28)'; c.beginPath(); c.ellipse(x, y + R * 0.1, R * 1.02, R * 0.12, -0.06, 0, TAU); c.fill(); }   // the rings' shadow across the globe
   c.restore();
+  if (life > 0) { const g2 = c.createRadialGradient(x, y, R * 0.985, x, y, R * (1.03 + 0.05 * life)); g2.addColorStop(0, TS.rgb([150, 200, 255], 0.5 * life)); g2.addColorStop(1, TS.rgb([150, 200, 255], 0)); c.fillStyle = g2; c.beginPath(); c.arc(x, y, R * (1.03 + 0.05 * life), 0, TAU); c.arc(x, y, R * 0.985, 0, TAU, true); c.fill(); }   // the air the tree breathes out: a thin blue rim, thickening
   if (P.rings) this.rings(c, x, y, R, 'front');
   if (P.ring) { c.strokeStyle = 'rgba(210,240,246,0.4)'; c.lineWidth = Math.max(0.6, R * 0.006); c.beginPath(); c.ellipse(x, y, R * 0.3, R * 1.5, 0.08, Math.PI * 0.5, Math.PI * 1.5); c.stroke(); }   // Uranus' rings stand almost upright: it rolls on its side
 };
@@ -29675,6 +29797,475 @@ YM.rings = function (c, x, y, R, half) {
   if (half === 'back') c.rect(x - R * 3, y - R * 3, R * 6, R * 3); else c.rect(x - R * 3, y, R * 6, R * 3);
   c.clip(); c.translate(x, y); c.rotate(-0.06); c.scale(1, 0.3);
   for (const [a, b, col] of bands) { c.fillStyle = col; c.beginPath(); c.arc(0, 0, R * b, 0, 6.2832); c.arc(0, 0, R * a, 0, 6.2832, true); c.fill(); }
+  c.restore();
+};
+
+/* ----- 19 Dec: the living planet. As the tree grows, Japanese patterns come up over its world
+   (青海波 seigaiha on the seas, 麻の葉 asanoha on the land, 瑞雲 auspicious clouds), and its roots run on
+   round the globe as threads of light that join every far place to every other: language connects us
+   more than it divides us. YM.icons = false turns it off. ----- */
+YM.icons = true;
+YM.thrive = function (cam) { return !this.icons || !isFinite(cam.g) || !isFinite(cam.bx) || !isFinite(cam.by) || (cam.o && cam.o.magic === false) ? 0 : TS.ss(0.25, 1, cam.g); };
+/** A point on the globe seen from the front: X, Y are angles off the point nearest us, so a pattern laid out flat wraps round the ball. */
+YM.onBall = function (cam, X, Y) { const th = Math.hypot(X, Y); if (th >= 1.5708) return null; const s = th < 1e-6 ? 1 : Math.sin(th) / th; return [cam.pcx + cam.Rp * X * s, cam.pcy + cam.Rp * Y * s, Math.cos(th)]; };
+/** A point by latitude and longitude from the tree's pole (the tree stands at the north pole, longitude 0 faces us). */
+YM.onPole = function (cam, la, lo) {
+  const t = cam.tilt || 0, cl = Math.cos(la), sl = Math.sin(la), cx = cl * Math.sin(lo), cz2 = cl * Math.cos(lo);
+  const px = cx, py = -sl * Math.cos(t) + cz2 * Math.sin(t), pz = sl * Math.sin(t) + cz2 * Math.cos(t);
+  return [cam.pcx + cam.Rp * px, cam.pcy + cam.Rp * py, pz];
+};
+YM.inView = function (cam, p, m) { return p && p[0] > -m && p[0] < cam.W + m && p[1] > -m && p[1] < cam.H + m; };
+YM.wagara = function (c, cam, wid, P, landP, k) {
+  if (k <= 0.01) return;
+  const R = cam.Rp, TAU = 6.2832, base = P.base || [60, 60, 70], sea = P.land ? base : null;
+  const circ = (X, Y, r, n) => { c.beginPath(); let on = false; for (let i = 0; i <= n; i++) { const a = i / n * TAU, q = this.onBall(cam, X + Math.cos(a) * r, Y + Math.sin(a) * r); if (!q) continue; on ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); on = true; } };
+  if (sea) {                                                                 // 青海波: calm waves on the seas, row over row
+    c.save(); if (landP) { const all = new Path2D(); all.rect(cam.pcx - R, cam.pcy - R, 2 * R, 2 * R); all.addPath(landP); c.clip(all, 'evenodd'); }
+    const r0 = 0.075, dx = r0 * 2, dy = r0 * 0.5, light = TS.rgb(base.map(v => Math.min(255, v + 90)), 0.62 * k), fill = TS.rgb(base.map(v => v * 0.92 + 6), 0.9 * k);
+    c.lineWidth = Math.max(0.6, R * 0.0016); c.strokeStyle = light;
+    for (let Y = -1.6; Y < 1.6; Y += dy) {
+      const row = Math.round((Y + 1.6) / dy), off = row % 2 ? r0 : 0;
+      for (let X = -1.6 + off; X < 1.6; X += dx) {
+        const m = this.onBall(cam, X, Y); if (!m || !this.inView(cam, m, R * r0 * 1.2)) continue;
+        const top = 0.2 + 0.8 * TS.ss(cam.pcy - R * 0.45, cam.pcy - R * 0.3, m[1]);   // 20 Dec (Aaron's ask): over the top half, where the roots lie, the waves show at a fifth of their strength
+        circ(X, Y, r0, 20); c.fillStyle = fill; c.fill(); c.globalAlpha = top; c.stroke();
+        for (const f of [0.72, 0.46, 0.2]) { circ(X, Y, r0 * f, 16); c.stroke(); }
+        c.globalAlpha = 1;
+      }
+    }
+    c.restore();
+  }
+  const life = this.life(cam, wid);
+  if (landP || life > 0) {                                                   // 麻の葉: hemp leaves, the old pattern for growing tall and strong, over the land
+    c.save();
+    if (landP) c.clip(landP); else { c.beginPath(); c.arc(cam.bx, Math.max(cam.pcy - R, cam.by), R * (0.18 + 1.5 * life) * 0.8, 0, TAU); c.clip(); }
+    if (this.season(cam) === 'winter') { this.yukiwa(c, cam, k); c.restore(); return; }
+    const s = 0.11, h = s * 0.866, V = []; c.strokeStyle = TS.rgb([238, 220, 150], 0.16 * k); c.lineWidth = Math.max(0.5, R * 0.0012);
+    c.beginPath();
+    for (let j = -16; j <= 16; j++) for (let i = -16; i <= 16; i++) {
+      const X0 = i * s + (j % 2 ? s / 2 : 0), Y0 = j * h;
+      for (const tri of [[[X0, Y0], [X0 + s, Y0], [X0 + s / 2, Y0 + h]], [[X0 + s / 2, Y0 + h], [X0 + s, Y0], [X0 + s * 1.5, Y0 + h]]]) {
+        const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, cy = (tri[0][1] + tri[1][1] + tri[2][1]) / 3, cq = this.onBall(cam, cx, cy);
+        if (!cq || !this.inView(cam, cq, R * s)) continue;
+        const pts = tri.map(p => this.onBall(cam, p[0], p[1])); if (pts.some(p => !p)) continue;
+        for (let a = 0; a < 3; a++) { c.moveTo(pts[a][0], pts[a][1]); c.lineTo(pts[(a + 1) % 3][0], pts[(a + 1) % 3][1]); c.moveTo(pts[a][0], pts[a][1]); c.lineTo(cq[0], cq[1]); }
+      }
+    }
+    c.stroke(); c.restore();
+  }
+};
+/** 19 Dec (Aaron's ask): the living world itself. Green lands with mountains, woods and flowers, parks with a pond
+    and a torii, towns with a pagoda, deer and cranes, a shinkansen running town to town across the sea, koi in the waves. */
+YM.LANDS = [
+  { la: 0.6, lo: -0.92, r: 0.15, seed: 3, town: [0.1, -0.02], park: [-0.1, 0.03], hills: [[-0.06, -0.08], [0.12, 0.07]], fuji: [-0.02, -0.06], city: [0.02, 0.04], dev: 0.55 },
+  { la: 0.57, lo: 0.9, r: 0.15, seed: 5, town: [-0.1, -0.02], park: [0.1, 0.03], hills: [[0.06, -0.08], [-0.12, 0.07]], city: [-0.02, 0.03], dev: 0.7 },
+  { la: 0.42, lo: -0.04, r: 0.17, seed: 8, town: [-0.13, 0.02], park: [0.13, 0.04], hills: [[0.08, -0.1]], city: [0.0, 0.0], dev: 0.3 }
+];
+/** 20 Dec (Aaron's ask): one long island arc across the near face, its spine the line the shinkansen runs along, so
+    the land and the line suit each other. Spine points [latitude, longitude, half-width]. */
+YM.ARC = [[0.74, -1.42, 0.06], [0.66, -1.18, 0.12], [0.6, -0.92, 0.18], [0.5, -0.5, 0.12], [0.42, -0.04, 0.19], [0.47, 0.44, 0.12], [0.57, 0.9, 0.18], [0.66, 1.16, 0.12], [0.74, 1.4, 0.06]];
+/** 20 Dec (Aaron's ask: more distinct, more islands, more like Earth): the island arc, a great southern continent
+    running off the bottom of the view, an eastern chain, and small islands about the inner sea. Each is a spine of
+    [latitude, longitude, half-width] with its own coast; d is how deeply bays bite into it. */
+YM.MASSES = [
+  { sp: YM.ARC, seed: 1, d: 0.16, main: true },
+  { sp: [[0.08, -1.42, 0.06], [0.04, -1.12, 0.15], [-0.04, -0.8, 0.2], [-0.12, -0.46, 0.17], [-0.12, -0.18, 0.1], [-0.06, -0.02, 0.05]], seed: 2, d: 0.2, desert: true },
+  { sp: [[0.14, 0.44, 0.04], [0.1, 0.62, 0.08], [0.03, 0.86, 0.1], [-0.02, 1.1, 0.07], [0.0, 1.3, 0.035]], seed: 3, d: 0.2 },
+  { sp: [[0.76, -0.3, 0.05], [0.73, -0.18, 0.04]], seed: 4, d: 0.2 },
+  { sp: [[0.79, 0.26, 0.045], [0.78, 0.36, 0.035]], seed: 5, d: 0.2 },
+  { sp: [[0.24, 0.26, 0.03]], seed: 6, d: 0.12 },
+  { sp: [[0.25, -0.36, 0.028], [0.23, -0.29, 0.022]], seed: 7, d: 0.12 },
+  { sp: [[0.36, 1.26, 0.05], [0.3, 1.36, 0.04]], seed: 8, d: 0.2 },
+  { sp: [[0.33, -1.3, 0.045]], seed: 9, d: 0.2 }
+];
+YM.spineOf = function (A) {
+  if (A.length === 1) { const [a, o, hw] = A[0]; return [[a, o - hw * 0.6 / Math.cos(a), hw * 0.5], [a, o, hw], [a, o + hw * 0.6 / Math.cos(a), hw * 0.5]]; }
+  const out = [], per = A.length > 3 ? 16 : 10;
+  for (let i = 0; i + 1 < A.length; i++) for (let j = 0; j < per; j++) {      // Catmull-Rom through the points
+    const u = j / per, p0 = A[Math.max(0, i - 1)], p1 = A[i], p2 = A[i + 1], p3 = A[Math.min(A.length - 1, i + 2)];
+    out.push([0, 1, 2].map(k => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * u + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * u * u + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * u * u * u)));
+  }
+  out.push(A[A.length - 1].slice()); return out;
+};
+YM.arcSpine = function () { return this._arcS || (this._arcS = this.spineOf(this.ARC)); };
+YM.allSpines = function () { return this._allS || (this._allS = this.MASSES.map(M => this.spineOf(M.sp))); };
+/** Is a point on land (any of the masses)? f shrinks (under 1) or widens (over 1) the coasts. */
+YM.inArc = function (la, lo, f) {
+  for (const S of this.allSpines()) for (const [a, o, hw] of S) { const dl = (lo - o) * Math.cos(a), da = la - a; if (dl * dl + da * da < hw * hw * f * f * 0.82) return true; }
+  return false;
+};
+/** Draws every land mass (shallows, beach, the season's ground, forests, a desert, upland ridges, an inked coast)
+    and returns their path. */
+YM.arcLand = function (c, cam, k) {
+  const sid = this.season(cam), all = new Path2D(), TAU = 6.2832;
+  const g0 = sid === 'winter' ? [246, 250, 255] : sid === 'autumn' ? [184, 166, 92] : [132, 184, 98], g1 = sid === 'winter' ? [214, 228, 244] : sid === 'autumn' ? [150, 126, 66] : [92, 146, 76];
+  const forest = sid === 'winter' ? [190, 206, 222] : sid === 'autumn' ? [196, 104, 52] : sid === 'spring' ? [96, 156, 82] : [58, 112, 62];
+  const masses = this.MASSES, spines = this.allSpines(), paths = [];
+  c.save(); c.globalAlpha *= k; c.lineJoin = 'round';
+  masses.forEach((M, mi) => {
+    const S = spines[mi], side = [[], []], n = S.length, d = M.d;
+    const wob = (i, sgn) => { const x = i / n * 6.2832 * (n / 16 + 1); return Math.max(0.45, 1 + d * Math.sin(x * 1.1 + M.seed * 1.7 + sgn * 2) + d * 0.55 * Math.sin(x * 2.3 + M.seed + sgn) + d * 0.2 * Math.sin(x * 4.1 + M.seed * 3 + sgn * 4)); };   // bays and headlands
+    for (let i = 0; i < n; i++) {
+      const [a, o, hw] = S[i], p = S[Math.max(0, i - 3)], q = S[Math.min(n - 1, i + 3)], ta = q[0] - p[0], to = (q[1] - p[1]) * Math.cos(a), l = Math.hypot(ta, to) || 1;
+      for (const sgn of [0, 1]) { const s2 = sgn ? -1 : 1, w = hw * wob(i, s2); side[sgn].push([a + s2 * (to / l) * w, o - s2 * (ta / l) * w / Math.cos(a)]); }
+    }
+    const ring = f => { const pts = []; for (let i = 0; i < n; i++) pts.push([TS.lerp(S[i][0], side[0][i][0], f), TS.lerp(S[i][1], side[0][i][1], f)]); for (let i = n - 1; i >= 0; i--) pts.push([TS.lerp(S[i][0], side[1][i][0], f), TS.lerp(S[i][1], side[1][i][1], f)]); return pts; };
+    const path = f => { const P2 = new Path2D(), pts = ring(f).map(([a, o]) => this.onPole(cam, a, o)), m2 = pts.length, mid = i => [(pts[i % m2][0] + pts[(i + 1) % m2][0]) / 2, (pts[i % m2][1] + pts[(i + 1) % m2][1]) / 2]; const s0 = mid(m2 - 1); P2.moveTo(s0[0], s0[1]); for (let i = 0; i < m2; i++) { const e = mid(i); P2.quadraticCurveTo(pts[i][0], pts[i][1], e[0], e[1]); } P2.closePath(); return P2; };
+    paths.push([M, S, path(1.14), path(1.04), path(0.97)]);
+  });
+  for (const [, , sh] of paths) { c.fillStyle = 'rgba(120,204,222,0.42)'; c.fill(sh); }         // shallows first, so no beach sits under another's sea
+  for (const [, , , be] of paths) { c.fillStyle = sid === 'winter' ? '#eef2f6' : '#e8d9a8'; c.fill(be); }
+  for (const [M, S, , , land] of paths) {
+    const mid = this.onPole(cam, ...S[(S.length / 2) | 0].slice(0, 2)), g = c.createRadialGradient(mid[0], mid[1], 0, mid[0], mid[1], cam.Rp * 0.9);
+    g.addColorStop(0, TS.rgb(g0)); g.addColorStop(1, TS.rgb(g1)); c.fillStyle = g; c.fill(land); all.addPath(land);
+    c.save(); c.clip(land);
+    const rng = TS.rng(M.seed * 97 + 5);
+    if (M.desert && sid !== 'winter') {                                    // a dry interior on the great southern land
+      const q = this.onPole(cam, S[(S.length * 0.45) | 0][0] - 0.02, S[(S.length * 0.45) | 0][1]), gd = c.createRadialGradient(q[0], q[1], 0, q[0], q[1], cam.Rp * 0.22);
+      gd.addColorStop(0, 'rgba(222,196,132,0.95)'); gd.addColorStop(0.6, 'rgba(212,186,124,0.6)'); gd.addColorStop(1, 'rgba(212,186,124,0)'); c.fillStyle = gd; c.fillRect(q[0] - cam.Rp * 0.3, q[1] - cam.Rp * 0.3, cam.Rp * 0.6, cam.Rp * 0.6);
+    }
+    for (let j = 0; j < S.length; j += 2) {                                 // forests: soft dark patches along the land
+      if (rng() < 0.45) continue; const [a, o, hw] = S[j], q = this.onPole(cam, a + (rng() - 0.5) * hw, o + (rng() - 0.5) * hw / Math.cos(a)); if (q[2] < 0.05) continue;
+      const r = cam.Rp * hw * (0.3 + 0.3 * rng()), gf = c.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); gf.addColorStop(0, TS.rgb(forest, 0.55)); gf.addColorStop(1, TS.rgb(forest, 0));
+      c.fillStyle = gf; c.beginPath(); c.ellipse(q[0], q[1], r, r * (0.4 + 0.6 * q[2]), 0, 0, TAU); c.fill();
+    }
+    if (S.length > 6) { c.strokeStyle = TS.rgb(sid === 'winter' ? [176, 196, 222] : [96, 104, 84], 0.3); c.lineWidth = cam.Rp * 0.028; c.lineCap = 'round'; c.beginPath(); S.forEach(([a, o, hw], i) => { const q = this.onPole(cam, a + hw * 0.32, o); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.stroke(); }   // an upland ridge
+    c.restore();
+  }
+  c.strokeStyle = 'rgba(30,60,80,0.55)'; c.lineWidth = Math.max(0.8, cam.Rp * 0.0022);   // an inked coast, so each land stands distinct
+  for (const [, , , , land] of paths) c.stroke(land);
+  c.restore();
+  return all;
+};
+YM.livingWorld = function (c, cam, wid, k, landP) {
+  if (k <= 0.01 || !this.PLANET[wid] || !this.PLANET[wid].land) return;
+  const R = cam.Rp, TAU = 6.2832, t = cam.t || 0, mx = cam.pcx, my = cam.pcy;
+  const at = (la, lo) => this.onPole(cam, la, lo), off = (L, du, dv) => at(L.la - dv, L.lo + du / Math.max(0.25, Math.cos(L.la)));
+  const stand = (p, s, draw) => {                                            // a thing standing up off the ball
+    if (!p || p[2] < 0.06 || !this.inView(cam, p, s * 4)) return;
+    c.save(); c.translate(p[0], p[1]); c.rotate(0.35 * Math.asin(Math.max(-1, Math.min(1, (p[0] - mx) / cam.Rp)))); c.globalAlpha *= TS.ss(0.06, 0.3, p[2]) * k; draw(s); c.restore();   // upright as the tree is, leaning a little with the curve of the ball c.restore();
+  };
+  const flat = (L, du, dv, r, n) => { c.beginPath(); for (let i = 0; i <= n; i++) { const a = i / n * TAU, q = off(L, du + Math.cos(a) * r, dv + Math.sin(a) * r); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); } c.closePath(); };
+  const S = R * 0.03, N = this.nightK(cam), sid = this.season(cam), spr = sid === 'spring' ? 1 : 0, aut = sid === 'autumn' ? 1 : 0, win2 = sid === 'winter' ? 1 : 0;   // 19 Dec: the seasons on the planet
+  this._lit = []; this._lamps = []; this._isl = [];
+  const win = (x0, x1, y0, y1, dx, dy, ww, wh) => {                         // windows: sky-blue glass by day; by night they are lit (YM.townLights), so here they are dark
+    c.fillStyle = TS.rgb(TS.mixC([120, 150, 186], [30, 34, 44], N), 0.7); const m = c.getTransform();
+    for (let y = y0; y < y1; y += dy) for (let x = x0; x < x1; x += dx) if (((x * 13 + y * 7) | 0) % 3) { c.fillRect(x, -y, ww, wh); this._lit.push([m, x, -y, ww, wh]); }
+  };
+  // seas first: koi swimming in the waves, each a red-and-white fish turning slowly
+  const KOI = [[0.98, -0.25, 0], [0.82, 0.25, 1], [0.86, -0.45, 2], [0.62, 0.42, 3], [0.64, -0.4, 4], [0.95, 0.5, 5], [0.0, 0.7, 6], [-0.05, -0.62, 7], [0.25, 1.35, 8]];
+  const mT = c.getTransform(), onLand = (la, lo, q) => this.inArc(la, lo, 1.35) || this.LANDS.some(L => Math.hypot(la - L.la, (lo - L.lo) * Math.cos(L.la)) < L.r * 1.1) || (landP && c.isPointInPath(landP, mT.a * q[0] + mT.c * q[1] + mT.e, mT.b * q[0] + mT.d * q[1] + mT.f));
+  for (const [la, lo, i] of KOI) {
+    const ph = t * 0.25 + i * 1.7, la1 = la + Math.sin(ph) * 0.03, lo1 = lo + Math.cos(ph) * 0.05 / Math.cos(la), h = at(la1, lo1); if (h[2] < 0.08 || !this.inView(cam, h, S * 3) || onLand(la1, lo1, h)) continue;
+    const ah = at(la1 + Math.cos(ph) * 0.02, lo1 - Math.sin(ph) * 0.02 / Math.cos(la)), ang = Math.atan2(ah[1] - h[1], ah[0] - h[0]), sq = 0.35 + 0.65 * h[2];
+    c.save(); c.translate(h[0], h[1]); c.globalAlpha *= TS.ss(0.08, 0.3, h[2]) * k * 0.8; c.scale(1, sq); c.rotate(ang);   // under the water: a little faded, the sea's blue over it
+    const s = S * 1.5, sw = Math.sin(t * 3 + i) * 0.25;
+    c.fillStyle = 'rgba(10,30,60,0.25)'; c.beginPath(); c.ellipse(s * 0.1, s * 0.25, s * 1.1, s * 0.4, 0, 0, TAU); c.fill();   // its shadow in the water
+    c.fillStyle = '#fbf6ee'; c.beginPath(); c.moveTo(s * 1.1, 0); c.quadraticCurveTo(s * 0.4, -s * 0.42, -s * 0.6, -s * 0.12); c.lineTo(-s * 1.25, -s * 0.38 + sw * s); c.lineTo(-s * 1.05, 0); c.lineTo(-s * 1.25, s * 0.38 + sw * s); c.lineTo(-s * 0.6, s * 0.12); c.quadraticCurveTo(s * 0.4, s * 0.42, s * 1.1, 0); c.fill();
+    c.fillStyle = i % 3 === 1 ? '#f2b33a' : '#e0452c'; c.beginPath(); c.ellipse(s * 0.45, -s * 0.04, s * 0.32, s * 0.2, 0.2, 0, TAU); c.ellipse(-s * 0.25, s * 0.05, s * 0.28, s * 0.16, -0.3, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(30,80,150,0.32)'; c.beginPath(); c.ellipse(0, 0, s * 1.4, s * 0.6, 0, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(200,230,255,0.55)'; c.lineWidth = Math.max(0.6, s * 0.08); for (const dx of [-0.5, 0.4]) { c.beginPath(); c.arc(s * dx, s * 0.5, s * 0.45, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); }   // ripples on the water above it
+    c.restore();
+  }
+  // boats: little sailing boats and a ferry, each with its wake
+  const BOATS = [[0.8, -0.16, 1], [0.7, 0.26, 0], [0.64, -0.46, 2], [0.5, 0.52, 0], [0.3, 0.64, 1], [0.95, 0.32, 0], [0.27, -0.66, 2]];
+  for (const [la0, lo0, kind] of BOATS) {
+    const lo1 = lo0 + Math.sin(t * 0.03 + la0 * 9) * 0.05, h = at(la0, lo1); if (h[2] < 0.12 || !this.inView(cam, h, S * 3) || onLand(la0, lo1, h)) continue;
+    const dir = Math.cos(t * 0.03 + la0 * 9) >= 0 ? 1 : -1;
+    c.save(); c.globalAlpha *= k * TS.ss(0.12, 0.35, h[2]); c.strokeStyle = 'rgba(235,245,255,0.7)'; c.lineWidth = Math.max(0.6, S * 0.07);
+    c.beginPath(); c.moveTo(h[0] - dir * S, h[1] + S * 0.05); c.lineTo(h[0] - dir * S * 3.4, h[1] - S * 0.35); c.moveTo(h[0] - dir * S, h[1] + S * 0.15); c.lineTo(h[0] - dir * S * 3.4, h[1] + S * 0.65); c.stroke(); c.restore();   // its wake
+    stand(h, S * (kind === 1 ? 1.9 : 1.5), s => {
+      c.scale(dir, 1);
+      if (kind === 1) {                                                     // the ferry: red hull, white decks, a funnel
+        c.fillStyle = '#c23b2e'; c.beginPath(); c.moveTo(-s * 1.2, -s * 0.3); c.lineTo(s * 1.3, -s * 0.3); c.lineTo(s * 1.0, 0); c.lineTo(-s * 1.0, 0); c.fill();
+        c.fillStyle = '#f6f6f2'; c.fillRect(-s * 0.9, -s * 0.62, s * 1.6, s * 0.32); c.fillRect(-s * 0.5, -s * 0.86, s * 0.9, s * 0.24);
+        c.fillStyle = '#2b3644'; for (let x = -s * 0.8; x < s * 0.6; x += s * 0.22) c.fillRect(x, -s * 0.54, s * 0.12, s * 0.1);
+        c.fillStyle = '#2a5bb8'; c.fillRect(s * 0.1, -s * 1.08, s * 0.18, s * 0.24);
+      } else {                                                              // a wooden boat with a white sail
+        c.fillStyle = '#8a5a36'; c.beginPath(); c.moveTo(-s * 0.8, -s * 0.22); c.quadraticCurveTo(0, s * 0.12, s * 0.9, -s * 0.3); c.lineTo(s * 0.7, -s * 0.18); c.quadraticCurveTo(0, -s * 0.02, -s * 0.7, -s * 0.12); c.fill();
+        c.fillStyle = '#5a3a24'; c.fillRect(-s * 0.03, -s * 1.5, s * 0.06, s * 1.35);
+        c.fillStyle = kind === 2 ? '#f4efe2' : '#fbf8f0'; c.beginPath(); c.moveTo(s * 0.04, -s * 1.45); c.quadraticCurveTo(s * 0.7, -s * 0.9, s * 0.55, -s * 0.3); c.lineTo(s * 0.04, -s * 0.3); c.fill();
+        if (kind === 2) { c.fillStyle = '#d23a26'; c.beginPath(); c.arc(s * 0.3, -s * 0.8, s * 0.12, 0, TAU); c.fill(); }
+      }
+    });
+  }
+  // the lands
+  for (const L of this.LANDS) {
+    const rng = TS.rng(L.seed * 31 + 7), c0 = at(L.la, L.lo); if (c0[2] < 0.02 || !this.inView(cam, c0, R * L.r * 1.4)) continue;
+    const pts = []; for (let i = 0; i < 22; i++) { const a = i / 22 * TAU, rr = L.r * (0.72 + 0.22 * Math.sin(a * 3 + L.seed) + 0.12 * Math.sin(a * 7 + L.seed * 2) + 0.06 * rng()); pts.push([Math.cos(a) * rr, Math.sin(a) * rr * 0.75]); }
+    (this._isl || (this._isl = [])).push([L, pts]);
+    const inside = (u, v, f) => this.inArc(L.la - v, L.lo + u / Math.max(0.25, Math.cos(L.la)), f);   // 20 Dec: everything stands on the arc's land   // 19 Dec: everything that stands stays on its island
+    const standIn = (u, v, f, s, draw) => { if (inside(u, v, f)) stand(off(L, u, v), s, draw); };
+    const shore = f => { c.beginPath(); pts.forEach(([u, v], i) => { const q = off(L, u * f, v * f); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath(); };
+    c.save(); c.globalAlpha *= k;
+    if (landP) { c.save(); c.clip(landP); c.strokeStyle = 'rgba(70,120,140,0.7)'; c.lineWidth = Math.max(1, S * 0.18); c.beginPath();   // a river from the hills to the sea
+    for (let i = 0; i <= 12; i++) { const u = i / 12, q = off(L, (L.seed % 2 ? 0.05 : -0.05) + Math.sin(u * 6) * 0.015, -0.06 + u * 0.24); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); } c.stroke(); c.restore(); }
+    // a park: a lawn, a pond, a torii
+    const [pu, pv] = L.park; if (inside(pu, pv, 0.6)) { flat(L, pu, pv, 0.05, 16); c.fillStyle = win2 ? '#e8f0f6' : '#9fd07a'; c.fill(); flat(L, pu + 0.015, pv + 0.01, 0.02, 12); c.fillStyle = '#5ea8c8'; c.fill(); }
+    c.restore();
+    standIn(pu - 0.035, pv - 0.01, 0.85, S * 1.3, s => { c.fillStyle = '#d23a26'; c.fillRect(-s * 0.55, -s * 1.1, s * 0.12, s * 1.1); c.fillRect(s * 0.43, -s * 1.1, s * 0.12, s * 1.1); c.fillRect(-s * 0.7, -s * 1.12, s * 1.4, s * 0.14); c.fillStyle = '#2a2420'; c.beginPath(); c.moveTo(-s * 0.85, -s * 1.28); c.quadraticCurveTo(0, -s * 1.18, s * 0.85, -s * 1.28); c.lineTo(s * 0.8, -s * 1.18); c.quadraticCurveTo(0, -s * 1.1, -s * 0.8, -s * 1.18); c.fill(); c.fillStyle = '#d23a26'; c.fillRect(-s * 0.6, -s * 0.85, s * 1.2, s * 0.1); });
+    standIn(pu + 0.045, pv - 0.04, 0.85, S * 1.1, s => { c.fillStyle = '#8a5a3a'; c.beginPath(); c.ellipse(0, -s * 0.5, s * 0.5, s * 0.25, 0, 0, TAU); c.fill(); c.fillRect(-s * 0.3, -s * 0.4, s * 0.08, s * 0.4); c.fillRect(s * 0.22, -s * 0.4, s * 0.08, s * 0.4); c.beginPath(); c.arc(s * 0.5, -s * 0.72, s * 0.17, 0, TAU); c.fill(); c.fillStyle = '#f3e6d2'; c.beginPath(); c.arc(-s * 0.15, -s * 0.55, s * 0.05, 0, TAU); c.arc(s * 0.12, -s * 0.5, s * 0.05, 0, TAU); c.fill(); });   // a deer
+    // mountains, back to front, snow on the tall ones
+    for (const [hu, hv] of L.hills.slice().sort((a, b) => a[1] - b[1]).reverse()) if (inside(hu - 0.05, hv, 0.8) && inside(hu + 0.05, hv, 0.8)) standIn(hu, hv, 0.7, S * (1.3 + rng() * 0.6), s => {
+      c.fillStyle = '#7f9a8c'; c.beginPath(); c.moveTo(-s, 0); c.lineTo(-s * 0.1, -s * 1.1); c.lineTo(s * 0.25, -s * 0.85); c.lineTo(s * 0.5, -s * 1.0); c.lineTo(s * 1.1, 0); c.fill();
+      c.fillStyle = 'rgba(0,0,0,0.16)'; c.beginPath(); c.moveTo(-s * 0.1, -s * 1.1); c.lineTo(s * 0.1, 0); c.lineTo(s * 1.1, 0); c.lineTo(s * 0.5, -s * 1.0); c.lineTo(s * 0.25, -s * 0.85); c.fill();
+      c.fillStyle = '#f6f4ee'; c.beginPath(); c.moveTo(-s * 0.32, -s * 0.84); c.lineTo(-s * 0.1, -s * 1.1); c.lineTo(s * 0.12, -s * 0.9); c.lineTo(0, -s * 0.8); c.lineTo(-s * 0.12, -s * 0.88); c.fill();
+    });
+    if (L.fuji && inside(L.fuji[0] - 0.1, L.fuji[1], 0.85) && inside(L.fuji[0] + 0.1, L.fuji[1], 0.85)) standIn(L.fuji[0], L.fuji[1], 0.7, S * 3.2, s => {          // the one tall volcano, snow on its shoulders
+      c.fillStyle = '#7c95b0'; c.beginPath(); c.moveTo(-s * 1.5, 0); c.quadraticCurveTo(-s * 0.55, -s * 0.55, -s * 0.2, -s * 1.0); c.lineTo(s * 0.2, -s * 1.0); c.quadraticCurveTo(s * 0.55, -s * 0.55, s * 1.5, 0); c.fill();
+      c.fillStyle = 'rgba(20,30,50,0.18)'; c.beginPath(); c.moveTo(0, -s * 1.0); c.lineTo(s * 0.2, -s * 1.0); c.quadraticCurveTo(s * 0.55, -s * 0.55, s * 1.5, 0); c.lineTo(s * 0.1, 0); c.fill();
+      c.fillStyle = '#fbfaf6'; c.beginPath(); c.moveTo(-s * 0.2, -s * 1.0); c.lineTo(s * 0.2, -s * 1.0); c.quadraticCurveTo(s * 0.32, -s * 0.82, s * 0.46, -s * 0.6);
+      for (let j = 0; j <= 8; j++) { const xx = TS.lerp(s * 0.46, -s * 0.46, j / 8); c.lineTo(xx, -s * (0.6 + (j % 2 ? 0.1 : 0) + 0.04 * Math.sin(j * 2.3))); }
+      c.quadraticCurveTo(-s * 0.32, -s * 0.82, -s * 0.2, -s * 1.0); c.fill();
+      c.fillStyle = 'rgba(220,226,232,0.5)'; for (let j = 0; j < 3; j++) { c.beginPath(); c.arc(s * (0.1 + j * 0.18), -s * (1.1 + j * 0.12), s * (0.08 + j * 0.04), 0, TAU); c.fill(); }   // a breath of smoke
+    });
+    const dv = TS.ss(L.dev || 0.3, (L.dev || 0.3) + 0.25, k);
+    if (L.city && dv > 0.02) {                                             // the city grows with the learner: streets first, then towers of glass
+      const [cu, cv] = L.city, rad = 0.05 + 0.06 * dv; c.save(); c.globalAlpha *= k * TS.ss(0, 0.3, dv); c.strokeStyle = 'rgba(70,74,82,0.8)'; c.lineCap = 'round';
+      const road = (a, b, w) => { if (!inside(a[0], a[1], 0.92) || !inside(b[0], b[1], 0.92)) return; c.lineWidth = w; c.beginPath(); for (let j = 0; j <= 10; j++) { const u = TS.lerp(a[0], b[0], j / 10), v = TS.lerp(a[1], b[1], j / 10), q = off(L, u, v); j ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); if (j % 3 === 1) this._lamps.push([q[0], q[1]]); } c.stroke(); };
+      flat(L, cu, cv, rad, 20); c.fillStyle = win2 ? 'rgba(226,232,240,0.9)' : 'rgba(176,180,172,0.9)'; c.fill();
+      for (let j = -2; j <= 2; j++) { road([cu - rad * 0.9, cv + j * rad * 0.35], [cu + rad * 0.9, cv + j * rad * 0.35], S * 0.12); road([cu + j * rad * 0.38, cv - rad * 0.8], [cu + j * rad * 0.38, cv + rad * 0.8], S * 0.12); }
+      for (const e of [L.town, L.park]) { road([cu, cv], e, S * 0.3); c.save(); c.strokeStyle = 'rgba(250,240,200,0.8)'; c.setLineDash([S * 0.2, S * 0.25]); road([cu, cv], e, S * 0.06); c.restore(); }
+      c.restore();
+      const T = [], nT = Math.round((L.dev < 0.4 ? 22 : 14) * dv); for (let j = 0; j < 22; j++) { const a = rng() * TAU, d = rad * 0.85 * Math.sqrt(rng()); if (j < nT) T.push([cu + Math.cos(a) * d, cv + Math.sin(a) * d * 0.7, d / rad, j]); }
+      T.sort((p, q) => p[1] - q[1]);
+      T.forEach(([u, v, d, j]) => standIn(u, v, 0.85, S * 1.3, s => {
+        const h = (5.5 - d * 3.5) * (0.6 + 0.4 * ((j * 7) % 5) / 4) * (0.5 + 0.5 * dv) * (j === 4 ? 1.4 : 1), w = s * (0.45 + (j % 3) * 0.12);
+        c.fillStyle = ['#9fb3c8', '#c4d0dc', '#7f94ab', '#d8dde2'][j % 4]; c.fillRect(-w / 2, -s * h, w, s * h);
+        c.fillStyle = 'rgba(0,0,0,0.18)'; c.fillRect(w * 0.1, -s * h, w * 0.4, s * h);
+        if (win2 > 0.2) { c.fillStyle = TS.rgb([250, 252, 255], win2); c.fillRect(-w / 2 - s * 0.03, -s * h - s * 0.1, w + s * 0.06, s * 0.14); }
+        win(-w / 2 + s * 0.08, w / 2 - s * 0.06, s * 0.35, s * h - s * 0.15, s * 0.16, s * 0.32, s * 0.07, s * 0.1);
+        if (j === 4) { c.fillStyle = '#c8d0d8'; c.fillRect(-s * 0.04, -s * (h + 1.2), s * 0.08, s * 1.2); c.fillStyle = '#ff5a4a'; c.beginPath(); c.arc(0, -s * (h + 1.2), s * 0.08, 0, TAU); c.fill(); }   // a spire with a light on top
+      }));
+    }
+    for (let j = 0; j < 7; j++) {                                          // small ranges in the open country, inside the shore
+      const a = rng() * TAU, d = L.r * (0.3 + 0.35 * rng()), u = Math.cos(a) * d, v = Math.sin(a) * d * 0.7, s2 = S * (0.8 + rng() * 0.6), cc = L.city || L.town;
+      if (Math.hypot(u - cc[0], v - cc[1]) < 0.12 || Math.hypot(u - L.town[0], v - L.town[1]) < 0.08 || Math.hypot(u - L.park[0], v - L.park[1]) < 0.08 || (L.fuji && Math.hypot(u - L.fuji[0], v - L.fuji[1]) < 0.1)) continue;
+      if (!inside(u - 0.04, v, 0.85) || !inside(u + 0.04, v, 0.85)) continue;
+      standIn(u, v, 0.8, s2, s => { for (const [ox, hk] of [[-0.55, 0.75], [0.5, 0.65], [0, 1]]) { c.fillStyle = TS.rgb(TS.mixC([118, 146, 120], [232, 238, 244], win2 * 0.8)); c.beginPath(); c.moveTo(s * (ox - 0.75), 0); c.lineTo(s * ox, -s * hk); c.lineTo(s * (ox + 0.75), 0); c.fill(); c.fillStyle = 'rgba(0,0,0,0.14)'; c.beginPath(); c.moveTo(s * ox, -s * hk); c.lineTo(s * (ox + 0.75), 0); c.lineTo(s * (ox + 0.1), 0); c.fill(); c.fillStyle = '#f6f4ee'; c.beginPath(); c.moveTo(s * (ox - 0.2), -s * hk * 0.74); c.lineTo(s * ox, -s * hk); c.lineTo(s * (ox + 0.2), -s * hk * 0.74); c.fill(); } });
+    }
+    // woods and flowers: green crowns, some cherries, and flowers in the grass
+    for (let i = 0; i < 26; i++) {
+      const a = rng() * TAU, d = L.r * 0.8 * Math.sqrt(rng()), u = Math.cos(a) * d, v = Math.sin(a) * d * 0.7;
+      if (Math.hypot(u - L.town[0], v - L.town[1]) < 0.08 || Math.hypot(u - pu, v - pv) < 0.05) continue;
+      const rr2 = rng(), pink = rr2 < 0.25 + 0.55 * spr, red = !pink && rr2 < 0.25 + 0.65 * aut, sz = S * (0.45 + rng() * 0.3);
+      standIn(u, v, 0.9, sz, s => { c.fillStyle = '#5b3d28'; c.fillRect(-s * 0.08, -s * 0.6, s * 0.16, s * 0.6); c.fillStyle = pink ? '#f4b9c8' : red ? (i % 2 ? '#d9542c' : '#e8953a') : (i % 2 ? '#3f7d43' : '#4f8f48'); c.beginPath(); c.arc(0, -s * 0.9, s * 0.5, 0, TAU); c.arc(-s * 0.3, -s * 0.65, s * 0.32, 0, TAU); c.arc(s * 0.3, -s * 0.65, s * 0.32, 0, TAU); c.fill(); if (win2 > 0.2) { c.fillStyle = TS.rgb([250, 252, 255], win2); c.beginPath(); c.ellipse(0, -s * 1.22, s * 0.4, s * 0.16, 0, 0, TAU); c.ellipse(-s * 0.32, -s * 0.9, s * 0.22, s * 0.1, 0, 0, TAU); c.fill(); } });   // cherry in spring, maple red in autumn, snow on the crowns in winter
+    }
+    for (let i = 0; i < 18; i++) { const a = rng() * TAU, d = L.r * 0.7 * Math.sqrt(rng()), q = off(L, Math.cos(a) * d, Math.sin(a) * d * 0.7); if (q[2] < 0.1) continue; c.fillStyle = ['#ffd84a', '#ffffff', '#ff9ab8'][i % 3]; c.globalAlpha = k; c.beginPath(); c.arc(q[0], q[1], S * 0.12, 0, TAU); c.fill(); c.globalAlpha = 1; }
+    // the town: houses with dark tiled roofs, taller blocks at its heart, a five-storey pagoda
+    const [tu, tv] = L.town, B = [];
+    for (let i = 0; i < 12; i++) { const a = rng() * TAU, d = 0.09 * Math.sqrt(rng()); B.push([tu + Math.cos(a) * d, tv + Math.sin(a) * d * 0.7, d]); }
+    B.sort((p, q) => p[1] - q[1]).reverse();
+    B.forEach(([u, v, d], i) => standIn(u, v, 0.88, S * 1.25, s => {
+      const tall = d < 0.04 ? 1.6 + (i % 3) * 0.5 : 0.7, w = s * (0.5 + (i % 2) * 0.2);
+      c.fillStyle = tall > 1 ? '#d9dee4' : '#f0e6d6'; c.fillRect(-w / 2, -s * tall, w, s * tall);
+      if (tall > 1) win(-w / 2 + s * 0.1, w / 2 - s * 0.08, s * 0.3, s * tall - s * 0.1, s * 0.18, s * 0.3, s * 0.08, s * 0.1);
+      else { c.fillStyle = TS.rgb(TS.mixC([58, 66, 80], [246, 248, 252], win2)); c.beginPath(); c.moveTo(-w * 0.65, -s * tall); c.lineTo(0, -s * (tall + 0.35)); c.lineTo(w * 0.65, -s * tall); c.fill(); }   // snow on the roofs in winter
+    }));
+    standIn(tu + 0.07, tv + 0.01, 0.85, S * 1.5, s => { c.fillStyle = '#b8402e'; c.fillRect(-s * 0.08, -s * 2.4, s * 0.16, s * 2.4); for (let j = 0; j < 5; j++) { const y = -s * (0.4 + j * 0.42), w = s * (0.75 - j * 0.09); c.fillStyle = '#c24a32'; c.fillRect(-w * 0.55, y, w * 1.1, s * 0.22); c.fillStyle = '#33302e'; c.beginPath(); c.moveTo(-w, y + s * 0.02); c.quadraticCurveTo(0, y - s * 0.12, w, y + s * 0.02); c.lineTo(w * 0.7, y - s * 0.1); c.lineTo(-w * 0.7, y - s * 0.1); c.fill(); } c.fillStyle = '#c9a24a'; c.fillRect(-s * 0.03, -s * 2.9, s * 0.06, s * 0.5); });
+  }
+  if (landP) {                                                             // towns on the old continents too, as the world develops
+    const dv2 = TS.ss(0.75, 1, k), mT2 = c.getTransform(), found = [];
+    const okAt = (a2, b2) => { const z = at(a2, b2); return z[2] > 0.05 && c.isPointInPath(landP, mT2.a * z[0] + mT2.c * z[1] + mT2.e, mT2.b * z[0] + mT2.d * z[1] + mT2.f); };
+    for (let la = 0.05; la < 0.9 && found.length < 3; la += 0.12) for (let lo = -1.3; lo < 1.3 && found.length < 3; lo += 0.16) {
+      const q = at(la, lo); if (q[2] < 0.25 || !this.inView(cam, q, 0) || this.LANDS.some(L => Math.hypot(la - L.la, (lo - L.lo) * Math.cos(L.la)) < L.r * 1.3) || found.some(f => Math.hypot(la - f[0], lo - f[1]) < 0.4)) continue;
+      if (okAt(la, lo) && okAt(la + 0.07, lo) && okAt(la - 0.07, lo) && okAt(la, lo + 0.09) && okAt(la, lo - 0.09)) found.push([la, lo]);
+    }
+    if (dv2 > 0.02) for (const [la, lo] of found) {
+      const rr3 = TS.rng(Math.round(la * 100) * 7 + Math.round(lo * 100) + 500), H2 = [];
+      for (let j = 0; j < 10; j++) { const a = rr3() * TAU, d = 0.055 * Math.sqrt(rr3()); H2.push([la - Math.sin(a) * d * 0.7, lo + Math.cos(a) * d / Math.cos(la), d, j]); }
+      H2.sort((p, q) => q[0] - p[0]);
+      for (const [a2, b2, d, j] of H2) stand(at(a2, b2), S * 1.2, s => {
+        const tower = d < 0.03 && j % 2, tall = tower ? 2.4 * dv2 + 0.8 : 0.7, w = s * (0.5 + (j % 2) * 0.2);
+        c.fillStyle = tower ? '#b9c6d4' : '#f0e6d6'; c.fillRect(-w / 2, -s * tall, w, s * tall);
+        if (tower) win(-w / 2 + s * 0.08, w / 2 - s * 0.06, s * 0.3, s * tall - s * 0.1, s * 0.16, s * 0.3, s * 0.07, s * 0.1);
+        else { c.fillStyle = TS.rgb(TS.mixC([58, 66, 80], [246, 248, 252], win2)); c.beginPath(); c.moveTo(-w * 0.65, -s * tall); c.lineTo(0, -s * (tall + 0.35)); c.lineTo(w * 0.65, -s * tall); c.fill(); }
+      });
+    }
+  }
+  if (spr > 0.2) { const rp = TS.rng(77); c.save(); c.fillStyle = TS.rgb([250, 196, 212], 0.85 * spr * k); for (let j = 0; j < 40; j++) { const q = at(0.1 + rp() * 1.1, -1.4 + rp() * 2.8 + t * 0.01); if (q[2] < 0.1) continue; c.beginPath(); c.ellipse(q[0], q[1], S * 0.16, S * 0.09, rp() * 3, 0, TAU); c.fill(); } c.restore(); }   // spring petals drifting over the world
+  // the shinkansen line, town to town, on bridges over the sea
+  const TP = this.trackPath(c, cam);                                // 20 Dec: the line runs through the land, city to city, on bridges only where it must cross water
+  c.save(); c.globalAlpha *= k; c.lineJoin = c.lineCap = 'round';
+  const seg = (wet, w, col) => { c.beginPath(); let on = false; for (let i = 0; i < TP.length; i++) { const p = TP[i]; if (p[2] < 0.05 || (!!p[3]) !== wet) { on = false; continue; } on ? c.lineTo(p[0], p[1]) : (i && (!!TP[i - 1][3]) === wet ? c.moveTo(p[0], p[1]) : c.moveTo(p[0], p[1])); on = true; } c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
+  for (let i = 0; i < TP.length; i += 3) { const p = TP[i]; if (!p[3] || p[2] < 0.1) continue; c.strokeStyle = 'rgba(70,74,84,0.8)'; c.lineWidth = S * 0.16; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p[0], p[1] + S * 0.55); c.stroke(); }   // a bridge's piers
+  seg(false, S * 0.75, 'rgba(120,112,100,0.75)'); seg(true, S * 0.7, 'rgba(84,90,104,0.95)');
+  seg(false, S * 0.14, 'rgba(236,238,242,0.9)'); seg(true, S * 0.14, 'rgba(236,238,242,0.9)');
+  const n = TP.length, head = ((t * 0.03 + 0.2) % 1) * (n - 12) + 10;                // the train: a long white nose and a blue line along its side
+  const car = []; for (let i = 0; i < 11; i++) { const f = head - i, i0 = Math.floor(f), p = TP[i0], q = TP[Math.min(n - 1, i0 + 1)]; if (!p || !q) break; const w = f - i0; car.push([TS.lerp(p[0], q[0], w), TS.lerp(p[1], q[1], w), Math.min(p[2], q[2])]); }
+  if (car.length > 2 && car[0][2] > 0.1) {
+    const nrm = car.map((p, i) => { const a = car[Math.max(0, i - 1)], b = car[Math.min(car.length - 1, i + 1)], dx = a[0] - b[0], dy = a[1] - b[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; });
+    const lineAt = (o, w, col, dash) => { c.beginPath(); car.forEach((p, i) => { const x = p[0] + nrm[i][0] * o * S, y = p[1] + nrm[i][1] * o * S; i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.lineWidth = w * S; c.strokeStyle = col; c.setLineDash(dash || []); c.stroke(); c.setLineDash([]); };
+    lineAt(0.15, 1.5, 'rgba(0,0,0,0.3)'); lineAt(0, 1.35, '#f7f8fa');                 // the long white body
+    lineAt(0.38, 0.24, '#2a5bb8'); lineAt(0.26, 0.08, '#2a5bb8');                    // its blue stripe
+    lineAt(-0.12, 0.26, '#2b3644', [S * 0.3, S * 0.2]);                          // a row of windows
+    const a = Math.atan2(car[0][1] - car[1][1], car[0][0] - car[1][0]), hx = car[0][0], hy = car[0][1];
+    c.fillStyle = '#f7f8fa'; c.beginPath(); c.ellipse(hx + Math.cos(a) * S * 0.9, hy + Math.sin(a) * S * 0.9, S * 1.15, S * 0.68, a, 0, TAU); c.fill();   // the long nose
+    c.fillStyle = '#2b3644'; c.beginPath(); c.ellipse(hx + Math.cos(a) * S * 1.2 - nrm[0][0] * S * 0.2, hy + Math.sin(a) * S * 1.2 - nrm[0][1] * S * 0.2, S * 0.42, S * 0.2, a, 0, TAU); c.fill();   // the driver's window
+    c.strokeStyle = '#2a5bb8'; c.lineWidth = S * 0.22; c.beginPath(); c.ellipse(hx + Math.cos(a) * S * 0.9, hy + Math.sin(a) * S * 0.9, S * 1.15, S * 0.68, a, Math.PI * 0.15, Math.PI * 0.75); c.stroke();
+  }
+  c.restore();
+  // cranes overhead, wheeling slowly
+  for (let i = 0; i < 4; i++) { const p = at(0.95 - i * 0.07, -0.3 + i * 0.22 + Math.sin(t * 0.2 + i) * 0.04); stand(p, S * 1.2, s => { c.translate(0, -s * 3); c.strokeStyle = '#ffffff'; c.lineWidth = s * 0.14; const f = Math.sin(t * 2 + i) * 0.3; c.beginPath(); c.moveTo(-s, -s * f); c.quadraticCurveTo(-s * 0.4, -s * 0.4, 0, 0); c.quadraticCurveTo(s * 0.4, -s * 0.4, s, -s * f); c.stroke(); c.fillStyle = '#d23a26'; c.beginPath(); c.arc(0, -s * 0.05, s * 0.08, 0, TAU); c.fill(); }); }
+};
+/** After nightfall on the far side: the towns' windows glow. */
+YM.townLights = function (c, cam, wid, k) {
+  const N = this.nightK(cam) * k; if (N <= 0.01 || !this._lit) return;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (const [x, y] of this._lamps || []) { const r = cam.Rp * 0.009, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, TS.rgb([255, 214, 150], 0.45 * N)); g.addColorStop(1, TS.rgb([255, 190, 120], 0)); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); }   // street lamps along the roads
+  const base = c.getTransform();
+  for (const [m, x, y, w, h] of this._lit) { c.setTransform(m); c.fillStyle = TS.rgb([255, 222, 150], 0.9 * N); c.fillRect(x, y, w, h); }   // every window lit
+  c.setTransform(base);
+  for (const L of this.LANDS) { if (!L.city) continue; const p = this.onPole(cam, L.la - L.city[1], L.lo + L.city[0] / Math.max(0.25, Math.cos(L.la))); if (p[2] < 0.05 || !this.inView(cam, p, cam.Rp * 0.15)) continue; const r = cam.Rp * 0.12, g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); g.addColorStop(0, TS.rgb([255, 200, 130], 0.3 * N * TS.ss(L.dev, L.dev + 0.25, k))); g.addColorStop(1, TS.rgb([255, 180, 110], 0)); c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], r, 0, 6.2832); c.fill(); }   // each city's glow
+  c.restore();
+};
+/** How far into night the world is: the player's own clock (dusk from 6:30 pm, night by 8:30, dawn from 5:30 am). YM.forceNight sets it. */
+YM.nightK = function (cam) {
+  if (this.forceNight != null) return this.forceNight;
+  if (cam.o && cam.o.night != null) return cam.o.night;
+  const d = new Date(), h = d.getHours() + d.getMinutes() / 60;
+  return Math.max(0, Math.min(1, 1 - TS.ss(5.5, 7.5, h) + TS.ss(18.5, 20.5, h)));
+};
+/** 19 Dec (Aaron's ask): on a thriving world the roots lie under the water like the koi, merging into the planet:
+    full and woody at the trunk's foot, then sinking, the sea's blue over them and the waves' lines across them. */
+YM.sunkRoots = function (c, cam, wid, S) {
+  const k = this.thrive(cam); if (k <= 0.01 || typeof document === 'undefined' || !c.canvas) return this.frontRoots(c, cam, wid, S);
+  const cv = this._sunkCv || (this._sunkCv = document.createElement('canvas'));
+  if (cv.width !== c.canvas.width || cv.height !== c.canvas.height) { cv.width = c.canvas.width; cv.height = c.canvas.height; }
+  const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(c.getTransform());
+  this.frontRoots(x, cam, wid, S);
+  const P = this.PLANET[wid] || {}, sea = P.base || [60, 80, 120], R = cam.Rp, fx = cam.bx, fy = cam.by, r0 = R * 0.1, r1 = R * 1.1;
+  x.save(); x.globalCompositeOperation = 'source-atop';
+  const g = x.createRadialGradient(fx, fy, r0, fx, fy, r1); g.addColorStop(0, TS.rgb(sea, 0)); g.addColorStop(0.25, TS.rgb(sea, 0.3 * k)); g.addColorStop(1, TS.rgb(sea, 0.62 * k));
+  x.fillStyle = g; x.fillRect(fx - r1, fy - r1, 2 * r1, 2 * r1);
+  x.strokeStyle = TS.rgb(sea.map(v => Math.min(255, v + 110)), 0.08 * k); x.lineWidth = Math.max(0.6, R * 0.0016);   // the waves' lines run over them
+  const r = 0.075; for (let Y = -1.6; Y < 1.6; Y += r * 0.5) { const o2 = Math.round((Y + 1.6) / (r * 0.5)) % 2 ? r : 0; for (let X = -1.6 + o2; X < 1.6; X += r * 2) { const m = this.onBall(cam, X, Y); if (!m || Math.hypot(m[0] - fx, m[1] - fy) < r0 * 1.3 || !this.inView(cam, m, R * r)) continue; for (const f of [1, 0.6]) { x.beginPath(); for (let i = 0; i <= 10; i++) { const a = Math.PI + i / 10 * Math.PI, q = this.onBall(cam, X + Math.cos(a) * r * f, Y + Math.sin(a) * r * f); if (q) i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); } x.stroke(); } } }
+  x.globalCompositeOperation = 'destination-in';
+  const g2 = x.createRadialGradient(fx, fy, r0, fx, fy, r1); g2.addColorStop(0, 'rgba(0,0,0,1)'); g2.addColorStop(0.3, TS.rgb([0, 0, 0], 1 - 0.35 * k)); g2.addColorStop(1, TS.rgb([0, 0, 0], 1 - 0.6 * k));
+  x.fillStyle = g2; x.fillRect(fx - r1 * 3, fy - r1 * 3, r1 * 6, r1 * 6);
+  x.restore();
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(cv, 0, 0); c.restore();
+};
+/** 雪輪: snow rings, the old winter pattern, over snowy land: scalloped circles in pale blue on white. */
+YM.yukiwa = function (c, cam, k) {
+  const R = cam.Rp, TAU = 6.2832, s = 0.1; c.strokeStyle = TS.rgb([150, 176, 206], 0.55 * k); c.lineWidth = Math.max(0.6, R * 0.0018); c.fillStyle = TS.rgb([255, 255, 255], 0.35 * k);
+  for (let j = -15; j <= 15; j++) for (let i = -15; i <= 15; i++) {
+    const X0 = i * s + (j % 2 ? s / 2 : 0), Y0 = j * s * 0.87, m = this.onBall(cam, X0, Y0); if (!m || !this.inView(cam, m, R * s)) continue;
+    const r = s * (0.3 + 0.08 * ((i * 7 + j * 3) & 3)); c.beginPath();
+    for (let q = 0; q <= 48; q++) { const a = q / 48 * TAU, rr = r * (0.86 + 0.14 * Math.abs(Math.cos(a * 3))), p = this.onBall(cam, X0 + Math.cos(a) * rr, Y0 + Math.sin(a) * rr); if (!p) continue; q ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }
+    c.closePath(); c.fill(); c.stroke();
+  }
+};
+/** 20 Dec (Aaron's ask): the world tree grand and ethereal, and the whole frame one painting. Behind: a deep sky with
+    a soft nebula in the world's light, the tree's aura and gold clouds; in front: its motes and rays, gold mist banks at
+    the corners and a vignette, so the planet, the tree and the sky read as one piece. */
+YM.artBack = function (c, cam, wid) {
+  const k = this.thrive(cam), { W, H } = cam, M = this.MAGIC[wid] || { col: [255, 220, 160] }, C = this.crown(cam); if (k <= 0.01) return;
+  c.save(); c.globalCompositeOperation = 'screen';
+  const neb = [[0.22, 0.25, 0.55, [120, 90, 200]], [0.8, 0.2, 0.5, [60, 140, 200]], [0.5, 0.05, 0.6, M.col]];
+  for (const [u, v, r, col] of neb) { const g = c.createRadialGradient(W * u, H * v, 0, W * u, H * v, H * r); g.addColorStop(0, TS.rgb(col, 0.22 * k)); g.addColorStop(1, TS.rgb(col, 0)); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  if (C) { const r = Math.max(C.w, C.h) * 1.4, g = c.createRadialGradient(C.cx, C.cy, r * 0.05, C.cx, C.cy, r); g.addColorStop(0, TS.rgb([255, 244, 214], 0.42 * k)); g.addColorStop(0.35, TS.rgb(M.col, 0.26 * k)); g.addColorStop(1, TS.rgb(M.col, 0)); c.fillStyle = g; c.fillRect(C.cx - r, C.cy - r, 2 * r, 2 * r); }   // the tree's aura
+  c.restore();
+};
+YM.artFront = function (c, cam, wid) {
+  const k = this.thrive(cam), { W, H } = cam; if (k <= 0.01) return;
+  c.save(); c.globalAlpha *= k; this.magicFront(c, cam, wid); c.restore();
+  const v = c.createRadialGradient(W / 2, H * 0.48, H * 0.45, W / 2, H * 0.5, Math.hypot(W, H) * 0.62);   // a vignette, the painting's edge
+  v.addColorStop(0, 'rgba(6,8,24,0)'); v.addColorStop(1, TS.rgb([6, 8, 24], 0.6 * k)); c.fillStyle = v; c.fillRect(0, 0, W, H);
+  c.strokeStyle = TS.rgb([214, 182, 104], 0.55 * k); c.lineWidth = Math.max(1, H * 0.003); c.strokeRect(H * 0.018, H * 0.018, W - H * 0.036, H - H * 0.036);   // a thin gold border, as a mounted painting has
+};
+/** The line: along the arc's spine, a little to the inland side of the cities, from the far west town to the far east one,
+    laid out at even steps. Points are [x, y, z, wet]; it never leaves the land. */
+YM.trackPath = function (c, cam) {
+  const S = this.arcSpine(), A = this.LANDS[0], B = this.LANDS[1], line = S.filter(([a, o]) => o >= A.lo - 0.02 && o <= B.lo + 0.02).map(([a, o, hw]) => [a + 0.03, o]);
+  const pts = []; let acc = 0; const step = 0.016;
+  for (let i = 0; i + 1 < line.length; i++) { const a = line[i], b = line[i + 1], d = Math.hypot(a[0] - b[0], (a[1] - b[1]) * Math.cos(a[0])); while (acc <= d) { const u = d ? acc / d : 0, q = this.onPole(cam, TS.lerp(a[0], b[0], u), TS.lerp(a[1], b[1], u)); pts.push([q[0], q[1], q[2], 0]); acc += step; } acc -= d; }
+  return pts;
+};
+/** 20 Dec (Aaron's ask): weather over everything on the planet, roots included, built as real cloud is: soft puffs
+    massed along the spiral arms of two storms round clear eyes, a comma-shaped front trailing from each, and small
+    fair-weather clouds in loose rows over the sea; drawn on their own layer, then laid on with a soft shadow. */
+YM.weather = function (c, cam, wid) {
+  const k = this.thrive(cam), P = this.PLANET[wid]; if (k <= 0.01 || !P || !P.land || !(cam.Rp < 1e6) || typeof document === 'undefined' || !c.canvas) return;
+  const R = cam.Rp, t = cam.t || 0, N = this.nightK(cam), TAU = 6.2832;
+  const cv = this._wxCv || (this._wxCv = document.createElement('canvas'));
+  if (cv.width !== c.canvas.width || cv.height !== c.canvas.height) { cv.width = c.canvas.width; cv.height = c.canvas.height; }
+  const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(c.getTransform());
+  x.save(); x.beginPath(); x.arc(cam.pcx, cam.pcy, R, 0, TAU); x.clip();
+  const rng = TS.rng(4242), puff = (la, lo, r, a) => {                         // one soft puff, flattened as the globe turns away
+    if (this.inArc(la, lo, 1.05)) a *= 0.22;                                 // thin over the land, so the clouds fill the open sea and the cities show
+    const q = this.onPole(cam, la, lo); if (q[2] < 0.04 || a <= 0.01) return; const rr = R * r, sq = 0.35 + 0.65 * q[2];
+    x.save(); x.translate(q[0], q[1]); x.scale(1, sq);
+    const g0 = x.createRadialGradient(0, rr * 0.18, 0, 0, rr * 0.18, rr); g0.addColorStop(0, `rgba(150,166,190,${a * 0.55})`); g0.addColorStop(1, 'rgba(150,166,190,0)');   // its shaded underside
+    x.fillStyle = g0; x.beginPath(); x.arc(0, rr * 0.18, rr, 0, TAU); x.fill();
+    const g = x.createRadialGradient(-rr * 0.12, -rr * 0.2, 0, 0, -rr * 0.05, rr * 0.92); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(0.55, `rgba(250,252,255,${a * 0.8})`); g.addColorStop(1, 'rgba(255,255,255,0)');   // and its sunlit top
+    x.fillStyle = g; x.beginPath(); x.arc(0, -rr * 0.05, rr * 0.92, 0, TAU); x.fill(); x.restore();
+  };
+  const storms = [[0.92, -0.46, 1, 0.31], [0.9, 0.54, -1, 0.27]];
+  for (const [la0, lo0, dir, sz] of storms) {
+    const rot = t * 0.015 * dir, cl = Math.max(0.3, Math.cos(la0)), at = (u, ph) => { const th = rot + ph + dir * u * 3.4, r = sz * (0.14 + 0.86 * u); return [la0 + Math.sin(th) * r * 0.75, lo0 + Math.cos(th) * r / cl]; };
+    for (let i = 0; i < 18; i++) { const th = i / 18 * TAU; puff(la0 + Math.sin(th) * sz * 0.17, lo0 + Math.cos(th) * sz * 0.17 / cl, sz * 0.14, 0.7); }   // the eyewall round a clear eye
+    for (let arm = 0; arm < 3; arm++) for (let i = 0; i < 40; i++) {           // three arms winding out, thick near the eye, thinning
+      const u = i / 40, [la, lo] = at(u, arm * 2.094); puff(la + (rng() - 0.5) * sz * 0.09, lo + (rng() - 0.5) * sz * 0.09, sz * (0.2 - 0.09 * u) * (0.75 + 0.5 * rng()) * (arm === 2 ? 0.75 : 1), 0.55 * (1 - 0.55 * u) * (arm === 2 ? 0.75 : 1));
+    }
+    for (let i = 0; i < 30; i++) { const u = i / 30, [la, lo] = at(1, 0); puff(la - u * 0.14 + Math.sin(u * 3) * 0.04 + (rng() - 0.5) * 0.03, lo - dir * u * 0.6, sz * 0.13 * (1 - 0.45 * u) * (0.8 + 0.4 * rng()), 0.48 * (1 - 0.8 * u)); }   // the comma's tail, a front trailing away
+  }
+  const vn = (a, b) => { const f = (x, y) => { const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); }, xi = Math.floor(a), yi = Math.floor(b), xf = a - xi, yf = b - yi, sx = xf * xf * (3 - 2 * xf), sy = yf * yf * (3 - 2 * yf); return TS.lerp(TS.lerp(f(xi, yi), f(xi + 1, yi), sx), TS.lerp(f(xi, yi + 1), f(xi + 1, yi + 1), sx), sy); };
+  for (let la = -0.3; la < 1.2; la += 0.05) for (let lo = -1.5; lo < 1.5; lo += 0.06) {   // fields of cloud over the open sea, where a slow noise says so
+    const nz = vn(la * 4 + 3.1, lo * 3 + t * 0.01) * 0.65 + vn(la * 9, lo * 7 + 1.7) * 0.35; if (nz < 0.52 || this.onPole(cam, la, lo)[2] < 0.3) continue;
+    const la1 = la + (rng() - 0.5) * 0.04, lo1 = lo + (rng() - 0.5) * 0.05; if (this.inArc(la1, lo1, 1.25) || Math.abs(la1 - 0.9) < 0.3 && Math.abs(Math.abs(lo1) - 0.52) < 0.38) continue;
+    puff(la1, lo1, 0.03 + (nz - 0.52) * 0.18 + rng() * 0.015, 0.55);
+  }
+  x.restore();
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha *= k * (1 - 0.3 * N); c.globalAlpha *= k * (1 - 0.55 * N); c.drawImage(cv, 0, 0); c.restore();
+};
+/** 瑞雲: a few auspicious clouds drifting over the world, each a row of round heads with a curled tail. */
+YM.kumo = function (c, cam, k) {
+  if (k <= 0.01) return;
+  const R = cam.Rp, at = [[1.02, -0.38, 1], [1.0, 0.42, -1], [0.3, 0.75, 1], [0.32, -0.75, -1], [0.8, 1.45, -1], [0.78, -1.45, 1]];
+  for (let n = 0; n < at.length; n++) {
+    const [la, lo, dir] = at[n], s = 0.085, pts = [];
+    const head = [[-1.4, 0], [-0.6, -0.55], [0.3, -0.75], [1.1, -0.4]], q0 = this.onPole(cam, la, lo); if (q0[2] < 0.05 || !this.inView(cam, q0, R * 0.3)) continue;
+    const P = (u, v) => this.onPole(cam, la - v * s, lo + dir * u * s / Math.max(0.2, Math.cos(la)));
+    c.save(); c.globalAlpha *= TS.ss(0.05, 0.3, q0[2]) * k;
+    c.beginPath(); const b0 = P(-2.2, 0.35); c.moveTo(b0[0], b0[1]);
+    for (let i = 0; i <= 12; i++) { const u = -2.2 + i / 12 * 4.4, q = P(u, 0.35 + 0.08 * Math.sin(i)); c.lineTo(q[0], q[1]); }   // the flat foot
+    for (let hI = head.length - 1; hI >= 0; hI--) { const [u, v] = head[hI], r = 0.62 - hI * 0.04; for (let i = 0; i <= 10; i++) { const a = Math.PI * (i / 10), q = P(u + Math.cos(a) * r, v - Math.sin(a) * r * 0.9 + 0.2); c.lineTo(q[0], q[1]); } }
+    c.closePath(); c.fillStyle = 'rgba(252,250,244,0.88)'; c.fill(); c.strokeStyle = 'rgba(120,150,190,0.55)'; c.lineWidth = Math.max(0.6, R * 0.0018); c.stroke();
+    c.beginPath(); for (let i = 0; i <= 30; i++) { const a = i / 30 * 7.5, r = 0.08 + a * 0.06, q = P(2.0 + Math.cos(a) * r * 1.4 + a * 0.12, 0.05 - Math.sin(a) * r); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); } c.stroke();   // the curled tail
+    for (const [u, v] of head) { c.beginPath(); for (let i = 0; i <= 8; i++) { const a = i / 8 * 4.2, r = 0.12 + a * 0.05, q = P(u + Math.cos(a) * r, v + 0.15 - Math.sin(a) * r * 0.8); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); } c.stroke(); }   // a curl in every head
+    c.restore();
+  }
+};
+/** The roots run on round the globe as threads of light, branch, and join hand to hand: every light a far-off speaker, every thread a word between them. */
+YM.rootNet = function (c, cam, wid, k) {
+  if (k <= 0.01) return;
+  const R = cam.Rp, rng = TS.rng(31 + (this.PLANET[wid] || {}).seed | 0), col = (this.MAGIC && this.MAGIC[wid] && this.MAGIC[wid].col) || [255, 214, 140], gold = [255, 222, 150];
+  const reach = TS.lerp(1.35, 0.15, k), rings = [], n = 6;
+  for (let r = 0; r < 3; r++) { const la = 1.28 - r * 0.34; if (la < reach) break; const ring = []; for (let i = 0; i < n; i++) ring.push([la + (rng() - 0.5) * 0.1, -1.75 + (i + 0.5) / n * 3.5 + (r % 2 ? 0.19 : 0) + (rng() - 0.5) * 0.12]); rings.push(ring); }
+  if (!rings.length) return;
+  const arc = (a, b, sag) => { const out = [], ph = rng() * 6.28, wob = 0.025 + rng() * 0.03; for (let i = 0; i <= 18; i++) { const u = i / 18, w = Math.sin(u * Math.PI) * sag, m = Math.sin(u * Math.PI) * Math.sin(u * 9 + ph) * wob; out.push(this.onPole(cam, TS.lerp(a[0], b[0], u) - w + m * 0.4, TS.lerp(a[1], b[1], u) + m)); } return out; };   // a root's gentle meander
+  const line = (pts, w, rgb, al) => { c.beginPath(); let on = false; for (const p of pts) { if (p[2] < 0.02) { on = false; continue; } on ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); on = true; } c.lineWidth = w; c.strokeStyle = TS.rgb(rgb, al); c.stroke(); };
+  const threads = [];
+  rings[0].forEach(p => threads.push([arc([1.5708, p[1]], p, 0), 1]));                    // out from the foot of the tree
+  for (let r = 0; r < rings.length; r++) for (let i = 0; i < n; i++) {
+    const p = rings[r][i];
+    if (i + 1 < n) threads.push([arc(p, rings[r][i + 1], 0.05), 0.6]);                       // hand to hand, across land and sea alike
+    if (r + 1 < rings.length) { threads.push([arc(p, rings[r + 1][i], 0.02), 0.8]); if (i + 1 < n && rng() < 0.2) threads.push([arc(p, rings[r + 1][i + 1], 0.03), 0.5]); }
+  }
+  c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+  for (const [pts, w] of threads) { line(pts, R * 0.012 * w, gold, 0.05 * k); line(pts, R * 0.0022 * w, [255, 240, 204], 0.3 * k); }
+  for (const ring of rings) for (const p of ring) {                                        // at every meeting, a light, and a sprout: someone else's tree
+    const q = this.onPole(cam, p[0], p[1]); if (q[2] < 0.05 || !this.inView(cam, q, R * 0.05)) continue;
+    const f = TS.ss(0.05, 0.4, q[2]), rr = R * 0.02 * f, g = c.createRadialGradient(q[0], q[1], 0, q[0], q[1], rr * 2.2);
+    g.addColorStop(0, TS.rgb([255, 244, 214], 0.9 * k)); g.addColorStop(0.3, TS.rgb(gold, 0.45 * k)); g.addColorStop(1, TS.rgb(col, 0));
+    c.fillStyle = g; c.beginPath(); c.arc(q[0], q[1], rr * 2.2, 0, 6.2832); c.fill();
+    c.globalCompositeOperation = 'source-over'; c.fillStyle = TS.rgb([132, 196, 104], 0.95 * k); const s2 = rr * 0.55;
+    c.beginPath(); c.ellipse(q[0] - s2 * 0.55, q[1] - s2 * 0.9, s2 * 0.6, s2 * 0.3, -0.5, 0, 6.2832); c.ellipse(q[0] + s2 * 0.55, q[1] - s2 * 0.9, s2 * 0.6, s2 * 0.3, 0.5, 0, 6.2832); c.fill();
+    c.strokeStyle = TS.rgb([110, 170, 90], 0.95 * k); c.lineWidth = Math.max(0.6, s2 * 0.15); c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[0], q[1] - s2 * 0.8); c.stroke();
+    c.globalCompositeOperation = 'lighter';
+  }
   c.restore();
 };
 
@@ -29702,10 +30293,10 @@ YM.rings = function (c, x, y, R, half) {
       veinA(cam) { return YM.glowM(cam); }, starA() { return 0; }, stage: true,   // glowing veins and the sap's pulse grow with the tree (YM.magic); no star sparkles
       shape(sk, prog, g, o) { return YM.warp(TreeArt.shape(sk, prog, g), sk, sp); },
       woodId(cam) { return cam.o.wood || sp.wood; },
-      sky(c, cam) { YM.space(c, cam, w.id); },                                // its planet's own air, then space
+      sky(c, cam) { YM.space(c, cam, w.id); if (YM.thrive(cam) > 0.01) YM.artBack(c, cam, w.id); },                                // its planet's own air, then space
       planet(c, cam) { YM.realPlanet(c, cam, w.id); },
       hill() {},
-      prePads(c, cam) { const e = cam.e || 0; if (e < 0.02 || !cam.P || cam.mini || !(cam.Rp < 1e6)) return; c.save(); c.globalAlpha *= TS.ss(0.25, 0.95, e); YM.frontRoots(c, cam, w.id, this); c.restore(); },   // the approved roots, run on round the globe
+      prePads(c, cam) { const e = cam.e || 0; if (e < 0.02 || !cam.P || cam.mini || !(cam.Rp < 1e6)) return; c.save(); c.globalAlpha *= TS.ss(0.25, 0.95, e); YM.sunkRoots(c, cam, w.id, this); c.restore(); YM.weather(c, cam, w.id); },   // the approved roots, run on round the globe
       pads(c, cam, z) { YM.pads(c, cam, z); },
       inkBark: !base.rim, glow: GLOW[w.id],
       vein: { mode: 'light', col: GLOW[w.id], wk: 0.16, min: 0.5 },           // veins and the sap's pulse glow in the tree's own light
@@ -29723,7 +30314,7 @@ YM.rings = function (c, x, y, R, half) {
       leaves(c, cam) { YM.leaves(c, cam); },
       drawBlooms(c, cam, list) { const few = sp.id !== 'ume' && sp.id !== 'kusu'; for (let i = 0; i < list.length; i++) { if (few && i % 2) continue; const f = list[i]; YM.bloom(c, sp, f.x, f.y, f.s * (few ? 0.62 : 0.78), f.r / 6.2832); } },
       marks(c, cam) { YM.marks(c, cam); },                                     // the planet and the tree alone: no clouds of gold, spirits or ribbons
-      front(c, cam) { YM.falling(c, cam); }
+      front(c, cam) { YM.falling(c, cam); if (YM.thrive(cam) > 0.01) YM.artFront(c, cam, w.id); }
     });
     const st = TS.STYLES.find(x => x.id === id); if (st) Object.assign(st, { en: sp.en, jp: sp.jp, line: sp.line });
     w.tree = sp.id;
@@ -30493,6 +31084,10 @@ const Bgm = {
   }
 };
 
+/* ===== 66-planet-data.js ===== */
+/* Built by tools/build-planets.js from tools/planet-src.js and tools/planet-en.json: do not edit. */
+const PLANETS = {"worlds":[{"id":"shusei","planet":["水星","すいせい","Mercury"],"kind":"惑星","facts":[["水星は、太陽にいちばん近い惑星だよ。","Mercury is the planet closest to the Sun."],["水星は、太陽系でいちばん小さい惑星なんだ。","Mercury is the smallest planet in the Solar System."],["大気がほとんどないから、昼はとても暑くて、夜はとても寒いよ。","As there’s hardly any atmosphere, it gets very hot during the day and very cold at night."]],"renewal":["世界樹の酸素が届いて、水星にうすい空気が生まれはじめたよ。昼と夜の差が少しやさしくなったね。","The world tree’s oxygen has reached Mercury, and a thin air is starting to form. Days and nights are a little less harsh now."],"words":[["近い","ちかい","near"],["小さい","ちいさい","small"],["昼","ひる","daytime"],["夜","よる","night"],["暑い","あつい","hot (weather)"]],"quiz":{"q":["太陽にいちばん近い惑星はどれ？","Which planet is closest to the Sun?"],"opts":[[["水星","Mercury"],1,["正解！水星がいちばん近いよ。","That’s right! Mercury is the closest."]],[["金星","Venus"],0,["金星は2番目だよ。いちばん近いのは水星だね。","Venus is second. The closest is Mercury."]],[["地球","Earth"],0,["地球は3番目。いちばん近いのは水星だよ。","Earth is third. The closest is Mercury."]]]}},{"id":"onsei","planet":["金星","きんせい","Venus"],"kind":"惑星","facts":[["金星は、太陽系でいちばん熱い惑星だよ。","Venus is the hottest planet in the Solar System."],["金星の大気は、ほとんど二酸化炭素なんだ。","Venus’s atmosphere consists almost entirely of carbon dioxide."],["朝や夕方の空で明るく見えるから、「明けの明星」「宵の明星」とも呼ばれるよ。","Because it shines brightly in the morning and evening sky, it’s also known as the ‘Morning Star’ and the ‘Evening Star’."]],"renewal":["世界樹の酸素で、金星の重い空が少しずつ晴れてきたね。雲のすきまから光が見えるよ。","With the world tree’s oxygen, Venus’s heavy sky is slowly clearing. Light shows through gaps in the clouds."],"words":[["熱い","あつい","hot (to the touch)"],["明るい","あかるい","bright"],["朝","あさ","morning"],["夕方","ゆうがた","evening"],["雲","くも","cloud"]],"quiz":{"q":["太陽系でいちばん熱い惑星はどれ？","Which is the hottest planet in the Solar System?"],"opts":[[["金星","Venus"],1,["そう！厚い大気が熱を閉じこめるから、水星より熱いんだよ。","That’s right! It’s hotter than Mercury because its thick atmosphere traps the heat."]],[["水星","Mercury"],0,["太陽には近いけど、大気がほとんどないから夜は冷えるよ。いちばん熱いのは金星だね。","It’s close to the Sun, but with hardly any atmosphere it gets cold at night. The hottest is Venus."]],[["火星","Mars"],0,["火星は赤いけど、とても寒い惑星だよ。いちばん熱いのは金星だね。","Mars is red, but it’s a very cold planet. The hottest is Venus."]]]}},{"id":"kyosei","planet":["地球","ちきゅう","Earth"],"kind":"惑星","facts":[["地球は、生き物がいることが分かっている、ただ一つの惑星だよ。","Earth is the only planet we know of that is home to living organisms."],["地球の表面の約7割は海なんだ。","About 70 per cent of the Earth’s surface is covered by the sea."],["地球には、月という衛星が一つあるよ。","The Earth has one satellite called the Moon."]],"renewal":["地球はもう生きている世界だよ。ほかの世界も、世界樹の酸素で少しずつ地球に近づいていくんだ。","The Earth is a living world already. With the world tree’s oxygen, the other worlds are slowly becoming more like it."],"words":[["海","うみ","sea, ocean"],["生き物","いきもの","living thing"],["月","つき","the Moon"],["空気","くうき","air"],["森","もり","forest"]],"quiz":{"q":["地球の衛星の名前は？","What is the Earth’s moon called?"],"opts":[[["月","The Moon"],1,["正解！月は地球のまわりを回っているよ。","That’s right! The Moon orbits the Earth."]],[["太陽","The Sun"],0,["太陽は星だよ。地球が太陽のまわりを回っているんだね。","The Sun is a star. The Earth goes round the Sun."]],[["金星","Venus"],0,["金星は惑星だよ。地球の衛星は月だね。","Venus is a planet. The Earth’s moon is the Moon."]]]}},{"id":"kasei","planet":["火星","かせい","Mars"],"kind":"惑星","facts":[["火星が赤く見えるのは、土に鉄のさびがたくさんあるからだよ。","The reason Mars looks red is because there’s a lot of iron rust in the soil."],["火星には、衛星が二つあるんだ。","Mars has two moons."],["火星の大気はとてもうすくて、ほとんど二酸化炭素だよ。","Mars’ atmosphere is very thin and consists almost entirely of carbon dioxide."]],"renewal":["世界樹の酸素で、火星の赤い土から小さな緑が出てきたよ。かわいいね。","With the world tree’s oxygen, little shoots of green are coming up from Mars’s red soil. Lovely, isn’t it?"],"words":[["赤い","あかい","red"],["土","つち","soil"],["寒い","さむい","cold (weather)"],["山","やま","mountain"],["うすい","うすい","thin"]],"quiz":{"q":["火星はどうして赤く見える？","Why does Mars look red?"],"opts":[[["土に鉄のさびが多いから。","It’s because there’s a lot of iron rust in the soil."],1,["その通り！さびの色なんだよ。","That’s right! It’s the colour of rust."]],[["とても熱いから。","Because it’s very hot."],0,["火星はむしろ寒い惑星だよ。赤いのは土のさびの色だね。","Mars is actually quite a cold planet. The red colour comes from the rust in the soil."]],[["火が燃えているから。","Because it’s on fire."],0,["名前に「火」があるけど、燃えてはいないよ。赤いのはさびの色だね。","Its name has the kanji for fire (火), but it isn’t burning. The red is the colour of rust."]]]}},{"id":"sensei","planet":["木星","もくせい","Jupiter"],"kind":"惑星","facts":[["木星は、太陽系でいちばん大きい惑星だよ。","Jupiter is the largest planet in the solar system."],["木星は、おもにガスでできているんだ。","Jupiter is made up mainly of gas."],["「大赤斑」という大きな赤い模様は、とても大きな嵐なんだよ。","The Great Red Spot (大赤斑), a big red patch, is a huge storm."]],"renewal":["世界樹の酸素が、木星の強い風にのって広がりはじめたよ。嵐の色も少し変わってきたね。","The world tree’s oxygen is starting to spread on Jupiter’s strong winds. Even the storm’s colour has changed a little."],"words":[["大きい","おおきい","big"],["ガス","ガス","gas"],["風","かぜ","wind"],["嵐","あらし","storm"],["模様","もよう","pattern"]],"quiz":{"q":["太陽系でいちばん大きい惑星は？","Which is the largest planet in the Solar System?"],"opts":[[["木星","Jupiter"],1,["正解！木星がいちばん大きいよ。","That’s right! Jupiter is the biggest."]],[["土星","Saturn"],0,["土星も大きいけど、2番目だよ。いちばんは木星だね。","Saturn is big too, but it’s second. The biggest is Jupiter."]],[["地球","Earth"],0,["地球は木星よりずっと小さいよ。","The Earth is much smaller than Jupiter."]]]}},{"id":"meisei","planet":["土星","どせい","Saturn"],"kind":"惑星","facts":[["土星には、氷や岩でできた大きな輪があるよ。","Saturn has huge rings made of ice and rock."],["土星は、おもにガスでできている、とても軽い惑星なんだ。","Saturn is a very light planet, consisting mainly of gas."],["土星には、タイタンという大きな衛星があるよ。","Saturn has a large moon called Titan."]],"renewal":["世界樹の酸素が、土星の輪をきらきら光らせはじめたよ。きれいだね。","The world tree’s oxygen has started to make Saturn’s rings sparkle. Beautiful, isn’t it?"],"words":[["輪","わ","ring"],["氷","こおり","ice"],["岩","いわ","rock"],["軽い","かるい","light (weight)"],["光る","ひかる","to shine"]],"quiz":{"q":["土星の輪は、何でできている？","What are Saturn’s rings made of?"],"opts":[[["氷や岩","Ice and rock"],1,["そう！小さな氷や岩がたくさん集まっているんだよ。","That’s right! There are loads of little bits of ice and rock gathered together."]],[["金属の板","Metal plates"],0,["一枚の板じゃないよ。氷や岩のつぶが集まっているんだ。","They aren’t one plate. They’re made of bits of ice and rock gathered together."]],[["雲","Clouds"],0,["雲じゃないよ。氷や岩でできているんだね。","Not clouds. They’re made of ice and rock."]]]}},{"id":"bunsei","planet":["天王星","てんのうせい","Uranus"],"kind":"惑星","facts":[["天王星は、横にたおれたまま回っている惑星だよ。","Uranus spins lying on its side."],["天王星は、青緑色に見えるんだ。","Uranus looks blue-green."],["天王星は、とても寒い惑星だよ。","Uranus is a very cold planet."]],"renewal":["世界樹の酸素で、天王星の冷たい空気が少しずつあたたかくなってきたよ。","With the world tree’s oxygen, the cold air on Uranus is slowly growing warmer."],"words":[["横","よこ","side"],["回る","まわる","to turn, to spin"],["青","あお","blue"],["冷たい","つめたい","cold (to the touch)"],["色","いろ","colour"]],"quiz":{"q":["天王星の回り方で、ほかの惑星とちがうところは？","How does Uranus spin differently from the other planets?"],"opts":[[["横にたおれて回っている。","It spins lying on its side."],1,["正解！ころがるように回っているんだよ。","That’s right! It’s spinning as if it were rolling."]],[["まったく回っていない。","It doesn’t spin at all."],0,["天王星も回っているよ。横にたおれているのが特徴だね。","Uranus spins too. What makes it special is that it lies on its side."]],[["とても速く太陽のまわりを回る。","It goes round the Sun very fast."],0,["太陽から遠いから、まわるのはゆっくりだよ。特徴は横だおしだね。","It’s far from the Sun, so it goes round slowly. What makes it special is that it lies on its side."]]]}},{"id":"yusei","planet":["海王星","かいおうせい","Neptune"],"kind":"惑星","facts":[["海王星は、太陽からいちばん遠い惑星だよ。","Neptune is the planet furthest from the Sun."],["海王星は、青く見える惑星なんだ。","Neptune looks blue."],["海王星では、とても強い風がふいているよ。","Very strong winds blow on Neptune."]],"renewal":["世界樹の酸素が、海王星のいちばん遠い空まで届いたよ。風の音が少しやさしくなったね。","The world tree’s oxygen has reached Neptune’s farthest sky. The wind sounds a little gentler now."],"words":[["遠い","とおい","far"],["強い","つよい","strong"],["ふく","ふく","to blow (wind)"],["届く","とどく","to reach"],["青い","あおい","blue"]],"quiz":{"q":["太陽からいちばん遠い惑星は？","Which planet is furthest from the Sun?"],"opts":[[["海王星","Neptune"],1,["そう！今は海王星がいちばん遠い惑星だよ。","That’s right! Neptune is the furthest planet now."]],[["冥王星","Pluto"],0,["冥王星はもっと遠いけど、今は「準惑星」なんだ。惑星では海王星だね。","Pluto is further, but it’s a dwarf planet (準惑星) now. Of the planets, Neptune is the furthest."]],[["天王星","Uranus"],0,["天王星は7番目。いちばん遠いのは海王星だよ。","Uranus is the seventh planet. Neptune is the furthest one."]]]}},{"id":"wasei","planet":["冥王星","めいおうせい","Pluto"],"kind":"準惑星","facts":[["冥王星は、2006年から「準惑星」になったよ。","Pluto has been classified as a ‘dwarf planet’ since 2006."],["冥王星には、カロンという大きな衛星があるんだ。","Pluto has a large moon called Charon."],["冥王星の表面には、ハートのような形の白い場所があるよ。","There’s a white, heart-shaped area on Pluto’s surface."]],"renewal":["世界樹の酸素が、いちばん小さな世界にも届いたよ。冥王星のハートが、少しあたたかく光っているね。","The world tree’s oxygen has reached even the smallest world. Pluto’s heart glows a little warmly."],"words":[["準惑星","じゅんわくせい","dwarf planet"],["形","かたち","shape"],["白い","しろい","white"],["場所","ばしょ","place"],["小さな","ちいさな","little"]],"quiz":{"q":["冥王星は、今は何と呼ばれている？","What is Pluto called now?"],"opts":[[["準惑星","Dwarf planet"],1,["正解！惑星ではなく、準惑星だよ。","Correct! It’s not a planet, but a dwarf planet."]],[["惑星","Planet"],0,["前は惑星だったけど、2006年から準惑星になったんだ。","It used to be a planet, but it became a dwarf planet in 2006."]],[["衛星","Satellite"],0,["衛星は惑星のまわりを回るもの。冥王星は太陽のまわりを回る準惑星だよ。","Satellites orbit planets. Pluto is a dwarf planet that orbits the Sun."]]]}}],"science":[["酸素","さんそ","oxygen"],["光合成","こうごうせい","photosynthesis"],["大気","たいき","atmosphere"],["二酸化炭素","にさんかたんそ","carbon dioxide"],["惑星","わくせい","planet"],["準惑星","じゅんわくせい","dwarf planet"],["太陽","たいよう","the Sun"],["衛星","えいせい","moon, satellite"],["太陽系","たいようけい","solar system"],["重力","じゅうりょく","gravity"]]};
+
 /* ===== 66-tree-game.js ===== */
 /* ---------- 66-tree-game: the nine worlds and the real solar system on the game's tree ----------
    The tree lab's work, in the game. The tree on Today and on Progress is painted in the style of the world it grows in
@@ -30579,6 +31174,51 @@ const Worlds = {
     for (let d = 0; d < 5; d++) for (const u of [t - d, t + d]) if (A[u] && A[u].length) return A[u];
     return null;
   },
+  /** A world's planet leaves (18 Dec, from Duet's planet content): three facts about its real planet, what the world
+      tree's oxygen is doing to it (once the learner's tree grows there; the Earth is alive already), its words and the
+      science words to hear and plant, and one question (3 XP the first time it's answered right). */
+  leaves(w) {
+    const P = typeof PLANETS !== 'undefined' && PLANETS.worlds.find(x => x.id === w.id); if (!P) return;
+    const ruby = jp => { let A = null; try { if (Analyzer.ready()) A = Analyzer.line(jp, 0); } catch (e) {} return rubyLine(jp, A && A.t); };
+    const speak = jp => { try { Voice.speak(jp); } catch (e) {} };
+    const say = jp => h('button.btn.small.ghost.pl-say', { type: 'button', title: 'Listen', 'aria-label': 'Listen', onclick: () => speak(jp) }, '🔊');
+    const line = (t, cls) => h('div.pl-line' + (cls ? '.' + cls : ''), h('div.pl-jp', ruby(t[0]), say(t[0])), h('p.pl-en', t[1]));
+    const S = TreeWorlds._hero, life = Worlds.cur().id === w.id && S && S.cam && typeof YM !== 'undefined' ? YM.life(S.cam, w.id) : 0;
+    const plant = (list, b) => {
+      let n = 0;
+      for (const [jp, r, g] of list) { const id = Srs.idFor(jp, r); if (Srs.has(id)) continue; Srs.add({ id, w: jp, r, sf: jp, g, pos: '', lv: 5, src: 'planet', li: -1, ctx: '', cen: '' }); n++; }
+      toast(n ? n + (n > 1 ? ' words' : ' word') + ' planted in your garden.' : 'They’re all in your garden already.', n ? 'good' : ''); if (b) b.disabled = true;
+    };
+    const chips = list => h('div.pl-words', list.map(([jp, r, g]) => h('button.pl-chip', { type: 'button', title: 'Listen', onclick: () => speak(jp) }, h('b', { lang: 'ja' }, jp), h('small', { lang: 'ja' }, r), h('small', g))));
+    const Q = P.quiz, qbox = h('div.pl-quiz');
+    const answer = (o, b) => {
+      for (const x of qbox.querySelectorAll('.pl-opts button')) x.disabled = true; b.classList.add(o[1] ? 'pl-ok' : 'pl-no');
+      const st = Game.p.planetQ || (Game.p.planetQ = {}); if (o[1] && !st[w.id]) { st[w.id] = Date.now(); Game.addXp(3, 'question'); Game.touch(); }
+      qbox.appendChild(line(o[2], o[1] ? 'pl-good' : 'pl-miss')); if (!o[1]) qbox.appendChild(h('button.btn.small', { type: 'button', onclick: ask }, 'Try again'));
+    };
+    const ask = () => { const opts = Q.opts.slice().sort(() => Math.random() - 0.5); mount(qbox, line(Q.q), h('div.pl-opts', opts.map(o => h('button.btn', { type: 'button', onclick: e => answer(o, e.currentTarget) }, h('span', { lang: 'ja' }, o[0][0]))))); };
+    ask();
+    openModal({ title: P.planet[0] + ' ' + P.planet[2] + (w.jp !== P.planet[0] ? ' · ' + w.jp : '') + ' · ' + w.en, body: [
+      h('div.pl', h('p.pl-sub', h('span', { lang: 'ja' }, P.planet[1]), ' · ' + (P.kind === '準惑星' ? 'a dwarf planet (準惑星)' : 'a planet (惑星)')),
+        ...P.facts.map(f => line(f)),
+        h('h4', h('span', { lang: 'ja' }, '世界樹の酸素'), ' The world tree’s oxygen'),
+        w.id === 'kyosei' || life > 0 ? line(P.renewal, 'pl-renew') : h('p.pl-muted', 'When your world tree grows here, its oxygen will start to bring ' + P.planet[2] + ' to life.'),
+        h('h4', h('span', { lang: 'ja' }, '言葉'), ' Words'), chips(P.words), h('button.btn.small.primary', { type: 'button', onclick: e => plant(P.words, e.currentTarget) }, 'Plant these words'),
+        h('h4', h('span', { lang: 'ja' }, '科学の言葉'), ' Science words'), chips(PLANETS.science), h('button.btn.small', { type: 'button', onclick: e => plant(PLANETS.science, e.currentTarget) }, 'Plant the science words'),
+        h('h4', h('span', { lang: 'ja' }, '質問'), ' A question'), qbox)] });
+  },
+  /** The kanji in the learner's growing words, newest first (by when the first word with it was added), and those first
+      met in the last day, which glow in the world tree's glass roots (64-tree-yamato). */
+  roots() {
+    const t = Date.now();
+    if (!this._rk || t - this._rkt > 5000) {
+      const first = new Map();
+      try { for (const it of Srs.items.values()) if (it && it.w && it.s >= 1) for (const ch of it.w) if (/[一-龯]/.test(ch)) { const a = it.add || 0, p = first.get(ch); if (p == null || a < p) first.set(ch, a); } } catch (e) {}
+      const all = [...first.entries()].sort((a, b) => b[1] - a[1]);
+      this._rk = { list: all.map(e => e[0]), fresh: all.filter(e => t - e[1] < 864e5).map(e => e[0]).slice(0, 12) }; this._rkt = t;
+    }
+    return this._rk;
+  },
   /** Words more than a day past their review, longest overdue first, for the tree's dim leaves (64-tree-words). */
   overdue() {
     const t = Date.now();
@@ -30605,6 +31245,8 @@ const Worlds = {
   const base = TS.wordFor;
   TS.wordFor = function (nd, i) { const L = Worlds.wordsBy(nd.cat, nd.t); return L ? L[(Math.imul(i + 3, 40503) >>> 0) % L.length] : base.call(this, nd, i); };
   TS.overdue = () => Worlds.overdue();                                     // dim leaves for words overdue for review
+  TS.rootKanji = () => Worlds.roots().list;                               // the learner's kanji in the world tree's glass roots
+  TS.freshKanji = () => Worlds.roots().fresh;                             // lit: first met in the last day
 }
 
 const TreeWorlds = {
@@ -30751,7 +31393,8 @@ const TreeWorlds = {
       if (click && hit && hit.kind === 'orb') { this.toTree(S, hit.w); return; }
       S.hover = hit; this.tip(S, hit, x, y, false); S.el.style.cursor = hit && hit.kind === 'orb' ? 'pointer' : ''; return;
     }
-    let hit = null; try { hit = S.cam ? TS.hit(S.cam, x, y) : null; } catch (err) {}
+    const kh = typeof YM !== 'undefined' && YM.kanjiHit ? YM.kanjiHit(S.W, S.H, x, y) : null;   // a kanji in the glass roots
+    let hit = kh ? { kind: 'root', ch: kh } : null; if (!hit) try { hit = S.cam ? TS.hit(S.cam, x, y) : null; } catch (err) {}
     if (click) { S.pin = hit; this.tip(S, hit, x, y, !!hit); return; }
     if (!S.pin) { S.hover = hit; this.tip(S, hit, x, y, false); }
     S.el.style.cursor = hit ? 'pointer' : '';
@@ -30791,6 +31434,15 @@ const TreeWorlds = {
         h('p', nx + ' still asks for about ' + b.items + ' more things learned at N' + (5 - b.t) + (b.t < 4 ? ' or harder' : '') + '. ' + (b.trunk ? 'No ' + C.en.toLowerCase() + ' branch has grown at N' + (5 - b.t) + ' yet: one will grow here.' : 'This branch is one of the thinnest at its level, so its buds are here.')),
         h('div.tw-acts', (this.LESSONS[b.c] || []).map(([txt, view]) => h('button.btn.small', { type: 'button', onclick: e => { e.stopPropagation(); App.go(view); } }, txt)))];
     }
+    if (hit.kind === 'root') {
+      const ch = hit.ch, k = (typeof Dict !== 'undefined' && Dict.kanji && Dict.kanji(ch)) || {}, rd = [...(k.kun || []).slice(0, 2), ...(k.on || []).slice(0, 2)].join('・');
+      const ws = []; try { for (const it of Srs.items.values()) if (it && it.s >= 1 && it.w && it.w.includes(ch) && ws.length < 4) ws.push(it.w); } catch (e) {}
+      const od = (Worlds.overdue() || []).some(o => o.w.includes(ch)), fresh = Worlds.roots().fresh.includes(ch);
+      return [h('h4', h('span', { lang: 'ja' }, '根'), ' A kanji in the roots'),
+        h('p.tw-word', h('b', { lang: 'ja', style: { fontSize: '26px' } }, ch), rd ? h('span', { lang: 'ja' }, ' ' + rd) : null, (k.meanings || []).length ? h('span', ' ' + k.meanings.slice(0, 3).join(', ')) : null),
+        h('p', fresh ? 'New today: it went down into the roots when you learned it.' : od ? 'A word with it is waiting for review, so its root has gone dim.' : 'The kanji you learn are the roots that feed your words.', ws.length ? h('span', { lang: 'ja' }, ' ' + ws.join('、')) : null),
+        h('div.tw-acts', h('button.btn.small.primary', { type: 'button', onclick: e => { e.stopPropagation(); openKanji(ch); } }, 'Open its card'), od ? h('button.btn.small', { type: 'button', onclick: e => { e.stopPropagation(); App.go('review'); } }, 'Review now') : null)];
+    }
     if (hit.kind === 'wilt') {
       const q = hit.q, it = Srs.get(q.id), days = it ? Math.max(1, Math.floor((Date.now() - it.due) / 864e5)) : 1;
       return [h('h4', h('span', { lang: 'ja' }, '枯れ葉'), ' A leaf gone dim'),
@@ -30815,6 +31467,7 @@ const TreeWorlds = {
       w.line ? h('p.tw-note', h('span', { lang: 'ja' }, w.line), ': “' + w.lineEn + '.” ' + (w.ms || '') + '.') : null,
       h('p.tw-note', w.note), pos ? h('p.tw-note', pos) : null,
       open && typeof Story !== 'undefined' ? h('div.tw-acts', Story.button(w, { small: true }), Story.st()[w.id] && Story.st()[w.id].gift ? Story.seal(w.id) : null) : null,
+      typeof PLANETS !== 'undefined' ? h('div.tw-acts', h('button.btn.small', { type: 'button', onclick: e => { e.stopPropagation(); Worlds.leaves(w); } }, h('span', { lang: 'ja' }, '惑星の葉'), ' Planet leaves')) : null,
       S && S.view === 'sys' ? h('p.tw-go', Worlds.cur().id === w.id ? 'Your tree is here. Click to go back to it.' : open ? 'Click to take your tree there.' : 'Click to preview it: it isn’t open yet.') : null];
   },
   dateText(S) { const d = new Date(this.ms(S)); return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 · ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); },
