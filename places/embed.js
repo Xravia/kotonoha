@@ -1,5 +1,6 @@
 /* The bridge between the game and Kotohana's places. The game opens this page in its places overlay as
-   places/index.html#embed=1&xp=<the learner's XP>&place=<a place to open>. Then:
+   places/index.html#embed=1&xp=<the learner's XP>&place=<a place to open> (&ny=<a part of the New Year corner>: straight
+   into it, open to everyone in its season). Then:
    · XP earned here is sent to the game (and counts there like any other);
    · a place opens once the learner's XP reaches its outfit's (from data/kotohana/index.js);
    · her voice can be the game's own (Settings › Voice: Kokoro, ElevenLabs, AivisSpeech…), asked of the game line by line;
@@ -12,12 +13,12 @@
   const q = new URLSearchParams(location.hash.replace(/^#/, ''));
   const embed = q.get('embed') === '1' && window.parent && window.parent !== window;
   const KT = window.KT = {
-    embed, xp: Math.max(0, +q.get('xp') || 0), place: q.get('place') || '', me: null, meArc: null,
+    embed, xp: Math.max(0, +q.get('xp') || 0), place: q.get('place') || '', ny: /^[a-z]{4,8}$/.test(q.get('ny') || '') ? q.get('ny') : '', me: null, meArc: null,
     idx() { return (window.KH_INDEX && window.KH_INDEX.outfits) || []; },
     outfit(id) { return this.idx().find(o => o.id === id) || null; },
     /** The XP a place needs: its outfit's. */
     need(pl) { const o = this.outfit(pl.outfit); return o ? (o.at || 0) : 0; },
-    locked(pl) { return this.embed && pl.kind !== 'soon' && this.xp < this.need(pl); },
+    locked(pl) { if (this.ny && pl.newyear) return false; return this.embed && pl.kind !== 'soon' && this.xp < this.need(pl); },
     packV(o) { const r = this.outfit(o); return r && r.v ? r.v : '1'; },
     post(m) { if (this.embed) try { window.parent.postMessage(Object.assign({ kt: 1 }, m), '*'); } catch (e) {} },
     xpAdd(n, why) { n = Math.round(n || 0); if (n <= 0) return; this.xp += n; this.post({ type: 'xp', n, why: why || '' }); },

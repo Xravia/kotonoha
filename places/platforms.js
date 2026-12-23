@@ -410,7 +410,7 @@
     { id: 'clinic', jp: '病院', kana: 'びょういん', en: 'At the doctor’s', sub: 'Symptoms, 〜んです and the pharmacy', scene: 'g-plain', outfit: 'suit', music: 'piano', kind: 'story', story: 'clinic', icon: '🏥' },
     { id: 'festival', jp: '夏祭り', kana: 'なつまつり', en: 'Summer festival', sub: 'Stalls, fireworks and yukata', scene: 'festival', outfit: 'yukata', music: 'lofi', kind: 'story', story: 'festival' },
     { id: 'onsen', jp: '温泉旅館', kana: 'おんせん りょかん', en: 'Hot-spring inn', sub: 'Check-in, bath manners and kaiseki', scene: 'onsen', outfit: 'yukata', music: 'koto', kind: 'story', story: 'onsen', icon: '♨️' },
-    { id: 'shrine', jp: '初詣', kana: 'はつもうで', en: 'New Year shrine', sub: 'Greetings, omikuji and manners', scene: 'shrine', outfit: 'miko', music: 'moon', kind: 'story', story: 'shrine' },
+    { id: 'shrine', jp: '初詣', kana: 'はつもうで', en: 'New Year shrine', sub: 'Greetings, omikuji and manners', scene: 'shrine', outfit: 'miko', music: 'moon', kind: 'story', story: 'shrine', newyear: true },
     { id: 'pool', jp: 'プール', kana: 'プール', en: 'Pool day', sub: 'Summer and swimming words', scene: 'g-sea', outfit: 'swim', music: 'citypop', kind: 'story', story: 'pool', tint: ['#7fc3e6', '#e9f6fb'] },
     { id: 'graduation', jp: '卒業式', kana: 'そつぎょうしき', en: 'Graduation day', sub: 'Ceremonies and congratulations', scene: 'g-sakura', outfit: 'hakama', music: 'piano', kind: 'story', story: 'graduation', tint: ['#f6c9d8', '#fdf0f4'] },
     { id: 'goth', jp: '夜の原宿ゴス', kana: 'よるの はらじゅく ゴス', en: 'Goth night', sub: 'Dark fashion, 〜わ and night-out Japanese', scene: 'shibuya-night', outfit: 'goth', music: 'lofi', kind: 'story', story: 'goth', icon: '🖤' },
@@ -461,14 +461,14 @@
   sheet.querySelector('[data-x="min"]').onclick = e => { e.stopPropagation(); sheet.classList.toggle('min'); };
   sheet.querySelector('[data-x="close"]').onclick = e => { e.stopPropagation(); close(); };
   sheet.addEventListener('click', e => { if (sheet.classList.contains('min') && !e.target.closest('[data-x]')) sheet.classList.remove('min'); });
-  function close() { if (window.KFit) KFit.unmount(); if (window.KFood) KFood.unmount(); run = null; cur = null; sheet.classList.remove('open', 'min'); renderBar(); }
+  function close() { if (window.KFit) KFit.unmount(); if (window.KFood) KFood.unmount(); if (window.KNew) KNew.unmount(); run = null; cur = null; sheet.classList.remove('open', 'min'); renderBar(); }
   const ctx = { say, pts: (n, why) => KV.addPts(n, why), speak: t => jaSpeak(t), cue: jaCue, quiz };
 
   async function enter(id) {
     const pl = PLATFORMS.find(p => p.id === id); if (!pl) return;
     if (pl.kind === 'soon') { KV.toast('🌱 ' + pl.jp + ' · ' + pl.en + ': coming soon'); return; }
     if (window.KT && KT.locked(pl)) { KV.toast('🔒 ' + pl.jp + ' · ' + pl.en + ' opens at ' + KT.need(pl) + ' XP, with her ' + (OUTFITS[pl.outfit] || pl.outfit) + '. You have ' + KT.xp + '.'); return; }
-    if (window.KFit) KFit.unmount(); if (window.KFood) KFood.unmount();
+    if (window.KFit) KFit.unmount(); if (window.KFood) KFood.unmount(); if (window.KNew) KNew.unmount();
     cur = pl; run = null; renderBar();
     place(pl.scene);
     if (pl.music && window.KSound && KV.musicSel === 'auto') KSound.music(pl.music);
@@ -496,11 +496,15 @@
     say('ゆっくりお話ししましょう。', 'Let’s have a relaxed chat.', 'welcome');
   }
   function storyIntro(pl) {
+    if (pl.newyear && window.KNew && window.KT && KT.ny) {   // straight into the New Year corner; the shrine's own story waits until the place is open
+      const t = KT.ny, shut = KT.xp < KT.need(pl); if (!shut) KT.ny = ''; KNew.mount(sBody, ctx, t, shut ? null : () => storyIntro(pl)); return;
+    }
     const st = STORIES[pl.story], rec = KV.store.get('plat.' + pl.id, null);
     sBody.innerHTML = '<div class="kp-box"><h3>' + H(st.title[0]) + '<small>' + H(st.title[2]) + '</small></h3><p>' + H(st.about) + '</p><ol class="kp-stops">' + st.stops.map(s => '<li>' + H(s.t[0]) + ' <span class="rd">' + H(s.t[2]) + '</span></li>').join('') + '</ol>' + (rec ? '<p class="rd">Played ' + rec.done + ' times · best quiz ' + rec.best + '%</p>' : '') + arcNote(pl) + '<button class="primary big" data-go>▶ 始める · Start</button><label class="kp-cb"><input type="checkbox" data-en' + (KV.store.get('enHide', true) ? ' checked' : '') + '> Hide the English until I tap it (try first!)</label></div>';
     sBody.querySelector('[data-go]').onclick = () => { run = { pl, st, k: 0, right: 0 }; if (arcDue(pl.id) && !arcGet().seen[pl.id]) arcPro(run); else showStop(run); };
     sBody.querySelector('[data-en]').onchange = e => KV.store.set('enHide', e.target.checked);
     if (pl.kitchen && window.KFood) KFood.door(sBody, ctx, () => storyIntro(pl));   // 食: the kitchen (food.js) beside the story
+    if (pl.newyear && window.KNew) KNew.door(sBody, ctx, () => storyIntro(pl));     // 初詣: the New Year corner (newyear.js)
     say(st.hello[0], st.hello[1], st.hello[2]);
   }
   function addL(box, ln) {
