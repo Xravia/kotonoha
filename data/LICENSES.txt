@@ -12,6 +12,15 @@ IPADIC (the dictionary kuromoji.js uses), © Nara Institute of Science and Techn
 
 JLPT word lists: compiled by Jonathan Waller (tanos.co.uk), Creative Commons Attribution licence.
 
+Old children's songs (songs): words and tunes published before 1929, free of rights in Japan; accompaniment and English made for Kotonoha.
+Voices of the songs and of the listening check (listen): VOICEVOX, https://voicevox.hiroshiba.jp:
+  VOICEVOX:四国めたん, VOICEVOX:ずんだもん, VOICEVOX:春日部つむぎ, VOICEVOX:波音リツ, VOICEVOX:玄野武宏, VOICEVOX:白上虎太郎, VOICEVOX:青山龍星, VOICEVOX:冥鳴ひまり, VOICEVOX:九州そら, VOICEVOX:剣崎雌雄
+Sounds of the instruments: FluidR3 GM by Frank Wen, MIT licence.
+
+Example sentences for the N5 and N4 words (words/examples.js): Tatoeba, https://tatoeba.org, written and translated by its members,
+  Creative Commons Attribution 2.0 licence (https://creativecommons.org/licenses/by/2.0/). The number and the authors stand with each
+  sentence; sentences with the number 0 were written for this game. The word in question has been marked; nothing else was changed.
+
 KanjiVG (stroke order and the parts of each character), © Ulrich Apel, Creative Commons Attribution-ShareAlike 3.0.
   https://kanjivg.tagaini.net  The compact copy in strokes.js is derived from KanjiVG and is shared under the same licence.
 
