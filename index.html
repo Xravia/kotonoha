@@ -12830,7 +12830,7 @@ dialog.jpn { background: #14264a; }
 比率	ひりつ	ratio, proportion, percentage	1	0
 </script>
 <script>
-window.KTN_BUILD = {"target":"local","v":"2.0","built":"2026-12-23","hosted":true,"web":"https://xravia.github.io/kotonoha/"};
+window.KTN_BUILD = {"target":"local","v":"2.0","built":"2026-12-24","hosted":true,"web":"https://xravia.github.io/kotonoha/"};
 </script>
 <script>
 /* ===== 00-util.js ===== */
@@ -24366,7 +24366,7 @@ const ZW = {
     c.globalCompositeOperation = 'lighter'; const sx = K.sun ? -1 : 1, rim = c.createRadialGradient(L.cx + sx * R * 0.09, L.cy + 0.14 * R, R * 0.83, L.cx + sx * R * 0.015, L.cy + 0.02 * R, R * 1.05), A = air == null ? 1 : air; rim.addColorStop(0, TS.rgb(K.halo, 0)); rim.addColorStop(0.6, TS.rgb(K.halo, 0.05 * A)); rim.addColorStop(0.85, TS.rgb(K.halo, 0.20 * A)); rim.addColorStop(1, TS.rgb(K.halo, 0.50 * A)); c.fillStyle = rim; c.beginPath(); c.arc(L.cx, L.cy, R * 1.004, 0, TAU); c.fill(); c.restore();
   },
   /** While the pictures come: the planet as a plain ball in its own colours. */
-  blank(c, L, K) { const R = L.R, g = c.createRadialGradient(L.cx - R * 0.4, L.cy - R * 0.5, R * 0.1, L.cx, L.cy, R * 1.02), a = this.hex(K.neb[1]), b = this.hex(K.sky[1]); g.addColorStop(0, TS.rgb(TS.mixC(a, [255, 255, 255], 0.3))); g.addColorStop(0.6, TS.rgb(TS.mixC(a, b, 0.5))); g.addColorStop(1, TS.rgb(b)); c.fillStyle = g; c.beginPath(); c.arc(L.cx, L.cy, R, 0, 6.2832); c.fill(); },
+  blank(c, L, K) { const R = L.R, g = c.createRadialGradient(L.cx - R * 0.4 * (K.sun ? -1 : 1), L.cy - R * 0.5, R * 0.1, L.cx, L.cy, R * 1.02), a = this.hex(K.neb[1]), b = this.hex(K.sky[1]); g.addColorStop(0, TS.rgb(TS.mixC(a, [255, 255, 255], 0.3))); g.addColorStop(0.6, TS.rgb(TS.mixC(a, b, 0.5))); g.addColorStop(1, TS.rgb(b)); c.fillStyle = g; c.beginPath(); c.arc(L.cx, L.cy, R, 0, 6.2832); c.fill(); },
 
   /** The cities after dark: their light shimmers a little, as lights do that are seen through air from far away. */
   shimmer(c, L, id, life, N, t) {
@@ -24459,8 +24459,10 @@ const ZW = {
   FIRST: 'shusei', DEEP: 0.098,                       // how deep the seed lies, in radii (CUT in tools/planets/worlds/mercury.py)
   /** How far the ground stands open round the seed, as in a book of plants: until the young tree's own roots take over. */
   open(id, g) { return id === this.FIRST ? 1 - TS.ss(0.225, 0.262, g) : 0; },
+  /** Is the world's picture there? Until it is, nothing may be shown that lies in its ground. */
+  has(id) { const p = this.pics[id]; return !!(p && p.ok); },
   seed(c, cam, id) {
-    const g = cam.g; if (g > 0.27) return; const { bx: x, by: y, Rp: R } = cam, K = this.look(id), t = cam.t || 0, TAU = 6.2832, first = id === this.FIRST, y1 = first ? y + R * Math.cos(this.T) * this.DEEP : y, op = this.open(id, g), glow = 1 - TS.ss(0.16, 0.27, g); let sp = 1 - TS.ss(0.205, 0.265, g); if (first) sp *= TS.ss(0.085, 0.13, g); c.save();
+    const g = cam.g; if (g > 0.27) return; const { bx: x, by: y, Rp: R } = cam, K = this.look(id), t = cam.t || 0, TAU = 6.2832, first = id === this.FIRST, y1 = first ? y + R * Math.cos(this.T) * this.DEEP : y, op = this.has(id) ? this.open(id, g) : 0, glow = 1 - TS.ss(0.16, 0.27, g); let sp = 1 - TS.ss(0.205, 0.265, g); if (first) sp *= TS.ss(0.085, 0.13, g); c.save();
     if (glow > 0.01) { const yy = first ? y1 : y - R * 0.12; c.globalCompositeOperation = 'lighter'; for (const [r, k] of [[0.95, 0.17], [0.44, 0.24], [0.18, 0.34]]) { const q = c.createRadialGradient(x, yy, 0, x, yy, R * r); q.addColorStop(0, TS.rgb(K.aura, k * glow * (0.86 + 0.14 * Math.sin(t * 1.4)))); q.addColorStop(1, TS.rgb(K.aura, 0)); c.fillStyle = q; c.beginPath(); c.arc(x, yy, R * r, 0, TAU); c.fill(); } c.globalCompositeOperation = 'source-over'; }
     if (!first) { const sh = c.createRadialGradient(x, y + R * 0.01, 0, x, y + R * 0.01, R * 0.12); sh.addColorStop(0, 'rgba(24,14,10,' + (0.55 * glow).toFixed(3) + ')'); sh.addColorStop(1, 'rgba(24,14,10,0)'); c.save(); c.translate(0, y * 0.62); c.scale(1, 0.38); c.fillStyle = sh; c.beginPath(); c.arc(x, y + R * 0.01, R * 0.12, 0, TAU); c.fill(); c.restore(); }
     if (op > 0.01) { c.save(); c.globalAlpha *= op; this.germ(c, x, y, y1, R, g, t, K); c.restore(); }
@@ -25747,7 +25749,7 @@ const TreeWorlds = {
     const c = S.ctx, W = S.W, H = S.H, dpr = S.dpr, g = S.g, w = this.shown(S), stage = Tree.stageAt(S.prog), pw = S.cv.width, ph = S.cv.height;
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     const have = !!ZW.need(w.id, () => { S.skey2 = ''; Tree.kick(S); }), N = Math.round(ZW.night(w.id) * 20) / 20, life = ZW.life(g);
-    const key = [S.prog.toFixed(3), g.toFixed(5), W, H, S.xr.toFixed(3), w.id, TS.calSeason(new Date()), S.anim ? 'a' : '', N, Srs.items ? Srs.items.size : 0, Worlds.overdue().length].join('|');
+    const key = [S.prog.toFixed(3), g.toFixed(5), W, H, S.xr.toFixed(3), w.id, TS.calSeason(new Date()), S.anim ? 'a' : '', N, have || g > 0.27 ? 1 : 0, Srs.items ? Srs.items.size : 0, Worlds.overdue().length].join('|');
     const wkey = [w.id, W, H, dpr, N, have ? 1 : 0, S.anim ? Math.round(life * 40) / 40 : life.toFixed(3), S.anim ? Math.round(g * 24) / 24 : g.toFixed(3)].join('|');
     const due = !S.anim || !S.layerT || t - S.layerT >= Math.max(1 / 30, (S.layerMs || 0) * 1.6 / 1000);
     S.heavy = false;
