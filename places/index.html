@@ -225,10 +225,21 @@
   const ambL = new THREE.AmbientLight(0xffffff, 0.25); scene.add(ambL);
   const loader = new GLTFLoader(); loader.register(p => new VRMLoaderPlugin(p));
   const lookTarget = new THREE.Object3D(); scene.add(lookTarget);
+  // a machine that cannot keep up gets a slightly coarser picture, not a stuttering one; a step that does not help is taken back
+  const PACE = { q: 1, d: [], last: 0, was: 0, done: false };
+  function keepUp(now) {
+    const d = now - PACE.last; PACE.last = now; if (PACE.done) return;
+    if (d > 250 || document.hidden) { PACE.d.length = 0; return; }                                   // a pause, not slowness
+    if (PACE.d.push(d) < 90) return;
+    const m = PACE.d.sort((a, b) => a - b)[45]; PACE.d = [];
+    if (PACE.was && m > PACE.was * 0.9) { PACE.q /= 0.8; PACE.done = true; resize(); }               // no quicker for it: something else holds the machine up
+    else if (m > 30 && PACE.q > 0.55) { PACE.was = m; PACE.q *= 0.8; resize(); }
+    else PACE.was = 0;
+  }
   function resize() {
     const r = stage.getBoundingClientRect();
     // drawn at twice the size and shown at its own: fine strands and outlines come out as lines, not as rows of dots (a very large picture a little less)
-    renderer.setPixelRatio(Math.max(1, Math.min(2, Math.sqrt(4.6e6 / Math.max(1, r.width * r.height)))));
+    renderer.setPixelRatio(Math.max(1, PACE.q * Math.min(2, Math.sqrt(4.6e6 / Math.max(1, r.width * r.height)))));
     renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(stage); resize();
@@ -847,6 +858,7 @@
       if (window.KCloth && KCloth.ready) KCloth.step(dt);
       if (FACE.length) applyParts(PW);
     }
+    keepUp(performance.now());
     renderer.render(scene, camera);
     fxT += dt; if (fxT > 1 / 30) { fxT = 0; drawFx(vrm ? anchors() : null); }
   }
