@@ -17593,11 +17593,36 @@ const Kokoro = {
       const ort = await this._ort();
       const [wasm, model] = await Promise.all([this.get('wasm'), this.get('model')]);
       if (!wasm || !model) throw new Error('The voice is not downloaded yet.');
-      ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false; ort.env.wasm.wasmBinary = wasm;
-      this.session = await ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+      if (typeof KTN_ORT === 'function' && typeof Worker !== 'undefined') try { return (this.session = await this._beside(wasm, model)); } catch (e) { console.warn('Kokoro: speaks on the page itself', e); }
+      const w2 = wasm.byteLength ? wasm : await this.get('wasm'), m2 = model.byteLength ? model : await this.get('model');      // (they were handed over to the worker)
+      ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false; ort.env.wasm.wasmBinary = w2;
+      this.session = await ort.InferenceSession.create(new Uint8Array(m2), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
       return this.session;
     })().catch(e => { this._loading = null; throw e; });
     return this._loading;
+  },
+  /* What runs in the worker (its own text is sent there): one sentence after the other. */
+  _code() {
+    let S = null, q = Promise.resolve();
+    self.onmessage = e => { const m = e.data; q = q.then(async () => {
+      try {
+        if (m.t === 'load') { ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false; ort.env.wasm.wasmBinary = m.wasm; S = await ort.InferenceSession.create(new Uint8Array(m.model), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }); self.postMessage({ id: m.id, ins: S.inputNames, outs: S.outputNames }); return; }
+        const f = {}; f[S.inputNames.indexOf('input_ids') !== -1 ? 'input_ids' : 'tokens'] = new ort.Tensor('int64', m.ids, [1, m.ids.length]); f.style = new ort.Tensor('float32', m.style, [1, 256]); f.speed = new ort.Tensor('float32', new Float32Array([m.speed]), [1]);
+        const r = await S.run(f), out = Float32Array.from(r[S.outputNames[0]].data); self.postMessage({ id: m.id, out }, [out.buffer]);
+      } catch (err) { self.postMessage({ id: m.id, err: String((err && err.message) || err) }); }
+    }); };
+  },
+  /** The voice beside the page, in a worker. On the page itself every button stood still for as long as a sentence took to make (six seconds for six of sound; until 26 Dec 2026).
+      After five quiet minutes it goes and gives its memory back; the next sentence brings it again. */
+  async _beside(wasm, model) {
+    const src = 'var ort=(' + KTN_ORT.toString() + ')();(' + String(this._code).replace(/^_code\s*\(\)/, 'function()') + ')();', url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), W = new Worker(url), wait = new Map(); let n = 0, rest = 0;
+    const end = e => { clearTimeout(rest); try { W.terminate(); } catch (x) {} if (this.session && this.session.W === W) { this.session = null; this._loading = null; } for (const w of wait.values()) w[1](e); wait.clear(); };
+    W.onmessage = e => { const m = e.data, w = wait.get(m.id); if (!w) return; wait.delete(m.id); if (m.err) w[1](new Error(m.err)); else w[0](m); };
+    W.onerror = e => end(new Error((e && e.message) || 'the voice stopped'));
+    const ask = (m, give) => new Promise((res, rej) => { const id = ++n; wait.set(id, [res, rej]); W.postMessage(Object.assign({ id }, m), give || []); });
+    let L; try { L = await ask({ t: 'load', wasm, model }, [wasm, model]); } catch (e) { end(e); throw e; } finally { URL.revokeObjectURL(url); }
+    const quiet = () => { clearTimeout(rest); rest = setTimeout(() => { if (wait.size) quiet(); else end(new Error('resting')); }, 300000); }; quiet();
+    return { W, inputNames: L.ins, outputNames: L.outs, say: (ids, style, speed) => { quiet(); return ask({ t: 'say', ids, style, speed }, [ids.buffer, style.buffer]).then(m => m.out); }, release: async () => end(new Error('stopped')) };
   },
   async voiceData(id) {
     if (this._voices.has(id)) return this._voices.get(id);
@@ -17632,12 +17657,11 @@ const Kokoro = {
       if (!ids.length) continue;
       const n = ids.length, input = new BigInt64Array(n + 2);
       ids.forEach((x, i) => { input[i + 1] = BigInt(x); });
-      const feeds = {};
-      feeds[s.inputNames.indexOf('input_ids') !== -1 ? 'input_ids' : 'tokens'] = new ort.Tensor('int64', input, [1, n + 2]);
-      feeds.style = new ort.Tensor('float32', vd.slice(n * 256, n * 256 + 256), [1, 256]);
-      feeds.speed = new ort.Tensor('float32', new Float32Array([sp]), [1]);
-      const r = await (this._run = (this._run || Promise.resolve()).catch(() => {}).then(() => s.run(feeds)));   // one at a time
-      parts.push(r[s.outputNames[0]].data);
+      const style = vd.slice(n * 256, n * 256 + 256), here = () => {                              // (only where there is no worker)
+        const feeds = {}; feeds[s.inputNames.indexOf('input_ids') !== -1 ? 'input_ids' : 'tokens'] = new ort.Tensor('int64', input, [1, n + 2]);
+        feeds.style = new ort.Tensor('float32', style, [1, 256]); feeds.speed = new ort.Tensor('float32', new Float32Array([sp]), [1]); return s.run(feeds).then(r => r[s.outputNames[0]].data);
+      };
+      parts.push(await (this._run = (this._run || Promise.resolve()).catch(() => {}).then(() => s.say ? s.say(input, style, sp) : here())));   // one at a time
     }
     const gap = Math.round(this.RATE * 0.12), len = parts.reduce((a, p) => a + p.length, 0) + gap * Math.max(0, parts.length - 1);
     const out = new Float32Array(len); let at = 0;
@@ -25055,36 +25079,36 @@ const YM = {
      how many of the clusters are drawn; leafK, bodyA, bodyMin, depthK: how large they are, how dense the shade behind them;
      pal: per season [mid, lit, shadow] as [h, s, l]; vary: how far the colours wander. */
   SP: {
-    shusei: { glow: [255, 188, 112], light: [255, 206, 160], id: 'katsura', jp: '桂', en: 'Katsura', leaf: 'heart', lume: 0.45, pale: 0.5,
+    shusei: { soft: 0.28, mass: 0.60, veins: 0.92, vt: 0.72, underK: 0.34, litC: 1.24, glow: [255, 188, 112], light: [255, 206, 160], id: 'katsura', jp: '桂', en: 'Katsura', leaf: 'heart', lume: 0.45, pale: 0.5,
       smooth: 5, foot: 0.3, rootLen: 0.8, rootG: 1.6, leafS: 2.3, depthK: 0.75, bodyMin: 1.6,
       pal: { spring: [[164, 32, 46], [146, 34, 64], [192, 32, 25]], summer: [[152, 22, 44], [132, 26, 62], [172, 28, 22]], autumn: [[34, 86, 55], [46, 94, 68], [15, 74, 37]], winter: [[206, 30, 84], [200, 44, 95], [214, 22, 64]] }, rime: true, dens: 0.94, leafK: 1.22, bodyA: 0.80, vary: { autumn: 26 },
       accent: [346, 58, 70], fall: { autumn: 'heart' } },
-    onsei: { glow: [120, 226, 255], light: [255, 246, 222], id: 'kuromatsu', jp: '黒松', en: 'Black pine', leaf: 'needle', pale: 0.6,
+    onsei: { soft: 0.28, mass: 0.50, veins: 0.92, vt: 0.72, lume: 1.2, underK: 0.24, litC: 1.18, glow: [120, 226, 255], light: [255, 246, 222], id: 'kuromatsu', jp: '黒松', en: 'Black pine', leaf: 'needle', pale: 0.6,
       smooth: 4, foot: 0.3, rootLen: 0.8, rootG: 1.6, leafS: 2.05,
       pal: { spring: [[130, 34, 24], [90, 46, 48], [152, 34, 9]], summer: [[134, 34, 22], [98, 40, 42], [156, 34, 8]], autumn: [[126, 30, 22], [90, 38, 40], [150, 30, 9]], winter: [[140, 24, 22], [110, 24, 38], [160, 26, 8]] }, snow: true, accent: [70, 34, 74] },
     kyosei: { glow: [144, 238, 166], light: [228, 248, 236], soft: 0.5, id: 'kusu', jp: '楠', en: 'Camphor', leaf: 'gloss', pale: 0.5,
       rootLen: 0.55, rootG: 1.7, foot: 0.2, smooth: 6, dens: 1.0, bodyMin: 1.8, underK: 0.42, litC: 1.25, depthK: 0.9, leafS: 2.3, mass: 0.86, lume: 1.45, veins: 0.62,
       pal: { spring: [[108, 54, 37], [88, 62, 54], [138, 48, 15]], summer: [[118, 54, 33], [96, 62, 51], [146, 50, 13]], autumn: [[108, 48, 31], [86, 56, 48], [136, 44, 13]], winter: [[122, 38, 29], [102, 44, 46], [146, 36, 12]] }, snow: true, leafK: 1.18, bodyA: 1,
       accent: [16, 62, 48] },
-    kasei: { glow: [255, 168, 204], light: [255, 238, 242], id: 'ume', jp: '梅', en: 'Plum', leaf: 'blossom', kink: 3.6, pale: 0.4,
+    kasei: { soft: 0.28, mass: 0.50, veins: 0.92, vt: 0.72, lume: 1.15, glow: [255, 168, 204], light: [255, 238, 242], id: 'ume', jp: '梅', en: 'Plum', leaf: 'blossom', kink: 3.6, pale: 0.4,
       smooth: 4, foot: 0.3, rootLen: 0.75, rootG: 1.4, leafS: 1,
       pal: { spring: [[96, 40, 42], [84, 50, 56], [118, 36, 26]], summer: [[98, 40, 38], [86, 48, 52], [120, 36, 24]], autumn: [[52, 50, 50], [56, 62, 62], [40, 40, 34]], winter: [[60, 20, 40], [60, 24, 54], [50, 18, 28]] },
       bloom: { winter: 1, spring: 1, summer: 0, autumn: 0 } },
-    sensei: { glow: [128, 240, 232], light: [214, 244, 232], id: 'yanagi', jp: '柳', en: 'Weeping willow', leaf: 'strand', pale: 0.8,
+    sensei: { soft: 0.28, veins: 0.92, vt: 0.72, lume: 1.2, glow: [128, 240, 232], light: [214, 244, 232], id: 'yanagi', jp: '柳', en: 'Weeping willow', leaf: 'strand', pale: 0.8,
       smooth: 5, foot: 0.3, rootLen: 0.75, rootG: 1.5,
       pal: { spring: [[78, 42, 46], [70, 54, 63], [102, 34, 24]], summer: [[98, 34, 36], [82, 42, 54], [128, 32, 18]], autumn: [[52, 50, 48], [54, 62, 63], [44, 40, 28]], winter: [[60, 22, 50], [58, 28, 66], [70, 18, 32]] } },
-    meisei: { glow: [255, 168, 92], light: [255, 200, 140], id: 'keyaki', jp: '欅', en: 'Zelkova', leaf: 'small', pale: 0.8,
+    meisei: { shade: { autumn: [122, 34, 12] }, soft: 0.28, mass: 0.66, veins: 0.85, vt: 0.46, lume: 1.2, underK: 0.40, litC: 1.32, glow: [255, 168, 92], light: [255, 200, 140], id: 'keyaki', jp: '欅', en: 'Zelkova', leaf: 'small', pale: 1.5,
       smooth: 5, foot: 0.3, rootLen: 0.8, rootG: 1.6, leafS: 2.25, depthK: 0.75, bodyMin: 1.6,
       pal: { spring: [[92, 44, 44], [80, 52, 60], [112, 38, 24]], summer: [[104, 36, 32], [90, 42, 48], [126, 32, 15]], autumn: [[24, 76, 47], [37, 90, 60], [10, 62, 27]], winter: [[206, 30, 84], [200, 44, 95], [214, 22, 64]] }, rime: true, dens: 0.95, leafK: 1.10, bodyA: 0.82, vary: { autumn: 30 } },
-    bunsei: { glow: [255, 212, 120], light: [255, 236, 200], ink: true, id: 'icho', jp: '銀杏', en: 'Ginkgo', leaf: 'fan', pale: 0.9,
+    bunsei: { shade: { autumn: [150, 70, 6] }, soft: 0.26, mass: 0.74, veins: 0.92, vt: 0.72, lume: 1.1, underK: 0.46, litC: 1.42, glow: [255, 212, 120], light: [255, 236, 200], ink: true, id: 'icho', jp: '銀杏', en: 'Ginkgo', leaf: 'fan', pale: 0.9,
       smooth: 5, foot: 0.3, rootLen: 0.8, rootG: 1.6, leafS: 2.3, depthK: 0.75, bodyMin: 1.6,
-      pal: { spring: [[80, 54, 50], [68, 62, 64], [98, 44, 28]], summer: [[86, 46, 40], [72, 54, 54], [104, 40, 22]], autumn: [[48, 92, 54], [52, 100, 68], [40, 84, 36]], winter: [[206, 30, 84], [200, 44, 95], [214, 22, 64]] }, rime: true, dens: 0.86, leafK: 1.2, bodyA: 0.74, vary: { autumn: 8 },
+      pal: { spring: [[80, 54, 50], [68, 62, 64], [98, 44, 28]], summer: [[86, 46, 40], [72, 54, 54], [104, 40, 22]], autumn: [[46, 94, 54], [52, 100, 69], [33, 88, 38]], winter: [[206, 30, 84], [200, 44, 95], [214, 22, 64]] }, rime: true, dens: 0.86, leafK: 1.2, bodyA: 0.74, vary: { autumn: 8 },
       fall: { autumn: 'fan' } },
-    yusei: { glow: [184, 206, 255], light: [255, 236, 200], ink: true, id: 'momiji', jp: '紅葉', en: 'Japanese maple', leaf: 'star', pale: 1.2, lit: [255, 96, 44],
+    yusei: { shade: { autumn: [78, 4, 34] }, soft: 0.28, mass: 0.60, veins: 0.88, vt: 0.50, lume: 1.2, underK: 0.36, litC: 1.28, glow: [184, 206, 255], light: [255, 236, 200], ink: true, id: 'momiji', jp: '紅葉', en: 'Japanese maple', leaf: 'star', pale: 1.2, lit: [255, 96, 44],
       smooth: 4, foot: 0.3, rootLen: 0.75, rootG: 2.0, leafS: 2.25, depthK: 0.75, bodyMin: 1.6,
       pal: { spring: [[78, 54, 50], [66, 64, 64], [96, 44, 28]], summer: [[90, 46, 44], [76, 56, 58], [110, 40, 24]], autumn: [[358, 82, 48], [12, 92, 60], [346, 72, 29]], winter: [[206, 30, 84], [200, 44, 95], [214, 22, 64]] }, rime: true, dens: 0.96, leafK: 1.30, bodyA: 0.80, vary: { autumn: 24 },
       fall: { autumn: 'star' } },
-    wasei: { glow: [255, 208, 118], light: [255, 224, 176], id: 'sugi', jp: '杉', en: 'Cedar', leaf: 'spray',
+    wasei: { soft: 0.25, mass: 0.50, veins: 0.92, vt: 0.72, underK: 0.24, litC: 1.16, glow: [255, 208, 118], light: [255, 224, 176], id: 'sugi', jp: '杉', en: 'Cedar', leaf: 'spray',
       depthK: 0.6, bodyMin: 1.6, smooth: 5, foot: 0.24, rootLen: 1.5, rootG: 1.15, rootE: 1.35, leafS: 2.25, snowK: 0.62,
       pal: { spring: [[142, 38, 30], [112, 42, 46], [166, 42, 16]], summer: [[152, 40, 26], [126, 38, 42], [172, 44, 13]], autumn: [[96, 32, 29], [76, 38, 42], [126, 32, 17]], winter: [[158, 42, 26], [146, 40, 45], [186, 46, 13]] }, snow: true, rope: true, lume: 0.7 }
   },
@@ -25115,21 +25139,21 @@ const YM = {
      glow is how deep in a fissure the point lies, where the tree's light shows as it grows. */
   BARKS: {
     // 黒松: thick, near-black plates, long and irregular, split by deep fissures, flaking in layers; red-brown in the cracks
-    kuromatsu: { fine: 0.5, twig: [112, 80, 58], kind: 'plates', cu: 5, cv: 3, warp: 0.55, fw: [0.05, 0.2], top: [66, 60, 58], top2: [128, 120, 112], fis: [18, 12, 10], rim: [120, 62, 40], grain: 0.45, wear: 0.5, layers: 0.5, bevel: 0.5, lichen: 0.06 },
+    kuromatsu: { relief: 2.0, inner: 2.6, fine: 0.5, twig: [112, 80, 58], kind: 'plates', cu: 5, cv: 3, warp: 0.55, fw: [0.05, 0.2], top: [66, 60, 58], top2: [128, 120, 112], fis: [18, 12, 10], rim: [120, 62, 40], grain: 0.45, wear: 0.5, layers: 0.5, bevel: 0.5, lichen: 0.06 },
     // 杉: red-brown bark of long fibres in strips that peel, greyed where it weathers
-    sugi: { fine: 0.7, twig: [116, 70, 46], kind: 'fibre', cu: 8, cv: 2, warp: 0.6, fw: [0.02, 0.09], top: [116, 66, 46], top2: [166, 116, 88], grey: [132, 120, 108], fis: [44, 22, 16], grain: 0.5, wear: 0.4, peel: 0.8 },
+    sugi: { relief: 1.7, inner: 2.4, fine: 0.7, twig: [116, 70, 46], kind: 'fibre', cu: 8, cv: 2, warp: 0.6, fw: [0.02, 0.09], top: [116, 66, 46], top2: [166, 116, 88], grey: [132, 120, 108], fis: [44, 22, 16], grain: 0.5, wear: 0.4, peel: 0.8 },
     // 桂: grey-brown, shaggy in old age, in long narrow strips
-    katsura: { fine: 0.7, twig: [104, 88, 78], kind: 'fibre', cu: 7, cv: 2, warp: 0.5, fw: [0.03, 0.12], top: [104, 94, 86], top2: [150, 140, 130], grey: [140, 136, 128], fis: [36, 30, 26], grain: 0.4, wear: 0.4, peel: 0.55, moss: 0.08 },
+    katsura: { relief: 1.7, inner: 2.4, fine: 0.7, twig: [104, 88, 78], kind: 'fibre', cu: 7, cv: 2, warp: 0.5, fw: [0.03, 0.12], top: [104, 94, 86], top2: [150, 140, 130], grey: [140, 136, 128], fis: [36, 30, 26], grain: 0.4, wear: 0.4, peel: 0.55, moss: 0.08 },
     // 梅: charcoal bark, rough and cracked into small scales, grey-green lichen in patches
-    ume: { fine: 0.5, twig: [58, 40, 38], kind: 'plates', cu: 8, cv: 7, warp: 0.6, fw: [0.05, 0.16], top: [48, 42, 42], top2: [92, 86, 84], fis: [16, 12, 12], rim: [56, 38, 34], grain: 0.55, wear: 0.35, bevel: 0.45, lichen: 0.36 },
+    ume: { relief: 1.9, inner: 2.4, fine: 0.5, twig: [58, 40, 38], kind: 'plates', cu: 8, cv: 7, warp: 0.6, fw: [0.05, 0.16], top: [48, 42, 42], top2: [92, 86, 84], fis: [16, 12, 12], rim: [56, 38, 34], grain: 0.55, wear: 0.35, bevel: 0.45, lichen: 0.36 },
     // 柳: grey-brown, deep furrows that part and meet again like a net
-    yanagi: { fine: 0.58, twig: [140, 132, 74], kind: 'net', cu: 6, cv: 4, warp: 0.72, fw: [0.12, 0.46], top: [122, 112, 98], top2: [164, 154, 136], fis: [38, 32, 28], grain: 0.45, wear: 0.4, moss: 0.06 },
+    yanagi: { relief: 2.0, inner: 3.0, fine: 0.58, twig: [140, 132, 74], kind: 'net', cu: 6, cv: 4, warp: 0.72, fw: [0.12, 0.46], top: [122, 112, 98], top2: [164, 154, 136], fis: [38, 32, 28], grain: 0.45, wear: 0.4, moss: 0.06 },
     // 欅: smooth grey that sheds in round scales, orange-brown and tan beneath
-    keyaki: { fine: 0.7, twig: [110, 96, 84], kind: 'flakes', top: [142, 138, 128], top2: [174, 170, 160], under: [160, 116, 84], under2: [190, 158, 122], fis: [88, 82, 74], grain: 0.2, wear: 0.35, flaked: 0.36 },
+    keyaki: { relief: 2.4, inner: 1.8, fine: 0.7, twig: [110, 96, 84], kind: 'flakes', top: [142, 138, 128], top2: [174, 170, 160], under: [160, 116, 84], under2: [190, 158, 122], fis: [88, 82, 74], grain: 0.2, wear: 0.35, flaked: 0.36 },
     // 銀杏: grey-brown, corky ridges between deep vertical furrows
-    icho: { fine: 0.65, twig: [120, 104, 86], kind: 'ridges', cu: 6, cv: 2, warp: 0.5, fw: [0.08, 0.36], top: [122, 108, 92], top2: [160, 148, 130], fis: [44, 36, 30], grain: 0.6, wear: 0.4, moss: 0.05 },
+    icho: { relief: 2.1, inner: 3.0, fine: 0.65, twig: [120, 104, 86], kind: 'ridges', cu: 6, cv: 2, warp: 0.5, fw: [0.08, 0.36], top: [122, 108, 92], top2: [160, 148, 130], fis: [44, 36, 30], grain: 0.6, wear: 0.4, moss: 0.05 },
     // 紅葉: thin, smooth, grey-green bark with faint stripes, pale lenticels and moss
-    momiji: { fine: 0.8, twig: [128, 58, 48], kind: 'smooth', top: [118, 122, 106], top2: [156, 160, 146], fis: [80, 84, 74], grain: 0.18, wear: 0.35, lent: 0.4, moss: 0.22, stripe: 0.5 },
+    momiji: { relief: 1.2, inner: 1.6, fine: 0.8, twig: [128, 58, 48], kind: 'smooth', top: [118, 122, 106], top2: [156, 160, 146], fis: [80, 84, 74], grain: 0.18, wear: 0.35, lent: 0.4, moss: 0.22, stripe: 0.5 },
     // 楠: brown-grey, in long narrow plates split by deep vertical fissures
     // 楠: pale brown bark with long narrow furrows that part and meet again, cut across into small upright plates, each finely lined
     kusu: { fine: 0.72, twig: [96, 76, 58], kind: 'furrows', cu: 13, cv: 3, warp: 0.30, fw: [0.05, 0.26], top: [112, 94, 72], top2: [166, 146, 120], fis: [26, 18, 14], rim: [82, 56, 40], grain: 0.5, wear: 0.5, relief: 2.1, inner: 3.6, moss: 0.08 }
@@ -25138,7 +25162,7 @@ const YM = {
   barkPx(B, u, v) {
     const N = this.NZ;
     const T = (a, b, t) => N.mix(a, b, t), sc = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
-    let col, crack = 0;
+    let col, crack = 0, hgt = 0;                                           // hgt: how far this point stands out, for the light that falls on it
     const grain = N.f(u * 40, v * 20, 40, 20, 3, 9) - 0.5, wear = N.f(u * 6, v * 6, 6, 6, 3, 31), lit = N.f(u * 3, v * 3, 3, 3, 2, 71);
     const weathered = (a, b) => T(a, b, N.ss(0.42, 0.92, wear) * B.wear * 1.7);
     if (B.kind === 'plates') {
@@ -25151,6 +25175,7 @@ const YM = {
       if (B.bevel) { const d = Math.hypot(p[3], p[4]) || 1, face = (-p[3] * 0.6 + p[4] * 0.8) / d, near = 1 - N.ss(0, fw * 2.6, e); top = sc(top, 1 + B.bevel * face * near * 0.55); }
       const rimT = fis * (1 - fis) * 4;
       col = T(top, B.fis, fis); if (B.rim) col = T(col, B.rim, rimT * 0.5); crack = fis;
+      hgt = 0.55 * N.ss(0, 0.55, e) + 0.14 * (cell - 0.5) + 0.14 * grain - 0.80 * fis + (B.layers ? 0.16 * (N.f(u * 5, v * 40, 5, 40, 2, 23) - 0.5) : 0);
     } else if (B.kind === 'furrows') {                                     // height first, then colour from it: rounded plates between furrows, a second finer net of cracks on them, fine lines along the grain
       const wu = B.warp * ((N.f(u * 4, v * 3, 4, 3, 3, 3) - 0.5) * 2 + (N.f(u * 13, v * 8, 13, 8, 2, 7) - 0.5) * 0.7), wv = 0.5 * (N.f(u * 6, v * 5, 6, 5, 2, 5) - 0.5);
       const p = N.w(u * B.cu + wu, v * B.cv + wv, B.cu, B.cv, 11, 1), e = p[1] - p[0], cell = N.h(p[2], 3, 5), fw = B.fw[1] * (0.55 + 0.95 * N.f(u * 9, v * 5, 9, 5, 2, 15));
@@ -25168,13 +25193,13 @@ const YM = {
       top = T(top, B.grey, N.ss(0.5, 0.95, wear) * B.wear * 1.4);
       const edge = N.ss(0, 0.25, e) * (1 - N.ss(0.25, 0.5, e));                            // a strip's lifted edge catches the light
       top = sc(top, 0.88 + fib * 0.5 + grain * B.grain * 0.5 + edge * 0.12);
-      col = T(top, B.fis, fis); crack = fis;
+      col = T(top, B.fis, fis); crack = fis; hgt = 0.34 * N.ss(0, 0.30, e) + 0.30 * fib + 0.24 * fib2 + 0.08 * grain - 0.70 * fis;
     } else if (B.kind === 'flakes') {
       const pf = N.f(u * 7, v * 6, 7, 6, 4, 43), pf2 = N.f(u * 16, v * 14, 16, 14, 2, 47);
       const k = N.ss(1 - B.flaked - 0.02, 1 - B.flaked + 0.02, pf * 0.8 + pf2 * 0.2), edge = Math.abs(pf * 0.8 + pf2 * 0.2 - (1 - B.flaked));
       const under = T(B.under, B.under2, N.ss(0.3, 0.8, N.f(u * 10, v * 10, 10, 10, 3, 49)));
       let top = weathered(B.top, B.top2); top = sc(top, 0.94 + grain * B.grain + 0.1 * (pf2 - 0.5));
-      col = T(top, under, k); const line = 1 - N.ss(0.004, 0.02, edge); col = T(col, B.fis, line * 0.55); crack = line;
+      col = T(top, under, k); const line = 1 - N.ss(0.004, 0.02, edge); col = T(col, B.fis, line * 0.55); crack = line; hgt = 0.34 * (1 - k) + 0.12 * grain + 0.14 * (pf2 - 0.5) - 0.30 * line;
     } else if (B.kind === 'ridges' || B.kind === 'net') {
       const w1 = B.warp * (N.f(u * 3, v * 2, 3, 2, 3, 3) - 0.5) * 2;
       const fr = x => ((x % 1) + 1) % 1, r = x => Math.sin(Math.PI * fr(x));
@@ -25183,17 +25208,17 @@ const YM = {
       h = Math.pow(Math.max(0, h + grain * 0.3), 0.8);
       const fis = 1 - N.ss(B.fw[0], B.fw[1], h), cork = N.f(u * 30, v * 60, 30, 60, 2, 19) - 0.5;
       let top = weathered(B.top, B.top2); top = sc(top, 0.82 + 0.24 * h + (grain + cork) * B.grain * 0.6);
-      col = T(top, B.fis, fis); crack = fis;
+      col = T(top, B.fis, fis); crack = fis; hgt = 0.72 * h + 0.16 * cork + 0.14 * grain - 0.50 * fis;
     } else {
       const st = N.f(u * 24, v * 2, 24, 2, 3, 41) - 0.5;
       let top = weathered(B.top, B.top2); top = sc(top, 1 + st * (B.stripe || 0.2) + grain * B.grain);
       col = top;
       if (B.lent) { const lx = N.f(u * 16, v * 64, 16, 64, 1, 81), ln = N.ss(0.78, 0.86, lx) * N.ss(0.5, 0.7, N.f(u * 64, v * 16, 64, 16, 1, 83)); col = T(col, B.top2.map(x => Math.min(255, x * 1.15)), ln * B.lent); }
-      crack = Math.max(crack, Math.max(0, -st) * 0.6);
+      crack = Math.max(crack, Math.max(0, -st) * 0.6); hgt = 0.16 * st + 0.12 * grain;
     }
     if (B.lichen) { const lf = N.f(u * 5, v * 5, 5, 5, 4, 91), lk = N.ss(1 - B.lichen - 0.05, 1 - B.lichen + 0.12, lf) * (0.6 + 0.4 * N.f(u * 50, v * 50, 50, 50, 1, 93)); col = T(col, [150, 160, 136], lk * 0.85 * (1 - crack * 0.7)); }
     if (B.moss) { const mf = N.f(u * 4, v * 3, 4, 3, 4, 97), mk = N.ss(1 - B.moss - 0.04, 1 - B.moss + 0.14, mf); col = T(col, [80, 100, 50], mk * 0.65); }
-    col = sc(col, 0.93 + 0.14 * lit); col.push(crack);
+    col = sc(col, 0.93 + 0.14 * lit); col.push(crack, hgt * 0.62);
     return col;
   },
   /** How far the tree's magic has come: none for a young tree, all of it for the world tree. */
@@ -25399,12 +25424,28 @@ const YM = {
     g.addColorStop(0, TS.hsl(t[0], t[1], t[2], 0.9)); g.addColorStop(0.45, TS.hsl(t[0], t[1], t[2], 0.72)); g.addColorStop(0.8, TS.hsl(t[0], t[1], t[2], 0)); g.addColorStop(1, TS.hsl(t[0], t[1], t[2], 0));
     c.fillStyle = g; c.fillRect(0, 0, 48, 48); this._blob.set(k, im); return im;
   },
+  /** Each cloud of leaves a round thing: its lower right in shade, its upper left in the light. (Not the willow's: her curtains get their depth strand by strand.) */
+  round(c, cam, G, R, pad, back) {
+    const sp = cam.sp, [shade, sun] = this.sides(cam);
+    const blot = (x, y, r, col, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, TS.rgb(col, a)); g.addColorStop(0.45, TS.rgb(col, a * 0.62)); g.addColorStop(1, TS.rgb(col, 0)); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); };
+    c.save(); c.globalAlpha = pad; c.globalCompositeOperation = 'source-atop'; blot(G.cx + R * 0.46, G.cy + R * 0.50, R * 1.02, shade, (back ? 0.55 : 0.62) * sp.mass); if (!back) blot(G.cx - R * 0.42, G.cy - R * 0.46, R * 0.72, sun, (sp.id === 'kusu' ? 0.20 : 0.11) * sp.mass); c.restore();
+  },
+  /** The colours of the two sides of a cloud: the season's own dark, cooled toward the sky, and its own light. */
+  sides(cam) {
+    if (cam._sides) return cam._sides; if (cam.sp.id === 'kusu') return (cam._sides = [[6, 26, 34], [232, 246, 170]]); const own = cam.sp.shade && cam.sp.shade[cam.season];      // (gold and red leaves fall into amber and wine, not into olive and brown)
+    const bl = cam.sp.bloom && cam.sp.bloom[cam.season], P = bl ? [0, [28, 60, 92], [300, 44, 20]] : this.pal(cam), rgb = (h, s, l) => { h = ((h % 360) + 360) % 360; s /= 100; l /= 100; const f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return [f(0), f(8), f(4)]; };
+    const warm = Math.cos((P[2][0] - 20) / 57.3) > 0.55 ? 0.12 : 0.34; return (cam._sides = [own || TS.mixC(rgb(P[2][0], P[2][1], P[2][2] * (warm < 0.2 ? 0.74 : 0.62)), [12, 16, 44], warm), rgb(P[1][0], Math.min(96, P[1][1] * 1.05), Math.min(90, P[1][2] + 20))]);
+  },
   /** Every pad, as the species carries it: its mass in soft shadow, then its clusters from the darkest to the most lit,
       each node lit by where it sits (the upper left catching the sun, the underside and the inside dark, the higher
       pads brighter), and on the sunlit rim a few tips lit brighter still. Back pads are dimmer and lower in contrast. */
   pads(c, cam, z) {
     const sp = cam.sp;
     const pad = TS.ss(0.305, 0.4, cam.g); if (pad <= 0) return;
+    if (sp.mass && sp.id !== 'kusu' && !cam.mini && !cam._own) {            // on a sheet of their own: a cloud's shade lies on leaves and never tints the wood behind them
+      const [L, l] = ZW.cv('leaf', c.canvas.width, c.canvas.height); l.setTransform(1, 0, 0, 1, 0, 0); l.globalCompositeOperation = 'source-over'; l.globalAlpha = 1; l.clearRect(0, 0, L.width, L.height); l.setTransform(c.getTransform()); cam._own = 1; try { this.pads(l, cam, z); } finally { cam._own = 0; }
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.drawImage(L, 0, 0); c.restore(); return;
+    }
     if (sp.leaf === 'blossom') return this.plum(c, cam, z, pad);
     if (sp.leaf === 'strand') return this.willow(c, cam, z, pad);
     const back = z < 0, N = cam.sk.N, sid = cam.season, rime = sp.rime && sid === 'winter', kind = rime ? 'rime' : sp.leaf;
@@ -25482,10 +25523,7 @@ const YM = {
         }
         c.restore(); c.globalAlpha = pad;
       }
-      if (sp.mass) {                                                         // each cloud a round thing: its lower right in shade, its upper left in the light
-        const RR = Math.max(4, R), blot = (x, y, r, op, col, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, TS.rgb(col, a)); g.addColorStop(0.45, TS.rgb(col, a * 0.62)); g.addColorStop(1, TS.rgb(col, 0)); c.globalCompositeOperation = op; c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); };
-        c.save(); c.globalAlpha = pad; blot(G.cx + RR * 0.46, G.cy + RR * 0.50, RR * 1.02, 'source-atop', [6, 26, 34], (back ? 0.55 : 0.62) * sp.mass); if (!back) blot(G.cx - RR * 0.42, G.cy - RR * 0.46, RR * 0.72, 'source-atop', [232, 246, 170], 0.20 * sp.mass); c.restore();
-      }
+      if (sp.mass) this.round(c, cam, G, Math.max(4, R), pad, back);
       if (!back && !snowy) {                                                 // the sunlit rim: a few tips lit brighter
         for (const [lit, j, r, nd] of ord) {
           if (lit < 0.82 || nd.r2 < 0.45) continue;
@@ -25535,6 +25573,7 @@ const YM = {
         }
         else { c.globalAlpha = pad * (back ? 0.75 : 1); const s = r * 1.9; c.save(); c.translate(x, y); c.rotate((nd.r2 - 0.5) * 1.6); c.drawImage(this.spr2('small', Lf, ti, Math.floor(nd.r0 * 3), twig, cam._tnS + (back ? 'b' : '')), -s / 2, -s / 2, s, s); c.restore(); }
       }
+      if (sp.mass && !cam.mini) this.round(c, cam, G, Math.max(4, R), pad, back);
     }
     c.globalAlpha = 1;
   },
@@ -26036,7 +26075,7 @@ Object.assign(YM, {
       }
     };
     const base = cam.by; for (const q of cam.chains) {
-      const r = q.pts[2] || 0; if (q.i === 0) { lay(q.pts, cam.mini ? 3 : q.r > 22 ? 5 : q.r > 10 ? 4 : 3, 1, 0, 1, cam.sp.veins ? 0.42 : 1, 0); continue; }      // (where the bark's furrows carry the light themselves, the drawn lines on the trunk are faint)
+      const r = q.pts[2] || 0; if (q.i === 0) { lay(q.pts, cam.mini ? 3 : q.r > 22 ? 5 : q.r > 10 ? 4 : 3, 1, 0, 1, cam.sp.vt || (cam.sp.veins ? 0.42 : 1), 0); continue; }      // (where the bark's furrows carry the light themselves, the drawn lines on the trunk are faint)
       if (r < min || !q.pts.length) continue; const a = q.tp && q.tp.length >= 9 ? q.tp : q.pts; lay(a, r > 11 ? 3 : r > 5.5 ? 2 : 1, 1, Math.max(0, base - a[1]), q.z, r > 3 ? 0.95 : 0.8, 0);
     }
     try { const foot = Wood.foot(cam); if (foot) { const fade = (x, y) => 1 - TS.ss(0.50, 0.96, Math.hypot(x - cam.bx, (y - foot.fy) * 1.2) / foot.e1); for (const q of foot.list) { let r = 0; for (let i = 2; i < q.pts.length; i += 3) r = Math.max(r, q.pts[i]); if (r >= min * 1.3) lay(q.pts, r > 10 && !cam.sp.veins ? 2 : 1, -1, 0, 1, (cam.sp.veins ? 0.85 : 0.95) * foot.k, 0, fade); } } } catch (e) {}
