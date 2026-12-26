@@ -19609,7 +19609,7 @@ const SongBook = {
     let x = null; for (const l of text.split('\n')) {
       if (!l) continue; const f = l.split('|');
       if (l[0] === '=') { const id = +f[0].slice(1); x = D.shows.get(id); if (!x) { x = { id, jp: f[1] || '', ro: f[2] || '', en: f[3] || '', y: +f[4] || 0, pop: +f[5] || 0, up: +f[6] || 0, songs: [] }; D.shows.set(id, x); const k = x.up || id; if (!D.kin.has(k)) D.kin.set(k, []); D.kin.get(k).push(x); } }
-      else if (x) { const key = x.id + f[0]; if (D.songs.has(key)) continue; const s = { key, k: f[0][0], n: +f[0].slice(1) || 1, t: f[1] || '', ro: f[2] || '', by: f[3] || '', yt: f[4] || '', sec: +f[5] || 0, x }; x.songs.push(s); D.songs.set(key, s); }
+      else if (x) { const key = x.id + f[0]; if (D.songs.has(key)) continue; const s = { key, k: f[0][0], n: +f[0].slice(1) || 1, t: f[1] || '', ro: f[2] || '', by: f[3] || '', yt: f[4] === '-' ? '' : f[4] || '', sec: +f[5] || 0, x }; if (f[4] === '-') s.none = true; /* looked for when the list was made, and nothing by the singer or a label was there */ x.songs.push(s); D.songs.set(key, s); }
     }
     return D;
   },
@@ -19631,6 +19631,10 @@ const SongBook = {
 
   /* ----- which video is the song ----- */
   LABEL: /公式|official|aniplex|アニプレックス|toho|東宝|crunchyroll|pony\s*canyon|ポニーキャニオン|sony\s*music|avex|エイベックス|lantis|ランティス|king\s*(?:records?|amusement)|キングレコード|flying\s*dog|フライングドッグ|warner|ワーナー|universal|nbcu|kadokawa|角川|victor|ビクター|columbia|コロムビア|bushiroad|ブシロード|bandai|バンダイ|sunrise|toei|東映|shochiku|松竹|movic|\bvap\b|バップ|\btms\b|mappa|ufotable|muse\s*asia|ani-?one|remow|medialink|\bbeing\b|\bgiza\b|ki\/oon|\bepic\b|sacra|tv\s*tokyo|テレビ東京|日テレ|\btbs\b|\bmbs\b|frontier\s*works|\bdmm\b|netflix|a-?sketch|unborde|vevo$/i,
+  /** A channel that carries the singer's name and is a listener's. */
+  FAN: /\bfans?\b|応援|切り抜き|集まれ|復活を願う|コピバン|\blyrics?\b|lyrics$|lirik|\bsubs\b|en español|歌詞付き|\blive\s*(?:best|\()|\bost\b/i,
+  // not the song but bits of a record, a trailer, a film about its making
+  BITS: /クロスフェード|cross\s*fade|\bxfd\b|メドレー|medley|全曲.{0,2}[試視]聴|ダイジェスト|\bdigest\b|メイキング|\bmaking\b|\bsings\b|\bsang\b|\btrailer\b|\bteaser\b|ティザー|予告|特報|告知/i,
   /** A recording from the stage, by what its title says besides the song's name. */
   STAGE: /(?:19|20)\d\d\s*[.\/年-]\s*\d{1,2}\s*[.\/月-]\s*\d{1,2}|\bat\s+[A-Z]{4,}|\b[Ss]tage\b|\b[Aa]nniversary\b.*\bver\b|\b[Aa]rrange\b|\b[Dd]emo\b/,
   /** Is a video called by this name? 1 when that is its whole name. A short name in our letters has to stand there as a word (Sign is not Signal), a
@@ -19649,11 +19653,11 @@ const SongBook = {
     // a song named after its show: the show's name in a title proves nothing, it must stand where the song stands
     const self = names.some(t => X.some(n => flat(n).length > 2 && flat(t).includes(flat(n))));
     for (const n of names) a = Math.max(a, self ? (flat(sp) === flat(n) || flat(v.title) === flat(n) || Names.simName(sp, n) >= 0.9 ? 1 : 0) : this.called(v.title, sp, n)); if (a < 0.72) return 0;
-    const topic = /-\s*topic$/i.test(C), ch = C.replace(/\s*-\s*topic$/i, ''), own = who.some(w => Names.simName(Names.channel(ch) || ch, w) >= 0.8), in4 = w => /^[ -~]{1,5}$/.test(w) ? new RegExp('(?:^|[^a-z0-9])' + w.replace(/[^a-z0-9]/gi, '\\$&') + '(?![a-z0-9])', 'i').test(v.title.normalize('NFKC')) : T.includes(flat(w)) /* MAN is not in “Performance” */, sung = own || who.some(w => flat(w).length > 1 && in4(w)), label = this.LABEL.test(C), show = self ? /オープニング|エンディング|主題歌|テーマ|\b(?:opening|ending|theme|OP|ED)\b/i.test(v.title) : X.some(n => flat(n).length > 2 && T.includes(flat(n))), says = sung && a >= 0.9 && v.views >= 50000 && /official\s*(?:music\s*|lyric\s*)?(?:video|audio)|公式/i.test(v.title), record = /^release\s*-\s*topic$/i.test(C) && names.some(n => flat(n).length >= 7 && flat(v.title) === flat(n));      // a record that YouTube files under no singer
+    const topic = /-\s*topic$/i.test(C), ch = C.replace(/\s*-\s*topic$/i, ''), fan = this.FAN.test(ch), own = !fan && who.some(w => Names.simName(Names.channel(ch) || ch, w) >= 0.8), in4 = w => /^[ -~]{1,5}$/.test(w) ? new RegExp('(?:^|[^a-z0-9])' + w.replace(/[^a-z0-9]/gi, '\\$&') + '(?![a-z0-9])', 'i').test(v.title.normalize('NFKC')) : T.includes(flat(w)) /* MAN is not in “Performance” */, sung = own || who.some(w => flat(w).length > 1 && in4(w)), label = !fan && this.LABEL.test(C), show = self ? /オープニング|エンディング|主題歌|テーマ|\b(?:opening|ending|theme|OP|ED)\b/i.test(v.title) : X.some(n => flat(n).length > 2 && T.includes(flat(n))), says = sung && a >= 0.9 && v.views >= 50000 && /official\s*(?:music\s*|lyric\s*)?(?:video|audio)|公式/i.test(v.title), record = /^release\s*-\s*topic$/i.test(C) && names.some(n => flat(n).length >= 7 && flat(v.title) === flat(n));      // a record that YouTube files under no singer
     if (!(own || label && (sung || show) || says || record)) { if (!loose || !(sung || show)) return 0; }
     // words that mark another version count only outside the names (ラブライブ is not a live recording)
-    let rest = String(v.title).normalize('NFKC').replace(/ラブ\s*ライブ|love\s*live/gi, ' '); for (const n of names.concat(X, who)) rest = rest.split(n.normalize('NFKC')).join(' '); if (Names.VERSION.test(rest) || Names.FANEDIT.test(rest) || this.STAGE.test(rest)) return 0;
-    return a * 4 + (own ? topic ? 2.5 : 4 : label ? 1.5 : -3) + (sung ? 1 : 0) + (v.duration >= 150 ? 2.5 : 0) + (/\bmv\b|music\s*video|ミュージックビデオ|music\s*clip/i.test(rest) ? 1 : 0) - (Names.LYRICVID.test(rest) ? 1 : 0) + Math.min(2, Math.log10(1 + (v.views || 0)) / 4);
+    let rest = String(v.title).normalize('NFKC').replace(/ラブ\s*ライブ|love\s*live/gi, ' '); for (const n of names.concat(X, who)) rest = rest.split(n.normalize('NFKC')).join(' '); if (Names.VERSION.test(rest) || Names.FANEDIT.test(rest) || this.STAGE.test(rest) || this.BITS.test(rest)) return 0;
+    return a * 4 + (own ? topic ? 2.5 : 4 : label ? 1.5 : -3) + (sung ? 1 : 0) + (v.duration >= 150 ? 2.5 : 0) + (/\bmv\b|music\s*video|ミュージックビデオ|music\s*clip/i.test(rest) ? 1 : 0) - (Names.LYRICVID.test(rest) ? 1 : 0) - (/試聴/.test(rest) ? 2.5 : 0) + Math.min(2, Math.log10(1 + (v.views || 0)) / 4);
   },
   /** The singer of a song whose singer nobody wrote down: a channel that has the song, and whose name others put beside the show or its opening. */
   singer(list, s) {
@@ -19682,9 +19686,9 @@ const SongBook = {
   },
   /** Look for a song's video and keep it; false when there is none by the singer or a label. */
   async look(s) { const V = await this.videos(s); for (const v of V.slice(0, 2)) if (await this.plays(v.id)) { this.choose(s, v); return true; } this.st().no[s.key] = this.day(); Game.touch(); return false; },
-  /** The next songs that want a video: those of the learner's shows first, then the best known. */
+  /** The next songs that want a video: those of the learner's shows first, then the best known. One that was looked for without success, here or when the list was made, rests for a month. */
   wanting(n, only) {
-    const st = this.st(), d = this.day(), mine = new Set(Themes.mine().map(x => x.id)), L = []; for (const s of this.D.songs.values()) { if (s.k === 'U') continue; const top = s.x.up || s.x.id, my = mine.has(top); if (this.video(s) || st.no[s.key] > d - this.REST || only && !only.has(top)) continue; L.push([(my ? 1e6 : 0) + this.fame(s), s]); }
+    const st = this.st(), d = this.day(), made = Math.floor(Date.parse(this.D.at) / DAY) || 0, mine = new Set(Themes.mine().map(x => x.id)), L = []; for (const s of this.D.songs.values()) { if (s.k === 'U') continue; const top = s.x.up || s.x.id, my = mine.has(top); if (this.video(s) || Math.max(st.no[s.key] || 0, s.none ? made : 0) > d - this.REST || only && !only.has(top)) continue; L.push([(my ? 1e6 : 0) + this.fame(s), s]); }
     return L.sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
   },
   /** Get n more songs ready, one after the other. The page draws itself from `job`; stop() ends it after the song in hand. */
@@ -19697,8 +19701,10 @@ const SongBook = {
     } finally { this.job = null; J.over = true; this.last = J.quiet ? this.last : J; Bus.emit('songbook'); }
     return J;
   },
-  /** After a game: a few more songs of the shows that were in it, while nothing else is going on. Not on a paid line. */
-  auto(shows) { const c = navigator.connection || {}; if (!this.D || !this.st().auto || this.job || navigator.onLine === false || c.saveData || c.type === 'cellular') return; this.more(4, { quiet: true, only: new Set(shows) }).catch(() => {}); },
+  /** Have the season's new openings not been looked for in a week? The list itself counts as looked for on its day. */
+  due() { const t = Math.max(Date.parse(this.st().at) || 0, Date.parse(this.D && this.D.at) || 0); return Date.now() - t > 7 * DAY; },
+  /** After a game: a few more songs of the shows that were in it, or once a week the season's new openings, while nothing else is going on. Not on a paid line. */
+  auto(shows) { const c = navigator.connection || {}; if (!this.D || !this.st().auto || this.job || navigator.onLine === false || c.saveData || c.type === 'cellular') return; const due = this.due(); this.more(due ? 8 : 4, due ? { quiet: true, news: true } : { quiet: true, only: new Set(shows) }).catch(() => {}); },
   /** New openings and endings: of the shows most people list this season and the last (AniList), what AnimeThemes knows and the list does not. */
   async news() {
     const now2 = new Date(), S = ['WINTER', 'SPRING', 'SUMMER', 'FALL'], y = now2.getFullYear(), k = Math.floor(now2.getMonth() / 3), M = new Map();
@@ -37552,11 +37558,11 @@ Views.songbook = {
   update() {
     if (!SongBook.D) return; const J = SongBook.job, c = SongBook.counts(), s = SongBook.st(), F = SongBook.last, fig = h('p.book-count', h('b', c.ready.toLocaleString('en')), ' of ' + c.all.toLocaleString('en') + ' songs are ready to play.');
     if (J && !J.quiet) { mount(this.up, h('div.book-top', fig, btn(J.stop ? 'Stopping…' : 'Stop', { disabled: J.stop, onclick: () => { J.stop = true; this.update(); } })), h('div.book-run', { role: 'status' }, h('span.book-bar', h('i', { style: 'width:' + Math.round(100 * (J.of ? J.at / J.of : 0)) + '%' })), h('p', J.of ? [J.at + 1 > J.of ? J.of : J.at + 1, ' of ' + J.of + ': ', h('span', { lang: 'ja' }, J.now)] : [h('span.spin'), ' Looking for new openings…']))); return; }
-    const said = F ? [F.got ? plural(F.got, 'more song') + ' ready.' : F.err ? '' : 'No new video this time.', F.fresh ? ' ' + plural(F.fresh, 'new opening or ending', 'new openings and endings') + ' in the list.' : '', F.err ? ' ' + F.err : ''].join('') : '';
+    const said = F ? [F.got ? plural(F.got, 'more song') + ' ready.' : F.err ? '' : F.of ? 'No new video this time.' : 'Up to date: every song in the list has been looked for.', F.fresh ? ' ' + plural(F.fresh, 'new opening or ending', 'new openings and endings') + ' in the list.' : '', F.err ? ' ' + F.err : ''].join('') : '';
     // on a computer: the songs as files, those of the learner's shows, or else the hundred that are best known
     const can = typeof Dl !== 'undefined' && Dl.where(), todo = L => L.filter(x => SongBook.video(x) && !SongBook.file(x)); let files = can && Dl.ok ? todo(this.mine()) : []; const own = files.length > 0; if (can && Dl.ok && !own) files = todo(this.ranked().slice(0, 400)).slice(0, 100);
-    mount(this.up, h('div.book-top', fig, btn('Update', { cls: 'primary', icon: 'sync', disabled: !!J, onclick: () => this.go() })), h('p.fine', 'Update gets twenty more ready, your shows first, looks for new openings, and finds another video where one has gone.'), said ? h('p.sub.book-said', { role: 'status' }, said) : null, files.length ? h('div.btn-row', btn(own ? 'Save my shows’ ' + plural(files.length, 'song') + ' as files' : 'Save the ' + files.length + ' best-known songs as files', { icon: 'download', onclick: () => confirmModal('Save ' + plural(files.length, 'song') + '?', 'About ' + Math.max(1, Math.round(files.length * 4)) + ' MB, into your media folder. The quiz then plays them from there: no advertisements, no waiting.', 'Save them', async () => { try { const n = await SongBook.save(files); toast(plural(n, 'song') + ' on the way to your folder.', 'good'); } catch (e) { toast('Kotonoha Helper did not answer.', 'bad'); } }) })) : can && !Dl.ok ? h('p.fine', 'Without adverts: with Kotonoha Helper running on this computer, songs can be saved as files. ', h('a', { href: '#library', onclick: e => { e.preventDefault(); App.go('library'); } }, 'Connect it in the Library')) : null);
-    if (!this.foot.firstChild) mount(this.foot, h('label.check', h('input', { type: 'checkbox', checked: s.auto !== false, onchange: e => { s.auto = e.target.checked; Game.touch(); } }), ' Get a few more by itself after each anime quiz'));
+    mount(this.up, h('div.book-top', fig, btn('Update', { cls: 'primary', icon: 'sync', disabled: !!J, onclick: () => this.go() })), h('p.fine', 'Update finds this season’s new openings, and another video where one has gone. A song without a video has a magnifying glass: tap it to choose one yourself.'), said ? h('p.sub.book-said', { role: 'status' }, said) : null, files.length ? h('div.btn-row', btn(own ? 'Save my shows’ ' + plural(files.length, 'song') + ' as files' : 'Save the ' + files.length + ' best-known songs as files', { icon: 'download', onclick: () => confirmModal('Save ' + plural(files.length, 'song') + '?', 'About ' + Math.max(1, Math.round(files.length * 4)) + ' MB, into your media folder. The quiz then plays them from there: no advertisements, no waiting.', 'Save them', async () => { try { const n = await SongBook.save(files); toast(plural(n, 'song') + ' on the way to your folder.', 'good'); } catch (e) { toast('Kotonoha Helper did not answer.', 'bad'); } }) })) : can && !Dl.ok ? h('p.fine', 'Without adverts: with Kotonoha Helper running on this computer, songs can be saved as files. ', h('a', { href: '#library', onclick: e => { e.preventDefault(); App.go('library'); } }, 'Connect it in the Library')) : null);
+    if (!this.foot.firstChild) mount(this.foot, h('label.check', h('input', { type: 'checkbox', checked: s.auto !== false, onchange: e => { s.auto = e.target.checked; Game.touch(); } }), ' Look for new ones by itself after an anime quiz: once a week this season’s openings'));
   },
   go() { SongBook.last = null; SongBook.more(20, { news: SongBook.st().at !== dayKey() }).then(() => this.later()); },
   /** The songs of the shows the learner ticked. */
@@ -38104,12 +38110,12 @@ const THEME_SHOWS = [
 
      Shows   208 well-known ones with their titles explained (79-themes-data), any other show by name, or an AniList account.
              The learner can play all of them or only the ones they ticked.
-     Sound   what is there without waiting comes first: the file that Kotonoha Helper saved on this computer; then a clip of
-             the anime's own minute and a half from AnimeThemes.moe, a fan archive that opens its service to projects that earn
-             nothing (one is played at a time, one fetched ahead, none kept). Once it is named, the whole song can be watched in
-             the game: the singer's or the label's own video on YouTube, from the song book (53-songbook). YouTube puts one or
-             two advertisements before most songs (seen on his PC, 27 Dec), so it plays the question itself only when the
-             learner wants that, or when AnimeThemes does not answer: the quiz does not depend on anybody.
+     Sound   the singer's or the label's own video on YouTube, from the song book (53-songbook): covered while it is guessed,
+             then seen, with the whole song. A file that Kotonoha Helper saved on this computer goes before it. Measured on his PC
+             on 27 Dec, not signed in: songs begin within 1 to 2 seconds; two advertisements, which can be skipped, come about
+             every quarter of an hour (the clock waits). For a show without a video, or if the learner chooses the short clips: a
+             clip of the anime's own minute and a half from AnimeThemes.moe, a fan archive that opens its service to projects that
+             earn nothing (one is played at a time, one fetched ahead, none kept). The quiz does not depend on either alone.
      Help    the English under a title goes away once its words were answered right on two days: by then it can be read.
 
    Points, the clock and the runs are those of the song quiz (79-songquiz). Nothing here needs an account or a key. */
@@ -38179,13 +38185,14 @@ const Themes = {
   fresh() { this.cache.clear(); },
   /** Where a song begins to play: somewhere in the part that is heard in the anime, its first minute and a half. */
   from(sec, r) { return !sec || sec < 125 ? 3 + r * Math.max(0, (sec || 90) - 3 - this.CUT) : 4 + r * Math.min(70, sec * 0.3); },
-  /** Is it heard at once? A saved file or a clip is; YouTube begins with an advertisement more often than not. */
+  /** Where the songs come from: YouTube, whole, unless the learner chose AnimeThemes' short clips. A saved file goes before both. */
+  tubes() { return this.st().from !== 'at'; },
   quick(t) { return !!(t.file || t.link); },
   /** The clips of some shows, a few at a time; remembered until the tab is closed. Without AnimeThemes the book does. */
   async load(shows) {
-    const yt = this.st().from === 'yt', need = []; for (const x of shows) {
+    const yt = this.tubes(), cut = this.st().cut, need = []; for (const x of shows) {
       if (this.cache.has(x.id) || need.includes(x)) continue; let v = this.raw.get(x.id); if (!v) try { v = JSON.parse(sessionStorage.getItem('ktn-tc-' + x.id)); } catch (e) {} if (v && v.themes) { this.raw.set(x.id, v); this.cache.set(x.id, this.merge(x, v)); continue; }
-      const b = this.merge(x, { alt: [], themes: [] }); if (b.themes.some(t => t.file) || b.themes.length && (yt || Date.now() < this.down)) this.cache.set(x.id, b); else need.push(x);
+      const b = this.merge(x, { alt: [], themes: [] }); if (b.themes.some(t => (t.file || yt && t.yt) && (!cut || t.k === cut)) || b.themes.length && Date.now() < this.down) this.cache.set(x.id, b); else need.push(x);
     }
     if (!need.length) return; const by = new Map(need.map(x => [x.id, x])); let d; try { d = await this.ask('query($i:[Int!]!) { findAnimeByExternalSite(site: MAL, id: $i) { synonyms { text } ' + this.FIELDS + ' series { nodes { anime { nodes { ' + this.FIELDS + ' } } } } } }', { i: need.map(x => x.id) }); }
     catch (e) { this.down = Date.now() + 5 * MIN; for (const x of need) { const b = this.merge(x, { alt: [], themes: [] }); if (b.themes.length) this.cache.set(x.id, b); } throw e; }
@@ -38194,8 +38201,8 @@ const Themes = {
   },
   /** One opening or ending of a show: not the one of last time; first seasons and openings, which most people know best, more often. */
   theme(x) {
-    const v = this.cache.get(x.id), cut = this.st().cut, every = ((v && v.themes) || []).filter(t => !cut || t.k === cut), first = every.filter(t => this.st().from === 'yt' ? t.yt : this.quick(t)), all = first.length ? first : every; if (!all.length) return null;
-    const last = (this.st().shows[x.id] || [])[4], L = all.length > 1 ? all.filter(t => t.at + t.slug !== last) : all, w = t => (t.k === 'OP' ? 2 : 1) * (t.main ? 2 : 1) * (t.n <= 2 ? 1.5 : 1), sum = L.reduce((a, t) => a + w(t), 0); let r = SongQuiz.rnd() * sum;
+    const v = this.cache.get(x.id), cut = this.st().cut, every = ((v && v.themes) || []).filter(t => !cut || t.k === cut), first = every.filter(t => this.tubes() ? t.yt || t.file : this.quick(t)), all = first.length ? first : every.filter(t => t.yt || this.quick(t)); if (!all.length) return null;
+    const last = (this.st().shows[x.id] || [])[4], L = all.length > 1 ? all.filter(t => t.at + t.slug !== last) : all, w = t => (t.k === 'OP' ? 2 : 1) * (t.main ? 2 : 1) * (t.n <= 2 ? 1.5 : 1) * (t.yt || t.file ? 4 : 1) /* one that can be heard whole afterwards */, sum = L.reduce((a, t) => a + w(t), 0); let r = SongQuiz.rnd() * sum;
     for (const t of L) { r -= w(t); if (r <= 0) return t; } return L[L.length - 1];
   },
 
@@ -38312,7 +38319,7 @@ Views.themes = {
   start0() {
     const s = Themes.st(), mine = Themes.mine().length, n = Themes.pool().length, seg = (label, cur, xs, set) => h('div.seg', { role: 'radiogroup', 'aria-label': label }, xs.map(([v, t]) => h('button.seg-btn' + (cur === v ? '.on' : ''), { type: 'button', role: 'radio', 'aria-checked': cur === v ? 'true' : 'false', onclick: () => { set(v); Game.touch(); this.again0(); } }, t)));
     return h('section.quiz-start', h('div.quiz-go', btn('Start', { cls: 'primary big', icon: 'play', onclick: () => this.start() }), h('p', h('b', String(n)), s.only && mine ? (n === 1 ? ' show you know.' : ' shows you know.') : ' well-known shows. It is more fun with your own: tick them below.', h('span.ani-ready'))),
-      h('div.quiz-set', seg('Rounds', this.n, [[5, '5 rounds'], [10, '10'], [20, '20']], v => { this.n = v; }), seg('Answers', this.type, [[false, 'Four answers'], [true, 'Type the name ×1.5']], v => { this.type = v; }), seg('Songs', s.cut, [['', 'Openings and endings'], ['OP', 'Openings only']], v => { s.cut = v; }), seg('Sound', s.from || '', [['', 'Quick clips'], ['yt', 'Whole songs (YouTube, adverts)']], v => { s.from = v; }), mine ? seg('Shows', !!s.only, [[false, 'All shows'], [true, 'Mine (' + mine + ')']], v => { s.only = v; }) : null));
+      h('div.quiz-set', seg('Rounds', this.n, [[5, '5 rounds'], [10, '10'], [20, '20']], v => { this.n = v; }), seg('Answers', this.type, [[false, 'Four answers'], [true, 'Type the name ×1.5']], v => { this.type = v; }), seg('Songs', s.cut, [['', 'Openings and endings'], ['OP', 'Openings only']], v => { s.cut = v; }), seg('Sound', s.from === 'at' ? 'at' : '', [['', 'Whole songs'], ['at', 'Short clips']], v => { s.from = v; }), mine ? seg('Shows', !!s.only, [[false, 'All shows'], [true, 'Mine (' + mine + ')']], v => { s.only = v; }) : null));
   },
   again0() { const c = this.start0(); this.card.replaceWith(c); this.card = c; },
   home() {
@@ -38321,9 +38328,9 @@ Views.themes = {
     if (!Themes.available()) { page.appendChild(notice('', 'The anime quiz works in the folder and phone versions of Kotonoha.')); return; }
     page.appendChild(this.card = this.start0());
     if (s.n) page.appendChild(h('section.quiz-best', h('div.fig', h('b', String(s.best)), duo('最高点', 'best score')), h('div.fig', h('b', String(Themes.readable())), duo('読める題名', 'titles you can read')), Object.keys(Themes.KINDS).filter(k => s.kinds[k] && s.kinds[k][1] >= 3).map(k => h('div.fig', h('b', Math.round(100 * s.kinds[k][0] / s.kinds[k][1]) + '%'), duo(Themes.KINDS[k][0], Themes.KINDS[k][1].toLowerCase())))));
-    page.appendChild(this.picker()); page.appendChild(this.credit()); SongBook.load().then(ok => { const el = this.page.querySelector('.ani-ready'); if (!ok || !el || this.G) return; const c = SongBook.counts(); mount(el, h('b', c.ready.toLocaleString('en')), ' whole songs are in the song book. ', h('a', { href: '#songbook', onclick: e => { e.preventDefault(); App.go('songbook', {}); } }, 'Get more')); });
+    page.appendChild(this.picker()); page.appendChild(this.credit()); SongBook.load().then(ok => { const el = this.page.querySelector('.ani-ready'); if (!ok || !el || this.G) return; const c = SongBook.counts(); mount(el, h('b', c.ready.toLocaleString('en')), ' whole songs are in the ', h('a', { href: '#songbook', onclick: e => { e.preventDefault(); App.go('songbook', {}); } }, 'song book'), '.'); });
   },
-  credit() { return h('p.fine.ani-credit', 'The short clips are played from ', h('a', { href: Themes.SITE, target: '_blank', rel: 'noopener' }, 'AnimeThemes.moe'), ', an archive kept by fans; none is stored. The whole songs are the singers’ and labels’ own videos on YouTube. Names: AnimeThemes, AniList and ', h('span', { lang: 'ja' }, 'しょぼいカレンダー'), '.'); },
+  credit() { return h('p.fine.ani-credit', 'The songs are the singers’ and labels’ own videos on YouTube. The short clips are played from ', h('a', { href: Themes.SITE, target: '_blank', rel: 'noopener' }, 'AnimeThemes.moe'), ', an archive kept by fans; none is stored. Names: AnimeThemes, AniList and ', h('span', { lang: 'ja' }, 'しょぼいカレンダー'), '.'); },
   /** Tick the shows you know; the box finds one in the list as you type, or anywhere. */
   picker() {
     const s = Themes.st(), box = h('section.ani-pick', h('h2', duo('知っているアニメは？', 'Which ones do you know?')), h('p.sub', 'Tick them and play with those alone.')), grid = h('div.quiz-chips.ani-chips'), more = h('div.ani-more'), q = h('input.make-q', { type: 'search', placeholder: 'Find a show, in any language', 'aria-label': 'Find a show', id: 'ani-find', autocomplete: 'off', value: this.q || '' });
@@ -38349,7 +38356,7 @@ Views.themes = {
   /** The clip of round k: made ready ahead, so that it starts at once when its turn comes. */
   async prepare(G, k) {
     const x = G.order[k]; if (!x) return null; const err = await G.got[k]; if (this.G !== G) return null; if (err && !Themes.cache.has(x.id)) { G.err = err.message; return null; }
-    const R = Themes.round(x); if (!R) return null; const src = R.T.file || (Themes.st().from === 'yt' && R.T.yt ? '' : R.T.link); if (!src) { if (!R.T.yt) return null; R.tube = true; R.at0 = Themes.from(R.T.sec, SongQuiz.rnd()); R.ready = Promise.resolve(true); return R; } const a = new Audio(); a.preload = 'auto'; R.a = a; R.ready = new Promise(res => { const late = setTimeout(() => res(false), Themes.SLOW), done = ok => { clearTimeout(late); res(ok); }; a.onerror = () => done(false); a.onloadedmetadata = () => { const d = isFinite(a.duration) ? a.duration : 90; R.at0 = R.T.file ? Themes.from(d, SongQuiz.rnd()) : Math.max(0, SongQuiz.rnd() * (d - Themes.CUT)); a.oncanplay = () => { a.oncanplay = null; done(true); }; if (R.at0 > 0.2) a.currentTime = R.at0; else done(true); }; }); a.src = src; if (R.T.yt) R.ready = R.ready.then(ok => { if (ok) return true; R.a = null; R.tube = true; R.at0 = Themes.from(R.T.sec, SongQuiz.rnd()); return true; }); return R;      // a clip that does not come: the video
+    const R = Themes.round(x); if (!R) return null; const src = R.T.file || (Themes.tubes() && R.T.yt ? '' : R.T.link); if (!src) { if (!R.T.yt) return null; R.tube = true; R.at0 = Themes.from(R.T.sec, SongQuiz.rnd()); R.ready = Promise.resolve(true); return R; } const a = new Audio(); a.preload = 'auto'; R.a = a; R.ready = new Promise(res => { const late = setTimeout(() => res(false), Themes.SLOW), done = ok => { clearTimeout(late); res(ok); }; a.onerror = () => done(false); a.onloadedmetadata = () => { const d = isFinite(a.duration) ? a.duration : 90; R.at0 = R.T.file ? Themes.from(d, SongQuiz.rnd()) : Math.max(0, SongQuiz.rnd() * (d - Themes.CUT)); a.oncanplay = () => { a.oncanplay = null; done(true); }; if (R.at0 > 0.2) a.currentTime = R.at0; else done(true); }; }); a.src = src; if (R.T.yt) R.ready = R.ready.then(ok => { if (ok) return true; R.a = null; R.tube = true; R.at0 = Themes.from(R.T.sec, SongQuiz.rnd()); return true; }); return R;      // a clip that does not come: the video
   },
   async next() {
     const G = this.G; if (!G) return; this.stop(); G.k++; if (G.k >= G.order.length) return this.end(); this.frame(); this.wait(G.k ? 'The next one…' : 'Tuning in…');
@@ -38373,7 +38380,7 @@ Views.themes = {
   tube(first) {
     const G = this.G, R = G.R, T = R.T, id = 'ani:' + T.key, end = T.sec ? Math.max(R.at0 + 20, T.sec - 0.5) : 36000; if (!Player.files.has(id)) Player.attachYT(id, T.yt, T.song, Math.floor(R.at0)); this.level(); clearInterval(this._pl);
     const on = () => { this.el.ring.classList.add('on'); if (first && this._t0 == null) { this._t0 = performance.now(); this.tick(); } }, off = () => this.el.ring.classList.remove('on');
-    const lost = this._lost = () => { this._lost = null; clearInterval(this._pl); off(); this.ad(false); if (this.G !== G || G.R !== R || this._t0 != null && !R.whole || R.gone) return; R.gone = true; const c = (Player.ytError() || {}).code, dead = SongBook.DEAD.includes(c); if (dead) { SongBook.wrong(SongBook.D.songs.get(T.key)); Themes.cache.delete(R.x.id); } if (R.whole) { toast('That video does not play here. Another one will be looked for.', ''); return; } this.stop(); G.rounds.pop(); G.bad++; if (G.bad >= 6 || c === 'api' && (Themes.st().from === 'yt' || Date.now() < Themes.down)) return this.fail(c === 'api' && Themes.st().from !== 'yt' ? 'Neither AnimeThemes nor YouTube could be reached. Check the connection.' : 'YouTube could not be reached, or its videos do not play here.'); if (dead) { G.got[G.k] = Themes.load([R.x]).then(() => null, e => e); G.ahead = null; G.k--; } this.next(); };
+    const lost = this._lost = () => { this._lost = null; clearInterval(this._pl); off(); this.ad(false); if (this.G !== G || G.R !== R || this._t0 != null && !R.whole || R.gone) return; R.gone = true; const c = (Player.ytError() || {}).code, dead = SongBook.DEAD.includes(c); if (dead) { SongBook.wrong(SongBook.D.songs.get(T.key)); Themes.cache.delete(R.x.id); } if (R.whole) { toast('That video does not play here. Another one will be looked for.', ''); return; } this.stop(); G.rounds.pop(); G.bad++; if (G.bad >= 6 || c === 'api' && (Themes.tubes() || Date.now() < Themes.down)) return this.fail(c === 'api' && !Themes.tubes() ? 'Neither AnimeThemes nor YouTube could be reached. Check the connection.' : 'YouTube could not be reached, or its videos do not play here. The short clips may work: choose them before you start.'); if (dead) { G.got[G.k] = Themes.load([R.x]).then(() => null, e => e); G.ahead = null; G.k--; } this.next(); };
     if (!Player.playSegment(id, R.at0, end, { onEnd: off, onError: lost })) return lost(); this.level(); const t0 = performance.now(); this._pl = setInterval(() => {
       const late = performance.now() - t0; if (Player.isPlaying() && Player.time() > R.at0 - 1.5) { clearInterval(this._pl); this.ad(false); this.level(); on(); } else if (late > 60000 || navigator.onLine === false && late > 1500) { Player.pause(); lost(); } else if (late > 3200) this.ad(true);
     }, 60);
@@ -38419,7 +38426,7 @@ Views.themes = {
     const L = T.song ? Themes.lesson(T) : null, which = (T.k === 'OP' ? 'Opening' : 'Ending') + (/\d/.test(T.slug) && T.n > 1 ? ' ' + T.n : ''), learn = !T.song ? null : L && L.m ? btn('Study this song', { onclick: () => App.go('theater', { id: L.m.id, mode: 'learn' }) }) : L || Views.make.available() ? btn('Learn this song', { icon: 'plus', onclick: ev => this.learn(L, T, ev.currentTarget) }) : null;
     mount(this.el.q, h('div.qz-reveal', x.says ? h('p.ani-says', h('span', '「' + x.jp.replace(/^【|】$/g, '') + '」'), ' says: ', h('b', x.says)) : null, words.length ? h('ul.qz-words', words) : null, x.note ? h('p.ani-note', SR.el(x.note)) : null,
       h('p.ani-song', h('span.ani-op', which), T.song ? h('b', { lang: JP.hasJapanese(T.song) ? 'ja' : null }, T.song) : null, h('span', [T.by, T.main ? '' : T.a, T.y || ''].filter(Boolean).join(' · ')), T.key ? null : h('a', { href: Themes.SITE + '/anime/' + T.at + '/' + T.slug, target: '_blank', rel: 'noopener' }, 'See it at AnimeThemes')),
-      h('div.btn-row', btn(last ? 'See the result' : 'Next', { cls: 'primary big', icon: 'next', onclick: () => this.next() }), T.yt ? btn('Whole song', { icon: 'play', cls: 'ani-whole', onclick: () => this.whole() }) : null, learn, JP.hasJapanese(x.jp) && Voice.available() ? btn('Hear the title', { icon: 'speaker', onclick: () => Voice.speak(Themes.spoken(x)) }) : null))); const nb = this.el.q.querySelector('.btn.primary'); if (nb) try { nb.focus({ preventScroll: true }); } catch (e) {}
+      h('div.btn-row', btn(last ? 'See the result' : 'Next', { cls: 'primary big', icon: 'next', onclick: () => this.next() }), T.yt ? btn(R.tube ? 'From the start' : 'Whole song', { icon: 'play', cls: 'ani-whole', onclick: () => this.whole() }) : null, learn, JP.hasJapanese(x.jp) && Voice.available() ? btn('Hear the title', { icon: 'speaker', onclick: () => Voice.speak(Themes.spoken(x)) }) : null))); const nb = this.el.q.querySelector('.btn.primary'); if (nb) try { nb.focus({ preventScroll: true }); } catch (e) {}
     R.at = R.q.length; R.shown = true;
   },
   /** A song that is ready is added while the game goes on; any other opens Make a lesson, after a question. */
