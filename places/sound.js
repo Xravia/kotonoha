@@ -1,14 +1,14 @@
 /* Kotohana — the sound of the place, and music to study by. Everything here is synthesised in the browser as it
    plays (no recordings, nothing borrowed): wind, birds, a bamboo water-clapper, cicadas, a glass wind chime, rain on
-   the window, a café's murmur, festival drums and fireworks, crickets, an owl, hot-spring water, waves; and four
+   the window, a café's murmur, festival drums and fireworks, crickets, an owl, hot-spring water, waves; and
    pieces of generative music that never repeat exactly — koto in a pentatonic garden, a slow night lo-fi, sparse
    rain piano, and a shō-like moonlit drone with bells. While she speaks, everything steps back so her voice leads.
    API: KSound.enable(bool) (from a click: browsers start sound only after one); KSound.ambience(name);
-   KSound.music(name); KSound.volumes({ master, music, amb }); KSound.duck(bool); KSound.event(type, data). */
+   KSound.music(name); KSound.hold(bool) (the learner's own music is on: the place's waits); KSound.volumes({ master, music, amb }); KSound.duck(bool); KSound.event(type, data). */
 (function () {
   'use strict';
   let C = null;
-  const S = { on: false, vol: { master: 0.85, music: 0.5, amb: 0.65 }, ambName: 'none', musName: 'off', amb: null, mus: null, timer: 0, ducked: false };
+  const S = { on: false, vol: { master: 0.85, music: 0.5, amb: 0.65 }, ambName: 'none', musName: 'off', amb: null, mus: null, timer: 0, ducked: false, held: false };
   const rnd = Math.random, pick = a => a[Math.floor(rnd() * a.length)], mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
   function build() {
@@ -311,7 +311,48 @@
       T.next += 4 * beat; bar++; } };
     return T;
   }
-  const MUSIC = { off: null, koto, lofi, piano: rainPiano, moon, gym, citypop, school };
+  /* ---------- the kitchen's own music: a composed piece (its themes written out, small changes each time round) ---------- */
+  function marimba(m, t, v, dest) { const f = mtof(m), g = gain(1, dest); tone('sine', f, t, m < 60 ? 0.9 : 0.6, v, g, null, 0.003); tone('sine', f * 3.93, t, 0.12, v * 0.28, g, null, 0.002); tone('sine', f * 9.2, t, 0.035, v * 0.1, g, null, 0.001); }
+  function flute(m, t, dur, v, dest) {   // a soft bamboo-flute voice: a little breath, the shake coming in late
+    const f = mtof(m), g = gain(0, filt('lowpass', 3200, 0.5, dest)), end = t + dur;
+    const vib = C.createOscillator(), vg = gain(0, null); vib.frequency.value = 5.1; vib.connect(vg); vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * 0.007, t + Math.min(0.5, dur));
+    for (const [k, a] of [[1, 1], [2, 0.16], [3, 0.06]]) { const o = C.createOscillator(); o.frequency.setValueAtTime(f * k * 0.985, t); o.frequency.linearRampToValueAtTime(f * k, t + 0.06); vg.connect(o.frequency); const og = gain(a, g); o.connect(og); o.start(t); o.stop(end + 0.4); }
+    vib.start(t); vib.stop(end + 0.4);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.07); g.gain.setTargetAtTime(v * 0.75, t + 0.1, 0.25); g.gain.setTargetAtTime(0, end - 0.05, 0.07);
+    burst('pink', t, 0.09, filt('bandpass', f * 2, 1.5, dest), v * 0.25); }
+  const tuned = m => { const p = C.sampleRate / mtof(m); return m + 12 * Math.log2((Math.max(2, Math.round(p)) - 0.5) / p); };   // the string model is a whole number of samples long: put the note back in tune
+  const kotoN = (m, t, v, dest, bend) => { const s = C.createBufferSource(), r = Math.pow(2, (tuned(m) - m) / 12), g = gain(v, dest); s.buffer = ksBuffer(m); s.playbackRate.setValueAtTime(bend ? r * Math.pow(2, bend / 12) : r, t); if (bend) s.playbackRate.linearRampToValueAtTime(r, t + 0.12); const bp = filt('peaking', 320, 1.2, g); bp.gain.value = 4; s.connect(bp); s.start(t); };
+  function board(t, v, dest) { tone('sine', 410, t, 0.07, v * 0.5, dest, 330, 0.001); burst('white', t, 0.035, filt('bandpass', 1500, 2.5, dest), v * 0.9); }   // a knife on the chopping board
+  /* a theme: one list per bar of [note or 0 for a rest, beats] */
+  const play = (bar, t, beat, fn) => { let b = 0; bar.forEach(([m, d], i) => { if (m) fn(m, t + b * beat, d * beat, i); b += d; }); };
+
+  function asa() {   // 朝の台所, Morning kitchen: G major without its 4th and 7th, 96 bpm; koto, marimba, flute, the chopping board
+    const T = Track(0.5, 0.22, 9000), beat = 60 / 96; let bar = 0, round = 0;
+    const A = [[[74, .5], [76, .5], [74, 1], [71, 1], [69, .5], [71, .5]], [[67, 1.5], [69, .5], [71, 2]], [[64, .5], [67, .5], [69, 1], [71, .5], [69, .5], [67, 1]], [[69, 2.5], [62, .5], [67, .5], [69, .5]],
+      [[71, 1], [74, 1], [76, .5], [74, .5], [71, 1]], [[76, 1.5], [74, .5], [71, 2]], [[69, .5], [71, .5], [74, 1], [71, .5], [69, .5], [67, .5], [64, .5]], [[67, 4]]];
+    const B = [[[76, 1], [79, 1], [76, .5], [74, .5], [76, 1]], [[74, 1.5], [71, .5], [69, 2]], [[71, .5], [74, .5], [74, 1], [71, .5], [69, .5], [71, 1]], [[67, 3], [67, .5], [69, .5]],
+      [[71, 1], [76, 1], [74, .5], [71, .5], [69, 1]], [[74, 1], [76, .5], [74, .5], [69, 1], [71, 1]], [[67, 4]], [[0, 4]]];
+    const CA = [[43, [59, 62, 67, 69]], [40, [59, 62, 64, 67]], [48, [59, 60, 64, 67]], [50, [57, 62, 64, 66]], [47, [57, 59, 62, 66]], [40, [59, 62, 64, 67]], [45, [57, 60, 62, 67]], [43, [59, 62, 64, 67]]];
+    const CB = [[48, [59, 60, 64, 67]], [50, [57, 60, 62, 66]], [47, [57, 59, 62, 66]], [40, [59, 62, 64, 67]], [48, [59, 60, 64, 67]], [50, [57, 60, 62, 66]], [43, [59, 62, 64, 67]], [50, [57, 60, 62, 67]]];
+    const FORM = ['A', 'a', 'B', 'a', '-'];   // koto alone with the marimba; with the flute; the bridge; the theme again; a rest from the tune
+    T.next = now() + 0.3;
+    T.tick = (t0, t1) => { while (T.next < t1) { const t = T.next, k = bar % 8, part = FORM[round % FORM.length], first = round === 0, [b, ch] = (part === 'B' ? CB : CA)[k], rest = part === '-';
+      const sw = i => t + (Math.floor(i / 2) + (i % 2 ? 0.56 : 0)) * beat, hum = () => rnd() * 0.012;
+      bass(b, t, beat * 1.3, 0.3, T.dest); bass(b + (k % 2 ? 12 : 7), sw(4), beat * 0.8, 0.2, T.dest); if (!first && k % 2) bass(b + 7, sw(7), beat * 0.4, 0.14, T.dest);
+      pad([ch[0], ch[2], ch[3]], t - 0.05 < t0 ? t : t - 0.05, beat * 4.6, 0.075, T.dest);
+      const PAT = k % 2 ? [0, 2, 1, 3, 2, 1, 3, 2] : [0, 1, 2, 3, 2, 3, 1, 2];
+      PAT.forEach((n, i) => { if (i % 2 || rnd() < 0.75) marimba(ch[n], sw(i) + hum(), (i % 2 ? 0.2 : 0.15) * (rest ? 1.2 : 1), T.dest); });
+      if (!rest) play(part === 'B' ? B[k] : A[k], t, beat, (m, tt, d, i) => { const at = tt + hum();
+        kotoN(m, at, 0.4 + (i ? 0 : 0.06), T.dest, d >= 1.5 && rnd() < 0.3 ? -1 : 0); if (d >= 1.5) kotoN(m - 12, at + 0.015, 0.16, T.dest);
+        if (part === 'a') flute(m + 12, at, d * 0.92, 0.045, T.dest); });
+      else if (k % 4 === 3) [79, 76, 74, 71, 69].forEach((m, i) => kotoN(m, sw(4) + i * 0.09, 0.24 - i * 0.02, T.dest));
+      if (part === 'B' && k === 7) [62, 64, 67, 69, 71, 74, 76].forEach((m, i) => kotoN(m, t + beat * 2 + i * 0.1, 0.18 + i * 0.02, T.dest));
+      if (!first || k > 3) { const chop = k % 4 === 3 ? [2, 3, 4, 5, 6, 7] : [2, 3, 6]; chop.forEach((i, n) => board(sw(i) + hum(), 0.13 + (n % 2 ? 0 : 0.04), T.dest)); for (let i = 0; i < 8; i++) hat(sw(i), i % 2 ? 0.09 : 0.15, T.dest); }
+      if (k === 0) bell(86, t, 0.05, T.dest);
+      T.next += 4 * beat; if (++bar % 8 === 0) round++; } };
+    return T;
+  }
+  const MUSIC = { off: null, koto, lofi, asa, piano: rainPiano, moon, gym, citypop, school };
 
   /* ---------- running it ---------- */
   function tick() {
@@ -321,7 +362,7 @@
     if (S.mus) { try { S.mus.tick(t0, t1); } catch (e) { console.warn('KSound music', e); } }
   }
   function startAmb() { if (S.amb) for (const L of S.amb) L.stop(now()); S.amb = (AMB[S.ambName] || AMB.none)(); }
-  function startMus() { if (S.mus) S.mus.stop(now()); S.mus = MUSIC[S.musName] ? MUSIC[S.musName]() : null; }
+  function startMus() { if (S.mus) S.mus.stop(now()); S.mus = !S.held && MUSIC[S.musName] ? MUSIC[S.musName]() : null; }
   const K = {
     enable(on) {
       on = !!on;
@@ -334,10 +375,12 @@
     },
     ambience(name) { if (name === S.ambName) return; S.ambName = AMB[name] ? name : 'none'; if (S.on && C) startAmb(); },
     music(name) { if (name === S.musName) return; S.musName = MUSIC[name] !== undefined ? name : 'off'; if (S.on && C) startMus(); },
+    /** The learner's own music (their background songs, the radio) leads: the place's music waits, silent, and comes back after. The place's other sounds go on. */
+    hold(on) { on = !!on; if (on === S.held) return; S.held = on; if (S.on && C) startMus(); },
     volumes(v) { Object.assign(S.vol, v || {}); if (!C) return; const t = now(); S.master.gain.setTargetAtTime(S.vol.master, t, 0.1); S.mBus.gain.setTargetAtTime(S.vol.music, t, 0.1); S.aBus.gain.setTargetAtTime(S.vol.amb, t, 0.1); },
     duck(on) { if (!C || S.ducked === !!on) return; S.ducked = !!on; const t = now(); S.mDuck.gain.setTargetAtTime(on ? 0.3 : 1, t, on ? 0.12 : 0.5); S.aDuck.gain.setTargetAtTime(on ? 0.6 : 1, t, on ? 0.15 : 0.6); },
     event(type, data) { if (!S.on || !S.amb) return; for (const L of S.amb) { if (type === 'flash' && L.boom) L.boom(data); if (type === 'chime' && L.ring) L.ring(); } },
-    get on() { return S.on; }, get state() { return C ? C.state : 'none'; },
+    get on() { return S.on; }, get held() { return S.held; }, get track() { return S.musName; }, get playing() { return !!(S.on && S.mus); }, get state() { return C ? C.state : 'none'; },
     AMB: Object.keys(AMB), MUSIC: Object.keys(MUSIC),
     // for checking the sound without speakers: render a few seconds of a place or a piece offline
     async render(kind, name, sec) {

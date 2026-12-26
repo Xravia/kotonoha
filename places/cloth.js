@@ -16,7 +16,7 @@
     hz: 90, damp: 0.94, pull: 0.09, iters: 2, stretch: 0.6, gravity: 9.8, maxDev: 0.16,
     droop: 0.6, armR: 0.047, ext: 0.12, hangAngle: 0.87, lift: false,
     pinR: 0.052, pinX: 0.285, thick: 0.007, other: 0.026, sepR: 0.032, sepK: 0.6, bodyM: 0.011,
-    linKeep: 0, linGap: 0.003
+    linKeep: 0, linGap: 0.003, cuff: 0.016
   };
   const nameOf = o => { const m = Array.isArray(o.material) ? o.material[0] : o.material; return (m && m.name) || ''; };
 
@@ -265,10 +265,10 @@
       q.ui = best;
     }
     const K = R.length, NR = 7;
-    const back = j.E.clone().sub(c0).dot(dir) * -0.6;                 // from the hand's edge 60 % of the way to the elbow: it only fills the view into the cuff
+    const back = j.E.clone().sub(c0).dot(dir) * -0.40;                 // from the hand's edge 40 % of the way to the elbow: it only fills the view into the cuff (with 60 % it came through the sleeve near her elbow)
     const V = [], UV = [], SI = [], SW = [], NR0 = [];
     for (let r = 0; r <= NR; r++) {
-      const t = r / NR, sc = 1 + 0.12 * Math.pow(t, 0.7);
+      const t = r / NR, sc = (1 + 0.09 * Math.pow(t, 0.7)) * (1 - 0.45 * Math.pow(Math.max(0, (t - 0.55) / 0.45), 2));      // thinner at its far end, out of the cloth's way
       const c = c0.clone().addScaledVector(dir, -back * t);
       for (const q of R) {
         const o = q.p.clone().sub(c0); const along = o.dot(dir); o.addScaledVector(dir, -along);
@@ -310,6 +310,14 @@
     m.position.copy(skin.position); m.quaternion.copy(skin.quaternion); m.scale.copy(skin.scale);
     skin.parent.add(m);
     m.bind(skin.skeleton, skin.bindMatrix);
+    // the shadow inside the sleeve: the further in, the darker her arm; without it the arm looks cut off where the sleeve's inner end closes round it
+    try {
+      const sg = new T.BufferGeometry(), P = geo.attributes.position.array.slice(), NA = geo.attributes.normal.array, col = new Float32Array(V.length / 3 * 4), DARK = [0, 0.20, 0.44, 0.68, 0.86, 0.95, 1, 1];
+      for (let i = 0; i < V.length / 3; i++) { for (let k = 0; k < 3; k++) P[i * 3 + k] += NA[i * 3 + k] * 0.0007; col.set([1, 1, 1, DARK[Math.floor(i / K)]], i * 4); }
+      sg.setAttribute('position', new T.BufferAttribute(P, 3)); sg.setAttribute('color', new T.BufferAttribute(col, 4)); sg.setAttribute('skinIndex', geo.attributes.skinIndex); sg.setAttribute('skinWeight', geo.attributes.skinWeight); sg.setIndex(geo.index);
+      const sh = new T.SkinnedMesh(sg, new T.MeshBasicMaterial({ color: 0x2a2240, transparent: true, vertexColors: true, depthWrite: false })); sh.name = 'KCloth_shade_' + s; sh.frustumCulled = false; sh.renderOrder = 3;
+      sh.position.copy(skin.position); sh.quaternion.copy(skin.quaternion); sh.scale.copy(skin.scale); skin.parent.add(sh); sh.bind(skin.skeleton, skin.bindMatrix);
+    } catch (e) { console.warn('KCloth shade', s, e); }
     return { mesh: m, ring: K };
   }
 
@@ -326,7 +334,8 @@
       add('J_Bip_' + s + '_UpperArm', j.Sh, j.E, 0.047);
       const mid = j.E.clone().lerp(j.W, 0.5);
       add('J_Bip_' + s + '_LowerArm', j.E, mid, 0.036); add('J_Bip_' + s + '_LowerArm', mid, j.W, 0.029);
-      add('J_Bip_' + s + '_Hand', j.W, j.W.clone().addScaledVector(dir, 0.085), 0.031);
+      add('J_Bip_' + s + '_Hand', j.W, j.W.clone().addScaledVector(dir, 0.085), 0.024);
+      for (const [z, r] of [[0.017, 0.019], [-0.017, 0.017]]) add('J_Bip_' + s + '_Hand', j.W.clone().add(new T.Vector3(0, -0.004, z * 0.7)), j.W.clone().addScaledVector(dir, 0.06).add(new T.Vector3(0, -0.004, z)), r);        // the thumb's side and the little finger's
       const ul = bindPos('J_Bip_' + s + '_UpperLeg'), ll = bindPos('J_Bip_' + s + '_LowerLeg');
       if (ul && ll) add('J_Bip_' + s + '_UpperLeg', ul, ll, 0.088);
     }
@@ -461,6 +470,8 @@
           const r = Math.hypot(bx - F.ox - F.dx * t, by - F.oy - F.dy * t, bz - F.oz - F.dz * t) + S.rb[i] * F.k, e = Math.max(0, r - armR) * wf;
           dx += F.px * e; dy += F.py * e; dz += F.pz * e;
         }
+        // the cuff sits a little back from her hand, so her wrist shows and nothing catches on her thumb
+        const back = ufa[i] > F.L - 0.07 ? CFG.cuff * Math.min(1, (ufa[i] - F.L + 0.07) / 0.06) : 0; if (back > 0) { bx -= F.dx * back; by -= F.dy * back; bz -= F.dz * back; }
         const du = (F.gA > 0 ? CFG.ext * F.gA * Math.max(0, ufa[i] - 0.05) : 0) - (S.rb[i] > 0 ? 0.06 * F.k : 0);
         tx += w * (bx - tx + dx * CFG.droop + F.dx * du); ty += w * (by - ty + dy * CFG.droop + F.dy * du); tz += w * (bz - tz + dz * CFG.droop + F.dz * du);
       }
@@ -606,6 +617,7 @@
     }
     const X = D;
     for (const m of S.MS) {
+      if (m.fine) { window.KSmooth.follow(m.fine, X, inv); continue; }
       const pa = m.sim.geometry.attributes.position, a = pa.array, vp = m.vp;
       for (let j = 0; j < vp.length; j++) {
         const k = vp[j] * 3, x = X[k], y = X[k + 1], z = X[k + 2];
@@ -617,16 +629,28 @@
       m.sim.geometry.computeVertexNormals();
     }
   }
+  /* the sleeves drawn with more, smaller triangles than are simulated, and the still part of the kimono made finer to match */
+  function smooth(levels) {
+    if (!S.ready || !window.KSmooth || S.smooth) return;
+    for (const m of S.MS) {
+      const g0 = m.sim.geometry; if (!g0.index.count) continue; const free = i => !S.pin[i], P0 = new Float32Array(S.N * 3); S.P.forEach((q, i) => q.b.toArray(P0, i * 3));
+      try {
+        const F = window.KSmooth.plan(g0.index.array, m.vp, g0.attributes.uv.array, P0, levels, (a, b) => free(a) && free(b)); for (const gr of g0.groups) F.G.addGroup(0, F.G.index.count, gr.materialIndex);
+        const still = window.KSmooth.fine(m.g, m.cut.array, levels); m.fine = F; m.still = still; m.sim.geometry = F.G; g0.dispose();
+      } catch (e) { console.warn('KCloth: finer cloth', e); }
+    }
+    S.smooth = true; if (S.on) { S.applied = false; enable(true); }
+  }
   function enable(on) {
     if (!S.ready) return;
     on = !!on;
     if (S.on === on && S.applied) return;
     S.on = on; S.applied = true;
-    for (const m of S.MS) { m.g.setIndex(on ? m.cut : m.orig); for (const gr of m.g.groups) gr.count = (on ? m.cut : m.orig).count; m.sim.visible = on; if (m.inner) m.inner.visible = on; }
+    for (const m of S.MS) { m.g.setIndex(on ? m.cut : m.orig); for (const gr of m.g.groups) gr.count = (on ? m.cut : m.orig).count; if (m.still) m.mesh.geometry = on ? m.still : m.g; m.sim.visible = on; if (m.inner) m.inner.visible = on; }
     if (on) reset();
   }
   function info() {
     return S.ready ? { n: S.N, pinned: S.pin.reduce((a, b) => a + b, 0), edges: S.ST.length / 3, colliders: S.col.length, torso: S.torso.cells, forearms: S.forearms.map(f => f.ring), meshes: S.MS.map(m => [m.mesh.name, m.tris.length / 3, (m.shown || m.tris).length / 3]), anchored: S.AN.length / 9 } : { err: S.err };
   }
-  window.KCloth = { attach, step, settle, enable, reset, info, CFG, _S: S, get ready() { return S.ready; }, get on() { return S.on; } };
+  window.KCloth = { attach, step, settle, enable, smooth, reset, info, CFG, _S: S, get ready() { return S.ready; }, get on() { return S.on; } };
 })();

@@ -28,7 +28,8 @@
   .artwrap img { filter: var(--art-filter, none); }
   .stage.is2d .artwrap { display: block; }
   .artwrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transition: opacity .18s; }
-  .stage.talking .artwrap img { animation: talk .36s ease-in-out infinite; }
+  .artwrap .kh-eyes { position: absolute; pointer-events: none; filter: var(--art-filter, none); }
+  .stage.talking .artwrap img, .stage.talking .artwrap .kh-eyes { animation: talk .36s ease-in-out infinite; }
   /* her body in the 2D art moves with how she feels */
   .stage[data-mood="welcome"] .artwrap { animation: sway 3.2s ease-in-out infinite; }
   .stage[data-mood="happy"] .artwrap { animation: bob 1.7s ease-in-out infinite; }
@@ -141,7 +142,7 @@
   .side .nm { font-weight: 700; margin-top: 8px; } .side .fine { margin: 0; }
   @media (max-width: 1080px) { main { grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.1fr); } .side { display: none; } }
   @media (max-width: 720px) { main { grid-template-columns: 1fr; } .stage { aspect-ratio: 1 / 1; max-width: 460px; margin: 0 auto; } .log { height: 52vh; } }
-  @media (prefers-reduced-motion: reduce) { .artwrap, .stage .artwrap, .stage.talking .artwrap img, .msg, .msg.k .ico { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .artwrap, .stage .artwrap, .stage.talking .artwrap img, .stage.talking .artwrap .kh-eyes, .msg, .msg.k .ico { animation: none !important; } }
   .vpk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
   .vpk select { font: inherit; color: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid rgba(0,0,0,.15); background: #fff; max-width: 15em; }
 </style>
@@ -188,7 +189,9 @@
       <div class="row"><input type="text" id="own" placeholder="Type a line for her to say (Japanese or English)"><button id="say">Say it</button></div>
       <p class="fine" id="why">She picks her expression from the words. In the game the AI chooses it with each reply.</p>
     </div>
-    <details class="moodsbox"><summary>Her 18 expressions</summary><div class="moods" id="moods"></div></details>
+    <details class="moodsbox"><summary>Her 36 expressions and 14 gestures</summary><div class="moods" id="moods"></div>
+      <div class="sb-head" style="margin-top:14px"><b>しぐさ · Gestures Japanese people use</b></div><div class="moods" id="shigusa"></div>
+      <p class="fine" id="sgNote" aria-live="polite">Choose one: her 3D model shows it and says what goes with it.</p></details>
   </section>
   <aside class="side">
     <div class="frame"><img id="fullArt" src="full/kimono.webp" alt="Kotohana, full body, in her kimono"></div>
@@ -200,9 +203,11 @@
   <button id="fmFull"></button><button id="fmChibi"></button><button id="morph"></button><button id="d3"></button><button id="d2"></button>
   <button id="fUpper"></button><script src="scene.js"></script><script src="sound.js"></script><button id="fFull"></button><ul id="script"></ul>
 </div>
+<script src="live.js"></script><script>KLive.V = {"fitness":"f572a4f3","goth":"3fa3a86d","gyaru":"26d14efc","hakama":"0f0b59f6","kimono":"c74778e3","maid":"e8295fe7","miko":"852708d9","suit":"7dd0402a","swim":"f8dd9609","tennis":"e5df59c4","yukata":"d96fbe90"}; KLive.BASE = "../data/"; KLive.off = /(^|[#&])still=1(&|$)/.test(location.hash);</script>
 <script src="vrm.js"></script>
 <script src="body.js"></script>
 <script src="cloth.js"></script>
+<script src="smooth.js"></script>
 <script>
 (function () {
   'use strict';
@@ -212,7 +217,6 @@
 
   /* ---------- the scene ---------- */
   const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(24, 380 / 560, 0.05, 30);
@@ -223,6 +227,8 @@
   const lookTarget = new THREE.Object3D(); scene.add(lookTarget);
   function resize() {
     const r = stage.getBoundingClientRect();
+    // drawn at twice the size and shown at its own: fine strands and outlines come out as lines, not as rows of dots (a very large picture a little less)
+    renderer.setPixelRatio(Math.max(1, Math.min(2, Math.sqrt(4.6e6 / Math.max(1, r.width * r.height)))));
     renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(stage); resize();
@@ -263,6 +269,11 @@
     }
     camera.updateMatrixWorld();
   }
+  // her pictures (hair, skin, cloth) read at the size they are seen in: without this, a far flower or strand breaks up into specks
+  function crisp(root) {
+    const seen = new Set(), most = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    root.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'shadeMultiplyTexture', 'emissiveMap', 'normalMap', 'rimMultiplyTexture']) { const t = m[k]; if (!t || seen.has(t)) continue; seen.add(t); t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = most; t.needsUpdate = true; } });
+  }
   const colourOn = () => $('colours').checked;
   async function useModel(src, name) {
     loadStep('Building ' + name + '…');
@@ -283,6 +294,7 @@
       vrm = v; vrm.scene.visible = false; scene.add(vrm.scene); await idle();
       if (vrm.lookAt) vrm.lookAt.target = lookTarget;
       if (colourOn()) recolour(vrm.scene);
+      crisp(vrm.scene);
       await idle();
       FACE = []; vrm.scene.traverse(o => { if (o.isMesh && o.morphTargetDictionary && 'Fcl_EYE_Joy' in o.morphTargetDictionary) FACE.push(o); });
       for (const k of Object.keys(PW)) delete PW[k];
@@ -291,6 +303,8 @@
       await idle();
       if (window.KCloth) { try { KCloth.attach(vrm); } catch (e) { console.warn("KCloth", e); } }
       await idle();
+      if (window.KSmooth) { try { KSmooth.dress(vrm, window.KCloth, matchMedia('(pointer: coarse)').matches ? 1 : 2); } catch (e) { console.warn('KSmooth', e); } }
+      await idle();
       applyForm(form === 'chibi' ? 1 : 0); if (vrm.springBoneManager) vrm.springBoneManager.setInitState();
       frame();
       vrm.scene.visible = true;
@@ -298,7 +312,7 @@
       // her shaders, compiled without freezing the page; three.js waits for them forever if the graphics context is
       // lost meanwhile, so never wait more than 6 s
       if (renderer.compileAsync) { try { await Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 6000))]); } catch (e) { } }
-      dropStills();
+      dropStills(); applyLight(curLight);
       loadDone(); $('note').style.display = 'none';
       if (display === '2d') await setDisplay('2d');
       cur = Object.assign({}, cur, { name });
@@ -438,12 +452,34 @@
   const EXPR = ['happy', 'angry', 'sad', 'relaxed', 'surprised'];
   const VIS = ['aa', 'ih', 'ou', 'ee', 'oh'];
   const W = {};   // current weights
+
+  /* ---------- しぐさ: gestures Japanese people use (sources in docs/gestures.md). Her body makes the gesture, her face keeps a mood; in 3D
+     she also makes one by herself when a line calls for it ---------- */
+  const SHIGUSA = {
+    come: { jp: '手招き', kana: 'てまねき', en: 'Come here', face: 'welcome', say: 'おいで、おいで。こっちよ。', sayEn: 'Come on, come on. This way.', re: /おいで|こっちよ|こっちへ来て/, note: 'The palm faces the other person and the fingers flap downward. It can look like “go away” if you don’t know it. The lucky cat 招き猫 does the same. Not for someone above you.' },
+    me: { jp: '私？', kana: 'わたし？', en: 'Me?', face: 'curious', say: 'え、私？', sayEn: 'Eh, me?', re: /(私|わたし)[？?]/, note: 'She points at her chest. In Japan you will often see people point at their own nose instead: it means the same.' },
+    no: { jp: '違う違う', kana: 'ちがうちがう', en: 'No, not that', face: 'neutral', say: 'ううん、違う違う。', sayEn: 'No, no, that’s not it.', re: /違う違う|ちがうちがう|いえいえ|いやいや|ううん/, note: 'The hand waves in front of the face, the thumb toward yourself. It says 違う (that’s wrong), 私じゃない (not me), できない (I can’t) or いらない (no need).' },
+    count: { jp: '指折り数える', kana: 'ゆびおりかぞえる', en: 'Counting on the fingers', face: 'explain', say: 'いち、に、さん、し、ご。', sayEn: 'One, two, three, four, five.', re: /いち、に、さん|一、二、三/, note: 'You start with an open hand and fold the thumb first: one. A closed fist is five.' },
+    offer: { jp: 'どうぞ', kana: 'どうぞ', en: 'This way, please', face: 'welcome', say: 'こちらへどうぞ。', sayEn: 'This way, please.', re: /こちらへどうぞ|こちらです|どうぞ(?!よろしく)/, note: 'The whole open hand shows the way. Pointing at someone with one finger is rude.' },
+    itadakimasu: { jp: 'いただきます', kana: 'いただきます', en: 'Before a meal', face: 'relieved', say: 'いただきます。', sayEn: 'Let’s eat.', re: /いただきます|ごちそうさま/, note: 'Palms together and a small bow, before eating and again after it with ごちそうさまでした. The same hands also ask a favour (お願い) or forgiveness (ごめん).' },
+    bye: { jp: 'バイバイ', kana: 'バイバイ', en: 'Bye-bye', face: 'happy', say: 'バイバイ、またね。', sayEn: 'Bye-bye, see you later.', re: /バイバイ|またね|じゃあね|また明日/, note: 'A small, quick wave with the elbow close to the body, for friends. Someone above you gets a bow.' },
+    bow: { jp: 'お辞儀', kana: 'おじぎ', en: 'Bow', face: 'grateful', say: 'どうぞよろしくお願いします。', sayEn: 'I look forward to working with you.', re: /よろしくお願い|はじめまして|失礼します/, note: 'This one is 敬礼 (けいれい), about 30 degrees. 会釈 (えしゃく), about 15 degrees, is for people you pass; 最敬礼 (さいけいれい), about 45, is the deepest.' },
+    peace: { jp: 'ピース', kana: 'ピース', en: 'Peace, for photos', face: 'happy', say: 'はい、チーズ！', sayEn: 'Say “cheese”!', re: /チーズ|ピース/, note: 'Almost automatic when someone takes a photo.' },
+    ok: { jp: 'オッケー', kana: 'オッケー', en: 'OK', face: 'happy', say: 'オッケー、任せて。', sayEn: 'Right, leave it to me.', re: /オッケー|OK[。！、よ]|了解/, note: 'Thumb and index finger make a ring, 丸 (まる), the sign for “right”. For friends, not for your boss.' },
+    promise: { jp: '指切り', kana: 'ゆびきり', en: 'Promise', face: 'secret', say: '約束よ。指切りげんまん。', sayEn: 'It’s a promise. Pinky swear.', re: /約束|指切り/, note: 'Two people hook their little fingers together and sing 指切りげんまん. Mostly children do it.' },
+    excuse: { jp: '手刀', kana: 'てがたな', en: 'Excuse me, coming through', face: 'sorry', say: 'すみません、ちょっと通ります。', sayEn: 'Excuse me, I’d just like to get through.', re: /通ります|通してください/, note: 'One upright hand and a small bow while you pass in front of people.' },
+    banzai: { jp: '万歳', kana: 'ばんざい', en: 'Hooray', face: 'celebrate', say: 'ばんざーい！やったね！', sayEn: 'Hurrah! We did it!', re: /ばんざ|バンザイ|万歳|やったー|やったね/, note: 'Both arms straight up, to celebrate together.' },
+    awkward: { jp: '頭をかく', kana: 'あたまをかく', en: 'Embarrassed', face: 'embarrassed', say: 'えへへ、間違えちゃった。', sayEn: 'Hehe, I got it wrong.', re: /えへへ|間違えちゃった|うっかり/, note: 'A hand to the back of the head when you feel awkward, for example after a small mistake.' }
+  };
+  let gest = null;      // the gesture her body makes in place of the mood's own
+  const gestureOf = t => { for (const [k, g] of Object.entries(SHIGUSA)) if (g.re.test(t || '')) return k; return null; };
   let mood = 'neutral', blush = 0, headRot = [0, 0, 0];
-  function setMood(m) {
+  function setMood(m, g) {
     if (!MOODS[m]) m = 'neutral';
+    gest = g && SHIGUSA[g] ? g : null; document.querySelectorAll('#shigusa button').forEach(b => b.classList.toggle('on', b.dataset.g === gest));
     mood = m; const M = MOODS[m];
-    $('moodName').textContent = M.jp + ' · ' + M.en;
-    document.querySelectorAll('#moods button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+    $('moodName').textContent = gest ? SHIGUSA[gest].jp + ' · ' + SHIGUSA[gest].en : M.jp + ' · ' + M.en;
+    document.querySelectorAll('#moods button').forEach(b => b.classList.toggle('on', !gest && b.dataset.m === m));
     stage.dataset.mood = m;
     showArt();
   }
@@ -457,14 +493,27 @@
     const miss = ((window.KASSETS || {}).missing || {})[o] || [];
     for (let n = 0; n < 4 && miss.includes(v + '-' + k); n++) k = NEAR[k] || 'neutral'; return OUT + v + '-' + k + '.webp'; };
   let artFront = 'arA', artShown = '';
+  // where her words are: beside her, to the right on the screen, or under her on a phone
+  const words = () => { try { return matchMedia('(max-width: 720px)').matches ? 'D' : 'R'; } catch (e) { return 'R'; } };
+  const LIVE = typeof KLive !== 'undefined' ? KLive : null;      // blinks and glances (the game's own 63-live)
   function showArt() {
     const url = spr('face', mood); if (url === artShown) return; artShown = url;
     const a = $(artFront), b = $(artFront === 'arA' ? 'arB' : 'arA');
     b.src = url; b.style.opacity = 1; a.style.opacity = 0; artFront = b.id;
+    if (LIVE) { const o = OUT.slice(2, -1), P = (window.KPACK || {})[o]; let k = MOODS[mood] ? mood : 'neutral';
+      for (let n = 0; P && n < 4 && !P['face-' + k]; n++) k = NEAR[k] || 'neutral';
+      LIVE.show('art', P ? b : null, o, k, { words, fade: 200, v: window.KT ? KT.packV(o) : '' }); }
   }
   for (const k of Object.keys(MOODS)) for (const v of ['face', 'chibi']) (new Image()).src = spr(v, k);
   $('moods').innerHTML = Object.entries(MOODS).map(([k, M]) => '<button data-m="' + k + '"><i style="background-image:url(' + spr('chibi', k) + ')"></i><span><b>' + M.jp + '</b><span>' + M.en + '</span></span></button>').join('');
   $('moods').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMood(b.dataset.m); });
+  $('shigusa').innerHTML = Object.entries(SHIGUSA).map(([k, g]) => '<button data-g="' + k + '"><i style="background-image:url(' + spr('chibi', g.face) + ')"></i><span><b>' + g.jp + '</b><span>' + g.en + '</span></span></button>').join('');
+  $('shigusa').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return; const k = b.dataset.g, g = SHIGUSA[k];
+    $('sgNote').innerHTML = '<b lang="ja">' + g.jp + (g.kana !== g.jp ? '（' + g.kana + '）' : '') + '</b> ' + g.en + '. ' + g.note;
+    if (presenter !== '3d') await setPresenter('3d');
+    speak(g.say, g.sayEn, g.face, k); if (window.KBody && KBody.ready) KBody.again();
+  });
 
   /* ---------- speech: the vowels of each mora move the mouth ---------- */
   const ROWS = { a: 'あかさたなはまやらわがざだばぱぁゃゎアカサタナハマヤラワガザダバパァャヮ', i: 'いきしちにひみりぎじぢびぴぃイキシチニヒミリギジヂビピィ', u: 'うくすつぬふむゆるぐずづぶぷぅゅウクスツヌフムユルグズヅブプゥュヴ', e: 'えけせてねへめれげぜでべぺぇエケセテネヘメレゲゼデベペェ', o: 'おこそとのほもよろをごぞどぼぽぉょオコソトノホモヨロヲゴゾドボポォョ' };
@@ -487,8 +536,8 @@
   }
   let speech = null;   // { seq, start, dur }
   const VMAP = { a: 'aa', i: 'ih', u: 'ou', e: 'ee', o: 'oh', n: 'ou' };
-  function speak(jp, en, m) {
-    setMood(m);
+  function speak(jp, en, m, g) {
+    setMood(m, g || (presenter === '3d' ? gestureOf(jp) : null));
     const seq = morae(jp), step = 0.125;
     let t = 0; const tl = seq.map(x => { const r = { v: x.v, at: t }; t += step * x.t; return r; });
     if (speech) finishLine(false);
@@ -722,13 +771,18 @@
 
   /* ---------- every frame ---------- */
   const clock = new THREE.Clock();
-  let blinkAt = 2 + Math.random() * 3, blinkT = -1, fxT = 0;
+  let blinkAt = 2 + Math.random() * 3, blinkT = -1, fxT = 0, mind = null, lid = 0, gaze = [0, 0];
+  /** How the 3D model's eyes are now: {lid: 0 to 1, look}: uneven blinks and small glances, by her mood (63-live). */
+  function eyesNow(t) {
+    if (!mind) mind = new LIVE.Mind(mood, t * 1000); else if (mind.mood !== mood) mind.set(mood, t * 1000);
+    return mind.at(t * 1000, !!speech);
+  }
   const lerp = (a, b, s) => a + (b - a) * s;
   function tick() {
     requestAnimationFrame(tick);
     const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
     if (presenter === '2d' || !vrm) {
-      stepSpeech(); stage.classList.toggle('talking', !!speech && presenter === '2d');
+      stepSpeech(); stage.classList.toggle('talking', !!speech && presenter === '2d'); if (LIVE) LIVE.speaking = !!speech;
       if (presenter === '2d') { if (fx.innerHTML) fx.innerHTML = ''; return; }
     }
     if (display === '2d' && anim) stage.classList.remove('flat');
@@ -742,7 +796,8 @@
         $('jp').textContent = chars.slice(0, shownN).join('');
         if (st > speech.dur) { $('jp').textContent = speech.jp; $('en').textContent = speech.en || ''; const d = speech.done; speech = null; if (d) setTimeout(() => d(true), 10); }
       } else {
-        if (t > blinkAt && blinkT < 0) blinkT = 0;
+        if (LIVE) { if (eyesNow(t).lid >= 1 && !eyesShut(MOODS[mood])) v = 'blink'; }
+        else if (t > blinkAt && blinkT < 0) blinkT = 0;
         if (blinkT >= 0) { blinkT += dt; if (blinkT < 0.13 && !eyesShut(MOODS[mood])) v = 'blink'; if (blinkT > 0.13) { blinkT = -1; blinkAt = t + 2 + Math.random() * 4; } }
       }
       showStill(S[v]);
@@ -769,8 +824,10 @@
       if (speech) { const v = stepSpeech(); vis = v ? VMAP[v] : null; }
       for (const n of VIS) { W[n] = lerp(W[n] || 0, n === vis ? (n === 'ou' && speech ? 0.5 : 0.85) : 0, 1 - Math.exp(-dt * 22)); if (em) em.setValue(n, W[n] * (1 - (W.happy || 0) * 0.4)); }
       // blinking (not while her eyes are already closed in a smile)
-      if (t > blinkAt && blinkT < 0) blinkT = 0;
+      const eyes = LIVE ? eyesNow(t) : null;
+      if (!eyes && t > blinkAt && blinkT < 0) blinkT = 0;
       let bl = 0;
+      if (eyes) bl = lid = lerp(lid, eyes.lid, 1 - Math.exp(-dt * 48));
       if (blinkT >= 0) { blinkT += dt; bl = blinkT < 0.07 ? blinkT / 0.07 : blinkT < 0.16 ? 1 - (blinkT - 0.07) / 0.09 : 0; if (blinkT > 0.16) { blinkT = -1; blinkAt = t + 2 + Math.random() * 4; } }
       if (em) em.setValue('blink', (FACE.length ? ((PW.EYE_Joy || 0) + (PW.EYE_Fun || 0)) > 0.35 : ((W.happy || 0) > 0.6 || (W.relaxed || 0) > 0.6)) ? 0 : bl);
       // head: the mood's tilt, a little breathing and life
@@ -779,11 +836,13 @@
       const nk = bone('neck'), hd = bone('head'), ch = bone('chest') || bone('spine');
       if (hd) { hd.rotation.x = (headRot[0] * 0.6 + Math.sin(t * 0.9) * 0.015) * signs.nod; hd.rotation.y = (headRot[1] * 0.6 + Math.sin(t * 0.43) * 0.03) * signs.turn; hd.rotation.z = headRot[2] * 0.6 + Math.sin(t * 0.37) * 0.015; }
       if (nk) { nk.rotation.x = headRot[0] * 0.4 * signs.nod; nk.rotation.y = headRot[1] * 0.4 * signs.turn; nk.rotation.z = headRot[2] * 0.4; }
-      if (window.KBody && KBody.ready) KBody.update(dt, t, mood, !!speech, nk && hd ? nk.quaternion.clone().multiply(hd.quaternion) : null);
+      if (window.KBody && KBody.ready) KBody.update(dt, t, gest || mood, !!speech, nk && hd ? nk.quaternion.clone().multiply(hd.quaternion) : null);
       else if (ch) ch.rotation.x = Math.sin(t * 1.6) * 0.012;
       // where she looks: at you, or away when the mood says so
-      const look = M.look || [0, 0];
-      lookTarget.position.set(camera.position.x + look[0] * 1.5, camera.position.y + look[1] * 1.5, camera.position.z);
+      const look = M.look || [0, 0], w = words(), g = !eyes || !LIVE.on() ? '' : eyes.look === 'T' ? w : eyes.look === 'A' ? 'L' : eyes.look;
+      const to = g === 'R' ? [0.24, 0] : g === 'L' ? [-0.24, 0] : g === 'D' ? [0, -0.2] : [0, 0], ease = 1 - Math.exp(-dt * 38);      // eyes jump, they do not drift
+      gaze = [lerp(gaze[0], to[0], ease), lerp(gaze[1], to[1], ease)];
+      lookTarget.position.set(camera.position.x + (look[0] + gaze[0]) * 1.5, camera.position.y + (look[1] + gaze[1]) * 1.5, camera.position.z);
       vrm.update(dt);
       if (window.KCloth && KCloth.ready) KCloth.step(dt);
       if (FACE.length) applyParts(PW);
@@ -965,7 +1024,7 @@
   /* ---------- the place: where she stands, its light, ambience and music, and what progress has opened ---------- */
   const RANKS = [[0, '十級'], [80, '九級'], [220, '八級'], [450, '七級'], [800, '六級'], [1300, '五級'], [2000, '四級'], [3000, '三級']];
   const rankOf = p => RANKS.filter(r => p >= r[0]).pop()[1];
-  const MUSICS = [['auto', '場所に合わせて', 'Match the place', 0], ['koto', '琴の庭', 'Koto garden', 0], ['lofi', '夜のローファイ', 'Night lo-fi', 0], ['piano', '雨のピアノ', 'Rain piano', 80], ['moon', '月の雅', 'Moonlit court', 800], ['school', '教室のマリンバ', 'Classroom marimba', 0], ['gym', 'ジムのビート', 'Gym beat', 0], ['citypop', '渋谷シティポップ', 'Shibuya city pop', 0], ['off', 'なし', 'Off', 0]];
+  const MUSICS = [['auto', '場所に合わせて', 'Match the place', 0], ['koto', '琴の庭', 'Koto garden', 0], ['lofi', '夜のローファイ', 'Night lo-fi', 0], ['asa', '朝の台所', 'Morning kitchen', 0], ['piano', '雨のピアノ', 'Rain piano', 80], ['moon', '月の雅', 'Moonlit court', 800], ['school', '教室のマリンバ', 'Classroom marimba', 0], ['gym', 'ジムのビート', 'Gym beat', 0], ['citypop', '渋谷シティポップ', 'Shibuya city pop', 0], ['off', 'なし', 'Off', 0]];
   const store = {
     get(k, d) { try { const v = localStorage.getItem('kotohana.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('kotohana.' + k, JSON.stringify(v)); } catch (e) {} }
@@ -978,7 +1037,7 @@
     if (!L) return; curLight = L;
     key.color.setRGB(L.key[0], L.key[1], L.key[2]); key.intensity = Math.PI * L.ki; if (L.dir) key.position.set(L.dir[0], L.dir[1], L.dir[2]);
     fill.color.setRGB(L.fill[0], L.fill[1], L.fill[2]); fill.intensity = Math.PI * L.fi; ambL.intensity = L.amb;
-    if (vrm) vrm.scene.traverse(o => { if (!o.material) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) if (m.parametricRimColorFactor) { const k = L.ri * 0.55; m.parametricRimColorFactor.setRGB(L.rim[0] * k, L.rim[1] * k, L.rim[2] * k); m.parametricRimFresnelPowerFactor = 3.4; m.parametricRimLiftFactor = 0.02; m.rimLightingMixFactor = 0.5; } });
+    if (vrm) vrm.scene.traverse(o => { if (!o.material) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) if (m.parametricRimColorFactor) { const k = L.ri * (/hair/i.test(m.name) ? 0.24 : 0.5);      /* a softer edge on her hair: it has hundreds of strands */ m.parametricRimColorFactor.setRGB(L.rim[0] * k, L.rim[1] * k, L.rim[2] * k); m.parametricRimFresnelPowerFactor = 3.4; m.parametricRimLiftFactor = 0.02; m.rimLightingMixFactor = 0.5; } });
     const rc = L.rim.map(v => Math.round(v * 255)).join(',');
     stage.style.setProperty('--art-filter', (L.art && L.art !== 'none' ? L.art + ' ' : '') + 'drop-shadow(0 0 4px rgba(' + rc + ',' + (0.2 + L.ri * 0.25).toFixed(2) + '))');
   }
@@ -1015,7 +1074,8 @@
     placeId = id; store.set('scene', id); KScene.set(id);
     document.querySelectorAll('#scenes button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
   }
-  function musicNow() { const sc = KScene.current; let m = musicSel === 'auto' ? ((sc && sc.music) || 'koto') : musicSel; const need = (MUSICS.find(x => x[0] === m) || [0, 0, 0, 0])[3]; return unlocked(need) ? m : 'koto'; }
+  let placeTune = null, ownTune = null;   // “match the place”: the open place's track, and that of a corner inside it (the kitchen); with no place open, the backdrop's
+  function musicNow() { if (musicSel === 'auto' && (ownTune || placeTune)) return ownTune || placeTune; const sc = KScene.current; let m = musicSel === 'auto' ? ((sc && sc.music) || 'koto') : musicSel; const need = (MUSICS.find(x => x[0] === m) || [0, 0, 0, 0])[3]; return unlocked(need) ? m : 'koto'; }
   function renderMusic() {
     const box = $('mus'); box.innerHTML = '';
     for (const [id, jp, en, need] of MUSICS) {
@@ -1026,7 +1086,9 @@
       b.onclick = () => { musicSel = id; store.set('music', id); KSound.music(musicNow()); renderMusic(); if (!KSound.on) soundOn(true); };
       box.appendChild(b);
     }
+    if (KSound.held) { const p = document.createElement('p'); p.className = 'fine'; p.dataset.held = '1'; p.innerHTML = '<span lang="ja">あなたの曲を再生中</span> · Your own music is playing, so this waits until it stops.'; box.appendChild(p); }
   }
+  document.addEventListener('kt-bgm', () => { KSound.hold(!!(window.KT && KT.bgm)); renderMusic(); });   // the game says whether the learner's own songs or radio are on
   function soundOn(on) {
     const sc = KScene.current; if (sc) KSound.ambience(sc.amb); KSound.music(musicNow());
     const ok = KSound.enable(on); KSound.volumes({ music: vols.music, amb: vols.amb });
@@ -1084,7 +1146,11 @@
     return pts;
   }
   function setMusic(id) { musicSel = id; store.set('music', id); KSound.music(musicNow()); renderMusic(); }
-  window.KV = { setMood, speak, addLine, toast, outfit, addPts, setMusic, store, get musicSel() { return musicSel; }, get artDir() { return OUT; }, get pts() { return pts; }, setPresenter, pickPlace, applyLight, get presenter() { return presenter; }, get vrm() { return vrm; }, MOODS, moodOf, DIALOG, cam: camera, ren: renderer, scn: scene };
+  /** The open place's track, kept so that turning the sound on (the first tap) plays it and not the backdrop's; null when it closes: what plays goes on until another backdrop. */
+  function placeMusic(id) { placeTune = id || null; if (id && musicSel === 'auto') { KSound.music(musicNow()); renderMusic(); } }
+  /** A corner's own piece while it is open; tune(null) brings the place's back. A piece the learner chose stays. */
+  function tune(id) { if (!id && !ownTune) return; ownTune = id || null; if (musicSel === 'auto') { KSound.music(musicNow()); renderMusic(); } }
+  window.KV = { tune, placeMusic, setMood, speak, addLine, toast, outfit, addPts, setMusic, store, get musicSel() { return musicSel; }, get artDir() { return OUT; }, get pts() { return pts; }, setPresenter, pickPlace, applyLight, get presenter() { return presenter; }, get vrm() { return vrm; }, MOODS, moodOf, DIALOG, cam: camera, ren: renderer, scn: scene };
 })();
 </script>
 <script src="assets.js"></script>

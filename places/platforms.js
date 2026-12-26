@@ -402,7 +402,7 @@
     { id: 'school', jp: '教室', kana: 'きょうしつ', en: 'Classroom', sub: 'Teacher Kotohana; you’re the student', scene: 'classroom', outfit: 'suit', music: 'school', kind: 'story', story: 'classroom' },
     { id: 'gym', jp: 'ジム', kana: 'ジム', en: 'Gym', sub: 'Workouts, meals and body words in Japanese', scene: 'gym', outfit: 'fitness', music: 'gym', kind: 'fitness' },
     { id: 'konbini', jp: 'コンビニ', kana: 'コンビニ', en: 'Konbini', sub: 'After the gym: いらっしゃいませ, bags and paying', scene: 'shibuya', outfit: 'fitness', music: 'citypop', kind: 'story', story: 'konbini', icon: '🏪' },
-    { id: 'food', jp: '食', kana: 'しょく', en: 'Food', sub: 'Shopping, labels, cooking, the table and eating out', scene: 'room', outfit: 'yukata', music: 'lofi', kind: 'story', story: 'food', icon: '🍳', kitchen: true },
+    { id: 'food', jp: '食', kana: 'しょく', en: 'Food', sub: 'Shopping, labels, cooking, the table and eating out', scene: 'room', outfit: 'yukata', music: 'asa', kind: 'story', story: 'food', icon: '🍳', kitchen: true },
     { id: 'shibuya', jp: '渋谷さんぽ', kana: 'しぶや さんぽ', en: 'Shibuya walk', sub: 'Gyaru Kotohana shows you Tokyo', scene: 'shibuya', outfit: 'gyaru', music: 'citypop', kind: 'story', story: 'shibuya' },
     { id: 'ramen', jp: 'ラーメン屋', kana: 'ラーメンや', en: 'Ramen shop', sub: 'Meal tickets, 〜め and いただきます', scene: 'shibuya-night', outfit: 'gyaru', music: 'lofi', kind: 'story', story: 'ramen', icon: '🍜' },
     { id: 'office', jp: 'オフィス', kana: 'オフィス', en: 'Office', sub: 'Business Japanese and keigo', scene: 'cafe', outfit: 'suit', music: 'lofi', kind: 'story', story: 'office' },
@@ -461,7 +461,7 @@
   sheet.querySelector('[data-x="min"]').onclick = e => { e.stopPropagation(); sheet.classList.toggle('min'); };
   sheet.querySelector('[data-x="close"]').onclick = e => { e.stopPropagation(); close(); };
   sheet.addEventListener('click', e => { if (sheet.classList.contains('min') && !e.target.closest('[data-x]')) sheet.classList.remove('min'); });
-  function close() { if (window.KFit) KFit.unmount(); if (window.KFood) KFood.unmount(); if (window.KNew) KNew.unmount(); run = null; cur = null; sheet.classList.remove('open', 'min'); renderBar(); }
+  function close() { if (window.KFit) KFit.unmount(); if (window.KFood) KFood.unmount(); if (window.KNew) KNew.unmount(); if (KV.placeMusic) KV.placeMusic(null); run = null; cur = null; sheet.classList.remove('open', 'min'); renderBar(); }
   const ctx = { say, pts: (n, why) => KV.addPts(n, why), speak: t => jaSpeak(t), cue: jaCue, quiz };
 
   async function enter(id) {
@@ -470,8 +470,8 @@
     if (window.KT && KT.locked(pl)) { KV.toast('🔒 ' + pl.jp + ' · ' + pl.en + ' opens at ' + KT.need(pl) + ' XP, with her ' + (OUTFITS[pl.outfit] || pl.outfit) + '. You have ' + KT.xp + '.'); return; }
     if (window.KFit) KFit.unmount(); if (window.KFood) KFood.unmount(); if (window.KNew) KNew.unmount();
     cur = pl; run = null; renderBar();
+    if (KV.placeMusic) KV.placeMusic(pl.music);   // before the backdrop changes, or the backdrop's track starts first
     place(pl.scene);
-    if (pl.music && window.KSound && KV.musicSel === 'auto') KSound.music(pl.music);
     const ok = KV.outfit && hasOutfit(pl.outfit) ? await KV.outfit(pl.outfit) : false;
     const alt = !ok && pl.alt && KV.outfit && hasOutfit(pl.alt) ? await KV.outfit(pl.alt) : false;   // its own outfit is still being drawn
     if (!ok && !alt && KV.outfit && hasOutfit('kimono')) await KV.outfit('kimono');
@@ -516,7 +516,6 @@
   async function showStop(R) {
     const s = R.st.stops[R.k];
     place(s.scene, s.img);
-    if (R.pl.music && window.KSound && KV.musicSel === 'auto') KSound.music(R.pl.music);
     sBody.innerHTML = '<div class="kp-prog">' + R.st.stops.map((_, k) => '<i class="' + (k < R.k ? 'on' : k === R.k ? 'now' : '') + '"></i>').join('') + '</div><div class="kp-box"><h3>' + H(s.t[0]) + '<small>' + H(s.t[1]) + ' · ' + H(s.t[2]) + '</small></h3><div class="kp-lines' + (KV.store.get('enHide', true) ? ' en-hide' : '') + '"></div><div class="kp-ctl"><button data-skip>▶▶ 早送り · Skip ahead</button></div></div><div class="kp-after"></div>';
     sBody.scrollTop = 0;
     const lines = sBody.querySelector('.kp-lines'); let skip = false;

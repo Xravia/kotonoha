@@ -33,6 +33,8 @@
 
   let C = null, root = null, back = null, tab = 'cook', R = null, step = -1, timer = null, left = 0, label = 0, month = new Date().getMonth() + 1, order = { item: -1, extra: -1 };
   const store = () => (window.KV && KV.store) || { get: (k, d) => d, set() {} };
+  const TUNE = 'asa';   // the kitchen's piece (sound.js, MUSIC); to change it, name another
+  const tune = on => { if (window.KV && KV.tune) KV.tune(on ? TUNE : null); };
   const rec = () => store().get('kitchen', null) || { cooked: {}, best: {} };
   const keep = o => store().set('kitchen', o);
   const hide = () => store().get('enHide', true);
@@ -90,10 +92,10 @@
     css(); stopTimer();
     C = ctx; back = onBack || null; R = null; step = -1; order = { item: -1, extra: -1 };
     el.innerHTML = '<div class="kf kk"></div>'; root = el.firstChild; el.scrollTop = 0;
-    root.addEventListener('click', onClick);
+    root.addEventListener('click', onClick); tune(true);
     go(startTab || 'cook');
   }
-  function unmount() { stopTimer(); root = null; }
+  function unmount() { stopTimer(); root = null; tune(false); }
   const HELLO = {
     cook: ['何を作る？一緒に作ろう！', 'What shall we make? Let’s cook together!', 'excited'],
     labels: ['ラベルを読んでみよう。日付とアレルギーが大事だよ。', 'Let’s read the label. The date and the allergens matter most.', 'explain'],
@@ -229,7 +231,7 @@
     const a = b.dataset.a, v = b.dataset.v;
     if (a === 'reveal') { b.classList.remove('blur'); return; }
     if (a === 'say') { C.speak(v); return; }
-    if (a === 'back') { stopTimer(); root = null; if (back) back(); return; }
+    if (a === 'back') { unmount(); if (back) back(); return; }
     if (a === 'tab') return go(v);
     if (a === 'open') { R = F.recipes.find(x => x.id === v); step = -1; render(); C.say(R.jp + 'を作ろう！材料はこれだよ。', 'Let’s make ' + R.en + '! Here are the ingredients.', 'happy'); return; }
     if (a === 'list') { stopTimer(); R = null; step = -1; render(); return; }

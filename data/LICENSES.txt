@@ -12,10 +12,15 @@ IPADIC (the dictionary kuromoji.js uses), © Nara Institute of Science and Techn
 
 JLPT word lists: compiled by Jonathan Waller (tanos.co.uk), Creative Commons Attribution licence.
 
-Old children's songs (songs): words and tunes published before 1929, free of rights in Japan; accompaniment and English made for Kotonoha.
-Voices of the songs and of the listening check (listen): VOICEVOX, https://voicevox.hiroshiba.jp:
-  VOICEVOX:四国めたん, VOICEVOX:ずんだもん, VOICEVOX:春日部つむぎ, VOICEVOX:波音リツ, VOICEVOX:玄野武宏, VOICEVOX:白上虎太郎, VOICEVOX:青山龍星, VOICEVOX:冥鳴ひまり, VOICEVOX:九州そら, VOICEVOX:剣崎雌雄
-Sounds of the instruments: FluidR3 GM by Frank Wen, MIT licence.
+Voices of the listening check (listen): VOICEVOX, https://voicevox.hiroshiba.jp:
+  VOICEVOX:四国めたん, VOICEVOX:春日部つむぎ, VOICEVOX:冥鳴ひまり, VOICEVOX:九州そら, VOICEVOX:波音リツ, VOICEVOX:玄野武宏, VOICEVOX:剣崎雌雄, VOICEVOX:青山龍星
+
+Picture lessons (see): D-FINE S by Peterande and others, Apache License 2.0, trained on Objects365, https://github.com/Peterande/D-FINE;
+  its weights stored in 8 bits. The makers of its training data ask that weights are not simply assumed to be cleared for selling.
+  The namer (names.onnx): TinyViT by Microsoft, MIT License, https://github.com/microsoft/Cream/tree/main/TinyViT, its last part taught
+  for this game on photographs of Open Images V7 (Google; annotations CC BY 4.0, images listed as CC BY 2.0 by their authors on Flickr,
+  https://storage.googleapis.com/openimages/web/index.html), the labels checked with SigLIP 2 by Google (Apache License 2.0).
+  No photograph is part of the game.
 
 Example sentences for the N5 and N4 words (words/examples.js): Tatoeba, https://tatoeba.org, written and translated by its members,
   Creative Commons Attribution 2.0 licence (https://creativecommons.org/licenses/by/2.0/). The number and the authors stand with each

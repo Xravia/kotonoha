@@ -4,6 +4,7 @@
    · XP earned here is sent to the game (and counts there like any other);
    · a place opens once the learner's XP reaches its outfit's (from data/kotohana/index.js);
    · her voice can be the game's own (Settings › Voice: Kokoro, ElevenLabs, AivisSpeech…), asked of the game line by line;
+   · while the learner's own music plays in the game (background songs, the radio), the place's music waits;
    · the tea room's talk is the game's Talk, with the AI;
    · Escape closes an open place, then the overlay;
    · her story across the places knows the learner's name, and the game keeps a copy of it in its save (and gives its ending's XP).
@@ -13,7 +14,7 @@
   const q = new URLSearchParams(location.hash.replace(/^#/, ''));
   const embed = q.get('embed') === '1' && window.parent && window.parent !== window;
   const KT = window.KT = {
-    embed, xp: Math.max(0, +q.get('xp') || 0), place: q.get('place') || '', ny: /^[a-z]{4,8}$/.test(q.get('ny') || '') ? q.get('ny') : '', me: null, meArc: null,
+    embed, xp: Math.max(0, +q.get('xp') || 0), place: q.get('place') || '', ny: /^[a-z]{4,8}$/.test(q.get('ny') || '') ? q.get('ny') : '', bgm: false, me: null, meArc: null,
     idx() { return (window.KH_INDEX && window.KH_INDEX.outfits) || []; },
     outfit(id) { return this.idx().find(o => o.id === id) || null; },
     /** The XP a place needs: its outfit's. */
@@ -77,6 +78,7 @@
     if (m.type === 'said' && KT._w[m.id]) { const r = KT._w[m.id]; delete KT._w[m.id]; r(true); }
     if (m.type === 'xp' && typeof m.xp === 'number') KT.xp = m.xp;
     if (m.type === 'mic') { KT.mic.ok = !!m.ok; try { document.dispatchEvent(new CustomEvent('kt-mic')); } catch (e) {} }
+    if (m.type === 'bgm') { KT.bgm = !!m.on; try { document.dispatchEvent(new CustomEvent('kt-bgm')); } catch (e) {} }   // the learner's own music: the place's steps aside
     if (m.type === 'me') {   // who the learner is (their name in her story), and the game's copy of her story across the places
       KT.me = { name: String(m.name || '').slice(0, 40) }; KT.meArc = m.arc && typeof m.arc === 'object' ? m.arc : null;
       try { document.dispatchEvent(new CustomEvent('kt-me')); } catch (e) {}
