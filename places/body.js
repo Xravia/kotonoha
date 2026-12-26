@@ -157,8 +157,36 @@
   };
 
   /* ---------- measuring her at rest ---------- */
+  /* every corner of her as she stands to be measured, read once. Asked for a ray, three.js works out all 72,000 triangles again,
+     each time: with 230 rays that froze the page for 6 seconds here and for 25 on his PC; read once, the same rays take a tenth of a second */
+  function corners(o) {
+    let p = S.solid.get(o); if (p) return p;
+    const n = o.geometry.attributes.position.count, v = V3(); p = new Float64Array(n * 3);
+    for (let i = 0; i < n; i++) { if (o.getVertexPosition) o.getVertexPosition(i, v); else v.fromBufferAttribute(o.geometry.attributes.position, i); v.applyMatrix4(o.matrixWorld); p[i * 3] = v.x; p[i * 3 + 1] = v.y; p[i * 3 + 2] = v.z; }
+    S.solid.set(o, p); return p;
+  }
+  /** The nearest place where a ray meets one of these meshes: { p, n (its outward direction), o } or null. want(name of the material, mesh) says what counts. */
+  function meet(meshes, from, dir, want) {
+    const ox = from.x, oy = from.y, oz = from.z, dx = dir.x, dy = dir.y, dz = dir.z; let best = Infinity, N = null, on = null;
+    for (const o of meshes) {
+      const g = o.geometry, ix = g.index && g.index.array, len = ix ? ix.length : g.attributes.position.count, many = Array.isArray(o.material), P = corners(o);
+      for (const G of many ? g.groups : [{ start: 0, count: len, materialIndex: 0 }]) {
+        const m = many ? o.material[G.materialIndex] : o.material; if (!m || !want(m.name || '', o)) continue;
+        const flip = m.side === THREE.BackSide, one = m.side !== THREE.DoubleSide, end = Math.min(len, G.start + G.count);
+        for (let i = G.start; i + 2 < end; i += 3) {
+          let a = (ix ? ix[i] : i) * 3, b = (ix ? ix[i + 1] : i + 1) * 3, c = (ix ? ix[i + 2] : i + 2) * 3; if (flip) { const q = a; a = c; c = q; }
+          const ax = P[a], ay = P[a + 1], az = P[a + 2], e1x = P[b] - ax, e1y = P[b + 1] - ay, e1z = P[b + 2] - az, e2x = P[c] - ax, e2y = P[c + 1] - ay, e2z = P[c + 2] - az;
+          const nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x; let d = dx * nx + dy * ny + dz * nz, s = -1; if (d > 0) { if (one) continue; s = 1; } else if (d < 0) d = -d; else continue;
+          const qx = ox - ax, qy = oy - ay, qz = oz - az, u = s * (dx * (qy * e2z - qz * e2y) + dy * (qz * e2x - qx * e2z) + dz * (qx * e2y - qy * e2x)); if (u < 0) continue;
+          const w = s * (dx * (e1y * qz - e1z * qy) + dy * (e1z * qx - e1x * qz) + dz * (e1x * qy - e1y * qx)); if (w < 0 || u + w > d) continue;
+          const t = -s * (qx * nx + qy * ny + qz * nz) / d; if (t >= 0 && t < best) { best = t; N = [nx, ny, nz]; on = o; }
+        }
+      }
+    }
+    return on ? { p: V3(ox + dx * best, oy + dy * best, oz + dz * best), n: V3(N[0], N[1], N[2]).normalize(), o: on } : null;
+  }
   function measure() {
-    const vrm = S.vrm;
+    const vrm = S.vrm; S.solid = new Map();
     vrm.humanoid.resetNormalizedPose(); vrm.humanoid.update(); vrm.scene.updateMatrixWorld(true);
     const wp = n => { const b = rb(n); return b ? new THREE.Vector3().setFromMatrixPosition(b.matrixWorld) : null; };
     const J = {};
@@ -171,13 +199,7 @@
     }
     // the front of her body, felt for with rays (hair and sleeves ignored)
     const meshes = []; vrm.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
-    const rc = new THREE.Raycaster();
-    const matName = h => { const m = h.object.material; const mm = Array.isArray(m) ? m[h.face.materialIndex] : m; return (mm && mm.name) || ''; };
-    const front = (x, y) => {
-      rc.set(V3(x, y, 1.5), V3(0, 0, -1));
-      const hit = rc.intersectObjects(meshes, false).find(h => !/hair/i.test(matName(h)) && !/hair/i.test(h.object.name));
-      return hit ? hit.point.z : null;
-    };
+    const front = (x, y) => { const h = meet(meshes, V3(x, y, 1.5), V3(0, 0, -1), (m, o) => !/hair/i.test(m) && !/hair/i.test(o.name)); return h ? h.p.z : null; };
     const yW = (J.spine.y + J.chest.y) / 2;
     let bust = { y: J.chest.y, z: -1 };
     for (let y = J.chest.y; y <= J.upperChest.y + 0.02; y += 0.01) { const z = front(0.06, y); if (z !== null && z > bust.z) bust = { y, z }; }
@@ -206,7 +228,7 @@
     S.lm.side = V3(sh.x - 0.06, sh.y - la * 0.96, sh.z + 0.02);
     S.lm.hip = V3(-0.13, J.hips.y + 0.034, J.hips.z + 0.036);
     S.lm.nose = V3(0, mouthY, -1); for (let y = mouthY + 0.008; y < eyeY - 0.012; y += 0.003) { const z = front(0, y); if (z !== null && z > S.lm.nose.z) S.lm.nose.set(0, y, z); }
-    let top = eyeY + 0.12; vrm.scene.traverse(o => { if (!o.isMesh || !/HAIR/i.test(mname(o)) || !o.getVertexPosition) return; const v = V3(), pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i++) { o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld); if (v.y > top) top = v.y; } });
+    let top = eyeY + 0.12; vrm.scene.traverse(o => { if (!o.isMesh || !/HAIR/i.test(mname(o)) || !o.getVertexPosition) return; const p = corners(o); for (let i = 1; i < p.length; i += 3) if (p[i] > top) top = p[i]; });
     S.lm.crown = V3(0, top, J.head.z + 0.01);
     S.lm.out = V3(sh.x + 0.05, sh.y - 0.06, sh.z + la * 0.9);
     // finger and thumb curl directions, measured instead of assumed
@@ -232,7 +254,7 @@
       });
       const eyes = ir.every(a => a[3] > 0) ? ir.map(a => V3(a[0] / a[3], a[1] / a[3], a[2] / a[3]))
                  : (J.leftEye && J.rightEye ? [J.rightEye, J.leftEye].map(e => V3(e.x * 2.4, e.y - 0.007, 0)) : []);
-      const skin = h => !/Eye|Brow|Mouth|Iris|Highlight/i.test(mname(h.object));
+      const skin = (m, o) => !/Eye|Brow|Mouth|Iris|Highlight/i.test(mname(o)), parts = []; faceObj.traverse(o => { if (o.isMesh) parts.push(o); });
       const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const g = cv.getContext('2d');
       const gr = g.createRadialGradient(64, 32, 2, 64, 32, 62); gr.addColorStop(0, 'rgba(255,105,140,0.95)'); gr.addColorStop(0.5, 'rgba(255,120,150,0.6)'); gr.addColorStop(1, 'rgba(255,140,170,0)');
       g.save(); g.scale(1, 0.5); g.fillStyle = gr; g.beginPath(); g.arc(64, 64, 62, 0, Math.PI * 2); g.fill(); g.restore();
@@ -241,16 +263,15 @@
       S.blushM = []; const head = rb('head');
       for (const e of eyes) {
         // the blush: an oval just under each eye, centred a little outside the iris, draped onto the skin of her cheek
-        rc.set(V3(e.x * 1.13, e.y - 0.036, 1.5), V3(0, 0, -1)); const hit = rc.intersectObject(faceObj, true).find(skin); if (!hit) continue;
-        const n = (hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : V3(0, 0, 1)).lerp(V3(0, 0, 1), 0.35).normalize();
-        S.cheeks.push({ p: hit.point.clone(), n });
+        const hit = meet(parts, V3(e.x * 1.13, e.y - 0.036, 1.5), V3(0, 0, -1), skin); if (!hit) continue;
+        const n = hit.n.lerp(V3(0, 0, 1), 0.35).normalize();
+        S.cheeks.push({ p: hit.p.clone(), n });
         const geo = new THREE.PlaneGeometry(0.062, 0.03, 12, 6), m = new THREE.Mesh(geo, S.blushMat);
-        m.position.copy(hit.point); m.lookAt(hit.point.clone().add(n)); m.updateMatrixWorld(true);
+        m.position.copy(hit.p); m.lookAt(hit.p.clone().add(n)); m.updateMatrixWorld(true);
         const pa = geo.attributes.position, w = V3(), inv = m.matrixWorld.clone().invert(), back = n.clone().negate();
         for (let i = 0; i < pa.count; i++) {
-          w.fromBufferAttribute(pa, i).applyMatrix4(m.matrixWorld); rc.set(w.clone().addScaledVector(n, 0.03), back);
-          const h = rc.intersectObject(faceObj, true).find(skin);
-          if (h) { w.copy(h.point).addScaledVector(n, 0.0012).applyMatrix4(inv); pa.setXYZ(i, w.x, w.y, w.z); }
+          w.fromBufferAttribute(pa, i).applyMatrix4(m.matrixWorld); const h = meet(parts, w.clone().addScaledVector(n, 0.03), back, skin);
+          if (h) { w.copy(h.p).addScaledVector(n, 0.0012).applyMatrix4(inv); pa.setXYZ(i, w.x, w.y, w.z); }
         }
         pa.needsUpdate = true; geo.computeBoundingSphere();
         m.renderOrder = 5; m.name = 'KBlush'; m.visible = false; vrm.scene.add(m); if (head) head.attach(m); S.blushM.push(m);
@@ -278,10 +299,10 @@
     const M = { x0: -0.24, y0: 0.62, c: 0.01, nx: 49, ny: 60 }, N = M.nx * M.ny, f = new Float32Array(N).fill(-9), b = new Float32Array(N).fill(9), v = V3();
     S.vrm.scene.traverse(o => {
       if (!o.isSkinnedMesh || !/CLOTH_0[12]|KH_Obi|KH_Cord|KH_Jewel/.test(mname(o)) || /^KCloth/.test(o.name)) return;
-      const g = o.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, mb = o.skeleton.bones, arm = mb.map(q => ARMS.test(q.name));
+      const g = o.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, mb = o.skeleton.bones, arm = mb.map(q => ARMS.test(q.name)), p = corners(o);
       for (let i = 0; i < g.attributes.position.count; i++) {
         let w = 0; for (let k = 0; k < 4; k++) if (arm[si.getComponent(i, k)]) w += sw.getComponent(i, k); if (w > 0.25) continue;
-        o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld); v.y -= S.vrm.scene.position.y;
+        v.set(p[i * 3], p[i * 3 + 1] - S.vrm.scene.position.y, p[i * 3 + 2]);
         const ix = Math.round((v.x - M.x0) / M.c), iy = Math.round((v.y - M.y0) / M.c); if (ix < 0 || iy < 0 || ix >= M.nx || iy >= M.ny) continue;
         const k = iy * M.nx + ix; if (v.z > f[k]) f[k] = v.z; if (v.z < b[k]) b[k] = v.z;
       }
@@ -308,9 +329,9 @@
     const c = S.rest.head.clone().add(V3(0, 0.075, -0.015)), H = { c, na: 48, ne: 24, r: new Float32Array(48 * 24) }, v = V3(), low = S.lm.chin.y - 0.02;
     S.vrm.scene.traverse(o => {
       if (!o.isMesh || !/HAIR|Face_00_SKIN/i.test(mname(o)) || !o.getVertexPosition) return;
-      const pa = o.geometry.attributes.position;
-      for (let i = 0; i < pa.count; i++) {
-        o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld); v.y -= S.vrm.scene.position.y; if (v.y < low) continue; v.sub(c);
+      const p = corners(o);
+      for (let i = 0; i < p.length; i += 3) {
+        v.set(p[i], p[i + 1] - S.vrm.scene.position.y, p[i + 2]); if (v.y < low) continue; v.sub(c);
         const r = v.length(), a = Math.atan2(v.x, v.z), e = Math.asin(Math.max(-1, Math.min(1, v.y / (r || 1))));
         const ia = Math.min(H.na - 1, Math.floor((a / Math.PI + 1) / 2 * H.na)), ie = Math.min(H.ne - 1, Math.floor((e / Math.PI + 0.5) * H.ne)), k = ie * H.na + ia; if (r > H.r[k]) H.r[k] = r;
       }
@@ -565,6 +586,7 @@
       THREE = window.VRMKit.THREE; S.vrm = vrm; S.ready = false; AX.y = V3(0, 1, 0); AX.z = V3(0, 0, 1); S.arm = { R: {}, L: {} }; S.bend = {}; S.push = {}; S.fresh = true; S.soft = { R: { d: V3(), e: V3() }, L: { d: V3(), e: V3() } };
       try { measure(); measureHands(); bodyMap(); headShell(); const M = S.fm, y = S.lm.hip.y; S.lm.hip.x = -(M.half[Math.round((y - M.y0) / M.c)] + 0.002); }
       catch (e) { console.warn('KBody: could not measure the model', e); return false; }
+      finally { S.solid = null; }
       S.hips0 = nb('hips') ? nb('hips').position.clone() : null; if (nb('hips')) { vrm.humanoid.resetNormalizedPose(); nb('hips').updateWorldMatrix(true, false); S.hipRest = nb('hips').matrixWorld.clone(); }
       S.sleeves = 0;                       // the sleeves are cloth (cloth.js)
       try { hairAttach(vrm); } catch (e) { console.warn('KBody: hair', e); }
