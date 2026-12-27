@@ -68,7 +68,8 @@ img, video { max-width: 100%; }
 :focus-visible { outline: 2px solid var(--ai); outline-offset: 2px; border-radius: 4px; }
 [hidden] { display: none !important; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; margin: -1px; }
-[lang="ja"] { font-feature-settings: "palt" 0; }
+[lang="ja"] { font-feature-settings: "palt" 0; word-break: auto-phrase; overflow-wrap: anywhere; }      /* a line ends after a phrase, not in the middle of a word; "anywhere" is for a phrase that is wider than its box */
+.phr { word-break: normal; } .ph { display: inline-block; }      /* the phrases are known (46-phrases): each goes to the next line as a whole */
 .jp { font-family: var(--f-jp); }
 .sub { color: var(--ink-2); font-size: 14px; }
 .fine { color: var(--ink-3); font-size: 13px; }
@@ -497,12 +498,13 @@ dialog.modal::backdrop { background: rgba(10, 15, 35, .5); }
 .wordrow .g { flex: 1; min-width: 0; font-size: 14px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rv-word { font-size: clamp(40px, 9vw, 60px); line-height: 1.3; font-weight: 600; text-align: center; }
 .ctx { font-size: 19px; color: var(--ink-2); text-align: center; }
-.ctx mark { background: var(--warn-soft); color: var(--ink); padding: 1px 2px; border-radius: 4px; }
+.ctx mark, .ctx .tok.hi { background: var(--warn-soft); color: var(--ink); padding: 1px 2px; border-radius: 4px; } .jp-line.ctx { font-size: 19px; line-height: 2; text-wrap: balance; } .jp-line.ctx .tok { color: inherit; } .jp-line.ctx .tok.hi { color: var(--ink); }
 .rv-reading { text-align: center; font-size: 15px; color: var(--ink-2); }
 .rv-reading .jp { font-size: 24px; }
 .rv-reading.ok .jp { color: var(--good); }
 .rv-reading.no .jp { color: var(--bad); }
 .learn-word { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.stay { position: sticky; bottom: 0; z-index: 3; margin: -6px -22px -22px; padding: 16px 22px 18px; border-radius: 0 0 14px 14px; background: linear-gradient(transparent, var(--surface) 28%); } @media (max-width: 860px) { .stay { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); } }
 .learn-gloss { font-size: 22px; font-weight: 700; text-align: center; }
 .review-card .wp-tags, .review-card .wp-kanji { justify-content: center; }
 .learn-ctx { padding: 12px 16px; background: var(--paper); border-radius: var(--r); }
@@ -637,7 +639,7 @@ button.kcell:hover { border-color: var(--ai); }
   .tabbar .nav-item.on { box-shadow: none; background: var(--well); }
   .tabbar .nav-item.on::before { left: 50%; top: 3px; margin: 0 0 0 -3px; }
   .tabbar .badge { position: absolute; top: 1px; right: 0; margin: 0; min-width: 15px; padding: 0 4px; font-size: 10px; line-height: 15px; }      /* beside 練習, not over it */
-  .toasts { bottom: 96px; }
+  .toasts { top: calc(70px + env(safe-area-inset-top, 0px)); bottom: auto; } .toast.out { transform: translateY(-8px); }      /* a phone has its buttons at the bottom: what passes by is said at the top */
   .topbar { padding: 6px 14px; }
   .top-chip:not(.rank), .wm-en, .top-label, .save-state { display: none; }
   .top-goal .meter { width: 64px; }
@@ -662,7 +664,8 @@ button.kcell:hover { border-color: var(--ai); }
   .cover .num { grid-column: 2; text-align: left; }
   .garden { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .options.four { grid-template-columns: 1fr 1fr; }
-  .question { padding: 16px; }
+  .question { padding: 16px; } .stay { margin: -6px -16px -16px; padding: 14px 16px; }
+  .test-head { flex-wrap: nowrap; gap: 10px; padding-bottom: 6px; } .test-head h1 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 18px; white-space: nowrap; } .test-head h1 .duo { gap: 6px; } .test-head > div { flex: 1 0 min-content; min-width: 0; } .test-head > div .meter { min-width: 20px; } .test-head > div > span { white-space: nowrap; } .test-head .btn { padding: 4px 6px; } .page:has(> .test-head) { gap: 14px; } #view:has(> .page > .test-head) .subtabs { display: none; }      /* one row, and no neighbours while a session runs: the card gets the room */
   .ideas { grid-template-columns: minmax(0, 1fr); }
   .ideas dt { border-bottom: 0; padding-bottom: 0; }
   .ideas dd { padding-top: 4px; }
@@ -778,7 +781,7 @@ button.kcell:hover { border-color: var(--ai); }
 .btn.big { min-height: 48px; padding: 10px 22px; font-size: 17px; }
 
 /* side panel */
-.th-panel { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 92px); overflow-y: auto; padding: 18px 18px 22px;
+.th-panel { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - var(--th-y, 72px) - 20px); overflow-y: auto; padding: 18px 18px 22px;
   background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; overscroll-behavior: contain; }
 .th-panel > h2 { font-size: 20px; }
 .th-panel .block { padding-top: 12px; }
@@ -799,6 +802,9 @@ button.kcell:hover { border-color: var(--ai); }
 .th-learn-prog { display: flex; align-items: center; gap: 8px; min-width: 140px; }
 .th-learn-prog .meter { width: 90px; }
 .th-veil p { font-size: 15px; }
+.th-more > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; cursor: pointer; list-style: none; } .th-more > summary::-webkit-details-marker { display: none; } .th-more > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 0; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: rotate(45deg); } .th-more[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; } .th-more > .notice { margin: 8px 0 10px; }
+.th-tune { display: none; }
+@media (hover: none) and (pointer: coarse) { .keys-hint, .fc-keys, .th-next-row > .fine { display: none; } }      /* a phone has no keys */
 .th-meaning .en { font-size: 17px; font-weight: 600; }
 .th-meaning .lit { font-size: 14px; color: var(--ink-2); }
 .th-my { width: 100%; resize: vertical; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); font-size: 15px; }
@@ -935,13 +941,24 @@ button.kcell:hover { border-color: var(--ai); }
   .th-opts-grid { grid-template-columns: minmax(0, 1fr); }
   .th-line { grid-template-columns: 22px minmax(0, 1fr); }
   .lrc-form { grid-template-columns: 1fr; }
-  .th-word { grid-template-columns: minmax(70px, auto) minmax(0, 1fr); }
-  .th-word > :last-child:not(.tw-info) { grid-column: 2; justify-self: start; }
+  .th-word { grid-template-columns: minmax(62px, auto) minmax(0, 1fr) auto; gap: 4px 8px; padding: 5px 0; } .tw-main { font-size: 20px; padding: 2px; } .tw-keep { font-size: 0; padding: 10px 2px 10px 10px; } .tw-keep input { width: 20px; height: 20px; }      /* the heading says what a tick does */
+}
+/* the lesson in one column: the line, what to do with it and the way on are all in sight. What is seldom used folds away. */
+@media (max-width: 1100px) { .th-veil-play { display: none; } .theater .th-panel { overflow: visible; } }
+@media (max-width: 860px) {
+  .theater .th-next-row { position: sticky; bottom: 0; z-index: 4; margin: 0 -18px -22px; padding: 14px 18px max(14px, env(safe-area-inset-bottom)); border-radius: 0 0 14px 14px; background: linear-gradient(transparent, var(--surface) 26%); } body.in-round .theater .th-next-row { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); padding-bottom: 12px; }
+  .theater .th-next-row .btn { flex: 1; justify-content: center; } .theater .th-next-row .fine { display: none; }
+  .theater.mode-learn .th-panel > h2 { display: none; } .theater.mode-learn .th-lines { min-height: 0; padding: 8px 12px; } .theater.mode-learn .th-next, .theater.mode-test .th-lines, .theater.setting-up :is(.th-lines, .th-ctl) { display: none; }
+  .theater.mode-play .th-lines { min-height: 0; padding: 10px 12px; } .theater.mode-play .th-opts-grid:not(.qt-sense) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .theater.mode-play .th-opt { min-height: 50px; padding: 6px 10px; } .theater.mode-play .opt-key { display: none; }
+  .theater.mode-learn .th-opts:not(.open) { display: none; } .theater.mode-learn .th-tune { display: inline-flex; width: auto; min-width: 44px; padding: 0 10px; margin-left: auto; border: 1px solid var(--rule); border-radius: 12px; } .theater.mode-learn .th-transport { flex: 1; }
+}
+@media (max-width: 620px) {
+  .page.theater { gap: 12px; } .th-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; } .th-top > .back { margin: 0; } .th-top > .btn { grid-column: 2; grid-row: 1; } .th-title, .th-modes { grid-column: 1 / -1; }
 }
 
 .theater.mode-play .th-screen { max-height: 38vh; }
 .theater.mode-learn .th-screen { max-height: 48vh; }
-.theater.mode-play .th-lines { gap: 8px; }
+.theater.mode-play .th-lines { gap: 8px; } .theater.mode-play:not(.setting-up) .th-time { display: none; }      /* in the game the room belongs to the question and its answers */
 .th-result > div { flex: 1 1 200px; }
 @media (max-height: 820px) { .theater.mode-play .th-screen { max-height: 32vh; } .th-opt { min-height: 50px; } }
 .lrc-form .field { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
@@ -1049,10 +1066,10 @@ button.kcell:hover { border-color: var(--ai); }
 .write-top { grid-area: top; }
 .write-tools { grid-area: tools; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .write-tools .kparts { margin-top: 4px; }
-.write-prompt { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-left: 3px solid var(--ink); background: var(--surface); }
+.write-prompt { display: flex; flex-flow: row wrap; align-items: baseline; gap: 2px 14px; padding: 10px 14px; border-left: 3px solid var(--ink); background: var(--surface); }
 .wp-mean { font-size: 20px; font-weight: 600; }
 .wp-read { font-family: var(--f-jp); font-size: 17px; color: var(--ink-2); }
-.wp-word .jp { font-family: var(--f-jp); font-size: 19px; }
+.wq-word { flex: 1 1 100%; font-size: 15px; color: var(--ink-2); } .wq-word .jp { font-family: var(--f-jp); font-size: 19px; color: var(--ink); }      /* (it shared the name .wp-word with the big word of the dictionary card, and filled a phone's screen) */
 .wp-ctx { font-family: var(--f-jp); font-size: 14px; color: var(--ink-3); }
 .write-after { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
 .write-verdict b { font-family: var(--f-display); font-size: 22px; color: var(--shu); }
@@ -1076,7 +1093,6 @@ button.kcell:hover { border-color: var(--ai); }
   .tabbar .nav-jp { font-size: 15px; }
   body[data-view="theater"] .tabbar { display: none; }
   body[data-view="theater"] .view { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
-  body[data-view="theater"] .toasts { bottom: 20px; }
 }
 @media (max-width: 620px) {
   table.lessons { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -1192,7 +1208,8 @@ label.check { display: inline-flex; gap: 8px; align-items: center; font-size: 14
 .typing .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); animation: talk-dot 1.2s infinite ease-in-out; }
 .typing .dots i:nth-child(2) { animation-delay: .15s; } .typing .dots i:nth-child(3) { animation-delay: .3s; }
 @keyframes talk-dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
-@media (max-width: 860px) { .talk-compose { bottom: calc(58px + env(safe-area-inset-bottom)); } .bubble, .talk-fb { max-width: 94%; } }
+@media (max-width: 860px) { .talk-log li { scroll-margin-bottom: 236px; }      /* a new line comes to rest above the box for writing, not behind it */
+  .talk-compose { bottom: calc(58px + env(safe-area-inset-bottom)); } .bubble, .talk-fb { max-width: 94%; } }
 
 /* ---------- background listening bar ---------- */
 .bgm { position: fixed; right: 16px; bottom: 16px; z-index: 45; width: min(400px, calc(100vw - 32px)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center;
@@ -2124,6 +2141,7 @@ dialog.jpn { background: #14264a; }
 .jp-opt:hover:not(:disabled) { filter: brightness(1.04); transform: translateY(-1px); } .jp-opt:focus-visible { outline: 3px solid #ffd98a; outline-offset: 1px; }
 .jp-opt:disabled { cursor: default; } .jp-opt.right { background: linear-gradient(#e4f3d8, #c9e4b8); border-color: #3f8a4a; } .jp-opt.right > i { background: #2f7d4a; } .jp-opt.also > i { background: #7c9a6a; } .jp-opt.wrong { opacity: 0.5; } .jp-opt.wrong > i { background: #6b6f7c; } .jp-opt.also { opacity: 0.86; }
 .jp-oh { width: 42px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.28); background: rgba(10,12,28,0.6); color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; } .jp-oh svg { width: 18px; height: 18px; }
+@media (max-width: 640px) { .jp-ans { gap: 5px; } .jp-opt { gap: 9px; padding: 4px 10px 5px 7px; } .jp-opt > span { line-height: 1.68; } }
 .jp-say { display: flex; gap: 10px; align-items: center; min-height: 34px; color: #f3f5ff; font-size: 14px; text-shadow: 0 1px 4px rgba(0,0,0,0.7); } .jp-mic.btn { background: rgba(10,12,28,0.66); color: #fff; border-color: rgba(255,255,255,0.35); }
 .jp-scene { transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.3, 1); } .jpn.asking .st-stage { opacity: 0; } .jpn .st-stage { transition: opacity 0.25s, bottom 0.35s ease-out; }
 .jpn.at-map .st-chibi { height: clamp(110px, 19vh, 190px); } .jpn.atlas .st-stage { left: auto; right: max(2vw, 10px); }
@@ -2172,7 +2190,10 @@ dialog.jpn { background: #14264a; }
 .sess-card .step { padding: 12px 0; } .sess-card .step.sess.done { opacity: .55; } .sess-card .step.now h3 .duo-jp { color: var(--shu); }
 .sess-one { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--ink-2); font-size: 13.5px; white-space: nowrap; } .sess-one:hover { border-color: var(--ink-3); color: var(--ink); }
 .sess-ok { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--good-soft); color: var(--good); }
-.session-bar { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 16px; border-radius: 999px; background: var(--surface); box-shadow: 0 0 0 1px var(--rule), 0 10px 30px rgba(10, 16, 40, .22); }
+/* the round's bar never lies over a page: on a computer it sits under the menu at the left, on a phone it stands in for the row of tabs (below) */
+.session-bar { position: fixed; left: 12px; bottom: 16px; z-index: 40; width: 152px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 4px; padding: 8px 8px 10px 14px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
+.session-bar .btn { grid-column: 1 / -1; grid-row: 2; justify-content: center; margin-left: -6px; padding: 9px 8px; line-height: 1.3; white-space: normal; } .session-bar .btn small { display: block; font-weight: 400; font-size: 12px; opacity: .85; } .session-bar .btn b { font-weight: 600; } .session-bar .btn > span { text-align: left; } .session-bar.over { box-shadow: inset 0 0 0 1.5px var(--ai); }
+body.in-round .subtabs { display: none; }
 .sess-dots { display: flex; gap: 6px; } .sess-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--rule); } .sess-dots i.done { background: var(--good); } .sess-dots i.on { background: var(--shu); transform: scale(1.25); }
 .quiz-page > section { margin-top: 18px; }
 .quiz-go { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; } .quiz-set { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
@@ -2199,7 +2220,7 @@ dialog.jpn { background: #14264a; }
 .qz-video { position: absolute; inset: 0; } .qz-video > *, .qz-video iframe, .qz-video video { width: 100% !important; height: 100% !important; object-fit: contain; }
 .qz-cover { position: absolute; inset: -1px; /* a hair wider than the video, whose edge would show at half a pixel */ display: grid; place-items: center; background: radial-gradient(circle at 50% 42%, #2b3b8c 0, #131a45 58%, #0b0f2a 100%); transition: background .4s; } .qz-cover { background-size: cover; background-position: center; } .qz-cover.ad { background: none !important; pointer-events: none; } .qz-cover.ad > * { display: none; } .qz-ad { position: absolute; left: 0; right: 0; top: 0; margin: 0; padding: 10px 14px; background: rgba(11, 15, 42, .84); color: #fff; font-size: 14px; line-height: 1.45; pointer-events: none; } .qz-cover.open { background: none; pointer-events: none; } .qz-cover.open .qz-ring { position: absolute; right: 10px; bottom: 10px; width: 58px; pointer-events: auto; } .qz-cover.open .qz-wave { display: none; } .qz-cover.open .qz-again svg { width: 20px; height: 20px; }
 .qz-cover.told .qz-ring { position: absolute; right: 10px; bottom: 10px; width: 58px; } .qz-cover.told .qz-wave { display: none; } .qz-cover.told .qz-again svg { width: 20px; height: 20px; } .qz-name { text-align: center; color: #fff; padding: 0 70px 0 20px; display: grid; gap: 4px; } .qz-name b { font-family: var(--f-display); font-weight: 400; font-size: clamp(22px, 5vw, 34px); line-height: 1.25; } .qz-name span { color: #cfd6ff; font-size: 14px; }
-.qz-two { display: grid; gap: 0; } .qz-two small { color: var(--ink-3); font-size: 12.5px; line-height: 1.3; }
+.qz-opt [lang="ja"] { text-wrap: balance; } .qz-two { display: grid; gap: 0; } .qz-two small { color: var(--ink-3); font-size: 12.5px; line-height: 1.3; }
 .qz-ring { --p: 0; position: relative; width: min(38%, 168px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#ffd37a calc((1 - var(--p)) * 360deg), rgba(255, 255, 255, .16) 0); } .qz-ring::before { content: ""; position: absolute; inset: 7%; border-radius: 50%; background: #18204f; }
 .qz-again { position: relative; width: 74%; aspect-ratio: 1; border: 0; border-radius: 50%; background: transparent; color: #fff; display: grid; place-items: center; }
 .qz-wave { position: absolute; bottom: 19%; display: flex; gap: 4px; align-items: flex-end; height: 16px; } .qz-wave i { width: 4px; height: 4px; border-radius: 2px; background: #ffd37a; } .qz-stage.on .qz-wave i { animation: qz-w .7s ease-in-out infinite alternate; } .qz-wave i:nth-child(2) { animation-delay: .12s !important; } .qz-wave i:nth-child(3) { animation-delay: .3s !important; } .qz-wave i:nth-child(4) { animation-delay: .2s !important; } .qz-wave i:nth-child(5) { animation-delay: .4s !important; } @keyframes qz-w { to { height: 16px; } }
@@ -2216,7 +2237,7 @@ dialog.jpn { background: #14264a; }
 .qz-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--rule); } .qz-list .jp, .qz-list .jp-line { font-size: 18px; } .qz-marks { display: flex; gap: 5px; font-size: 18px; } .qz-marks i { font-style: normal; } .qz-marks .ok { color: var(--good); } .qz-marks .no { color: var(--bad); }
 @media (max-width: 720px) {
   .subtabs { padding: 12px 0; gap: 5px; } .sub-tab { flex: 1 1 0; flex-direction: column; align-items: center; gap: 0; padding: 6px 2px; border-radius: 12px; } .sub-tab span { font-size: 15px; } .sub-tab small { font-size: 10.5px; } .sub-tab .badge { position: absolute; top: -5px; right: -2px; }
-  .session-bar { left: 12px; right: 12px; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); justify-content: space-between; } .sess-card .step { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; } .sess-card .step::before { font-size: 20px; }
+  .sess-card .step { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; } .sess-card .step::before { font-size: 20px; }
   .qz-stage { max-height: 27vh; border-radius: 14px; } .qz-line { font-size: 20px; } .qz-opts { gap: 8px; } .qz-opt { min-height: 50px; padding: 8px 11px; font-size: 15px; } .qz-opt .jp { font-size: 17px; } .qz-opt kbd { display: none; } .qz-opts.word, .qz-opts.song, .qz-opts.anime { grid-template-columns: 1fr 1fr; } .qz-ask .duo-en { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .qz-stage.on .qz-wave i { animation: none; height: 10px; } }
@@ -2273,7 +2294,7 @@ dialog.jpn { background: #14264a; }
 .book-name b { display: block; font-size: 16.5px; line-height: 1.35; overflow-wrap: anywhere; } .book-name small { display: block; color: var(--ink-3); font-size: 12.5px; } .book-name span, .book-of span { display: block; color: var(--ink-2); font-size: 14px; line-height: 1.4; } .book-of small { color: var(--ink-3); font-size: 12.5px; }
 .book-pick li + li { margin-top: 8px; } .book-pick button { width: 100%; padding: 10px 13px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); text-align: left; } .book-pick button:hover, .book-pick button.on { border-color: var(--ai); } .book-pick b { display: block; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; } .book-pick small { color: var(--ink-3); }
 @media (max-width: 720px) {
-  .ani-page .qz-reveal .btn-row { position: sticky; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); z-index: 5; margin: 14px -6px 0; padding: 10px 6px; background: var(--paper); }
+  .qz-reveal .btn-row { position: sticky; bottom: 0; z-index: 5; margin: 14px -6px 0; padding: 10px 6px max(12px, env(safe-area-inset-bottom)); background: var(--paper); }      /* Next is at hand however much there is to read (the row of tabs is away while a quiz runs) */ .qz-reveal .btn-row > .btn.primary { flex: 1 1 auto; justify-content: center; }
   .ani-word { font-size: 30px; } .ani-name { padding: 0 14px; } .ani-stage { max-height: 25vh; } .ani-says { font-size: 16.5px; }
 }
 
@@ -2286,11 +2307,17 @@ dialog.jpn { background: #14264a; }
 .th-text:empty, .th-lyrics:empty { display: none; }
 @media (max-width: 720px) { .th-screen:has(.th-slot.audio-only) { height: 76px; } .th-screen:has(.th-slot.audio-only) .th-audio .jp { font-size: 20px; } .th-screen:has(.th-slot.audio-only) .th-eq { height: 30px; } .th-screen:has(.th-slot.audio-only) .th-eq i { width: 6px; } }
 .th-lines:not(:has(.jp-line, p, b, button, input)) { display: none; }
-body:has(.session-bar) #view { padding-bottom: 84px; }
-body:has(#bgm:not([hidden]) > *) .session-bar { bottom: calc(136px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 860px) {
+  /* a phone: while a round, a quiz or a check is on, the row of tabs makes room, and a thumb cannot leave by accident */
+  body.in-round .tabbar, body.in-quiz .tabbar, body.in-check .tabbar, body.in-quiz .session-bar, body.in-check .session-bar, .round-next { display: none; }
+  .session-bar { left: 0; right: 0; bottom: 0; width: auto; display: flex; justify-content: space-between; gap: 12px; padding: 7px 6px max(7px, env(safe-area-inset-bottom)) 18px; border-radius: 0; } .session-bar, .session-bar.over { box-shadow: 0 -1px 0 var(--rule); }
+  .session-bar .btn { margin: 0; min-height: 44px; padding: 8px 16px; font-size: 14px; } .session-bar .btn small { display: inline; font-size: inherit; } .session-bar .icon-btn { min-width: 44px; min-height: 44px; }
+  .btn-row > .next-btn { flex: 1 1 auto; min-height: 48px; justify-content: center; font-size: 17px; }      /* the button of every card: as wide as the thumb likes */
+  body.in-round[data-view="theater"] .view { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+}
 
 /* ---------- the listening check and its curve (79-listen) ---------- */
-.lc-page > section { margin-top: 18px; } body.in-check .subtabs, body.in-check .session-bar { display: none; } .lc-end .figures { grid-template-columns: repeat(3, 1fr); }
+.lc-page > section { margin-top: 18px; } body.in-check .subtabs { display: none; } .lc-end .figures { grid-template-columns: repeat(3, 1fr); }
 .lc-how { display: grid; gap: 8px; margin: 4px 0 18px; font-size: 16px; } .lc-how li { padding-left: 18px; position: relative; } .lc-how li::before { content: ''; position: absolute; left: 0; top: .72em; width: 7px; height: 7px; border-radius: 50%; background: var(--ai); }
 .btn-row.center { justify-content: center; } p.center { text-align: center; }
 .lc-head { display: flex; align-items: center; gap: 14px; color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; } .lc-dots { margin-left: auto; display: flex; gap: 5px; } .lc-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--rule); } .lc-dots i.done { background: var(--ink-3); } .lc-dots i.on { background: var(--shu); transform: scale(1.3); }
@@ -2321,7 +2348,7 @@ body:has(#bgm:not([hidden]) > *) .session-bar { bottom: calc(136px + env(safe-ar
 .kk-title { margin: 2px 0 0; font-size: 22px; } .kk-title .duo-en { font-size: 14px; }
 .kk-dots { display: flex; gap: 5px; flex-wrap: wrap; } .kk-dots i { width: 22px; height: 5px; border-radius: 3px; background: var(--rule); cursor: pointer; } .kk-dots i.done { background: var(--ai-soft); } .kk-dots i.on { background: var(--ai); }
 .kk-line { min-height: 118px; display: grid; align-content: center; gap: 6px; padding: 12px 14px; border-radius: 12px; background: var(--paper); }
-.kk-line .jp { word-break: auto-phrase; font-family: var(--f-jp); font-size: 25px; line-height: 2.05; margin: 0; } .kk-line .en { margin: 0; color: var(--ink-2); }
+.kk-line .jp { font-family: var(--f-jp); font-size: 25px; line-height: 2.05; margin: 0; } .kk-line .en { margin: 0; color: var(--ink-2); }
 .kk-line.kk-hidden { justify-items: center; color: var(--ink-3); } .kk-ear { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; }
 .kk-btns { display: flex; align-items: center; justify-content: center; gap: 14px; padding-top: 2px; }
 .kk-btns .icon-btn .ico + .ico { margin-left: -12px; }
@@ -2355,8 +2382,8 @@ body:has(#bgm:not([hidden]) > *) .session-bar { bottom: calc(136px + env(safe-ar
 .kb-face { flex: none; width: 44px; height: 44px; border-radius: 12px; overflow: hidden; background: var(--ai-soft); color: var(--ai); display: grid; place-items: center; } .kb-face img { width: 44px; height: 44px; object-fit: cover; object-position: 50% 12%; }
 .kb-play { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--btn); color: var(--on-btn); cursor: pointer; } .kiki-bar.on .kb-play { box-shadow: 0 0 0 3px var(--ai-soft); }
 .kiki-bar .icon-btn { flex: none; min-width: 40px; min-height: 44px; }
-body.has-kiki #view { padding-bottom: 150px; } body.has-kiki .toasts { bottom: 150px; } body.has-kiki .next-btn { scroll-margin-bottom: calc(150px + env(safe-area-inset-bottom)); } body.has-kiki .session-bar { bottom: 86px; }
-@media (max-width: 860px) { .kiki-bar { left: 8px; right: 8px; width: auto; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); } body.has-kiki .session-bar { bottom: calc(134px + env(safe-area-inset-bottom, 0px)); } body.has-kiki #view { padding-bottom: 210px; } body.has-kiki .update-bar { bottom: calc(134px + env(safe-area-inset-bottom, 0px)); } }
+body.has-kiki #view { padding-bottom: 150px; } body.has-kiki .toasts { bottom: 150px; } body.has-kiki .next-btn { scroll-margin-bottom: calc(150px + env(safe-area-inset-bottom)); }
+@media (max-width: 860px) { .kiki-bar { left: 8px; right: 8px; width: auto; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); } body.has-kiki #view { padding-bottom: 210px; } body.has-kiki .update-bar { bottom: calc(134px + env(safe-area-inset-bottom, 0px)); } }
 @media (max-width: 620px) { .kk-say.kk-with { grid-template-columns: 72px minmax(0, 1fr); gap: 8px; } .kk-face { width: 72px; } }
 @media (max-width: 620px) { .kk-row { grid-template-columns: 1fr; gap: 4px; } .kk-line .jp { font-size: 21px; } .kk-now { padding: 14px 12px 12px; } .kk-btns { gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { .kk-play.on::after { animation: none; } }
@@ -13095,7 +13122,7 @@ body.has-kiki #view { padding-bottom: 150px; } body.has-kiki .toasts { bottom: 1
 比率	ひりつ	ratio, proportion, percentage	1	0
 </script>
 <script>
-window.KTN_BUILD = {"target":"local","v":"2.0","built":"2026-12-26","hosted":true,"web":"https://xravia.github.io/kotonoha/"};
+window.KTN_BUILD = {"target":"local","v":"2.0","built":"2026-12-27","hosted":true,"web":"https://xravia.github.io/kotonoha/"};
 </script>
 <script>
 /* ===== 00-util.js ===== */
@@ -16187,6 +16214,54 @@ const Offline = {
     const A = Analyzer.line(m.lines[li].jp, li); if (!A) return;
     doc.lines = doc.lines.filter(l => l.i !== li).concat([A]).sort((a, b) => a.i - b.i);
     await Lib.saveStage(m, n, doc);
+  }
+};
+
+/* ===== 46-phrases.js ===== */
+/* ---------- 46-phrases: where a line of Japanese may end ----------
+   Japanese is written without spaces, so a browser ends a line after any letter: 学校に行きまし|た。 (Chrome's own way of keeping phrases
+   together, word-break: auto-phrase, gives up at furigana: half of the lines still ended inside a word, 27 Dec 2026.) A learner needs the
+   words whole. So a line is built of phrases: a word that stands on its own, a noun, a verb, an adjective, and what leans on it, a particle,
+   an ending, a counter. Each phrase is a box (.ph) that goes to the next line as a whole; only one that is wider than its line breaks inside. */
+'use strict';
+const Phrases = {
+  LEANS: /^(?:が|けど|けれど|けれども|し|のに|ので|から|て|と|ば|たら|なら|でも|の|こと|もの|とき|ところ|ため|はず|つもり|よう|ほう|わけ|まま|さん|ちゃん|くん|さま|たち|いる|いた|ある|くれる|くれた|くれます|ください)$/,
+  OPEN: /[「『（(【［〈《“‘]/,
+  /** Does the word b begin a phrase of its own after a? */
+  free(a, b) {
+    if (!a || !b || !(POS_CONTENT[b.p] || b.p === 'name') || a.p === 'pfx' || b.p === 'ctr' || this.LEANS.test(b.s)) return false;
+    if (b.p === 'num' && (a.p === 'num' || a.p === 'pre')) return false;
+    return !(b.p === 'exp' && /^[のにてでとはもがをよだじ][ぁ-ん]*$/.test(b.s));
+  },
+  /** Where phrases begin, in letters from the start of the line (the start itself is not named). segs: JP.alignTokens. */
+  starts(segs) {
+    const out = new Set(); let i = 0, a = null, open = false;
+    for (const g of segs) {
+      if (g.loose) return new Set();
+      if (g.gap != null) { for (const ch of g.gap) { if (this.OPEN.test(ch)) { if (i && !open) out.add(i); open = true; } i += ch.length; } a = null; continue; }
+      if (i && !open && (a ? this.free(a, g.tok) : POS_CONTENT[g.tok.p] || g.tok.p === 'name')) out.add(i); open = false; i += g.tok.s.length; a = g.tok;
+    }
+    return out;
+  },
+  _c: new Map(),
+  /** The same for a plain line; empty while the dictionary is not there yet. */
+  at(text) {
+    text = String(text || ''); const had = this._c.get(text); if (had) return had; if (text.length < 5 || typeof Analyzer === 'undefined' || !Analyzer.ready()) return new Set();
+    let out = new Set(); try { const A = Analyzer.line(text, 0); if (A && A.t) out = this.starts(JP.alignTokens(text, A.t)); } catch (e) {}
+    if (this._c.size > 1500) this._c.clear(); this._c.set(text, out); return out;
+  },
+  /** Fills a line phrase by phrase: node(n, i) sets an element that begins at letter i, text(t, i, make) plain letters, each run of them made into an element.
+   *  Spaces stand between the boxes. mark: [from, to], the letters to be marked. */
+  fill(line, starts, mark) {
+    if (starts.size) line.classList.add('phr'); let box = starts.size ? null : line, mk = null;
+    const at = i => { if (!box || starts.has(i)) { box = line.appendChild(h('span.ph')); } if (!mark || i < mark[0] || i >= mark[1]) { mk = null; return box; } if (!mk || mk.parentNode !== box) mk = box.appendChild(h('mark')); return mk; };
+    return {
+      node(n, i) { at(i).append(n); },
+      text(t, i, make) {
+        let s = '', to = null; const put = () => { if (s) to.append(make(s)); s = ''; };
+        for (const ch of Array.from(t)) { if (/[\s　]/.test(ch) && starts.size) { put(); line.append(ch); box = mk = null; } else { const b = s && !starts.has(i) && !(mark && (i === mark[0] || i === mark[1])) ? to : (put(), at(i)); to = b; s += ch; } i += ch.length; } put();
+      }
+    };
   }
 };
 
@@ -19439,9 +19514,13 @@ const MT = {
   DEVICE: 'machine translation, on this device', WEB: 'machine translation (MyMemory)',
   on() { return !(Game.p && Game.p.settings && Game.p.settings.mt === false); },
   is(src) { return /^machine translation/.test(src || ''); },
+  /** What the browser says about its own translator. Some have it in name only and never answer (seen in Claude's own browser, 27 Dec 2026): after two seconds that counts as no. */
+  async there() {
+    try { if (!window.Translator || !Translator.create) return 'unavailable'; if (!Translator.availability) return 'available'; return await Promise.race([Translator.availability({ sourceLanguage: 'ja', targetLanguage: 'en' }), sleep(2000).then(() => 'unavailable')]); } catch (e) { return 'unavailable'; }
+  },
   /** 'device', 'web' or ''. ask: a tap has just been made, so the browser may fetch its language pack. */
   async route(ask) {
-    if (!this.on()) return ''; try { if (window.Translator && Translator.create) { const a = Translator.availability ? await Translator.availability({ sourceLanguage: 'ja', targetLanguage: 'en' }) : 'available'; if (a === 'available' || (ask && a !== 'unavailable')) return 'device'; } } catch (e) {}
+    if (!this.on()) return ''; const a = await this.there(); if (a === 'available' || (ask && a !== 'unavailable')) return 'device';
     return navigator.onLine === false ? '' : 'web';
   },
   bytes(s) { return new TextEncoder().encode(s).length; },
@@ -21899,8 +21978,7 @@ self.onmessage = async e => {
   /** Chrome's own translator, where the browser has it: a quick English line under each caught line, on this device. */
   async translate(lines) {
     try {
-      if (!window.Translator || !Translator.create) return null;
-      if (Translator.availability && (await Translator.availability({ sourceLanguage: 'ja', targetLanguage: 'en' })) === 'unavailable') return null;
+      if (await MT.there() === 'unavailable') return null;
       const work = (async () => { const t = await Translator.create({ sourceLanguage: 'ja', targetLanguage: 'en' }); return Promise.all(lines.map(l => t.translate(l.jp).catch(() => ''))); })();
       return await Promise.race([work, new Promise(r => setTimeout(() => r(null), 15000))]);   // never let it hold up a catch
     } catch (e) { return null; }
@@ -22793,11 +22871,11 @@ const Talk = {
   },
   polite(s) { s = s || this.cur; return s.style !== 'casual' || !!this.scene(s).service; },
   styleText(s) { return this.polite(s) ? 'polite Japanese (です/ます forms)' : 'friendly casual Japanese (plain forms, as between friends)'; },
-  /** Words from the garden worth using: due first, then the newest (also those still waiting to be planted). */
-  pickTargets(n) {
+  /** Words from the garden worth using: due first, then the newest (also those still waiting to be planted). first: a word that has to be among them. */
+  pickTargets(n, first) {
     const out = [], seen = new Set();
     const add = it => { if (!it || seen.has(it.id) || out.length >= n || !it.w || !it.g || it.known) return; seen.add(it.id); out.push({ id: it.id, w: it.w, r: it.r || '', g: String(it.g).split(/[;,]/)[0].trim() }); };
-    Srs.due().forEach(add);
+    if (first) add(Srs.get(first)); Srs.due().forEach(add);
     Array.from(Srs.items.values()).filter(it => !it.known && it.s <= 8).sort((a, b) => Math.max(b.last || 0, b.add || 0) - Math.max(a.last || 0, a.add || 0)).forEach(add);
     return out;
   },
@@ -22874,11 +22952,12 @@ const Talk = {
     const s = { v: 1, id: uid('talk'), topic: o.topic, scene: o.scene || null, mid: o.mid || null, title: o.title || '', kind: o.kind || '', style: o.style === 'casual' ? 'casual' : 'polite',
       at: now(), turns: [], targets: [], used: [], lines: [], n: 0, nat: 0, ch: 0, xp: 0 };
     if (o.topic === 'event') Object.assign(s, { place: o.place || '', facts: (o.facts || []).slice(0, 12), jt: o.jt || '' });      // a place from 今日の日本 (87-japan), with its checked facts
-    if (s.topic === 'words') s.targets = this.pickTargets(8);
+    if (s.topic === 'words') s.targets = this.pickTargets(8, o.use);
     if (s.topic === 'song' && s.mid) { const m = Lib.get(s.mid); if (m) { s.title = m.title; s.kind = AI.typeText(m); s.lines = await this.songLines(m); } }
     this.cur = s;
     const sc = this.scene(s), casual = !this.polite(s);
-    if (s.topic === 'event') s.turns.push(casual ? { who: 'k', ja: '「' + s.jt + '」の話、どうだった？何がいちばん心に残った？', en: 'How was the story of “' + s.title + '”? What stayed with you most?' }
+    if (o.open) s.turns.push(Object.assign({ who: 'k' }, o.open));      // a first line that is already known: nothing has to be thought up, so the conversation is there at once
+    else if (s.topic === 'event') s.turns.push(casual ? { who: 'k', ja: '「' + s.jt + '」の話、どうだった？何がいちばん心に残った？', en: 'How was the story of “' + s.title + '”? What stayed with you most?' }
       : { who: 'k', ja: '「' + s.jt + '」の話、どうでしたか？何がいちばん心に残りましたか？', en: 'How was the story of “' + s.title + '”? What stayed with you most?' });
     else if (s.topic === 'scene') s.turns.push({ who: 'k', ja: casual && sc.openC ? sc.openC : sc.open, en: casual && sc.openCEn ? sc.openCEn : sc.openEn });
     else if (s.topic === 'song') s.turns.push(casual ? { who: 'k', ja: '「' + s.title + '」、どうだった？どこが好き？', en: 'How was “' + s.title + '”? Which part do you like?' }
@@ -29850,11 +29929,13 @@ const SR = {
   plain(s) { return this.parse(s).map(p => p.t).join(''); },
   kana(s) { return this.parse(s).map(p => p.r != null ? p.r : p.t).join(''); },
   say(s) { return this.parse(s).map(p => p.say ? p.r : p.t).join(''); },
-  /** A line with furigana; its kanji open their cards. */
+  /** A line with furigana; its kanji open their cards. 《 》 around letters marks them. */
   el(s, cls) {
     const el = h('span.st-rb' + (furiMode() === 'none' ? '.st-nofuri' : '') + (cls ? '.' + cls : ''), { lang: 'ja' });
     const kj = ch => JP.isKanjiCh(ch) ? h('span.st-kj', { onclick: e => { if (e.currentTarget.closest('button')) return; e.stopPropagation(); openKanji(ch); } }, ch) : ch;   // inside an answer, the answer wins
-    for (const p of this.parse(s)) el.append(p.r != null ? h('ruby', Array.from(p.t).map(kj), h('rt', p.r)) : h('span', Array.from(p.t).map(kj)));
+    const m = /^([\s\S]*)《([\s\S]*)》([\s\S]*)$/.exec(String(s || '')); let mark = null; if (m) { const a = this.plain(m[1]).length; mark = [a, a + this.plain(m[2]).length]; s = m[1] + m[2] + m[3]; }
+    const parts = this.parse(s), put = Phrases.fill(el, Phrases.at(parts.map(p => p.t).join('')), mark); let i = 0;      // phrase by phrase (46-phrases)
+    for (const p of parts) { if (p.r != null) put.node(h('ruby', Array.from(p.t).map(kj), h('rt', p.r)), i); else put.text(p.t, i, t => h('span', Array.from(t).map(kj))); i += p.t.length; }
     return el;
   },
   SMALL: 'ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ',
@@ -30607,6 +30688,7 @@ const ICONS = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  tune: '<path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.6"/><circle cx="9" cy="16" r="2.6"/>',
   gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
   next: '<path d="M9 5l7 7-7 7"/>',
   prev: '<path d="M15 5l-7 7 7 7"/>',
@@ -30650,6 +30732,8 @@ function btn(label, o) {
 }
 /** Two-language label: Japanese word with a small English gloss, used across the interface. */
 function duo(jp, en, tag) { return h((tag || 'span') + '.duo', h('span.duo-jp', { lang: 'ja' }, jp), h('span.duo-en', en)); }
+/** A name with places where it may break when it is too long for its box: where kanji turn into katakana (新世紀|エヴァンゲリオン), not before its last letter. */
+function nameEl(t) { return String(t || '').split(/(?<=[一-鿿々])(?=[ァ-ヴ][ァ-ヴー・]{2})/).reduce((a, x, i) => a.concat(i ? [h('wbr'), x] : [x]), []); }
 function meter(v, cls) { return h('div.meter' + (cls ? '.' + cls : ''), { role: 'img', 'aria-label': Math.round(clamp(v, 0, 1) * 100) + '%' }, h('i', { style: { width: (clamp(v, 0, 1) * 100).toFixed(1) + '%' } })); }
 function chip(text, cls) { return h('span.chip' + (cls ? '.' + cls : ''), text); }
 function stars(n, max) { const w = h('span.stars', { 'aria-label': n + ' of ' + (max || 3) + ' stars' }); for (let i = 0; i < (max || 3); i++) w.appendChild(h('span.star' + (i < n ? '.on' : ''), '★')); return w; }
@@ -30715,13 +30799,14 @@ function rubyLine(jp, toks, o) {
     }
     return line;
   }
-  for (const sg of JP.alignTokens(jp, toks)) {
-    if (sg.gap != null) { line.appendChild(h('span.gap', sg.gap)); continue; }
-    const t = sg.tok;
-    if (o.blank === sg.k) { line.appendChild(h('span.tok.blank', '　？　')); continue; }
+  const segs = JP.alignTokens(jp, toks), put = Phrases.fill(line, Phrases.starts(segs)); let at = 0;
+  for (const sg of segs) {
+    if (sg.gap != null) { put.text(sg.gap, at, s => h('span.gap', s)); at += sg.gap.length; continue; }
+    const t = sg.tok, i = at; at += t.s.length;
+    if (o.blank === sg.k) { put.node(h('span.tok.blank', '　？　'), i); continue; }
     const known = o.knownFn ? o.knownFn(t) : false;
     const el = h('span.tok.pos-' + t.p + (o.sel === sg.k ? '.sel' : '') + (o.hi === sg.k ? '.hi' : '') + (known ? '.kn' : ''), { dataset: { k: String(sg.k) } });
-    for (const part of JP.furi(t.s, t.r)) {
+    for (const part of o.bare && JP.kanjiOf(t.s).some(c => o.bare.includes(c)) ? [{ t: t.s }] : JP.furi(t.s, t.r)) {      // bare: the kanji whose reading is being asked, wherever they stand
       if (part.r) el.appendChild(h('ruby', part.t, h('rt', part.r)));
       else el.appendChild(document.createTextNode(part.t));
     }
@@ -30730,7 +30815,7 @@ function rubyLine(jp, toks, o) {
       el.addEventListener('click', () => o.onTok(t, sg.k, el));
       el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.onTok(t, sg.k, el); } });
     }
-    line.appendChild(el);
+    put.node(el, i);
   }
   return line;
 }
@@ -31068,7 +31153,7 @@ const App = {
   cur: null, tab: 'today', params: {}, _setHash: false,
   start(snap) {
     this.drawTop(); this.drawNav();
-    Bus.on('xp', e => { this.drawTop(); this.popXp(e.n); });
+    Bus.on('xp', e => { this.drawTop(); this.popXp(e.n); Session.bar(); });
     Bus.on('goal', () => { this.drawTop(); toast('今日の目標達成！ Daily goal reached: today’s light is up at the crown.', 'good'); });
     Bus.on('day', () => { this.drawTop(); toast('今日の花丸！ Today counts. Anything more is for fun.', 'good'); });
     Bus.on('rank', r => toast('昇級！ New rank: ' + r.name + ' (' + r.reading + ')', 'good'));
@@ -31231,11 +31316,25 @@ const Session = {
   go(s) { if (!s) return this.finish(); this.id = s.id; this.mark(s.id === 'kana' ? 'kana' : s.id === 'song' ? 'song' : 'x'); s.go(); this.bar(); },
   finish() { this.on = false; this.id = ''; this.bar(); App.go('today'); toast('今日の流れ、おしまい！ That was today’s round. Anything more is for fun.', 'good'); },
   leave() { this.on = false; this.id = ''; this.bar(); },
-  /** The bar that leads on. Hidden on Today itself. */
+  /** Whether today's part of a step is behind the learner. While it is not, the step's own button is the one to press, and the one that leads on stays quiet. */
+  over(s) {
+    if (!s || /\bin-(quiz|check)\b/.test(document.body.className)) return false;
+    if (s.id === 'review') { const R = Views.review && Views.review.R; return s.done || !!(R && R.finished); }
+    if (s.id === 'song') { const m = Lib.get(Game.p.lastMedia), H = m && m.through && m.through.hist; return (Game.day().l || 0) >= 4 || App.cur !== 'theater' && !!(H && H.some(x => x[0] === dayKey())); }      // opening the song ticks the step; it is over once it was heard, and inside the lesson after four lines
+    if (s.id === 'kana') { const K = Views.kana && Views.kana.K; return !!(K && K.drill && K.drill.done); }
+    return s.done;
+  },
+  /** The step after this one that is still to do; null when the round is through. */
+  after(all) { const at = all.findIndex(s => s.id === this.id); return this.todo(all).find(s => all.indexOf(s) > at && s.id !== this.id) || null; },
+  onward() { const nx = this.after(this.steps()); this.skip.add(this.id); this.go(nx); },
+  /** For the end of a step: the button that leads on, while the round is on (a phone has it in the bar below and leaves this one out). */
+  nextBtn() { if (!this.on) return null; const nx = this.after(this.steps()); return btn(nx ? 'Next: ' + nx.en : 'Finish the round', { cls: 'primary round-next', icon: 'next', onclick: () => this.onward() }); },
+  /** The bar of the round: on a phone it stands in for the row of tabs, on a computer it sits under the menu, so it never lies over a page. Hidden on Today itself. */
   bar() {
-    let el = $('#session-bar'); if (!this.on || App.cur === 'today' || !Game.p) { if (el) el.remove(); return; } if (!el) { el = h('div.session-bar', { id: 'session-bar', role: 'navigation', 'aria-label': 'Today’s round' }); document.body.appendChild(el); }
-    const all = this.steps(), at = all.findIndex(s => s.id === this.id), nx = this.todo(all).find(s => all.indexOf(s) > at && s.id !== this.id) || null;
-    mount(el, h('span.sess-dots', all.map((s, i) => h('i' + (s.id === this.id ? '.on' : s.done || i < at ? '.done' : ''), { title: s.en }))), btn(nx ? 'Next: ' + nx.en : 'Finish', { cls: 'small primary', icon: 'next', onclick: () => { this.skip.add(this.id); this.go(nx); } }), h('button.icon-btn', { type: 'button', 'aria-label': 'Leave today’s round', title: 'Leave today’s round', onclick: () => this.leave() }, icon('x', 16)));
+    const on = this.on && App.cur !== 'today' && !!Game.p; document.body.classList.toggle('in-round', on); let el = $('#session-bar'); if (!on) { if (el) el.remove(); return; }
+    const all = this.steps(), at = all.findIndex(s => s.id === this.id), nx = this.after(all), over = this.over(all[at]), key = JSON.stringify([this.id, over, nx && nx.id, all.map(s => [s.id, !!s.done])]); if (el && el.dataset.key === key) return;
+    if (!el) { el = h('div.session-bar', { id: 'session-bar', role: 'navigation', 'aria-label': 'Today’s round' }); document.body.appendChild(el); } el.dataset.key = key; el.classList.toggle('over', over);
+    mount(el, h('span.sess-dots', all.map((s, i) => h('i' + (s.id === this.id ? '.on' : s.done || i < at ? '.done' : ''), { title: s.en }))), btn(nx ? [h('small', 'Next: '), h('b', nx.en)] : 'Finish', { cls: 'small' + (over ? ' primary' : ''), icon: 'next', onclick: () => this.onward() }), h('button.icon-btn', { type: 'button', 'aria-label': 'Leave today’s round', title: 'Leave today’s round', onclick: () => this.leave() }, icon('x', 16)));
   },
   /** The card at the top of Today. */
   card(extra) {
@@ -32987,7 +33086,7 @@ Views.theater = {
     const mode = params.mode || m.lastMode || 'watch';
     const T = this.T = { m, mode, docs: m.stages.map(() => null), focus: -1, cur: -1, rate: 1, loopLine: false,
       text: (Game.p.settings.thText) || 'furi', learn: { li: params.li != null ? Number(params.li) : null, revealed: new Set(), skip: new Set(), trShown: new Set() },
-      play: null, im: 0, imXp: 0, lastTick: 0, kara: null, starts: [], offs: [], veilOpen: new Set(), drawnFocus: -9 };
+      fetching: !Player.has(m.id) && !!(m.yt || m.fileName), play: null, im: 0, imXp: 0, lastTick: 0, kara: null, starts: [], offs: [], veilOpen: new Set(), drawnFocus: -9 };
     m.opened = now(); Game.p.lastMedia = m.id; Game.touch();
     const page = h('div.page.theater.mode-' + mode);
     page.appendChild(h('div.th-top',
@@ -33028,7 +33127,7 @@ Views.theater = {
     this.drawScreen(); this.drawTime(); this.drawLines(); this.drawCtl(); this.drawPanel();
     this.attachMedia().then(() => this.findLater()).catch(() => {});
     this.loadDocs();
-    this.loop();
+    this.loop(); setTimeout(() => { if (this.T === T) this.toStage(T.mode === 'watch'); }, 0);
   },
   leave() {
     const T = this.T; if (!T) return;
@@ -33063,6 +33162,20 @@ Views.theater = {
   hasMedia() { const m = this.T.m; return Player.has(m.id) && !Player.broken.has(m.id); },
   synced() { return this.hasMedia() && isTimed(this.T.m); },
   canHear() { return this.hasMedia() || Voice.available(); },
+  /** Ears first: in Learn, a line that has not been met yet stands hidden, on the screen as in the panel, until its words are asked for. While the
+   *  song is still being fetched it counts as one that can be heard, or its words would flash up before they are hidden. */
+  unheard(li) {
+    const T = this.T, m = T.m; if (T.mode !== 'learn' || !Game.p.settings.listenFirst || T.learn.revealed.has(li) || !(this.canHear() || T.fetching)) return false;
+    const st = m.stages[this.stageOf(li)]; return !(st && (st.seen || []).indexOf(li) !== -1);
+  },
+  showWords(li) { this.T.learn.revealed.add(li); this.T.shownAt = performance.now(); this.drawLines(); this.drawPanel(); },
+  /** A new line starts with the picture under the header, so that the line and what to do with it are both in sight: always on a narrow screen (one column), on a
+   *  computer when the window is too low for the title as well. The panel beside the picture is told how much room it has (--th-y), so its button never ends below the window. stay: only that, without moving the page (Watch, which begins with the title). */
+  toStage(stay) {
+    const g = $('.th-grid'), c = $('#th-ctl'), head = $('#topbar'); if (!g) return; const top = (head ? head.offsetHeight : 0) + 10, at = g.getBoundingClientRect().top + window.scrollY, low = !!(this.T.play && this.T.play.low) || (c || g).getBoundingClientRect().bottom + window.scrollY > innerHeight, y = stay ? window.scrollY : innerWidth <= 1100 || low ? Math.max(0, at - top) : 0;
+    const pg = g.closest('.page'); pg.style.minHeight = ''; if (!stay && y) { const short = y + innerHeight - document.documentElement.scrollHeight; if (short > 0) pg.style.minHeight = pg.offsetHeight + short + 'px'; }      // a short page could not be moved up far enough
+    if (!stay) window.scrollTo(0, y); g.style.setProperty('--th-y', Math.round(Math.max(top, at - y)) + 'px'); this.T.stageY = window.scrollY;
+  },
   /** Another upload of the song that plays inside the game (the artist's audio upload, say), in place of a video its
       owner keeps on YouTube itself. */
   async findAlt() {
@@ -33093,11 +33206,11 @@ Views.theater = {
     Player.attachYT(m.id, m.yt, m.title, 0); await this.attachMedia(); if (this.T !== T) return; this.drawScreen(); this.drawCtl(); toast('Its video is here now: “' + v.title + '”.', 'good');
   },
   async attachMedia() {
-    const T = this.T, m = T.m;
-    const ok = await Player.ensure(m);
+    const T = this.T, m = T.m; T.fetching = !Player.has(m.id) && !!(m.yt || m.fileName);
+    let ok = false; try { ok = await Player.ensure(m); } catch (e) { console.warn('media', e); } T.fetching = false;
     if (this.T !== T) return;
     if (ok) { const slot = $('#th-slot'); if (slot) { Player.dock(slot); Player.use(m.id); Player.el.controls = T.mode === 'watch'; } }
-    this.drawScreen(); this.drawCtl(); this.drawPanel(); this.drawTime();
+    this.drawScreen(); this.drawCtl(); this.drawPanel(); this.drawTime(); if (T.mode === 'learn') { this.drawLines(); if (Math.abs(window.scrollY - (T.stageY || 0)) < 3) this.toStage(); }      // a song without a picture needs less room
   },
   async loadDocs() {
     const T = this.T;
@@ -33230,7 +33343,7 @@ Views.theater = {
   drawLines() {
     const T = this.T, box = $('#th-lines'); if (!box) return;
     if (T.mode === 'play' && T.play) { this.drawChallenge(); return; }
-    if (T.mode === 'test') { mount(box, h('p.th-hint', 'Pick a test on the right. The clips play here while you answer.')); T.kara = null; return; }
+    if (T.mode === 'test') { mount(box, h('p.th-hint', 'Pick a test. The clips play here while you answer.')); T.kara = null; return; }
     const m = T.m;
     let li = T.mode === 'learn' ? T.learn.li : T.focus;
     if (li == null || li < 0) {
@@ -33251,14 +33364,14 @@ Views.theater = {
   lineEl(li, role) {
     const T = this.T, m = T.m, L = m.lines[li], A = this.A(li);
     const furi = T.text === 'kanji' ? 'none' : (T.text === 'furi' || T.text === 'mean') ? furiMode() : 'all';
-    const veiled = T.text === 'hide' && !T.veilOpen.has(li);
+    const unheard = this.unheard(li), veiled = unheard || T.text === 'hide' && !T.veilOpen.has(li);
     const line = rubyLine(L.jp, A ? A.t : null, { furi, onTok: role === 'cur' && !veiled ? (tok, k, el) => this.tapWord(li, tok, k, el) : null,
       knownFn: role === 'cur' ? tokKnown : null, cls: 'th-jp' });
     const kids = [h('span.th-n', String(li + 1)), line];
     if (role === 'cur' && T.text === 'mean' && A) kids.push(h('p.th-mean', A.en || A.my || A.lit || ''));
     if (role === 'cur' && Game.p.settings.romaji && A) kids.push(h('p.th-romaji', romajiOf(A.t)));
     const el = h('div.th-line.th-' + role + (veiled ? '.veiled' : ''), { dataset: { li: String(li) },
-      onclick: role !== 'cur' ? () => { if (T.mode === 'learn') this.learnGo(li, true); else this.seekLine(li, true); } : (veiled ? () => { T.veilOpen.add(li); this.drawLines(); } : null) }, kids);
+      onclick: role !== 'cur' ? () => { if (T.mode === 'learn') this.learnGo(li, true); else this.seekLine(li, true); } : (unheard ? () => this.showWords(li) : veiled ? () => { T.veilOpen.add(li); this.drawLines(); } : null) }, kids);
     if (veiled) el.title = 'Hidden while you listen. Click to show.';
     return el;
   },
@@ -33313,11 +33426,12 @@ Views.theater = {
         btn('', { cls: 'icon-btn', icon: 'prev', aria: 'Previous line', title: 'Previous line (←)', disabled: li <= 0, onclick: () => this.learnGo(li - 1, true) }),
         btn('Play line', { cls: 'primary', icon: 'play', disabled: !this.canHear(), onclick: () => this.playLineAt(li, { rate: T.rate }) }),
         btn('', { cls: 'icon-btn', icon: 'next', aria: 'Next line', title: 'Next line (→)', disabled: li >= m.lines.length - 1, onclick: () => this.learnGo(li + 1, true) }),
-        btn('Loop', { cls: 'small' + (T.loopLine ? ' on' : ''), icon: 'loop', title: 'Repeat the line until you stop it', disabled: !this.hasMedia() || m.lines[li].a == null, onclick: () => { T.loopLine = !T.loopLine; if (T.loopLine) this.playLineAt(li, { rate: T.rate, loop: true }); else Player.pause(); this.drawCtl(); } })));
+        btn(T.rate === 1 ? '' : T.rate + '×', { cls: 'icon-btn th-tune' + (T.optsOpen ? ' on' : ''), icon: 'tune', aria: 'Speed, loop and readings', title: 'Speed, loop and readings', onclick: () => { T.optsOpen = !T.optsOpen; this.drawCtl(); } })));
     }
+    const loop = T.mode !== 'learn' ? null : (li => btn('Loop', { cls: 'small' + (T.loopLine ? ' on' : ''), icon: 'loop', title: 'Repeat the line until you stop it', disabled: !this.hasMedia() || m.lines[li].a == null, onclick: () => { T.loopLine = !T.loopLine; if (T.loopLine) this.playLineAt(li, { rate: T.rate, loop: true }); else Player.pause(); this.drawCtl(); } }))(T.learn.li == null ? 0 : T.learn.li);
     const voc = T.mode === 'watch' && Vocals.can(m.id) ? h('div.seg.th-voc', { role: 'radiogroup', 'aria-label': 'Singer' }, VOCAL_LEVELS.map(([v, label, title]) =>
       h('button.seg-btn' + (Vocals.level === v ? '.on' : ''), { type: 'button', role: 'radio', 'aria-checked': Vocals.level === v ? 'true' : 'false', title, onclick: () => { if (!Vocals.set(v)) toast('The singer can be turned down only with the song’s own file.'); this.drawCtl(); } }, label))) : null;
-    kids.push(h('div.th-opts',
+    kids.push(h('div.th-opts' + (T.optsOpen ? '.open' : ''), loop,
       has ? h('div.seg.th-rate', { role: 'radiogroup', 'aria-label': 'Speed' }, rateB(1, '1×'), rateB(0.85, '0.85×'), rateB(0.7, '0.7×')) : null,
       voc, textSeg));
     mount(box, kids);
@@ -33465,11 +33579,11 @@ Views.theater = {
     if (mode === 'learn' && T.learn.li == null) T.learn.li = this.firstUnseen();
     if (mode === 'watch') T.focus = T.cur;
     T.drawnFocus = -9;
-    this.drawLines(); this.drawCtl(); this.drawPanel();
+    this.drawLines(); this.drawCtl(); this.drawPanel(); this.toStage(mode === 'watch');
     if (mode === 'learn') this.learnGo(T.learn.li, true);
   },
   drawPanel() {
-    const T = this.T, box = $('#th-panel'); if (!box) return;
+    const T = this.T, box = $('#th-panel'); if (!box) return; const pg = $('.page.theater'); if (pg) pg.classList.toggle('setting-up', T.mode === 'play' && (!T.play || T.play.phase === 'setup'));
     let kids;
     try {
       kids = T.mode === 'watch' ? this.watchPanel() : T.mode === 'learn' ? this.learnPanel() : T.mode === 'play' ? this.playPanel() : this.testPanel();
@@ -33581,7 +33695,7 @@ Views.theater = {
         h('div.rate-row', [[0, 'Almost nothing'], [25, 'A few words'], [50, 'About half'], [75, 'Most of it'], [100, 'Everything']].map(([v, l]) => btn(l, { cls: 'small', onclick: () => rate(v) }))),
         hist.length ? h('p.th-hist', h('span.tag', 'Your history'), hist.map((x, i) => h('span.th-h' + (i === hist.length - 1 ? '.last' : ''), x.v + '%'))) : h('p.fine', 'Rate after each watch. The numbers rising over the weeks are your proof of progress.')),
       this.singBlock(),
-      h('section.block', h('h3', 'Lyrics'), h('p.fine', 'Switch to 隠す to hide the words and train your ears; click a hidden line to peek. Shortcuts: Space play or pause, ← → lines, L repeat line.')),
+      h('section.block', h('h3', 'Lyrics'), h('p.fine', 'Switch to 隠す to hide the words and train your ears; click a hidden line to peek.', h('span.keys-hint', ' Shortcuts: Space play or pause, ← → lines, L repeat line.'))),
       h('div.btn-row', btn('Learn it line by line', { cls: 'primary', onclick: () => this.setMode('learn') }), btn('Play along', { onclick: () => this.setMode('play') }))
     ];
   },
@@ -33638,7 +33752,7 @@ Views.theater = {
     li = clamp(li == null ? 0 : li, 0, m.lines.length - 1);
     T.learn.li = li; T.focus = li; T.loopLine = false;
     Player.pause(); Voice.stop(); Mic.stop();
-    this.drawLines(); this.drawCtl(); this.drawPanel();
+    this.drawLines(); this.drawCtl(); this.drawPanel(); this.toStage();
     if (play && this.canHear()) this.playLineAt(li, { rate: T.rate, onEnd: () => { if (this.T === T && T.mode === 'learn' && T.learn.li === li) { T.learn.heard = li; this.drawPanel(); } } });
   },
   learnPanel() {
@@ -33651,13 +33765,12 @@ Views.theater = {
     const kids = [h('h2', duo('学ぶ', 'Learn')), head];
     if (!isTimed(m) && this.hasMedia()) kids.push(this.syncCard());
     if (!A) { kids.push(this.analysisNote()); return kids; }
-    const veiled = Game.p.settings.listenFirst && this.canHear() && !T.learn.revealed.has(li) && seen.indexOf(li) === -1;
-    if (veiled) {
+    if (this.unheard(li)) {
       kids.push(h('section.block.th-veil',
         h('h3', 'Ears first'),
         h('p', T.learn.heard === li ? 'What did you catch? Say it to yourself, then look.' : 'Listen to the line before you read it. The words are hidden on purpose.'),
-        h('div.btn-row', btn('Play the line', { icon: 'play', onclick: () => this.playLineAt(li, { rate: T.rate, onEnd: () => { if (this.T === T) { T.learn.heard = li; this.drawPanel(); } } }) }),
-          btn('Show the words', { cls: 'primary', onclick: () => { T.learn.revealed.add(li); this.drawPanel(); } }))));
+        h('div.btn-row.th-veil-play', btn('Play the line', { icon: 'play', onclick: () => this.playLineAt(li, { rate: T.rate, onEnd: () => { if (this.T === T) { T.learn.heard = li; this.drawPanel(); } } }) }))));
+      kids.push(h('div.th-next-row', btn('Show the words', { cls: 'primary big', icon: 'eye', onclick: () => this.showWords(li) }), h('span.fine', 'Enter')));      // where "Got it" will be: listen, look, go on, with the thumb in one place
       return kids;
     }
     // what it means
@@ -33689,8 +33802,6 @@ Views.theater = {
     }
     const reg = A.r && REGISTER_NOTE[A.r] ? chip(REGISTER_NOTE[A.r], 'reg reg-' + A.r) : null;
     kids.push(h('section.block', h('h3', duo('意味', 'Meaning'), reg), mean));
-    if (AI.available() && A.auto && !A.deep) kids.push(this.deepenBlock(n));
-    if (AI.available()) kids.push(this.askBlock(li, A));
     // the words
     kids.push(h('section.block', h('h3', duo('言葉', 'Words'), h('small.fine', ' ticked words go to Review when you move on')), this.wordRows(li, A)));
     if (A.g && A.g.length) kids.push(h('section.block', h('h3', duo('文法', 'Grammar')), h('div.th-grams', A.g.map(g => h('div.th-gram',
@@ -33699,8 +33810,10 @@ Views.theater = {
     const doc = this.docOf(li);
     if (doc && doc.culture && doc.culture.length && li === m.stages[n].from) kids.push(h('section.block', h('h3', duo('文化', 'Culture and context')), h('div.culture', doc.culture.map(c => h('div.culture-card', h('h4', c.t), h('p', c.x))))));
     kids.push(this.sayBlock(li, A));
+    if (AI.available()) kids.push(h('details.block.th-more', { open: innerWidth > 1100 || T.askOpen || T.deepening === n, ontoggle: e => { T.askOpen = e.target.open; } }, h('summary', duo('質問', 'Ask ' + AI.name() + ' about this line')),
+      A.auto && !A.deep ? this.deepenBlock(n) : null, this.askBlock(li, A)));
     const last = li >= m.lines.length - 1;
-    kids.push(h('div.th-next-row', btn(last ? 'Finish the lesson' : 'Got it, next line', { cls: 'primary big', icon: 'next', onclick: () => this.learnNext() }),
+    kids.push(h('div.th-next-row', btn(last ? 'Finish the lesson' : 'Got it, next line', { cls: 'primary big', icon: 'next', onclick: () => { if (performance.now() - (T.shownAt || 0) > 350) this.learnNext(); } }),      // the second tap of a double one on "Show the words" does not count
       h('span.fine', 'Enter')));
     return kids;
   },
@@ -33733,7 +33846,7 @@ Views.theater = {
     };
     const send = btn('Ask', { cls: 'small', onclick: go });
     input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); } });
-    return h('section.block', h('h3', duo('質問', 'Ask ' + AI.name() + ' about this line')), h('div.ask-row', h('label.visually-hidden', { for: 'th-ask-in' }, 'Your question'), input, send), out);
+    return h('div', h('div.ask-row', h('label.visually-hidden', { for: 'th-ask-in' }, 'Your question'), input, send), out);
   },
   async deepen(n) {
     const T = this.T, m = T.m;
@@ -33832,7 +33945,7 @@ Views.theater = {
       toast('Stage ' + (n + 1) + ' learned. Its test is open: try Play first, then Test.', 'good');
       this.drawTime();
     } else if (!st.st) st.st = 1;
-    Lib.save(m);
+    Lib.save(m); Session.bar();
   },
   learnNext() {
     const T = this.T, m = T.m, li = T.learn.li;
@@ -33882,7 +33995,7 @@ Views.theater = {
         h('div.hud-combo' + (P.combo >= 3 ? '.hot' : ''), h('b', '×' + P.combo), h('span', 'combo')),
         h('div.hud-acc', h('b', acc + '%'), h('span', 'right'))),
       h('div.th-run-prog', meter((P.k + (P.q && P.q.done ? 1 : 0)) / total), h('span.fine', 'Line ' + Math.min(total, P.k + 1) + ' of ' + total)),
-      h('p.fine', P.live ? 'Answer while the line is being sung for 完璧 Perfect. Keys 1–4 pick an answer, Space pauses.' : 'Take your time: the song waits for your answer. Keys 1–4 pick an answer.'),
+      h('p.fine', P.live ? 'Answer while the line is being sung for 完璧 Perfect.' : 'Take your time: the song waits for your answer.', h('span.keys-hint', P.live ? ' Keys 1–4 pick an answer, Space pauses.' : ' Keys 1–4 pick an answer.')),
       h('div.btn-row', btn('Quit this round', { cls: 'small ghost', onclick: () => { P.phase = 'quit'; Player.pause(); T.play = null; this.drawLines(); this.drawCtl(); this.drawPanel(); } }))
     ];
   },
@@ -33916,7 +34029,7 @@ Views.theater = {
       h('section.block', h('h3', 'Game'), kinds),
       h('section.block', h('h3', 'Pace'), paces),
       best && best.best != null ? h('p.fine', 'Best so far: ' + best.best + ' points, grade ' + best.grade + ' (' + best.acc + '% right).') : null,
-      h('div.btn-row', btn('Start', { cls: 'primary big', icon: 'play', disabled: !ready(o.range), onclick: () => this.playStart() }))
+      h('div.btn-row.th-next-row', btn('Start', { cls: 'primary big', icon: 'play', disabled: !ready(o.range), onclick: () => this.playStart() }))
     ];
   },
   playStart(encore) {
@@ -33935,7 +34048,7 @@ Views.theater = {
     Player.el.controls = false;
     Player.setRate(rate);
     this.drawCtl();
-    this.playNext();
+    this.playNext(); this.toStage();      // the song does not wait: the question and its answers have to be in sight
   },
   playNext() {
     const T = this.T, P = T.play; if (!P || P.phase !== 'run') return;
@@ -34141,6 +34254,7 @@ Views.theater = {
       kids.push(h('div.th-reveal', w ? [rubyWord(w), h('span', ' ' + (w.g || ''))] : null, q.type === 'build' ? h('span.sub', A.lit || '') : null));
     }
     mount(box, kids);
+    if (!q.framed) { q.framed = 1; const r = box.getBoundingClientRect(), bar = $('#session-bar'), floor = innerWidth <= 860 && bar ? bar.getBoundingClientRect().top : innerHeight; if (r.bottom > floor + 2 || r.top < 60) { P.low = true; this.toStage(); } }      // a question whose answers are not in sight is brought there; one that is stays where it is
   },
   echoBox(q) {
     const P = this.T.play;
@@ -34228,7 +34342,7 @@ Views.theater = {
     P.missed = P.res.filter(r => !r.ok && !r.skip && r.word && tokIsContent(r.word)).map(r => ({ r, id: tokId(r.word) })).filter(x => { if (seen.has(x.id)) return false; seen.add(x.id); return true; });
     P.keep = new Set(P.missed.filter(x => !Srs.has(x.id)).map(x => x.id));
     Lib.save(m);
-    this.drawLines(); this.drawCtl(); this.drawPanel(); this.drawTime();
+    this.drawLines(); this.drawCtl(); this.drawPanel(); this.drawTime(); this.toStage();
     ThFx.beep(acc >= 0.7 ? 'perfect' : 'good');
   },
   playResults() {
@@ -34274,7 +34388,7 @@ Views.theater = {
     if (k === ' ') { e.preventDefault(); if (T.mode === 'learn') this.playLineAt(T.learn.li || 0, { rate: T.rate }); else this.togglePlay(); }
     else if (k === 'ArrowLeft') { e.preventDefault(); this.stepLine(-1); }
     else if (k === 'ArrowRight') { e.preventDefault(); this.stepLine(1); }
-    else if (k === 'Enter' && T.mode === 'learn') { e.preventDefault(); this.learnNext(); }
+    else if (k === 'Enter' && T.mode === 'learn') { e.preventDefault(); if (this.unheard(T.learn.li)) this.showWords(T.learn.li); else this.learnNext(); }
     else if ((k === 'l' || k === 'L') && T.mode === 'watch') { T.loopLine = !T.loopLine; T.loopAt = T.loopLine ? Math.max(0, T.cur) : null; this.drawCtl(); }
     else if (k === 'r' || k === 'R') { const li = T.mode === 'learn' ? T.learn.li : Math.max(0, T.cur); this.playLineAt(li || 0, { rate: T.rate }); }
   }
@@ -35002,7 +35116,7 @@ const Examples = {
   of(it) { return this.list(it, 1)[0] || null; },
   /** One sentence as it stands on a card: furigana, the word marked, a voice, English, where it comes from. */
   line(x, it) {
-    let jp; if (x.sr) { const m = /^([\s\S]*)《([\s\S]*)》([\s\S]*)$/.exec(x.sr); jp = h('p.jp-line.ex-jp', { lang: 'ja' }, m ? [m[1] ? SR.el(m[1]) : null, h('mark', SR.el(m[2])), m[3] ? SR.el(m[3]) : null] : SR.el(x.sr)); }
+    let jp; if (x.sr) jp = h('p.jp-line.ex-jp', { lang: 'ja' }, SR.el(x.sr));
     else { let A = null; try { if (Analyzer.ready()) A = Analyzer.line(x.jp, 0); } catch (e) {} const k = A ? A.t.findIndex(t => t.s === it.w || t.d === it.w) : -1; jp = A ? rubyLine(x.jp, A.t, { furi: 'all', cls: 'ex-jp', hi: k }) : markedSentence(x.jp, it.w); }
     const src = x.from ? 'From “' + x.from + '”' : x.id ? h('a', { href: 'https://tatoeba.org/sentences/show/' + x.id, target: '_blank', rel: 'noopener', title: 'Sentence ' + x.id + ' by ' + x.by + ', English by ' + x.ey }, 'Tatoeba') : x.sr ? '' : 'From Kotohana’s story';
     return h('div.ex-row', jp, x.en ? h('p.en', x.en) : null, h('div.fine.ex-src', speakBtn(x.sr ? SR.say(x.sr).replace(/[《》]/g, '') : x.jp), x.own ? null : h('span.ex-reg', this.polite(x.jp) ? 'polite' : 'casual'), src));
@@ -35406,7 +35520,7 @@ Views.cards = {
     if (this.cur() !== c) return;
     if (c.used >= H.length) { toast('That was her last hint. Show the answer when you are ready.'); return; }
     const x = H[c.used++], line = { ja: x.ja, en: x.en, mood: c.used >= H.length ? 'secret' : 'explain' };
-    if (x.line) line.lineEl = () => markedSentence(x.line.jp, x.line.part);
+    if (x.line) line.lineEl = () => markedSentence(x.line.jp, x.line.part, true);
     c.say.push(line);
     this.draw(); this.say(line);
   },
@@ -35554,7 +35668,7 @@ const RecallCoach = {
             h('div.btn-row',btn(hinted ? 'Continue' : 'I recalled it',{cls:'primary',onclick:()=>rate(true)}),
               hinted ? null : btn('Still learning',{onclick:()=>rate(false)}))) :
           h('div',h('p',this.prompt(target)),
-            hinted ? markedSentence(it.ctx,it.sf || it.w) : null,
+            hinted ? markedSentence(it.ctx,it.sf || it.w,true) : null,
             h('div.btn-row',btn('Show answer',{cls:'primary',onclick:()=>draw(true)}),
               it.ctx && !hinted ? btn('Use original line',{onclick:()=>{hinted=true;draw();}}) : null)));
       }
@@ -35603,9 +35717,13 @@ const SongClip = {
     return btn('In the song', { cls: 'small', icon: 'play', title: c.m.title + ', line ' + (it.li + 1), onclick: () => this.play(it).then(ok => { if (!ok) toast('The file for “' + c.m.title + '” is not available right now.'); }) });
   }
 };
-/** A sentence with one stretch of it marked. */
-function markedSentence(jp, part) {
+/** The sentence a word was met in, with the word marked and the readings of the others above them. bare: its own kanji stand without a reading, because that is what is asked. */
+function markedSentence(jp, part, bare) {
   const i = part ? jp.indexOf(part) : -1;
+  try {
+    const A = Analyzer.ready() ? Analyzer.line(jp, 0) : null, segs = A && A.t && A.t.length ? JP.alignTokens(jp, A.t) : null;
+    if (segs && !segs.some(g => g.loose)) { let at = 0, k = null; for (const g of segs) { const n = (g.gap != null ? g.gap : g.tok.s).length; if (g.tok && k == null && i >= 0 && i >= at && i < at + n) k = g.k; at += n; } if (i < 0 || k != null) return rubyLine(jp, A.t, { hi: k, bare: bare ? JP.kanjiOf(part || '').join('') : '', cls: 'ctx.jp' }); }
+  } catch (e) {}
   if (i === -1) return h('p.ctx.jp', { lang: 'ja' }, jp);
   return h('p.ctx.jp', { lang: 'ja' }, jp.slice(0, i), h('mark', part), jp.slice(i + part.length));
 }
@@ -35700,7 +35818,7 @@ Views.review = {
     if (!c.st.needRead && c.st.stage === 'read') c.st.stage = 'mean';
     const S = c.st; if (!S.t0) S.t0 = now();
     card.appendChild(h('p.rv-word.jp', { lang: 'ja' }, it.w));
-    if (it.ctx) card.appendChild(markedSentence(it.ctx, it.sf || it.w));
+    if (it.ctx) card.appendChild(markedSentence(it.ctx, it.sf || it.w, S.stage === 'read' || S.needRead));
     if (S.stage === 'read') {
       const input = h('input.kana-in', { type: 'text', id: 'rv-read', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', lang: 'ja', placeholder: 'reading' });
       input.addEventListener('input', e => { if (e.isComposing) return; const v = JP.romajiToKana(input.value, false); if (v !== input.value) input.value = v; });
@@ -35749,9 +35867,9 @@ Views.review = {
       it.ctx ? h('div.learn-ctx', markedSentence(it.ctx, it.sf || it.w), it.cen ? h('p.en', it.cen) : null, SongClip.btn(it)) : Examples.el(it), it.ctx ? Examples.more(it) : null,
       kan.length ? h('div.wp-kanji', kan.map(k => { const d = Dict.kanji(k); return h('button.kanji-chip', { type: 'button', onclick: () => openKanji(k) }, h('b', { lang: 'ja' }, k), h('span', d.meanings.slice(0, 2).join(', '))); })) : null,
       h('p.fine', 'Say it aloud once. You will be asked for it again at the end of this session.'),
-      h('div.btn-row', btn('Got it', { cls: 'primary next-btn', onclick: () => { R.queue.push({ it, mode: 'check' }); this.advance(); } }),
+      h('div.btn-row.stay', btn('Got it', { cls: 'primary next-btn', onclick: () => { R.queue.push({ it, mode: 'check' }); this.advance(); } }),
         btn('I already know it', { cls: 'ghost', onclick: () => { Srs.markKnown(it); this.advance(); } }))]);
-    focusNext(card);
+    const nb = card.querySelector('.next-btn'); try { nb.focus({ preventScroll: true }); } catch (e) {}      // the button stays at the bottom of the window, so a new word is read from its top
     if (SongClip.of(it) && Game.p.settings.autoSpeak) SongClip.play(it);
   },
   /** Apply the result of one card. */
@@ -35782,7 +35900,7 @@ Views.review = {
     if (R.k < R.queue.length - 1) { R.k++; this.drawSession(); try { window.scrollTo(0, 0); } catch (e) {} }
     else this.end();
   },
-  end() { const R = this.R; if (!R) return; if (!R.finished && (R.answered >= 5 || (R.answered && R.k >= R.queue.length - 1))) { Game.earn('review'); if (R.ease) Ease.finish(); } R.finished = true; Srs.saveNow(); Game.flush(); this.drawSession(); App.drawNav(); },
+  end() { const R = this.R; if (!R) return; if (!R.finished && (R.answered >= 5 || (R.answered && R.k >= R.queue.length - 1))) { Game.earn('review'); if (R.ease) Ease.finish(); } R.finished = true; Srs.saveNow(); Game.flush(); this.drawSession(); App.drawNav(); Session.bar(); try { window.scrollTo(0, 0); } catch (e) {} },
   drawEnd() {
     const page = this.page, R = this.R, nd = Srs.nextDue(), ease = Ease.on(); if (!R.line) R.line = Notice.reviewEnd(R, R.ease && Ease.done());
     page.appendChild(h('div.result-top',
@@ -35794,7 +35912,7 @@ Views.review = {
       R.moved.length ? h('li', plural(R.moved.length, 'word') + ' grew to the next phase: ', h('span.jp', { lang: 'ja' }, R.moved.slice(0, 8).join('、'))) : null,
       h('li', ease ? 'The rest of your words can rest until tomorrow.' : nd ? 'Next check ' + fmtDue(nd) + '.' : 'Nothing else scheduled yet.'))));
     RecallCoach.offer(page,RecallCoach.misses(R.queue));
-    page.appendChild(h('div.btn-row', btn('Back to Today', { cls: 'primary', onclick: () => { this.R = null; App.go('today'); } }), ease && Srs.due().length ? btn('Another five minutes', { onclick: () => { this.begin(null, 'more'); this.draw(); } }) : null, btn('Review screen', { cls: 'ghost', onclick: () => { this.R = null; this.draw(); } })));
+    page.appendChild(h('div.btn-row', Session.nextBtn(), btn('Back to Today', { cls: Session.on ? 'ghost' : 'primary', onclick: () => { this.R = null; App.go('today'); } }), ease && Srs.due().length ? btn('Another five minutes', { onclick: () => { this.begin(null, 'more'); this.draw(); } }) : null, btn('Review screen', { cls: 'ghost', onclick: () => { this.R = null; this.draw(); } })));
   },
   onKey(e) {
     const R = this.R; if (!R || R.finished || App.cur !== 'review' || document.querySelector('dialog[open]')) return;
@@ -35956,7 +36074,7 @@ Views.kana = {
 Views.talk = {
   ctl: null, offs: [],
   render(root, params) {
-    if (params && params.say) this.pre = params.say;
+    if (params && params.say) { this.pre = params.say; this.use = params.use || ''; }
     const page = h('div.page.narrow.talk');
     page.appendChild(pageHead('話す', 'Talk', 'Practise real conversation. Kotohana answers at your level and shows a natural way to say what you wrote.'));
     root.appendChild(page);
@@ -35980,7 +36098,13 @@ Views.talk = {
     if (it && !(od.u > 0)) p.appendChild(h('p.sub.talk-today', '今日の言葉 Today’s word: ', h('b', { lang: 'ja' }, it.w), it.r && it.r !== it.w ? h('span', { lang: 'ja' }, '（' + it.r + '）') : null,
       it.g ? ' · ' + it.g : '', '. Use it in a sentence to Kotohana, or ', h('a', { href: '#', onclick: e => { e.preventDefault(); App.go('say'); } }, 'write one on its own page'), ': +' + Output.XP_USE + ' XP.'));
     return p; },
-  draw() { if (!Talk.available()) this.drawSetup(); else if (Talk.cur) this.drawChat(); else this.drawStart(); },
+  draw() { if (!Talk.available()) this.drawSetup(); else if (Talk.cur) this.drawChat(); else if (this.pre) this.bring(); else this.drawStart(); },
+  /** A sentence of one's own brought along from 今日の一文: straight into a conversation, with the sentence in the box and ready to send. (It used to end on the page of places, with no sign of the sentence.) */
+  async bring() {
+    const casual = Game.p.settings.talkStyle === 'casual', open = casual ? { ja: '今日の文、見せて！', en: 'Show me today’s sentence!' } : { ja: '今日の文を見せてください。', en: 'Please show me today’s sentence.' };
+    try { await Talk.start({ topic: 'words', style: casual ? 'casual' : 'polite', use: this.use, open }); } catch (e) { this.pre = ''; toast(AI.errText(e), 'bad'); }
+    if (App.cur === 'talk') this.draw();
+  },
 
   /* ----- Kotohana herself (63-kotohana): her face for a mood, a chibi beside each of her lines; her name without them ----- */
   face(mood, cls) {
@@ -36406,7 +36530,7 @@ Views.ear = {
     const G = this.G, s = Ear.st(), right = G.q.filter(q => q.ok).length, day = dayKey(); Ear.hush(); document.body.classList.remove('in-quiz'); s.n++; for (const k of ['q', 'v']) { const L = G.q.filter(q => q.k === k); s.hist.push([day, k, s[k].lv, L.filter(q => q.ok).length, L.length]); } s.hist = s.hist.slice(-240); Game.earn('ear'); Game.addXp(5, 'listen'); Game.touch(); Session.mark('ear'); Session.bar(); this.G = null;
     const pc = right / G.q.length, word = pc >= 0.95 ? ['耳がいい！', 'What ears!'] : pc >= 0.75 ? ['よく聞けました', 'Well heard'] : pc >= 0.55 ? ['いい調子', 'Coming along'] : ['耳は育つよ', 'Your ear is growing'], miss = G.q.filter(q => !q.ok).filter((q, i, a) => a.findIndex(x => x.p === q.p) === i); let say = null; try { say = Ear.say(G); } catch (e) { console.warn('notice', e); }
     mount(this.page, h('section.qz-end', h('p.qz-word', duo(word[0], word[1])), h('b.qz-total', right + ' of ' + G.q.length), h('div.figures', ['q', 'v'].map(k => { const L = G.q.filter(q => q.k === k), a = G.from[k], b = s[k].lv; return h('div.fig', h('b', L.filter(q => q.ok).length + '/' + L.length), h('span', h('span', { lang: 'ja' }, Ear.KINDS[k][0]), ' ', b > a ? Ear.STEPS[a][3] + ' → ' + Ear.STEPS[b][3] : Ear.STEPS[b][3])); })), Notice.el(say, 'end'),
-        h('div.btn-row', btn('Once more', { cls: Session.on ? '' : 'primary', icon: 'ear', onclick: () => this.start() }), Session.on ? null : btn('Done', { cls: 'ghost', onclick: () => this.home() }))),
+        h('div.btn-row', Session.nextBtn(), btn('Once more', { cls: Session.on ? '' : 'primary', icon: 'ear', onclick: () => this.start() }), Session.on ? null : btn('Done', { cls: 'ghost', onclick: () => this.home() }))),
       miss.length ? h('section', h('h2', duo('もう一度', 'The ones that slipped by')), miss.slice(0, 8).map(q => h('div.ear-both', [0, 1].map(i => { const b = this.beats(q, i); return h('button.ear-row', { type: 'button', onclick: () => Ear.play(Ear.clip(q, i), this.light(b)) }, icon('play', 14), b, h('small', (q.sen ? q.p.s : q.p.w)[i].en)); })))) : null); window.scrollTo(0, 0);
   },
   key(e) {
@@ -36978,7 +37102,7 @@ Views.listen = {
     const word = n >= 11 ? ['耳がいい！', 'What ears!'] : n >= 8 ? ['よく聞けました', 'You followed most of it'] : n >= 4 ? ['いい調子', 'Coming along'] : ['ここから', 'This is where it starts'], added = h('p.sub', '');
     mount(this.page, h('section.qz-end.lc-end', h('p.qz-word', duo(word[0], word[1])), h('b.qz-total', n + ' of 12'), h('p.sub', 'With other sentences today it would likely have been between ' + Math.round(lo * 12) + ' and ' + Math.round(hi * 12) + '.' + (prev ? ' Last time: ' + C.score(prev) + '.' : ' This is your starting point: the next check shows how far you have come.')),
         h('div.figures', 'EMH'.split('').map(k => h('div.fig', h('b', C.part(c, k) + '/4'), duo(C.LV[k][0], C.LV[k][1].toLowerCase())))), added,
-        h('div.btn-row', Session.on ? null : btn('See the curve', { cls: 'primary', onclick: () => App.go('progress') }), btn('Today', { cls: Session.on ? 'primary' : 'ghost', onclick: () => App.go('today') }))),
+        h('div.btn-row', Session.nextBtn() || btn('See the curve', { cls: 'primary', onclick: () => App.go('progress') }), btn('Today', { cls: 'ghost', onclick: () => App.go('today') }))),
       t && this.verdict(t) ? h('p.lc-verdict', this.verdict(t)) : null,
       h('section', h('h2', duo('ふりかえり', 'What they said')), h('ul.qz-list.lc-list', G.L.map((s, i) => h('li' + (G.r[i] === 'o' ? '' : '.miss'), h('button.icon-btn', { type: 'button', 'aria-label': 'Play the sentence', onclick: () => { C.hush(); C.say(s); } }, icon('play', 18)),
         h('div', h('p.jp', { lang: 'ja' }, SR.el(s.sr)), h('p.en', s.en[0]), G.r[i] === 'x' ? h('p.fine', 'You chose: ' + s.en[G.got[i]]) : null), h('span.lc-mark.' + (G.r[i] === 'o' ? 'ok' : 'no'), { title: G.r[i] === 'o' ? 'Understood' : G.r[i] === '?' ? 'Could not tell' : 'Something else' }, icon(G.r[i] === 'o' ? 'check' : G.r[i] === '?' ? 'help' : 'x', 18))))),
@@ -37473,9 +37597,14 @@ Views.say = {
   soft() { const a = document.activeElement; if (this.page && a && this.page.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return; App.render(false); },
   render(root) {
     const page = this.page = h('div.page.narrow.say-page'); root.appendChild(page); page.appendChild(backLink('Today', () => App.go('today'))); page.appendChild(pageHead('今日の一文', 'One sentence a day', 'Say it, or write it. What you make yourself is what stays.'));
-    const it = Output.word(), L = Output.line(); if (!it || !L) { page.appendChild(notice('', 'This begins with your first words. Review a few, or study a line of a song, and come back.')); page.appendChild(this.past()); return; }
+    const it = Output.word(), L = Output.line(); if (!it || !L) { page.append(...this.none(), this.past()); return; }
     this.a = h('section.say-part'); this.b = h('section.say-part'); page.append(this.b, this.a); this.drawA(); this.drawB(); this.c = this.past(); page.appendChild(this.c);
     if (!Examples.P && Offline.wanted()) Examples.load().then(ok => { if (ok && this.page === page && !this.draft && !(Output.day().u > 0)) this.drawB(); });
+  },
+  /** No words yet: what this page is for, and the ways to the first ones. */
+  none() {
+    const m = Lib.get(Game.p.lastMedia) || Lib.list.find(x => !x.sample), wait = Srs.waiting().length || Srs.due().length; if (!wait) return [h('p', 'It begins with your first words. A line or two of a song you like is enough: its words come here to be used.'), h('div.btn-row', btn(m ? 'Study “' + m.title + '”' : 'Choose a song', { cls: 'primary', icon: 'next', onclick: () => m ? App.go('theater', { id: m.id, mode: 'learn' }) : App.go('library') }))];
+    return [h('p', 'It begins with your first words: ' + (wait > 1 ? wait + ' of them are' : 'one of them is') + ' waiting for you in Review.'), h('div.btn-row', btn('Meet them', { cls: 'primary', icon: 'next', onclick: () => App.go('review', { start: true }) }), m ? btn('Study “' + m.title + '”', { onclick: () => App.go('theater', { id: m.id, mode: 'learn' }) }) : null)];
   },
   after() { Session.bar(); if (this.c && this.c.isConnected) { const c = this.past(); this.c.replaceWith(c); this.c = c; } },
 
@@ -37828,7 +37957,7 @@ Views.quiz = {
   ask() {
     const G = this.G, R = G.R, q = R.q[R.at], m = R.m, naming = q.kind === 'song' || q.kind === 'anime'; this._t0 = null; clearInterval(this._iv); this.done = false; const A = SongQuiz.ASK[q.gloss ? 'gloss' : q.kind], L = m.lines[q.li];
     this.named(!naming && R.at > 0); const ring = this.cover.querySelector('.qz-ring'); if (ring) ring.style.setProperty('--p', 0);
-    const face = (o, k) => q.kind === 'line' ? h('span.jp', { lang: 'ja' }, m.lines[o].jp) : q.kind === 'word' ? h('span.jp', { lang: 'ja' }, o.s) : q.kind === 'song' ? h('span.qz-two', h('span.jp', { lang: 'ja' }, o), SongQuiz.by(o) ? h('small', SongQuiz.by(o)) : null) : q.kind === 'anime' ? (n => h('span.qz-two', h('span', { lang: 'ja' }, n[0]), n[1] ? h('small', n[1]) : null))(SongQuiz.show(o)) : h('span', o);
+    const face = (o, k) => q.kind === 'line' ? h('span.jp', { lang: 'ja' }, m.lines[o].jp) : q.kind === 'word' ? h('span.jp', { lang: 'ja' }, o.s) : q.kind === 'song' ? h('span.qz-two', h('span.jp', { lang: 'ja' }, nameEl(o)), SongQuiz.by(o) ? h('small', SongQuiz.by(o)) : null) : q.kind === 'anime' ? (n => h('span.qz-two', h('span', { lang: 'ja' }, nameEl(n[0])), n[1] ? h('small', n[1]) : null))(SongQuiz.show(o)) : h('span', o);
     const kids = [h('h2.qz-ask', duo(A[0], A[1]))]; if (q.kind === 'word') kids.push(h('p.qz-line.jp', { lang: 'ja' }, this.blank(L.jp, q.right.s))); if (q.kind === 'mean') kids.push(h('p.qz-line.jp', { lang: 'ja' }, q.gloss ? [q.gloss.s, q.gloss.d && q.gloss.d !== q.gloss.s ? h('small', '（' + q.gloss.d + '）') : null] : L.jp));
     if (naming && this.type) { const names = q.kind === 'song' ? SongQuiz.songs().map(x => x.title).concat(SongQuiz.KNOWN.map(k => k[0])) : uniq(SongQuiz.songs().map(x => x.anime).filter(Boolean).concat(SongQuiz.KNOWN.map(k => k[2]).filter(Boolean))), id = 'qz-names', inp = h('input.make-q', { type: 'text', list: id, autocomplete: 'off', placeholder: q.kind === 'song' ? 'The song, in any script' : 'The anime, in any script', 'aria-label': 'Your answer', onkeydown: e => { if (e.key === 'Enter' && inp.value.trim()) { e.preventDefault(); this.answer(null, inp.value.trim()); } } }); kids.push(h('div.make-box', inp, h('datalist', { id }, uniq(names).map(x => h('option', { value: x }))), btn('Answer', { cls: 'primary', onclick: () => inp.value.trim() && this.answer(null, inp.value.trim()) }), btn('I don’t know', { cls: 'ghost', onclick: () => this.answer(null, '') }))); setTimeout(() => inp.focus(), 30); }
     else kids.push(h('div.qz-opts.' + q.kind, q.opts.map((o, k) => h('button.qz-opt', { type: 'button', 'data-k': k, onclick: () => this.answer(o) }, h('kbd', String(k + 1)), face(o, k)))));
@@ -37861,7 +37990,7 @@ Views.quiz = {
       h('div.figures', Object.keys(SongQuiz.KINDS).filter(k => G.by[k]).map(k => h('div.fig', h('b', G.by[k][0] + '/' + G.by[k][1]), duo(SongQuiz.KINDS[k][0], SongQuiz.KINDS[k][1].toLowerCase())))),
       Notice.el(say, 'end'),
       G.added.length ? h('p', plural(G.added.length, 'word') + ' from the lines you missed went to Review: ', h('span.jp', { lang: 'ja' }, G.added.map(e => e.w).join('、')), '.') : null,
-      h('div.btn-row', btn('Play again', { cls: 'primary big', icon: 'play', onclick: () => this.start() }), weak ? btn('Study “' + weak.title + '”', { onclick: () => App.go('theater', { id: weak.id, mode: 'learn' }) }) : null, btn('Back', { cls: 'ghost', onclick: () => { this.G = null; this.home(); } }))),
+      h('div.btn-row', Session.nextBtn(), btn('Play again', { cls: Session.on ? 'big' : 'primary big', icon: 'play', onclick: () => this.start() }), weak ? btn('Study “' + weak.title + '”', { onclick: () => App.go('theater', { id: weak.id, mode: 'learn' }) }) : null, btn('Back', { cls: 'ghost', onclick: () => { this.G = null; this.home(); } }))),
       h('section', h('h2', duo('ふりかえり', 'The lines')), h('ul.qz-list', G.rounds.map(r => h('li', h('button.icon-btn', { type: 'button', 'aria-label': 'Play the line', onclick: () => playLine(r.m, r.i) }, icon('play', 18)), h('div', h('p.jp', { lang: 'ja' }, r.A ? rubyLine(r.m.lines[r.i].jp, r.A.t, { furi: 'all' }) : r.m.lines[r.i].jp), h('p.sub', r.A && r.A.en || r.m.lines[r.i].en || ''), h('p.fine', r.m.title)), h('span.qz-marks', r.q.map(q => h('i' + (q.ok ? '.ok' : '.no'), { title: SongQuiz.KINDS[q.kind][1] + (q.ok ? ': right' : ': missed') }, q.ok ? '○' : '×'))))))));
     window.scrollTo(0, 0);
   },
@@ -38408,7 +38537,7 @@ Views.themes = {
     if (q.kind === 'anime' && this.type) {
       const inp = h('input.make-q', { type: 'text', list: 'ani-names', autocomplete: 'off', placeholder: 'The anime, in any language', 'aria-label': 'Your answer', onkeydown: e => { if (e.key === 'Enter' && inp.value.trim()) { e.preventDefault(); this.answer(null, inp.value.trim()); } } });
       kids.push(h('div.make-box', inp, h('datalist', { id: 'ani-names' }, uniq([].concat(...Themes.all().map(y => [y.jp, y.ro, y.en])).filter(Boolean)).map(n => h('option', { value: n }))), btn('Answer', { cls: 'primary', onclick: () => inp.value.trim() && this.answer(null, inp.value.trim()) }), btn('I don’t know', { cls: 'ghost', onclick: () => this.answer(null, '') }))); setTimeout(() => inp.focus(), 30);
-    } else kids.push(h('div.qz-opts.' + (q.kind === 'read' ? 'word' : q.kind), q.opts.map((o, k) => h('button.qz-opt', { type: 'button', 'data-k': k, onclick: () => this.answer(o) }, h('kbd', String(k + 1)), q.kind === 'anime' ? h('span.qz-two', h('span', { lang: 'ja' }, o.jp), o.en && Starter.bare(o.en) !== Starter.bare(o.jp) && !Themes.known(o.id) ? h('small', o.en) : null) : h('span' + (q.kind === 'read' ? '.jp' : ''), q.kind === 'read' ? { lang: 'ja' } : null, o)))));
+    } else kids.push(h('div.qz-opts.' + (q.kind === 'read' ? 'word' : q.kind), q.opts.map((o, k) => h('button.qz-opt', { type: 'button', 'data-k': k, onclick: () => this.answer(o) }, h('kbd', String(k + 1)), q.kind === 'anime' ? h('span.qz-two', h('span', { lang: 'ja' }, nameEl(o.jp)), o.en && Starter.bare(o.en) !== Starter.bare(o.jp) && !Themes.known(o.id) ? h('small', o.en) : null) : h('span' + (q.kind === 'read' ? '.jp' : ''), q.kind === 'read' ? { lang: 'ja' } : null, o)))));
     mount(this.el.q, kids); this.head(); if (R.at) { this.level(); this._t0 = performance.now(); this.tick(); } else this.play(true);
   },
   answer(o, text) {
@@ -38439,7 +38568,7 @@ Views.themes = {
     page.append(h('section.qz-end', h('p.qz-word', duo(word[0], word[1])), h('b.qz-total', String(G.score)), h('p.sub', G.fresh ? 'A new best!' : 'Best: ' + Themes.st().best, ' · ' + named + ' of ' + G.rounds.length + ' named · longest run ' + G.bestRun),
       h('div.figures', Object.keys(Themes.KINDS).filter(k => G.by[k]).map(k => h('div.fig', h('b', G.by[k][0] + '/' + G.by[k][1]), duo(Themes.KINDS[k][0], Themes.KINDS[k][1].toLowerCase()))), h('div.fig', h('b', String(Themes.readable())), duo('読める題名', 'titles you can read'))), Notice.el(Themes.say(G), 'end'),
       G.added.length ? h('p', plural(G.added.length, 'word') + ' you missed went to Review: ', h('span.jp', { lang: 'ja' }, G.added.map(e => e.w).join('、')), '.') : null,
-      h('div.btn-row', btn('Play again', { cls: 'primary big', icon: 'play', onclick: () => this.start() }), btn('Back', { cls: 'ghost', onclick: () => { this.G = null; this.home(); } }))),
+      h('div.btn-row', Session.nextBtn(), btn('Play again', { cls: Session.on ? 'big' : 'primary big', icon: 'play', onclick: () => this.start() }), btn('Back', { cls: 'ghost', onclick: () => { this.G = null; this.home(); } }))),
       h('section', h('h2', duo('ふりかえり', 'The titles')), h('ul.qz-list', G.rounds.map(r => h('li', h('button.icon-btn', { type: 'button', 'aria-label': 'Hear the title', onclick: () => Voice.speak(Themes.spoken(r.x)) }, icon('speaker', 18)), h('div', h('p.jp', r.x.own ? h('span', { lang: 'ja' }, r.x.jp) : SR.el(r.x.ja)), h('p.sub', r.x.says || r.x.en), h('p.fine', [r.T.song, r.T.by].filter(Boolean).join(' · '))), h('span.qz-marks', r.q.map(q => h('i' + (q.ok ? '.ok' : '.no'), { title: Themes.KINDS[q.kind][1] + (q.ok ? ': right' : ': missed') }, q.ok ? '○' : '×'))))))), this.credit());
     window.scrollTo(0, 0);
   },
@@ -38755,7 +38884,7 @@ Views.write = {
     return h('div.write-prompt',
       h('p.wp-mean', k ? k.meanings.slice(0, 3).join(', ') : partMeaning(ch) || ''),
       k ? h('p.wp-read', { lang: 'ja' }, [k.on.slice(0, 2).map(r => JP.toKata(r)).join('・'), k.kun.slice(0, 2).map(r => r.replace('.', '')).join('・')].filter(Boolean).join('　')) : null,
-      it ? h('p.wp-word', h('span.jp', { lang: 'ja' }, blank(it.w)), it.r ? h('span', { lang: 'ja' }, ' ' + it.r) : null, ' · ' + (it.g || '')) : null,
+      it ? h('p.wq-word', h('span.jp', { lang: 'ja' }, blank(it.w)), it.r ? h('span', { lang: 'ja' }, ' ' + it.r) : null, ' · ' + shortGloss(it.g)) : null,
       it && it.ctx ? h('p.wp-ctx', { lang: 'ja' }, blank(it.ctx)) : null);
   },
   drawSession() {
