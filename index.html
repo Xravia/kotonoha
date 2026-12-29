@@ -13122,7 +13122,7 @@ body.has-kiki #view { padding-bottom: 150px; } body.has-kiki .toasts { bottom: 1
 比率	ひりつ	ratio, proportion, percentage	1	0
 </script>
 <script>
-window.KTN_BUILD = {"target":"local","v":"2.0","built":"2026-12-27","hosted":true,"web":"https://xravia.github.io/kotonoha/"};
+window.KTN_BUILD = {"target":"local","v":"2.0","built":"2026-12-29","hosted":true,"web":"https://xravia.github.io/kotonoha/"};
 </script>
 <script>
 /* ===== 00-util.js ===== */
@@ -26422,7 +26422,7 @@ Object.assign(YM, {
    (66-tree-live.js). */
 const ZW = {
   T: 0.5,                                                                  // how far the tree's pole leans toward us (the pictures are made for it)
-  base: 'data/planets/', V: {"bunsei":"7c3483ba","kasei":"c8728ac2","kyosei":"3bc1f1fd","meisei":"24f7993f","near-bunsei":"2627417b","near-kasei":"4b29447c","near-kyosei":"8a212c36","near-meisei":"e1c06710","near-onsei":"5f1c4277","near-sensei":"6e1f27bc","near-shusei":"e4313cc4","near-wasei":"9373f410","near-yusei":"edd524d0","onsei":"f5197530","sensei":"aec4a732","shusei":"cbf87f31","thumbs":"5e033e1e","trees":"c974d9a0","wasei":"dc99873f","yusei":"252bc8c4"}, pics: {}, NOPIC: {}, USE: 0,
+  base: 'data/planets/', V: {"bunsei":"7c3483ba","kasei":"c8728ac2","kyosei":"3bc1f1fd","meisei":"24f7993f","near-bunsei":"2627417b","near-kasei":"4b29447c","near-kyosei":"8a212c36","near-meisei":"e1c06710","near-onsei":"5f1c4277","near-sensei":"6e1f27bc","near-shusei":"e4313cc4","near-wasei":"9373f410","near-yusei":"edd524d0","onsei":"f5197530","sensei":"aec4a732","shusei":"cbf87f31","sun":"fdb79f9a","thumbs":"5e033e1e","trees":"c974d9a0","wasei":"dc99873f","yusei":"252bc8c4"}, pics: {}, NOPIC: {}, USE: 0,
   /* each world's own light: sky from top to foot, its two mists, the ring of air round the planet, the tree's own light.
      km: how wide the ground is that the tree stands on; g: how strongly it pulls (the Earth: 1); air: how much air there is without the tree; far: what hangs in its
      sky (its middle from the picture's middle and top, its radius, in heights of the picture; back: how far it sits back
@@ -26525,22 +26525,19 @@ const ZW = {
     o.drawImage(p.far, 0, 0, w, h); o.globalCompositeOperation = 'source-atop'; o.fillStyle = TS.rgb(S[1], F.back || 0.2); o.fillRect(0, 0, w, h);   // it sits back in the sky's own colour, darker toward its foot
     const g = o.createLinearGradient(0, py - r, 0, py + r); g.addColorStop(0, TS.rgb(S[0], 0.06)); g.addColorStop(0.5, TS.rgb(S[1], 0.10)); g.addColorStop(0.95, TS.rgb(TS.mixC(S[1], S[2], 0.5), 0.55)); o.fillStyle = g; o.fillRect(0, 0, w, h);
     c.save(); c.globalCompositeOperation = 'lighter'; const k = c.createRadialGradient(x, y, R * 0.94, x, y, R * 1.30); k.addColorStop(0, TS.rgb(this.look(id).halo, 0.26)); k.addColorStop(0.3, TS.rgb(this.look(id).halo, 0.10)); k.addColorStop(1, TS.rgb(this.look(id).halo, 0)); c.fillStyle = k; c.beginPath(); c.arc(x, y, R * 1.30, 0, 6.2832); c.fill(); c.restore();
-    c.save(); c.imageSmoothingQuality = 'high'; c.drawImage(O, x - fx * R, y - fy * R, 2 * fx * R, 2 * fy * R); c.restore();
+    c.save(); c.imageSmoothingQuality = 'high'; c.drawImage(O, x - fx * R, y - fy * R, 2 * fx * R, 2 * fy * R); c.restore(); if (id === 'kyosei' && L.near) ZS.SOL.crescent(c, x, y, R, L, N);
   },
   /** Everything behind the planet. */
   sky(c, W, H, id, N, L, g) {
     const K = this.look(id), R = L.R, TAU = 6.2832, rgb = (a, b) => TS.rgb(a, b); c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(this.mist(W, H, id, N), 0, 0, W, H);
-    const rng = TS.rng(K.rot * 7 + 11), n = Math.round(W * H / 900), an = (K.rot % 90 - 45) * 0.012 - 0.62, ca = Math.cos(an), sa = Math.sin(an);
-    for (let i = 0; i < n; i++) { let x = rng() * W, y = rng() * H; const b = Math.pow(rng(), 5); if (i % 3 === 0) { const u = (rng() - 0.5) * 2.2, v = (rng() + rng() + rng() - 1.5) * 0.22; x = W / 2 + (u * ca - v * sa) * H; y = H * 0.40 + (u * sa + v * ca) * H; } const s = (0.35 + 1.0 * b) * Math.max(0.8, H / 620); c.fillStyle = rgb(i % 7 === 0 ? [255, 226, 190] : i % 5 === 0 ? [190, 214, 255] : [240, 246, 255], (0.28 + 0.62 * rng()) * (0.55 + 0.45 * b)); c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill(); if (b > 0.76) { const q = c.createRadialGradient(x, y, 0, x, y, s * 7); q.addColorStop(0, 'rgba(210,226,255,0.24)'); q.addColorStop(0.3, 'rgba(210,226,255,0.07)'); q.addColorStop(1, 'rgba(210,226,255,0)'); c.fillStyle = q; c.beginPath(); c.arc(x, y, s * 7, 0, TAU); c.fill(); } }
-    this.chart(c, L, H, id, 0.9); if (K.far) this.far(c, W, H, id, N, L);
+    const sol = ZS.SOL.place(W, H, L, id, N), GA = c.globalAlpha, rng = TS.rng(K.rot * 7 + 11), n = Math.round(W * H / 900), an = (K.rot % 90 - 45) * 0.012 - 0.62, ca = Math.cos(an), sa = Math.sin(an);
+    for (let i = 0; i < n; i++) { let x = rng() * W, y = rng() * H; const b = Math.pow(rng(), 5); if (i % 3 === 0) { const u = (rng() - 0.5) * 2.2, v = (rng() + rng() + rng() - 1.5) * 0.22; x = W / 2 + (u * ca - v * sa) * H; y = H * 0.40 + (u * sa + v * ca) * H; } const s = (0.35 + 1.0 * b) * Math.max(0.8, H / 620); c.globalAlpha = sol && (x - sol.X) ** 2 + (y - sol.Y) ** 2 < (sol.R * 4) ** 2 ? GA * (1 - sol.a) : GA; c.fillStyle = rgb(i % 7 === 0 ? [255, 226, 190] : i % 5 === 0 ? [190, 214, 255] : [240, 246, 255], (0.28 + 0.62 * rng()) * (0.55 + 0.45 * b)); c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill(); if (b > 0.76) { const q = c.createRadialGradient(x, y, 0, x, y, s * 7); q.addColorStop(0, 'rgba(210,226,255,0.24)'); q.addColorStop(0.3, 'rgba(210,226,255,0.07)'); q.addColorStop(1, 'rgba(210,226,255,0)'); c.fillStyle = q; c.beginPath(); c.arc(x, y, s * 7, 0, TAU); c.fill(); } }
+    c.globalAlpha = GA; this.chart(c, L, H, id, 0.9); if (K.far) this.far(c, W, H, id, N, L);
     c.globalCompositeOperation = 'lighter';
     const T = 0.25 + 0.75 * TS.ss(0.1, 0.9, g), tx = L.cx, ty = L.foot * (1 - 0.47 * this.size(g)), tr = L.foot * (0.35 + 0.75 * this.size(g)), au = c.createRadialGradient(tx, ty, 0, tx, ty, tr); au.addColorStop(0, rgb(K.aura, 0.34 * T)); au.addColorStop(0.4, rgb(K.aura, 0.15 * T)); au.addColorStop(1, rgb(K.aura, 0)); c.fillStyle = au; c.fillRect(0, 0, W, H);   // the tree's own light in the sky
     const ho = (ox, oy, r0, r1, st) => { const q = c.createRadialGradient(L.cx + ox * R, L.cy + oy * R, r0 * R, L.cx + ox * R, L.cy + oy * R, r1 * R); st.forEach(([p, a]) => q.addColorStop(p, rgb(K.halo, a))); c.fillStyle = q; c.fillRect(0, 0, W, H); }, sx = K.sun ? 1 : -1;
     const A = this.breath(id, g), v = a => a * A; if (A > 0.01) { ho(0, 0, 0.96, 1.52, [[0, v(0.24)], [0.12, v(0.14)], [0.40, v(0.052)], [1, 0]]); ho(sx * 0.036, -0.045, 0.95, 1.15, [[0, v(0.50)], [0.20, v(0.29)], [0.5, v(0.10)], [1, 0]]); }
-    if (K.sun) {                                                           // the sunrise at the edge of the world of the dawn: from here the sun is three times as wide as from home
-      const x = L.cx + 0.930 * R, y = L.cy - 0.42 * R; for (const [r, a, col] of [[2.4, 0.26, [255, 140, 90]], [0.95, 0.26, [255, 186, 116]], [0.30, 0.50, [255, 226, 170]]]) { const q = c.createRadialGradient(x, y, 0, x, y, r * R); q.addColorStop(0, rgb(col, a)); q.addColorStop(0.35, rgb(col, a * 0.32)); q.addColorStop(1, rgb(col, 0)); c.fillStyle = q; c.fillRect(0, 0, W, H); } c.fillStyle = 'rgba(255,250,232,1)'; c.beginPath(); c.arc(x, y, 0.082 * R, 0, TAU); c.fill();
-    }
-    c.restore();
+    c.restore(); ZS.SOL.rise(c, W, H, L, Math.min(2, (c.getTransform().a || 1)), id, N);      // the Sun, where it is seen from this world (64-tree-zzzsun.js)
   },
 
   /* ----- the planet ----- */
@@ -26863,8 +26860,7 @@ Object.assign(ZW, {
 'use strict';
 /* 星系 (24 Dec 2026): the solar system that the nine worlds ride in, in the same hand as the worlds themselves.
    Here: 二十八宿, the 28 mansions of the old calendar, at their real places in the sky, and where each planet stands among
-   them tonight, for the station signs; the worlds as small pictures, each with its tree; the Sun as a chrysanthemum of
-   light. How they are laid out, and the trains that are thrown from ring to ring, is in 64-tree-zzzsky.js. */
+   them tonight, for the station signs; the worlds as small pictures, each with its tree; the Sun is in 64-tree-zzzsun.js. How they are laid out, and the trains that are thrown from ring to ring, is in 64-tree-zzzsky.js. */
 const ZS = {
   /** 二十八宿: name, reading, and its guide star (距星), the star its share of the sky begins at (right ascension and declination, J2000). */
   XIU: [['角', 'かく', 201.30, -11.16], ['亢', 'こう', 213.22, -10.27], ['氐', 'てい', 222.72, -16.04], ['房', 'ぼう', 239.71, -26.11], ['心', 'しん', 245.30, -25.59], ['尾', 'び', 252.97, -38.05], ['箕', 'き', 271.45, -30.42],
@@ -26906,22 +26902,6 @@ const ZS = {
     ball(o.alive === false && p.bare ? p.bare : p.day, p.frame, x, y, R);
     if (o.tree > 0.12 && p.tree && p.at) { const k = ZW.size(o.tree), a = p.at, fy0 = -Math.cos(ZW.T), w = a[2] * k, h = a[3] * k, top = fy0 + (a[1] - fy0) * k, left = a[0] * k; c.drawImage(p.tree, x + left * R, y + top * R, w * R, h * R); }
     c.restore();
-  },
-
-  /* ----- the Sun ----- */
-  /** 天照: the Sun as a chrysanthemum of light, sixteen petals over sixteen, drawn once. */
-  sun(c, s, t, hover) {
-    let o = this._sun; if (!o) {
-      o = this._sun = document.createElement('canvas'); o.width = o.height = 320; const x = o.getContext('2d'), R = 100; x.translate(160, 160);
-      const petal = (r0, r1, w, a, st, line) => { x.save(); x.rotate(a); const g = x.createLinearGradient(r0, 0, r1, 0); st.forEach(([p, q]) => g.addColorStop(p, q)); x.fillStyle = g; x.beginPath(); x.moveTo(r0, 0); x.bezierCurveTo(r0 + (r1 - r0) * 0.45, -w * 1.15, r1 - w * 0.55, -w * 1.12, r1, 0); x.bezierCurveTo(r1 - w * 0.55, w * 1.12, r0 + (r1 - r0) * 0.45, w * 1.15, r0, 0); x.fill(); x.strokeStyle = line; x.lineWidth = 1.3; x.stroke(); x.restore(); };
-      const halo = x.createRadialGradient(0, 0, R * 0.7, 0, 0, R * 1.55); halo.addColorStop(0, 'rgba(255,200,110,0.55)'); halo.addColorStop(0.4, 'rgba(255,160,90,0.20)'); halo.addColorStop(1, 'rgba(255,140,90,0)'); x.fillStyle = halo; x.fillRect(-160, -160, 320, 320);
-      for (let i = 0; i < 16; i++) petal(R * 0.30, R * 1.04, R * 0.165, (i + 0.5) * Math.PI / 8, [[0, '#ffd27a'], [0.6, '#f09a3c'], [1, '#e2702c']], 'rgba(150,60,20,0.45)');
-      for (let i = 0; i < 16; i++) petal(R * 0.22, R * 0.94, R * 0.160, i * Math.PI / 8, [[0, '#fff0c0'], [0.5, '#ffd06a'], [1, '#f7a640']], 'rgba(176,84,24,0.55)');
-      for (let i = 0; i < 16; i++) petal(R * 0.12, R * 0.56, R * 0.095, (i + 0.5) * Math.PI / 8, [[0, '#fffbe8'], [1, '#ffd97c']], 'rgba(200,120,40,0.45)');
-      const g = x.createRadialGradient(0, 0, 0, 0, 0, R * 0.95); g.addColorStop(0, 'rgba(255,255,244,1)'); g.addColorStop(0.20, 'rgba(255,250,222,0.92)'); g.addColorStop(0.42, 'rgba(255,236,170,0.34)'); g.addColorStop(1, 'rgba(255,220,140,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, R * 0.95, 0, 6.2832); x.fill();
-    }
-    const { X, Y, R } = s, b = 0.94 + 0.06 * Math.sin(t * 1.1), gl = c.createRadialGradient(X, Y, R * 0.6, X, Y, R * 4.6); gl.addColorStop(0, 'rgba(255,206,130,' + (0.42 * b).toFixed(3) + ')'); gl.addColorStop(0.3, 'rgba(255,170,100,' + (0.15 * b).toFixed(3) + ')'); gl.addColorStop(1, 'rgba(255,150,100,0)'); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = gl; c.fillRect(X - R * 4.6, Y - R * 4.6, R * 9.2, R * 9.2); c.restore();
-    c.save(); c.translate(X, Y); c.rotate(t * 0.018); c.imageSmoothingQuality = 'high'; const q = R * 3.2 / 2; c.drawImage(o, -q, -q, q * 2, q * 2); c.restore(); if (hover) { c.save(); c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 1.2; c.beginPath(); c.arc(X, Y, R * 1.15 + 6, 0, 6.2832); c.stroke(); c.restore(); }
   }
 };
 
@@ -26939,7 +26919,7 @@ Object.assign(ZS, {
       const o = document.createElement('canvas'); o.width = Math.max(1, Math.round(W * dpr)); o.height = Math.max(1, Math.round(H * dpr)); const x = o.getContext('2d'), rng = TS.rng(2026), TAU = 6.2832; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.imageSmoothingQuality = 'high';
       ZW.LOOK.space = ZW.LOOK.space || { sky: ['#04051a', '#0a0e2e', '#161240'], neb: ['#3440a0', '#8a4c70'], halo: [255, 214, 150], aura: [255, 196, 120], rot: 118 }; x.drawImage(ZW.mist(W, H, 'space', 0.35), 0, 0, W, H); x.fillStyle = 'rgba(4,5,22,0.28)'; x.fillRect(0, 0, W, H);
       { const k = Math.max(0.8, Math.min(W, H) / 700), C = [[255, 222, 184], [186, 210, 255], [240, 246, 255], [255, 240, 214], [214, 226, 255]]; for (let i = 0, n = Math.round(W * H / 430); i < n; i++) { const m = Math.pow(rng(), 7), X = rng() * W, Y = rng() * H, q = C[i % 5], r = (0.32 + 0.62 * m) * k; if (m > 0.42) { const g = x.createRadialGradient(X, Y, 0, X, Y, r * 4.2); g.addColorStop(0, TS.rgb(q, 0.34 * m)); g.addColorStop(1, TS.rgb(q, 0)); x.fillStyle = g; x.fillRect(X - r * 5, Y - r * 5, r * 10, r * 10); } x.fillStyle = TS.rgb(q, 0.14 + 0.34 * rng() * rng() + 0.52 * m); x.beginPath(); x.arc(X, Y, r, 0, TAU); x.fill(); } }
-      const g = x.createRadialGradient(F.cx, F.cy, 0, F.cx, F.cy, F.out * 0.9); g.addColorStop(0, 'rgba(255,190,110,0.24)'); g.addColorStop(0.22, 'rgba(240,140,110,0.09)'); g.addColorStop(1, 'rgba(120,90,180,0)'); x.globalCompositeOperation = 'lighter'; x.fillStyle = g; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over';
+      { const g = x.createRadialGradient(0, 0, 0, 0, 0, F.out * 0.86); g.addColorStop(0, 'rgba(255,184,112,0.26)'); g.addColorStop(0.20, 'rgba(246,146,104,0.15)'); g.addColorStop(0.45, 'rgba(206,104,124,0.065)'); g.addColorStop(1, 'rgba(120,90,180,0)'); x.save(); x.globalCompositeOperation = 'lighter'; x.translate(F.cx, F.cy); x.scale(1, F.q * 0.92); x.fillStyle = g; x.fillRect(-W * 2, -H * 3, W * 4, H * 6); x.restore(); }      // 黄道光, the zodiacal light: sunlight on the dust that lies along the plane of the orbits
       const v = x.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.45, W / 2, H / 2, Math.hypot(W, H) * 0.56); v.addColorStop(0, 'rgba(3,4,14,0)'); v.addColorStop(1, 'rgba(3,4,14,0.55)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
       const m = document.createElement('canvas'); m.width = o.width; m.height = o.height; const y = m.getContext('2d'); y.setTransform(dpr, 0, 0, dpr, 0, 0); this.mansions(y, F); B = this._bg = { key, o, m };
     }
@@ -26967,7 +26947,7 @@ Object.assign(ZS, {
   },
   shade(c, x, y, R, sun) {
     const a = Math.atan2(sun.Y - y, sun.X - x), ux = Math.cos(a), uy = Math.sin(a), g = c.createLinearGradient(x + ux * R, y + uy * R, x - ux * R, y - uy * R); g.addColorStop(0, 'rgba(255,248,220,0.18)'); g.addColorStop(0.42, 'rgba(4,5,18,0)'); g.addColorStop(0.74, 'rgba(4,5,18,0.46)'); g.addColorStop(1, 'rgba(4,5,18,0.78)');
-    c.save(); c.beginPath(); c.arc(x, y, R * 1.01, 0, 6.2832); c.clip(); c.fillStyle = g; c.fillRect(x - R - 1, y - R - 1, 2 * R + 2, 2 * R + 2); c.restore();
+    c.save(); c.beginPath(); c.arc(x, y, R * 1.01, 0, 6.2832); c.clip(); c.fillStyle = g; c.fillRect(x - R - 1, y - R - 1, 2 * R + 2, 2 * R + 2); if (R > 2.4 && sun.R) { const v = 0.55 * TS.clamp(2.2 * sun.R / (Math.hypot(sun.X - x, sun.Y - y) || 1), 0.24, 0.85), e = c.createRadialGradient(x - ux * R * 0.30, y - uy * R * 0.30, R * 0.90, x - ux * R * 0.30, y - uy * R * 0.30, R * 1.30); e.addColorStop(0, 'rgba(255,190,110,0)'); e.addColorStop(0.55, 'rgba(255,204,130,' + (v * 0.42).toFixed(3) + ')'); e.addColorStop(1, 'rgba(255,240,206,' + v.toFixed(3) + ')'); c.globalCompositeOperation = 'lighter'; c.fillStyle = e; c.fillRect(x - R - 1, y - R - 1, 2 * R + 2, 2 * R + 2); } c.restore();
   },
   /** A moon, small and round. */
   pebble(c, x, y, r, col, sun, hover, id) {
@@ -27119,7 +27099,7 @@ Object.assign(ZS, {
       c.textAlign = 'center'; c.strokeStyle = 'rgba(6,6,24,0.86)'; c.lineWidth = 3.2; c.font = '700 ' + px.toFixed(1) + 'px ' + WX.MIN; c.fillStyle = p.soft ? 'rgba(176,222,246,0.88)' : p.lit ? 'rgba(255,238,198,0.98)' : 'rgba(176,184,212,0.82)'; c.strokeText(p.name, x + w / 2, y + px * 0.6); c.fillText(p.name, x + w / 2, y + px * 0.6);
       if (p.tag) { c.font = '500 ' + (px * 0.76).toFixed(1) + 'px ' + WX.GOT; c.fillStyle = p.lit ? 'rgba(244,214,140,0.92)' : 'rgba(168,176,204,0.75)'; c.strokeText(p.tag, x + w / 2, y + px * 1.62); c.fillText(p.tag, x + w / 2, y + px * 1.62); }
     });
-    c.restore();
+    c.restore(); if (!F.real) ZS.SOL.labels(c, G, o);
   }
 });
 
@@ -27164,7 +27144,7 @@ TS.SYS = {
   TAG: ['the start', 'kana', 'first words', 'N5', 'N4', 'N3', 'N2', 'N1', 'full bloom'],   // how far out each world is, by its milestone
   /** The lanes, from the Sun outward: how far each orbit lies from the one before it, in widths of the Earth's half (u), as it
       looks where the view is flattest. Enough for the taller of the two trees that could stand across it. */
-NEED: [['mercury', 5.0], ['venus', 5.2], ['earth', 5.8], ['mars', 5.3], ['belt', 3.2], ['jupiter', 3.8], ['saturn', 7.7], ['uranus', 6.0], ['neptune', 4.2], ['pluto', 3.8]],
+NEED: [['mercury', 12.0], ['venus', 5.2], ['earth', 5.8], ['mars', 5.3], ['belt', 3.2], ['jupiter', 3.8], ['saturn', 7.7], ['uranus', 6.0], ['neptune', 4.2], ['pluto', 3.8]],
   /** The rings in open space: planet, and 60° before it (1, L4) or behind it (-1, L5). */
   HUBS: [['earth', 1], ['earth', -1], ['jupiter', 1], ['jupiter', -1], ['saturn', 1], ['saturn', -1], ['uranus', 1], ['uranus', -1], ['neptune', 1], ['neptune', -1]],
   REST: { z: 1, rz: 1, fx: 0, fy: 0, sx: 0, sy: 0 }, NOI: { t: 0, r: 0, b: 0, l: 0 },
@@ -27188,7 +27168,7 @@ NEED: [['mercury', 5.0], ['venus', 5.2], ['earth', 5.8], ['mars', 5.3], ['belt',
       if (b === 'belt') K.push([2.06, r - 0.95 * uq], [e[0], r], [3.28, r + 0.95 * uq]); else if (b === 'pluto') K.push([e[0], r], [49.4, r + uq]); else K.push([e[0] * (1 - e[1]), r - 0.42 * uq], [e[0] * (1 + e[1]), r + 0.42 * uq]);
     }
     const B = u * this.BIG, size = {}; for (const b in TS.REAL.KM) size[b] = B * this.sz(TS.REAL.KM[b]); size.moon = B * 0.42; size.ceres = B * this.sz(470);
-    return (this._F = { key, W, H, cx: I.l + w / 2, cy: I.t + 6 + (h - 12 - sum * u * (m * kt + kb)) / 2 + sum * u * kt * m, q, s, u, b: B, uq, rs: B * 1.25, ring, knots: K, size, out, D: 6 * out, tau: Math.acos(q), tr, real, skin: real ? 'real' : 'kotohana' });
+    return (this._F = { key, W, H, cx: I.l + w / 2, cy: I.t + 6 + (h - 12 - sum * u * (m * kt + kb)) / 2 + sum * u * kt * m, q, s, u, b: B, uq, rs: B * this.sz(695700), ring, knots: K, size, out, D: 6 * out, tau: Math.acos(q), tr, real, skin: real ? 'real' : 'kotohana' });
   },
   /** A distance from the Sun (au) as a radius in the picture. */
   rad(F, au) {
@@ -27218,7 +27198,7 @@ NEED: [['mercury', 5.0], ['venus', 5.2], ['earth', 5.8], ['mars', 5.3], ['belt',
 
   /** Everything's place on the screen on a day, seen by a camera. P: the worlds (X, Y, R: the planet; TX, TY, TR: the ball the tree stands on). */
   bodies(F, ms, cm, o) {
-    o = o || {}; const z = cm.z, rz = cm.rz || z, T = TS.EPH.T(ms), X = x => (x - cm.fx) * z + cm.sx, Y = y => (y - cm.fy) * z + cm.sy, sun = { sun: true, X: X(F.cx), Y: Y(F.cy), R: F.rs * rz * (1 - 0.55 * F.tr), d: 0 };
+    o = o || {}; const z = cm.z, rz = cm.rz || z, T = TS.EPH.T(ms), X = x => (x - cm.fx) * z + cm.sx, Y = y => (y - cm.fy) * z + cm.sy, sun = { sun: true, X: X(F.cx), Y: Y(F.cy), R: F.rs * rz * (1 - 0.882 * F.tr), d: 0 };
     const P = TS.NINE.map(w => {
       const body = this.BODY[w.id], v = TS.EPH.pos(body, T), p = this.proj(F, v), m = this.moonOf(body); Object.assign(p, { w, body, v, X: X(p.x), Y: Y(p.y) }); p.R = F.size[body] * p.k * rz; p.TX = p.X; p.TY = p.Y; p.TR = p.R; p.td = p.d;
       if (m) { const q = this.sat(F, p, m, ms, z, rz); p.giant = true; p.TX = p.X + q.dx; p.TY = p.Y + q.dy; p.TR = q.r; p.td = p.d + (q.dd || 0.5) / z; p.near = q.near; }
@@ -27250,11 +27230,11 @@ NEED: [['mercury', 5.0], ['venus', 5.2], ['earth', 5.8], ['mars', 5.3], ['belt',
     const F = this.frame(W, H, o.skin), t = o.t || 0, cm = o.cam || this.REST, z = cm.z, G = this.bodies(F, o.ms, cm, o), st = o.g >= 1 ? 8 : o.stage, fr = TS.clamp(o.g * 8 - o.stage, 0, 1), kot = !F.real, far = 1 - TS.ss(9, 26, z);
     for (const p of G.P) { const w = p.w; p.lit = o.isOpen ? o.isOpen(w) : st >= w.s; p.next = !p.lit && (o.isNext ? o.isNext(w) : w.s === st + 1); p.fill = p.lit ? 1 : p.next ? (o.fillOf ? o.fillOf(w) : fr) : 0; p.tree = o.treeOf ? o.treeOf(w) : 0; }
     c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; ZS.space(c, W, H, F, o.dpr || 1, G);
-    if (far > 0.01) { c.save(); c.globalAlpha = far; const L = this.orbits(F, G.T); ZS.kuiper(c, G); this.path(c, L.ceres, G, 'rgba(210,190,150,0.10)', 1); for (const p of G.P) this.orbit(c, L[p.body], p, G); ZS.belt(c, G, o); c.restore(); }
+    if (far > 0.01) { c.save(); c.globalAlpha = far; const L = this.orbits(F, G.T); ZS.kuiper(c, G); this.path(c, L.ceres, G, 'rgba(210,190,150,0.10)', 1); for (const p of G.P) this.orbit(c, L[p.body], p, G); ZS.belt(c, G, o); c.restore(); } ZS.SOL.rays(c, G, o);
     const N = kot && o.net && F.tr < 0.02 && far > 0.01 ? ZS.traffic(o.net, G, o) : null, D = [];
-    D.push([0, () => (F.real ? this : ZS).sun(c, G.sun, t, o.hover === 'sun')]); D.push([G.moon.d, () => ZS.pebble(c, G.moon.X, G.moon.Y, G.moon.R, [214, 212, 206], G.sun, o.hover === 'moon', 'moon')]); c.save(); c.strokeStyle = 'rgba(200,210,230,0.16)'; c.lineWidth = 1; c.beginPath(); c.ellipse(G.moon.EX, G.moon.EY, G.moon.dm, G.moon.dm * F.q, 0, 0, 6.2832); c.stroke(); c.restore();
+    D.push([0, () => (F.real ? this : ZS).sun(c, G.sun, t, o.hover === 'sun', G, o)]); D.push([G.moon.d, () => ZS.pebble(c, G.moon.X, G.moon.Y, G.moon.R, [214, 212, 206], G.sun, o.hover === 'moon', 'moon')]); c.save(); c.strokeStyle = 'rgba(200,210,230,0.16)'; c.lineWidth = 1; c.beginPath(); c.ellipse(G.moon.EX, G.moon.EY, G.moon.dm, G.moon.dm * F.q, 0, 0, 6.2832); c.stroke(); c.restore();
     for (const p of G.P) {
-      D.push([p.giant ? p.d : p.td, () => this.planet(c, p, G, o, N, 0)]); if (p.giant) D.push([p.td + 0.01, () => this.planet(c, p, G, o, N, 1)]);
+      D.push([p.giant ? p.d : p.td, () => { this.planet(c, p, G, o, N, 0); if (!p.giant) ZS.SOL.arrive(c, p, G, o); }]); if (p.giant) D.push([p.td + 0.01, () => { this.planet(c, p, G, o, N, 1); ZS.SOL.arrive(c, p, G, o); }]);
       const L = TS.EPH.SAT[p.body], a = TS.ss(1.9, 3.2, z) * far; if (L && a > 0.02) for (const m of L) { const q = this.sat(F, p, m, o.ms, z, G.rz); this.lane(c, p, m, G, a * 0.5); if (!m.w) D.push([p.d + q.dd / z, () => { c.globalAlpha = a; ZS.pebble(c, p.X + q.dx, p.Y + q.dy, Math.max(1.3, q.r), m.c, G.sun, false, m.id); c.globalAlpha = 1; }]); }
     }
     for (const h of G.hubs) D.push([h.d, () => { if (far <= 0.01 || F.tr > 0.5) return; c.save(); c.globalAlpha = far * (1 - F.tr * 2); ZS.ring(c, h.X, h.Y, h.R, h.R * F.q, N ? N.glow['h:' + h.hub + ':' + h.s] || 0 : 0, 1, 1); if (N) N.car(c, 'h:' + h.hub + ':' + h.s, 1); if (h.R > 5) ZS.rock(c, h.X, h.Y, h.R * 0.30, 2, G.sun); ZS.ring(c, h.X, h.Y, h.R, h.R * F.q, N ? N.glow['h:' + h.hub + ':' + h.s] || 0 : 0, 0, 1); if (N) N.car(c, 'h:' + h.hub + ':' + h.s, 0); c.restore(); }]);
@@ -27298,14 +27278,6 @@ NEED: [['mercury', 5.0], ['venus', 5.2], ['earth', 5.8], ['mars', 5.3], ['belt',
     c.beginPath(); c.moveTo(x - s * 0.72, y - s * 1.02); c.quadraticCurveTo(x, y - s * 0.84, x + s * 0.72, y - s * 1.02); c.lineTo(x + s * 0.66, y - s * 0.82); c.quadraticCurveTo(x, y - s * 0.68, x - s * 0.66, y - s * 0.82); c.closePath(); c.fill(); c.fillRect(x - s * 0.52, y - s * 0.60, s * 1.04, s * 0.13);
     for (const q of [-1, 1]) { c.beginPath(); c.moveTo(x + q * s * 0.34, y - s * 0.84); c.lineTo(x + q * s * 0.48, y - s * 0.84); c.lineTo(x + q * s * 0.56, y); c.lineTo(x + q * s * 0.41, y); c.closePath(); c.fill(); } c.restore();
   },
-  /** The Sun as it is. (In Kotohana's sky it is ZS.sun, a chrysanthemum of light.) */
-  sun(c, s, t, hover) {
-    const { X, Y, R } = s, pulse = 0.92 + 0.08 * Math.sin(t * 1.3);
-    if (!this._corona) { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'); x.globalCompositeOperation = 'lighter'; WX.glow(x, 128, 128, 128, [255, 150, 90], 0.26); WX.glow(x, 128, 128, 128 * 2.2 / 4.2, [255, 214, 150], 0.42); this._corona = cv; }
-    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= pulse; c.drawImage(this._corona, X - R * 4.2, Y - R * 4.2, R * 8.4, R * 8.4); c.restore(); c.save();
-    const g = c.createRadialGradient(X - R * 0.15, Y - R * 0.15, R * 0.05, X, Y, R); g.addColorStop(0, '#fffdf2'); g.addColorStop(0.55, '#ffe9a6'); g.addColorStop(0.85, '#ffc35a'); g.addColorStop(1, '#ff9a3a'); c.fillStyle = g; c.beginPath(); c.arc(X, Y, R, 0, 6.2832); c.fill();
-    c.globalCompositeOperation = 'lighter'; WX.glow(c, X, Y, R * 1.1, [255, 236, 190], 0.25 * pulse); c.globalCompositeOperation = 'source-over'; if (hover) { c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 1.2; c.beginPath(); c.arc(X, Y, R * 1.15 + 6, 0, 6.2832); c.stroke(); } c.restore();
-  },
   /** What is under a point (the nearest within reach): { kind: 'orb', w }, { kind: 'sun' }, { kind: 'moon' }, a ring { kind: 'sling', hub, s }, the
       colony { kind: 'belt' }, or a lesson growing in it { kind: 'bonsai', i }. */
   hit(G, x, y) {
@@ -27315,6 +27287,219 @@ NEED: [['mercury', 5.0], ['venus', 5.2], ['earth', 5.8], ['mars', 5.3], ['belt',
     return best;
   }
 };
+
+/* ===== 64-tree-zzzsun.js ===== */
+'use strict';
+/* 太陽 (28 Dec 2026): the Sun, from which everything here grows.
+   It is as large as the rule by which the worlds are drawn makes it. Its skin turns and seethes, flames (紅炎) stand on its
+   edge, its crown (コロナ) has sixteen great streamers, as the chrysanthemum of 天照 has petals; and from it a ray goes to
+   the tree of every world that is open, gold at first and in the tree's own colour where it arrives. Grains of light run
+   along the rays, all in step, so that Mercury has them first and Pluto last, as it is; and each tree lights up as they
+   come. How strongly they flow is today's light: what the learner has done today.
+   Its three pictures are painted by tools/planets/sun.py, in grey; the colour and the life are given here. */
+ZS.SOL = {
+  /* ----- its pictures ----- */
+  P: null, MISS: 0,
+  /** The pictures, once they are there; done() is called when they come. */
+  need(done) {
+    if (this.P && this.P.ok) return this.P; if (typeof document === 'undefined' || this.MISS) return null; const q = this.P || (this.P = { ok: false, wait: [] }); if (done && !q.wait.includes(done)) q.wait.push(done); if (q.asked) return null; q.asked = 1;
+    const fill = () => {
+      const d = window.PLANET_SUN, K = ['skin', 'crown', 'loops'], I = {}; if (!d) { this.MISS = 1; return; } let n = K.length;
+      for (const k of K) { const im = new Image(); im.onload = im.onerror = () => { if (im.naturalWidth) I[k] = im; if (--n) return; if (K.some(x => !I[x])) { this.MISS = 1; return; } this.make(q, I, () => { q.ok = true; const w = q.wait; q.wait = []; for (const f of w) try { f(); } catch (e) { console.error(e); } }); }; im.src = d[k]; }
+    };
+    if (window.PLANET_SUN) { fill(); return null; } const s = document.createElement('script'); s.src = ZW.base + 'sun.js?v=' + (typeof ZW.V === 'string' ? ZW.V : ZW.V.sun || '0'); s.onload = fill; s.onerror = () => { this.MISS = 1; }; document.head.appendChild(s); return null;
+  },
+  cv(w, h) { const o = document.createElement('canvas'); o.width = w; o.height = h; return o; },
+  /** A picture in ever smaller copies, and the one that fits: a large picture made small anew in every frame costs a phone far more than all the rest. */
+  sizes(o, n) { const L = [o]; for (let i = 1; i < n; i++) { const a = L[i - 1], b = this.cv(Math.max(1, a.width >> 1), Math.max(1, a.height >> 1)), x = b.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(a, 0, 0, b.width, b.height); L.push(b); } return L; },
+  fit(L, w) { let i = 0; while (i < L.length - 1 && L[i + 1].width >= w * 0.92) i++; return L[i]; },
+  /** Colours along a scale: [[place, [r, g, b]], ...]. */
+  ramp(S, x) { let i = 1; while (i < S.length - 1 && x > S[i][0]) i++; const [a, A] = S[i - 1], [b, B] = S[i], u = Math.max(0, Math.min(1, (x - a) / (b - a))); return [0, 1, 2].map(k => A[k] + (B[k] - A[k]) * u); },
+  HEAT: {
+    gold: { S: [[0, [44, 6, 6]], [0.13, [104, 20, 8]], [0.28, [186, 52, 10]], [0.42, [232, 98, 18]], [0.56, [252, 152, 40]], [0.70, [255, 202, 92]], [0.84, [255, 234, 164]], [1, [255, 252, 236]]], base: 0.775, gain: [1.22, 1.12, 0.90], crown: [[1, [255, 196, 104]], [1.4, [255, 188, 104]], [2.1, [255, 158, 104]], [3.0, [226, 118, 132]], [4, [140, 90, 180]]], fire: [[0, [246, 70, 18]], [0.32, [255, 112, 30]], [0.62, [255, 172, 66]], [1, [255, 238, 178]]] },
+    white: { S: [[0, [70, 42, 26]], [0.25, [176, 112, 60]], [0.5, [246, 200, 130]], [0.72, [255, 236, 194]], [0.88, [255, 249, 232]], [1, [255, 255, 250]]], base: 0.88, gain: [0.60, 0.52, 0.40], crown: [[1, [255, 250, 240]], [1.6, [236, 240, 255]], [2.6, [196, 210, 250]], [4, [150, 170, 230]]], fire: [[0, [255, 60, 96]], [0.5, [255, 120, 140]], [1, [255, 226, 224]]] }
+  },
+  /** From grey to what is drawn, in short steps, so that a phone never stands still: the map at three finenesses; then, for the light asked for, the colours, the crown and the flames (light() below). */
+  make(q, I, done) {
+    const read = (im, w, h) => { const o = this.cv(w, h), x = o.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h); return x.getImageData(0, 0, w, h); }, one = d => { const a = d.data, r = new Uint8Array(a.length >> 2); for (let i = 0, j = 0; j < r.length; i += 4, j++) r[j] = a[i]; return r; }, map = [];
+    const steps = [1024, 512, 256].map(w => () => map.push({ w, h: w >> 1, a: one(read(I.skin, w, w)) })).concat(() => {
+      let sum = 0; const m = map[2].a; for (let i = 0; i < m.length; i++) sum += m[i]; q.mean = sum / m.length; q.map = map;
+      q.ph = new Uint8Array(128 * 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) { const a = x / 128 * 6.2832, b = y / 64 * 3.1416; q.ph[y * 128 + x] = 128 + 60 * Math.sin(3 * a + 5 * b) + 40 * Math.sin(7 * a - 4 * b + 1) + 27 * Math.sin(2 * a + 11 * b + 4); }
+      q.sn = new Uint16Array(256); for (let i = 0; i < 256; i++) q.sn[i] = Math.round(128 + 128 * Math.sin(i / 256 * 6.2832));
+    }, () => { q.cr = one(read(I.crown, 640, 640)); }, () => { q.lw = I.loops.naturalWidth; q.lh = I.loops.naturalHeight; q.lo = one(read(I.loops, q.lw, q.lh)); }, ...this.lightSteps(q, 'gold'));
+    this.inSteps(steps, done);
+  },
+  inSteps(L, done) { const go = () => { try { L.shift()(); } catch (e) { this.MISS = 1; console.error(e); return; } if (L.length) setTimeout(go, 16); else done(); }; go(); },
+  /** The colours of one of the two lights, and the crown and the flames in them. */
+  lightSteps(q, k) {
+    const T = this.HEAT[k], O = {}, rn = TS.rng(5), dith = new Float32Array(1024); for (let i = 0; i < 1024; i++) dith[i] = rn() - 0.5;
+    const paint = (a, w, h, tint) => { const o = this.cv(w, h), x = o.getContext('2d'), d = x.createImageData(w, h), e = new Uint32Array(d.data.buffer); for (let n = 0; n < e.length; n++) if (a[n] > 2) e[n] = tint(a[n], n, dith[(n * 7 + (n >> 9)) & 1023]); x.putImageData(d, 0, 0); return o; }, pack = (c, al) => ((Math.max(0, Math.min(255, al)) << 24) | (Math.round(c[2]) << 16) | (Math.round(c[1]) << 8) | Math.round(c[0])) >>> 0;
+    return [() => { O.lut = new Uint32Array(256); O.tx = T.gain.map(() => new Uint16Array(256)); for (let i = 0; i < 256; i++) { O.lut[i] = pack(this.ramp(T.S, i / 255), 255); T.gain.forEach((G, j) => { O.tx[j][i] = Math.max(0, Math.min(255, (T.base + (i - q.mean) / 255 * G) * 255)); }); } },
+      () => { const R = 512, col = new Uint32Array(R), k2 = new Float32Array(R), pw = new Float32Array(256); for (let i = 0; i < R; i++) { const r = i / R * 5.7; col[i] = pack(this.ramp(T.crown, r), 0); k2[i] = 0.27 + 0.68 * TS.ss(1.0, 2.0, r); } for (let i = 0; i < 256; i++) pw[i] = Math.pow(i / 255, 1 / 0.62) * 1.12 * 255; const f = R / 5.7 / 80; O.crown = this.sizes(paint(q.cr, 640, 640, (v, n, j) => { const x = n % 640 - 319.5, y = ((n / 640) | 0) - 319.5, i = Math.min(R - 1, (Math.sqrt(x * x + y * y) * f) | 0), al = pw[v] * k2[i] + j; return al < 0.5 ? 0 : ((Math.min(255, al) << 24) | col[i]) >>> 0; }), 4); },
+      () => { const col = new Uint32Array(256); for (let i = 0; i < 256; i++) col[i] = pack(this.ramp(T.fire, i / 255), Math.min(255, i * 1.7)); O.fire = this.sizes(paint(q.lo, q.lw, q.lh, v => col[v]), 4); }, () => { q[k] = O; }];
+  },
+  /** One of the two lights; null while it is still being mixed. */
+  light(k) { const q = this.P; if (!q || !q.ok) return null; if (q[k]) return q[k]; if (!q['_' + k]) { q['_' + k] = 1; this.inSteps(this.lightSteps(q, k), () => { const T = typeof TreeWorlds !== 'undefined' && TreeWorlds._hero; if (T) Tree.kick(T); }); } return null; },
+
+  /* ----- the globe ----- */
+  /** The sizes the globe is painted in (pixels across); what is between them is drawn from the next one up. */
+  SIZES: [40, 64, 96, 136, 192, 272, 380, 460],
+  /** For a disc D pixels wide, seen as the picture sees the plane of the orbits (F.q, F.s): what part of the map each pixel shows, and how much light its lean leaves it. */
+  disc(D, q, s) {
+    const key = D + '|' + q.toFixed(3), M = this._dc || (this._dc = new Map()); let o = M.get(key); if (o) return o; if (M.size > 15) M.delete(M.keys().next().value);
+    const lv = D >= 330 ? 0 : D >= 150 ? 1 : 2, w = 1024 >> lv, h = w >> 1, R = D / 2 - 1, N = Math.ceil(D * D * 0.80), at = new Uint32Array(N), u = new Uint16Array(N), v = new Uint32Array(N), mu = new Uint16Array(N), ph = new Uint16Array(N), edge = [], dim = this._dim || (this._dim = Uint16Array.from({ length: 257 }, (_, i) => Math.round(256 * (0.46 + 0.56 * Math.pow(i / 256, 0.60))))); let n = 0;
+    for (let y = 0; y < D; y++) {
+      const b0 = -(y + 0.5 - D / 2) / R, half = Math.sqrt(Math.max(0, (1 + 0.5 / R) ** 2 - b0 * b0)) * R; for (let x = Math.max(0, Math.floor(D / 2 - half)); x < Math.min(D, D / 2 + half); x++) {
+        const a0 = (x + 0.5 - D / 2) / R, r = Math.sqrt(a0 * a0 + b0 * b0), al = (1 - r) * R + 0.5; if (al <= 0 || n >= N) continue; const k = r > 1 ? 1 / r : 1, a = a0 * k, b = b0 * k, z = Math.sqrt(Math.max(0, 1 - a * a - b * b)), la = 0.5 - Math.asin(Math.max(-1, Math.min(1, b * s + z * q))) / 3.14159265;
+        if (al < 1) edge.push(n, Math.round(al * 255)); at[n] = y * D + x; u[n] = ((Math.atan2(a, z * s - b * q) / 6.2831853 + 1) * w | 0) % w; v[n] = Math.min(h - 1, la * h | 0) * w; ph[n] = Math.min(63, la * 64 | 0) * 128; mu[n++] = dim[z * 256 | 0];
+      }
+    }
+    const cv = this.cv(D, D), x = cv.getContext('2d'), im = x.createImageData(D, D); o = { D, lv, n, cv, x, im, px: new Uint32Array(im.data.buffer), at, u, v, ph, mu, edge }; M.set(key, o); return o;
+  },
+  /** The size for a disc that is to be D pixels wide. The other sizes are made ready one by one in quiet moments, so that coming closer is smooth. */
+  size(D, F) {
+    const L = this.SIZES; let i = 0; while (i < L.length - 1 && L[i] < D * 0.92) i++; const q = F.q.toFixed(3); if (this._ahead !== q && typeof requestIdleCallback === 'function') { this._ahead = q; const todo = L.slice(1).filter(d => d !== L[i]), go = () => { if (this._ahead !== q || !todo.length) return; this.disc(todo.shift(), F.q, F.s); requestIdleCallback(go, { timeout: 4000 }); }; setTimeout(() => requestIdleCallback(go, { timeout: 4000 }), 1500); }
+    return L[i];
+  },
+  /** The globe as it is now: turned by `turn` (of a whole turn), at the moment t. A canvas. */
+  globe(D, F, turn, t, light) {
+    const P = this.P, o = this.disc(D, F.q, F.s), lv = o.lv, key = light + '|' + turn.toFixed(5) + '|' + t.toFixed(2); if (o.key === key) return o.cv; o.key = key;
+    const m = P.map[lv], w = m.w, mk = w - 1, A = m.a, B = w * m.h, L = P[light], sn = P.sn, PH = P.ph, { px, at, u, v, ph, mu } = o, S = (((turn % 1) + 1) % 1) * w, sh = Math.floor(S), f = Math.round((S - sh) * 256), T = Math.floor(t * 46) & 255, sp = 3 - lv, n = o.n, tx = L.tx[lv], lut = L.lut;
+    for (let i = 0; i < n; i++) {
+      const c = (u[i] + sh) & mk, j = v[i] + c, a0 = A[j], a = a0 + ((A[j + 1] - a0) * f >> 8), b0 = A[j + B], b = b0 + ((A[j + 1 + B] - b0) * f >> 8), k = sn[(PH[ph[i] + (c >> sp)] + T) & 255], g = (tx[a + ((b - a) * k >> 8)] * mu[i]) >> 8; px[at[i]] = lut[g > 255 ? 255 : g];
+    }
+    for (let i = 0; i < o.edge.length; i += 2) { const j = at[o.edge[i]]; px[j] = ((px[j] & 0xffffff) | (o.edge[i + 1] << 24)) >>> 0; }
+    o.x.putImageData(o.im, 0, 0); return o.cv;
+  },
+
+  /* ----- what stands on its edge, and its crown ----- */
+  /** Flames: latitude and longitude on the map (over the bright fields, and along the dark ribbons), which picture, how wide and how high (in its radii). */
+  FLAMES: [[18, 24, 0, 0.50, 0.42], [-36, 118, 1, 0.94, 0.50], [23, 118, 3, 0.40, 0.36], [-21, 166, 0, 0.60, 0.52], [44, 190, 2, 0.96, 0.42], [13, 214, 3, 0.46, 0.38], [-42, 238, 4, 0.72, 0.66], [32, 262, 1, 0.78, 0.42], [20, 300, 0, 0.54, 0.46], [52, 330, 4, 0.66, 0.58], [-30, 20, 2, 0.90, 0.36], [38, 62, 2, 1.00, 0.44], [-11, 338, 3, 0.42, 0.36], [-14, 78, 0, 0.46, 0.40], [62, 128, 1, 0.70, 0.36], [-58, 300, 2, 0.90, 0.36], [66, 250, 3, 0.50, 0.40], [-60, 60, 4, 0.60, 0.50]],
+  /** Where a point of the map stands on the disc: right, up, and toward us (in its radii). */
+  onDisc(la, lo, F, turn) { const D = Math.PI / 180, a = lo * D - turn * 6.28318531, n = Math.sin(la * D), c = Math.cos(la * D), e = c * Math.cos(a); return [c * Math.sin(a), n * F.s - e * F.q, n * F.q + e * F.s]; },
+  flames(c, X, Y, R, F, turn, t, light, front, dpr, tall) {
+    const S = this.P[light].fire; c.save(); c.imageSmoothingQuality = 'low'; const A = c.globalAlpha;
+    this.FLAMES.forEach(([la, lo, k, w, h], i) => {
+      const [x, y, z] = this.onDisc(la, lo, F, turn), d = Math.hypot(x, y); if ((z >= 0) !== front || z > 0.26 || z < -0.56 || d * (1 + h) < 1.02) return; const al = z >= 0 ? 1 - TS.ss(0.02, 0.28, z) : TS.ss(-0.56, -0.34, z), br = 1 + 0.07 * Math.sin(t * 0.9 + i * 2.1), hh = h * d * R * br * (tall || 1), ww = w * R * (1 + 0.03 * Math.sin(t * 0.6 + i));
+      c.save(); c.translate(X + x * R, Y - y * R); c.rotate(Math.atan2(x, y)); if (i % 2) c.scale(-1, 1); const im = this.fit(S, ww * dpr * 5), q = im.width / 5, b = A * al * (0.86 + 0.14 * Math.sin(t * 1.3 + i * 1.7)); c.globalCompositeOperation = front ? 'lighter' : 'source-over'; c.globalAlpha = b * (front ? 0.8 : 1); c.drawImage(im, k * q, 0, q, im.height, -ww / 2, -hh, ww, hh); c.restore();
+    }); c.restore();
+  },
+  /** One turn of it takes this long here (seconds). In space: 25 days at its middle, 36 at its poles. */
+  TURN: 100, turn(t) { return -t / this.TURN + 0.06; },
+
+  /** The Sun: s { X, Y, R }. light: 'gold' (Kotohana's sky) or 'white' (as the eye would see it); day: today's light (0 to 1). */
+  draw(c, s, F, t, o) {
+    o = o || {}; const { X, Y, R } = s, W = F.W, H = F.H; if (X < -R * 7 || Y < -R * 7 || X > W + R * 7 || Y > H + R * 7) return; const light = o.light || 'gold', P = this.need(o.done) && this.light(light), day = o.day == null ? 1 : o.day, dp = Math.min(2.6, o.dpr || 1), br = (0.965 + 0.035 * Math.sin(t * 0.8)) * (o.hover ? 1.22 : 1), wm = light === 'gold', TAU = 6.2832;
+    if (!o.bare) { c.save(); c.globalCompositeOperation = 'lighter'; const A = c.globalAlpha, gl = (r, st) => { const g = c.createRadialGradient(X, Y, R * 0.5, X, Y, R * r); st.forEach(([p, col, a]) => g.addColorStop(p, TS.rgb(col, a * br * (0.80 + 0.20 * day)))); c.fillStyle = g; c.fillRect(X - R * r, Y - R * r, R * 2 * r, R * 2 * r); };
+    gl(6.4, wm ? [[0, [255, 176, 92], 0.27], [0.10, [255, 150, 80], 0.20], [0.24, [246, 120, 84], 0.11], [0.50, [206, 92, 112], 0.045], [1, [130, 70, 160], 0]] : [[0, [255, 238, 210], 0.36], [0.16, [226, 224, 240], 0.13], [0.45, [170, 184, 236], 0.045], [1, [120, 140, 220], 0]]);
+    if (P) {
+      const q = R * 4 * (0.90 + 0.10 * day), im = this.fit(P.crown, 2 * q * dp); c.imageSmoothingQuality = 'low'; const lay = (a, k, al) => { c.save(); c.translate(X, Y); c.rotate(a); c.globalAlpha = A * al; c.drawImage(im, -q * k, -q * k, 2 * q * k, 2 * q * k); c.restore(); };
+      lay(0.035 * Math.sin(t * 0.11), 1, 0.92 * br); lay(2.36 - 0.05 * Math.sin(t * 0.083 + 1), 1.10 + 0.02 * Math.sin(t * 0.31), (0.20 + 0.16 * Math.sin(t * 0.47)) * (0.5 + 0.5 * day));
+    }
+    c.restore(); } const turn = this.turn(t);
+    if (P) {
+      if (R > 7) this.flames(c, X, Y, R, F, turn, t, light, false, dp, o.tall); const D = this.size(R * 2 * dp, F), g = this.globe(D, F, turn, o.still ? 0 : Math.round(t * 20) / 20, light), r = R * D / (D - 2); c.save(); c.imageSmoothingQuality = 'low'; c.drawImage(g, X - r, Y - r, 2 * r, 2 * r); c.restore();
+    } else { const g = c.createRadialGradient(X, Y, 0, X, Y, R); (wm ? [[0, '#fff2cc'], [0.55, '#ffd27a'], [0.86, '#f59a34'], [1, '#d2561a']] : [[0, '#fffdf2'], [0.6, '#fff0cc'], [1, '#f2b468']]).forEach(([p, q]) => g.addColorStop(p, q)); c.fillStyle = g; c.beginPath(); c.arc(X, Y, R, 0, TAU); c.fill(); }
+    c.save(); c.globalCompositeOperation = 'lighter';                                              // light over it: its middle burns white, and a thin red skin of gas (彩層) glows round the edge
+    let g = c.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, wm ? 'rgba(255,238,190,0.34)' : 'rgba(255,255,250,0.30)'); g.addColorStop(0.55, wm ? 'rgba(255,210,130,0.12)' : 'rgba(255,250,236,0.10)'); g.addColorStop(1, 'rgba(255,170,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(X, Y, R, 0, TAU); c.fill();
+    const e = Math.max(0.05, 1.6 / R); g = c.createRadialGradient(X, Y, R * (1 - e * 0.9), X, Y, R * (1 + e * 1.9)); const m = 0.9 / 2.8; g.addColorStop(0, 'rgba(255,120,50,0)'); g.addColorStop(m, wm ? 'rgba(255,150,74,0.62)' : 'rgba(255,170,150,0.34)'); g.addColorStop(m + 0.22, wm ? 'rgba(255,98,48,0.30)' : 'rgba(255,120,130,0.14)'); g.addColorStop(1, 'rgba(255,60,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(X, Y, R * (1 + e * 1.9), 0, TAU); c.arc(X, Y, R * (1 - e * 0.9), 0, TAU, true); c.fill(); c.restore();
+    if (P && R > 7) this.flames(c, X, Y, R, F, turn, t, light, true, dp, o.tall);
+  },
+
+  /** The Sun in the sky of a world. It is seen from the four worlds near it, each time as large as it looks from there beside the others (3, 1.4, 1 and 0.7 of
+      its size at home): over the hills of the pole of Mercury, where it never sets and never rises higher; half out of the sea of clouds (雲海) of Venus, as the
+      sunrise is seen from a high mountain (御来光); on the very top of Mt Fuji (ダイヤモンド富士); and small in the blue glow that evening has on Mars. From the
+      moons of the giants it is not seen: the giant's face is full, so the Sun stands behind us.
+      near: its place over the first ground, from the middle and from the horizon, and its radius, in the picture's own measure; day: it is gone by night. */
+  SKY: {
+    shusei: { x: 0.345, y: -0.045, r: 0.082, t: 72, far: 56, tall: 0.62, crown: 4.6, glow: [[11, [[0, [255, 150, 84], 0.34], [0.12, [255, 128, 84], 0.25], [0.35, [228, 92, 92], 0.11], [1, [150, 60, 120], 0]]], [2.6, [[0, [255, 206, 130], 0.50], [0.38, [255, 178, 100], 0.34], [1, [255, 140, 80], 0]]]] },
+    onsei: { x: -0.300, y: -0.098, r: 0.047, t: 8, crown: 5.6, day: 1, white: 1, veil: [246, 150, 96], glow: [[17, [[0, [255, 190, 130], 0.42], [0.14, [255, 160, 108], 0.28], [0.40, [238, 116, 120], 0.13], [1, [170, 80, 150], 0]]], [3.4, [[0, [255, 214, 140], 0.50], [0.30, [255, 204, 128], 0.42], [0.55, [255, 184, 112], 0.18], [1, [255, 170, 110], 0]]]] },
+    kyosei: { x: -0.168, y: -0.362, r: 0.031, t: 8, crown: 7.2, day: 1, white: 1, veil: [240, 164, 84], glow: [[19, [[0, [255, 206, 140], 0.44], [0.10, [255, 184, 120], 0.29], [0.30, [255, 150, 112], 0.13], [0.62, [150, 130, 200], 0.05], [1, [80, 100, 200], 0]]], [4.4, [[0, [255, 220, 150], 0.52], [0.24, [255, 212, 136], 0.46], [0.55, [255, 190, 116], 0.18], [1, [255, 180, 110], 0]]]] },
+    kasei: { x: -0.088, y: -0.070, r: 0.021, t: 8, crown: 0, day: 1, white: 1, veil: [92, 142, 236], glow: [[26, [[0, [120, 178, 255], 0.46], [0.08, [104, 162, 255], 0.34], [0.24, [96, 132, 240], 0.16], [0.55, [150, 90, 190], 0.05], [1, [150, 60, 120], 0]]], [5.0, [[0, [140, 196, 255], 0.55], [0.22, [132, 190, 255], 0.46], [0.55, [116, 176, 255], 0.20], [1, [110, 170, 255], 0]]]] }
+  },
+  /** Where it stands in that sky, and how much of it there is at this hour; nothing where it is not seen. */
+  place(W, H, L, id, N) {
+    const U = this.SKY[id], near = !!L.near, a = U && U.day ? 1 - (N || 0) : 1; if (!U || !near && !U.far || a < 0.02) return null; const R = near ? L.s * U.r : L.R * 0.235, co = near ? 0 : TS.clamp((W - R * 0.7 - L.cx) / (1.045 * L.R), 0.45, 0.835);
+    return { U, near, a, R, X: near ? TS.clamp(L.cx + L.s * U.x, R * 0.72, W - R * 0.72) : L.cx + 1.045 * L.R * co, Y: near ? L.sky + L.s * U.y : L.cy - 1.045 * L.R * Math.sqrt(1 - co * co) };
+  },
+  rise(c, W, H, L, dpr, id, N) {
+    const K = this.place(W, H, L, id, N); if (!K) return; const { U, near, R, X, Y } = K, a0 = K.a, P = this.need() && this.light('gold'), q = near ? 0.30 : 0.55;
+    c.save(); c.globalAlpha *= a0; if (U.veil) { const k = R * 4, g = c.createRadialGradient(X, Y, 0, X, Y, k); g.addColorStop(0, TS.rgb(U.veil, 0.92)); g.addColorStop(0.30, TS.rgb(U.veil, 0.74)); g.addColorStop(0.62, TS.rgb(U.veil, 0.26)); g.addColorStop(1, TS.rgb(U.veil, 0)); c.fillStyle = g; c.fillRect(X - k, Y - k, 2 * k, 2 * k); }
+    c.save(); c.globalCompositeOperation = 'lighter'; for (const [r, st] of U.glow) { const k = R * r * (near ? 1 : 0.8), g = c.createRadialGradient(X, Y, 0, X, Y, k); st.forEach(([p, col, a]) => g.addColorStop(p, TS.rgb(col, a))); c.fillStyle = g; c.fillRect(X - k, Y - k, 2 * k, 2 * k); }
+    if (P && U.crown) { const w = R * U.crown; c.globalAlpha *= U.white ? 0.62 : 0.96; c.save(); c.translate(X, Y); c.rotate(0.3); c.imageSmoothingQuality = 'high'; c.drawImage(P.crown[0], -w, -w, 2 * w, 2 * w); c.restore(); } c.restore();
+    if (U.white) { const m = id === 'kasei' ? '236,246,255' : '255,244,212', g = c.createRadialGradient(X, Y, 0, X, Y, R * 1.45); g.addColorStop(0, '#ffffff'); g.addColorStop(0.58, '#ffffff'); g.addColorStop(0.70, 'rgba(' + m + ',0.86)'); g.addColorStop(0.84, 'rgba(' + m + ',0.30)'); g.addColorStop(1, 'rgba(' + m + ',0)'); c.fillStyle = g; c.beginPath(); c.arc(X, Y, R * 1.45, 0, 6.2832); c.fill(); }      // through air, and by eye, it is only light
+    else this.draw(c, { X, Y, R }, { q, s: Math.sqrt(1 - q * q), W: 1e5, H: 1e5 }, near ? U.t : U.far, { dpr, still: true, bare: true, tall: U.tall }); c.restore();
+  },
+  /** The Moon beside the Sun in the sky of the Earth is a thin crescent, its light on the side of the Sun. */
+  crescent(c, x, y, R, L, N) {
+    const a = 1 - (N || 0), U = this.SKY.kyosei; if (a < 0.02) return; const X = L.cx + L.s * U.x, Y = L.sky + L.s * U.y, d = Math.hypot(X - x, Y - y) || 1, ux = (X - x) / d, uy = (Y - y) / d; c.save(); c.beginPath(); c.arc(x, y, R * 1.03, 0, 6.2832); c.clip(); const g = c.createRadialGradient(x - ux * R * 0.36, y - uy * R * 0.36, R * 0.90, x - ux * R * 0.36, y - uy * R * 0.36, R * 1.14); g.addColorStop(0, 'rgba(9,20,52,' + (0.86 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(9,20,52,0)'); c.fillStyle = g; c.fillRect(x - R * 1.1, y - R * 1.1, R * 2.2, R * 2.2); c.restore();
+  },
+
+  /* ----- what its parts are called, once the learner has come close ----- */
+  SPOTS: [[18, 20], [-14, 74], [23, 114], [-21, 162], [13, 210], [-17, 258], [20, 296], [-11, 334]],
+  labels(c, G, o) {
+    const F = G.F, { X, Y, R } = G.sun, al = TS.ss(2.7, 3.5, G.z) * (1 - TS.ss(0, 0.2, F.tr)) * (o.focus ? 0 : 1); if (al < 0.02 || !this.light('gold') || R < 46) return; const W = F.W, H = F.H, turn = this.turn(o.t || 0), K = this._lb || (this._lb = {}), small = W < 520, px = small ? 13 : 15;
+    const at = L => L.map(([la, lo]) => this.onDisc(la, lo, F, turn)), sp = at(this.SPOTS), fl = this.FLAMES.map(([la, lo, k, w, h]) => { const p = this.onDisc(la, lo, F, turn), d = Math.hypot(p[0], p[1]); return [p[0] / d, p[1] / d, p[2], d * (1 + h * 0.62), h]; });
+    const okS = p => p[2] > 0.40 && Math.abs(X + p[0] * R - W / 2) < W * 0.48 && Math.abs(Y - p[1] * R - H / 2) < H * 0.46, okF = p => p[2] < 0.10 && p[2] > -0.34 && p[3] > 1.08 && Math.abs(X + p[0] * p[3] * R - W / 2) < W * 0.44 && Math.abs(Y - p[1] * p[3] * R - H / 2) < H * 0.42; const pick = (L, ok, i, v) => { if (i != null && L[i] && ok(L[i])) return i; let b = null, bv = -9; L.forEach((p, j) => { if (ok(p) && v(p) > bv) { bv = v(p); b = j; } }); return b; };
+    K.s = pick(sp, okS, K.s, p => p[2] - p[0] * 0.3); K.f = pick(fl, okF, K.f, p => p[4] * (p[3] - 0.9) * 3 - Math.abs(p[1]) * 0.2);
+    c.save(); c.globalAlpha *= al; c.lineJoin = 'round'; c.lineCap = 'round'; c.textBaseline = 'middle'; const tag = (x, y, side, jp, sub) => { c.textAlign = side > 0 ? 'left' : 'right'; c.strokeStyle = 'rgba(8,6,24,0.88)'; c.lineWidth = 3.4; c.font = '700 ' + px + 'px ' + WX.MIN; c.fillStyle = '#fff2d2'; c.strokeText(jp, x, y - px * 0.52); c.fillText(jp, x, y - px * 0.52); c.font = '500 ' + (px * 0.74).toFixed(1) + 'px ' + WX.GOT; c.fillStyle = 'rgba(255,220,156,0.95)'; c.strokeText(sub, x, y + px * 0.55); c.fillText(sub, x, y + px * 0.55); };
+    const put = [], w = px * 7.4, h = px * 2.7, free = (x, y, side) => put.every(q => Math.abs(y - q[1]) > h || (side > 0 ? x : x - w) > (q[2] > 0 ? q[0] + w : q[0]) || (side > 0 ? x + w : x) < (q[2] > 0 ? q[0] : q[0] - w));
+    const lead = (x, y, r, side, jp, sub) => { const tx = side > 0 ? Math.min(W - w - 6, Math.max(x + r + 16, X + R * 1.16)) : Math.max(w + 6, Math.min(x - r - 16, X - R * 1.16)); let ty = TS.clamp(y + (y > Y ? R * 0.16 : -R * 0.10), 26, H - 26); if (!free(tx, ty, side)) ty = TS.clamp(put[0][1] + (ty >= put[0][1] ? h : -h), 26, H - 26); put.push([tx, ty, side]); const a = Math.atan2(ty - y, tx - side * 6 - x); for (const [col, lw] of [['rgba(8,6,24,0.55)', 3], ['rgba(255,238,200,0.92)', 1.2]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); c.lineTo(tx - side * 6, ty); c.stroke(); } tag(tx, ty, side, jp, sub); };
+    if (K.s != null) { const p = sp[K.s]; lead(X + p[0] * R, Y - p[1] * R, R * 0.085, p[0] > 0.12 ? 1 : -1, '黒点', 'こくてん · sunspots'); }
+    if (K.f != null) { const p = fl[K.f]; lead(X + p[0] * p[3] * R, Y - p[1] * p[3] * R, R * 0.05, p[0] >= 0 ? 1 : -1, '紅炎', 'こうえん · a flame'); }
+    const C = [[-0.62, 1.62, -1], [0.62, 1.62, 1], [-0.62, -1.62, -1], [0.62, -1.62, 1]], okC = i => { const q = C[i], x = X + q[0] * R, y = Y + q[1] * R; return y > 60 && y < H - 60 && x > w * 0.8 && x < W - w * 0.8 && free(x, y, q[2]); }; if (K.c == null || !okC(K.c)) K.c = [0, 1, 2, 3].find(okC); if (K.c != null) tag(X + C[K.c][0] * R, Y + C[K.c][1] * R, C[K.c][2], 'コロナ', 'the crown'); K.put = put; c.restore();
+  },
+
+  /* ----- the light on its way to the trees ----- */
+  GOLD: [255, 208, 128],
+  /** What a world's ray is made of, painted once in its own light: the ray, a swarm of motes, and the glow in which they arrive. */
+  tint(id) {
+    const M = this._tn || (this._tn = {}); if (M[id]) return M[id]; if (this._bud <= 0) return null; this._bud--; const col = ZW.look(id).aura, W = 256, H = 32, ray = this.cv(W, H), x = ray.getContext('2d'), d = x.createImageData(W, H), e = d.data, rn = TS.rng(9);
+    for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) { const u = (i + 0.5) / W, w = 0.30 - 0.12 * TS.ss(0, 0.5, u), k = Math.abs((y + 0.5) / H - 0.5) / w, a = (0.10 + 0.34 * Math.exp(-u / 0.22) + 0.10 * TS.ss(0.6, 0.95, u)) * (0.62 * Math.exp(-k * k * 2.2) + 0.55 * Math.exp(-k * k * 22)) * TS.ss(0, 0.05, u) * (1 - TS.ss(0.93, 1, u)), m = TS.ss(0.20, 0.90, u), j = (y * W + i) * 4; for (let q = 0; q < 3; q++) e[j + q] = this.GOLD[q] + (col[q] - this.GOLD[q]) * m; e[j + 3] = Math.max(0, Math.min(255, a * 255 + rn() - 0.5)); }
+    x.putImageData(d, 0, 0); const lift = (c2, k) => c2.map(v => v + (255 - v) * k);
+    const dot = c2 => { const o = this.cv(64, 64), z = o.getContext('2d'), g = z.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, TS.rgb(lift(c2, 0.5), 0.85)); g.addColorStop(0.22, TS.rgb(lift(c2, 0.2), 0.50)); g.addColorStop(0.5, TS.rgb(c2, 0.17)); g.addColorStop(1, TS.rgb(c2, 0)); z.fillStyle = g; z.fillRect(0, 0, 64, 64); return o; };
+    const swell = c2 => { const o = this.cv(256, 48), z = o.getContext('2d'), r = TS.rng(77); z.globalCompositeOperation = 'lighter'; z.save(); z.translate(196, 24); z.scale(7.6, 1); const g = z.createRadialGradient(0, 0, 0, 0, 0, 7.6); g.addColorStop(0, TS.rgb(lift(c2, 0.35), 0.78)); g.addColorStop(0.4, TS.rgb(lift(c2, 0.1), 0.34)); g.addColorStop(1, TS.rgb(c2, 0)); z.fillStyle = g; z.fillRect(-26, -24, 34, 48); z.restore(); for (let i = 0; i < 15; i++) { const u = Math.pow(r(), 0.6), px = 16 + 214 * u, py = 24 + (r() + r() + r() - 1.5) * 15 * (0.45 + 0.55 * u), q = (1.0 + 2.1 * r() * r()) * (0.5 + 0.6 * u), h = z.createRadialGradient(px, py, 0, px, py, q * 3); h.addColorStop(0, TS.rgb(lift(c2, 0.42), 0.85)); h.addColorStop(0.3, TS.rgb(lift(c2, 0.12), 0.38)); h.addColorStop(1, TS.rgb(c2, 0)); z.fillStyle = h; z.fillRect(px - q * 3, py - q * 3, q * 6, q * 6); } return o; };
+    return (M[id] = { ray: this.sizes(ray, 3), dot: this.sizes(dot(col), 4), motes: this.sizes(swell(col), 4), gold: this._gd || (this._gd = this.sizes(swell([255, 186, 92]), 4)) });
+  },
+  /** Where a ray leaves the Sun: a streamer of its crown, broad below and drawn out thin. Painted once. */
+  root() {
+    if (this._rt) return this._rt; const W = 256, H = 96, o = this.cv(W, H), x = o.getContext('2d'), d = x.createImageData(W, H), e = d.data, rn = TS.rng(3), st = []; for (let i = 0; i < 24; i++) st.push(rn());
+    for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) { const u = (i + 0.5) / W, w = 0.45 * (0.13 + 0.87 * Math.exp(-Math.pow(u / 0.30, 1.35))), k = ((y + 0.5) / H - 0.5) / w, s = 0.76 + 0.40 * st[Math.max(0, Math.min(23, Math.floor(k * 9 + 12)))], a = 0.62 * Math.exp(-u / 0.42) * Math.exp(-Math.pow(Math.abs(k), 1.9) * 1.9) * s * TS.ss(1, 0.62, u) * TS.ss(0, 0.05, u), j = (y * W + i) * 4, c = this.ramp([[0, [255, 214, 140]], [0.5, [255, 178, 104]], [1, [250, 150, 110]]], u); e[j] = c[0]; e[j + 1] = c[1]; e[j + 2] = c[2]; e[j + 3] = Math.max(0, Math.min(255, a * 255 + rn() - 0.5)); }
+    x.putImageData(d, 0, 0); return (this._rt = this.sizes(o, 3));
+  },
+  /** The step of the light: how far its fronts have come (in the picture's own pixels), and how far one is behind another. */
+  beat(F, t, day) { return { v: F.out / 9, gap: F.out * (0.46 - 0.16 * (day == null ? 1 : day)) }; },
+  /** Where the tree of a world is, to which its light goes. */
+  crownOf(p) { const k = ZW.size(p.tree); return [p.TX, p.TY - p.TR * (0.86 + 0.95 * k), p.TR * (0.55 + 1.05 * k)]; },
+  /** The rays, behind the worlds: one for every open world with a tree. */
+  rays(c, G, o) {
+    const F = G.F, S = G.sun, t = o.t || 0, day = o.day == null ? 1 : o.day, al = (1 - TS.ss(0, 0.25, F.tr)) * (1 - TS.ss(9, 26, G.z)); if (F.real || al < 0.01) return; const B = this.beat(F, t, day), foc = o.focus ? o.focus.k : 1, W = F.W, H = F.H;
+    c.save(); c.globalCompositeOperation = 'lighter'; c.imageSmoothingQuality = 'low'; const dp = Math.min(2.6, o.dpr || 1), A = c.globalAlpha * al * foc, Q = G.P.filter(p => { p.sun = 0; return p.lit && p.tree > 0.02; }); this._bud = o.still ? 9 : 1; for (const p of Q) { p.at = this.crownOf(p); p.sa = Math.atan2(p.at[1] - S.Y, p.at[0] - S.X); }
+    for (const p of Q) {
+      const [tx, ty, tr] = p.at, dx = tx - S.X, dy = ty - S.Y, L = Math.hypot(dx, dy), crowd = Q.reduce((n, x) => { const d = Math.abs(((x.sa - p.sa) % 6.28318 + 9.42478) % 6.28318 - 3.14159); return n + (x === p ? 0 : Math.exp(-d * d / 0.09)); }, 1), r0 = S.R * 0.96, T = this.tint(p.w.id), rho = Math.hypot(p.PX, p.PY), len = L - r0; if (!T || len < 4) continue; const w = TS.clamp(tr * 0.95, 4, 30), rl = Math.min(S.R * 2.7, len * 0.94), rw = S.R * 0.60;
+      c.save(); c.translate(S.X, S.Y); c.rotate(p.sa); c.globalAlpha = A * (0.50 + 0.45 * day) / crowd; c.drawImage(this.fit(this.root(), rl * dp), r0, -rw, rl, rw * 2); c.globalAlpha = A * (0.55 + 0.45 * day); c.drawImage(this.fit(T.ray, len * dp), r0, -w, len, w * 2);
+      if (!o.still) {
+        const D = t * B.v, first = D % B.gap; p.sun = Math.exp(-((((D - rho) % B.gap) + B.gap) % B.gap) / B.v / 0.75); const gr = TS.clamp(tr * 0.50, 4.2, 15);
+        for (let d = first; d < rho; d += B.gap) { const u = d / rho, x = u * L; if (x < S.R * 0.9 || x > L) continue; const m = TS.ss(0.15, 0.9, u), k = TS.ss(S.R * 0.9, S.R * 1.6, x); for (const [im, q] of [[T.gold, 1 - m], [T.motes, m]]) if (q > 0.02) { c.globalAlpha = A * k * q * (0.60 + 0.40 * day); c.drawImage(this.fit(im, gr * 10.67 * dp), x - gr * 8.2, -gr, gr * 10.67, gr * 2); } }
+        if (o.wave != null) { const d = o.wave * F.out / 3.2, u = d / rho; if (u < 1 && u * L > S.R) { const g2 = gr * 1.7; c.globalAlpha = A; c.drawImage(this.fit(u < 0.6 ? T.gold : T.motes, g2 * 10.67 * dp), u * L - g2 * 8.2, -g2, g2 * 10.67, g2 * 2); } p.sun = Math.max(p.sun, d > rho ? Math.exp(-(d - rho) / (F.out / 3.2) / 0.9) * 1.5 : 0); }
+      }
+      c.restore();
+    }
+    if (o.wave != null && !o.still) {                                                              // the learner has touched it: one great front of light goes out over the plane
+      const d = o.wave * F.out / 3.2, k = d / F.out; if (k < 1.15) { const w = F.uq * 3.2 * G.z, a = 0.20 * TS.ss(1.15, 0.5, k) * TS.ss(0, 0.12, k); for (const [m, q] of [[1, 0.35], [0.55, 0.5], [0.22, 0.7]]) { c.globalAlpha = A * a * q; c.strokeStyle = 'rgb(255,214,150)'; c.lineWidth = w * m; c.beginPath(); for (let i = 0; i <= 72; i++) { const e = i / 72 * 6.2832, z = TS.SYS.at(F, d * Math.cos(e), d * Math.sin(e), 0); i ? c.lineTo(G.X(z.x), G.Y(z.y)) : c.moveTo(G.X(z.x), G.Y(z.y)); } c.stroke(); } }
+    }
+    c.restore();
+  },
+  /** The light has come: the tree glows in its own colour, more in the moment a front reaches it. */
+  arrive(c, p, G, o) {
+    const F = G.F; if (F.real || F.tr > 0.02 || !p.lit || !(p.tree > 0.02) || G.z > 26) return; const [x, y, r] = this.crownOf(p), day = o.day == null ? 1 : o.day, T = this.tint(p.w.id); if (!T) return; const a = (0.16 + 0.14 * day + 0.42 * Math.min(1.4, p.sun || 0)) * (1 - TS.ss(6, 20, G.z)); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= Math.min(1, a); const q = r * (2.1 + 0.25 * (p.sun || 0)); c.imageSmoothingQuality = 'low'; c.drawImage(this.fit(T.dot, 2 * q * Math.min(2.6, o.dpr || 1)), x - q, y - q, 2 * q, 2 * q); c.restore();
+  }
+};
+/** The Sun in Kotohana's sky, and as it is. */
+ZS.sun = function (c, s, t, hover, G, o) { ZS.SOL.draw(c, s, G.F, t, { light: 'gold', hover, dpr: o.dpr, day: o.day, still: o.still }); };
+TS.SYS.sun = function (c, s, t, hover, G, o) { ZS.SOL.draw(c, s, G.F, t, { light: 'white', hover, dpr: o.dpr, still: o.still }); };
+/** Where the Sun stands in a world's own sky, its pictures belong to that world's: whoever waits for the one is told when the other is there too. */
+for (const k of ['need', 'yardPics']) { const f = ZW[k]; ZW[k] = function (id, done) { if (ZS.SOL.SKY[id]) ZS.SOL.need(done); return f.call(this, id, done); }; }
 
 /* ===== 65-player.js ===== */
 /* ---------- 65-player: plays the learner's own audio or video file, one line at a time ----------
@@ -28208,7 +28393,7 @@ const SPOTS = {
 };
 
 /* 庭先: the things round the tree while it is seen from close by (64-tree-zyard). p: from the middle of the soil, in widths of
-   the pot; f: from the middle of the stone, in heights of the picture; old: at the empty pot. of: on this world alone; first: only where the seed was sown. */
+   the pot; f: from the middle of the stone, in heights of the picture; old: at the empty pot; sun: at the Sun, while it is up. of: on this world alone; first: only where the seed was sown. */
 const YARD = [
   { p: [0, 0.085], till: 0.13, first: 1, side: -1, jp: '種', r: 'たね', en: 'seed', l: ['この種から、最初の木が育つよ。小さいけれど、木になる力がぜんぶ入っているんだ。', 'From this seed the first tree will grow. It is small, but all it needs to become a tree is in it.'] },
   { p: [0, -0.10], from: 0.13, till: 0.26, jp: '芽', r: 'め', en: 'sprout, bud', l: ['芽が出たよ。人がうまくいき始めるときにも、「芽が出る」と言うんだ。', 'The sprout is out. 芽が出る is also said of a person for whom things are beginning to go well.'] },
@@ -28224,7 +28409,11 @@ const YARD = [
   { old: 1, from: 0.5, jp: '植え替え', r: 'うえかえ', en: 'repotting, planting elsewhere', l: ['木が大きくなると、植え替えをするよ。古い鉢は、もう空っぽだね。', 'When a tree has grown, it is planted elsewhere. The old pot is empty now.'] },
   { f: [-0.22, 0.035], side: -1, jp: '平たい石', r: 'ひらたいいし', en: 'flat stone', l: ['平たい石の上は、鉢を置くのにちょうどいいね。', 'The top of a flat stone is just right for a pot.'] },
   { f: [-0.50, -0.150], side: -1, jp: '地平線', r: 'ちへいせん', en: 'horizon', l: ['空と地面が出会うところが、地平線だよ。海なら「水平線」と言うんだ。', 'Where the sky meets the ground is the 地平線. At sea it is called 水平線.'] },
-  { f: [-0.168, -0.50], of: 'kyosei', jp: '富士山', r: 'ふじさん', en: 'Mount Fuji', l: ['富士山は、日本でいちばん高い山だよ。高さは3776メートル。', 'Mount Fuji is the highest mountain in Japan: 3,776 metres.'] },
+  { sun: 1, of: 'shusei', side: -1, jp: '朝日', r: 'あさひ', en: 'the morning sun', l: ['水星の極では、太陽はいつも地平線の近くにいるよ。地球で見る太陽より、二、三倍大きく見えるんだ。', 'At the pole of Mercury the Sun always stays near the horizon. It looks two to three times as large as it does from the Earth.'] },
+  { sun: 1, of: 'onsei', jp: '御来光', r: 'ごらいこう', en: 'sunrise seen from a high mountain', l: ['高い山の上から見る日の出を、「御来光」と言うよ。雲の海から太陽が出てくるんだ。', 'A sunrise seen from the top of a high mountain is called goraikō. The Sun comes up out of a sea of clouds.'] },
+  { sun: 1, of: 'kyosei', jp: 'ダイヤモンド富士', r: 'ダイヤモンドふじ', en: '“Diamond Fuji”', l: ['太陽が富士山の頂上に重なると、ダイヤモンドみたいに光るよ。同じ場所からは、一年に二回ぐらいしか見られないんだ。', 'When the Sun stands right on the summit of Mount Fuji, it shines like a diamond. From one and the same place it can be seen only about twice a year.'] },
+  { sun: 1, of: 'kasei', side: -1, jp: '青い夕日', r: 'あおいゆうひ', en: 'a blue setting sun', l: ['火星の夕日は青いよ。空気の中の細かい砂ぼこりが、青い光をよく通すからなんだ。', 'On Mars the setting Sun is blue, because the fine dust in the air lets blue light through best.'] },
+  { f: [-0.105, -0.345], of: 'kyosei', jp: '富士山', r: 'ふじさん', en: 'Mount Fuji', l: ['富士山は、日本でいちばん高い山だよ。高さは3776メートル。', 'Mount Fuji is the highest mountain in Japan: 3,776 metres.'] },
   { f: [0.40, -0.215], of: 'shusei', jp: '岩', r: 'いわ', en: 'rock', l: ['大きな石のことを「岩」と言うよ。', 'A big stone is called 岩.'] },
   { f: [-0.42, -0.36], of: 'onsei', side: -1, jp: '雲', r: 'くも', en: 'cloud', l: ['ここは、金星の雲の上だよ。地面は熱すぎるから、木は雲の上に立っているんだ。', 'This is above the clouds of Venus. The ground is far too hot, so the tree stands on the clouds.'] },
   { f: [0.09, -0.455], of: 'kasei', from: 0.5, jp: '思いのまま', r: 'おもいのまま', en: 'as one pleases', l: ['一本の木に、白い花も紅い花も咲く梅があるよ。その名前が「思いのまま」なんだ。', 'There is a plum that bears white and red flowers on one tree. Its name is 思いのまま: just as it pleases.'] },
@@ -28478,7 +28667,7 @@ const TreeWorlds = {
     const c = S.ctx, W = S.W, H = S.H, dpr = S.dpr, Z = S.zoom, stage = Tree.stageAt(S.prog), g = S.g;
     const ride = S.ride ? this.rideStep(S, t) : null; if (S.zoom && !Z) return this.frameSys(S, t, dt);          // the ride is over: into the world
     if (S.view === 'sys' && !Z && S.sysRun && !S.anim) S.sysDays = (S.sysDays || 0) + dt * this.rate();
-    this.stepTrue(S, dt); let camZ = this.camNow(S, dt), k = 1;
+    if (S.sunTap) { S.sunTap = 0; S.sunT = t; } this.stepTrue(S, dt); let camZ = this.camNow(S, dt), k = 1;
     if (Z) {
       if (!Z.t0) Z.t0 = t;
       const u = clamp((t - Z.t0) / Z.dur, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(2 - 2 * u, 3) / 2; k = Z.dir === 'out' ? e : 1 - e;
@@ -28490,7 +28679,7 @@ const TreeWorlds = {
     const hv = !S.hover ? null : S.hover.kind === 'orb' ? S.hover.w : S.hover.kind;
     try {
       S.sysCam = TS.SYS.draw(c, W, H, Object.assign({ ms: this.ms(S), skin: this.skin(), t, wid: this.shown(S).id, stage, g, cam: camZ,
-        focus: Z ? { id: TS.NINE[Z.i].id, k, P: Z.P } : null, hover: hv, sel: S.sel, dpr, dt, still: S.reduce, rate: S.sysRun && !Z && !ride ? this.rate() : 0, net: Z ? null : S.net || (S.net = ZS.net()), garden: this.garden(S) }, this.sysOpts(S, stage, g)));
+        focus: Z ? { id: TS.NINE[Z.i].id, k, P: Z.P } : null, hover: hv, sel: S.sel, dpr, dt, still: S.reduce, rate: S.sysRun && !Z && !ride ? this.rate() : 0, net: Z ? null : S.net || (S.net = ZS.net()), garden: this.garden(S), day: S.sunDay != null ? S.sunDay : S.fill == null ? 1 : S.fill, wave: S.sunT == null || t - S.sunT > 4.4 ? null : t - S.sunT }, this.sysOpts(S, stage, g)));
     } catch (e) { console.error(e); }
     if (Z) {
       const sk = 1 - TS.ss(0.05, 0.45, k), ob = 1 - TS.ss(0.80, 0.97, camZ.kz), fl = Z.full ? 1 - TS.ss(0, 0.10, Z.u) : 0;   // the world's own sky thins into space; the world itself, with its tree, shrinks into its place (or the other way round)
@@ -28565,8 +28754,8 @@ const TreeWorlds = {
     if (S.view === 'sys') {
       const hit = TS.SYS.hit(S.sysCam, x, y);
       if (S.ride) { if (click) S.ride.skip = true; return; }                  // a tap shortens the ride
-      if (click) { S.pin = hit; S.sel = hit && hit.kind === 'orb' ? hit.w : null; S.hover = hit; this.tip(S, hit, x, y, !!hit); Tree.kick(S); return; } if (S.pin) return;
-      S.hover = hit; this.tip(S, hit, x, y, false); S.el.style.cursor = hit && hit.kind === 'orb' ? 'pointer' : ''; return;
+      if (click) { S.pin = hit; S.sel = hit && hit.kind === 'orb' ? hit.w : null; S.hover = hit; if (hit && hit.kind === 'sun') S.sunTap = 1; this.tip(S, hit, x, y, !!hit); Tree.kick(S); return; } if (S.pin) return;
+      S.hover = hit; this.tip(S, hit, x, y, false); S.el.style.cursor = hit && (hit.kind === 'orb' || hit.kind === 'sun') ? 'pointer' : ''; return;
     }
     let hit = (S.names && TreeLive.spotHit(S, x, y, true)) || TreeLive.hit(S, x, y);   // a name on the world, or a word going round it
     const kh = !hit && typeof YM !== 'undefined' && YM.kanjiHit ? YM.kanjiHit(S.W, S.H, x, y) : null;   // a kanji in the roots
@@ -28629,7 +28818,6 @@ const TreeWorlds = {
         h('div.tw-acts', h('button.btn.small.primary', { type: 'button', onclick: e => { e.stopPropagation(); App.go('review', { start: true, first: q.id }); } }, 'Wake it up'))];
     }
     if (hit.kind === 'orb') return this.stationBody(S, Worlds.byId(hit.w)); if (hit.kind === 'world') return this.worldBody(S, Worlds.byId(hit.w));
-    if (hit.kind === 'sun') return [h('h4', h('span', { lang: 'ja' }, '太陽'), ' the Sun ', h('span.tw-ro', { lang: 'ja' }, 'たいよう')), h('p', 'All nine worlds go round it on the real planets’ orbits, where they really are on ' + this.dateText(S) + '.'), h('p.tw-note', 'In Kotohana’s sky it is 天照 Amaterasu, the sun kami, drawn as a golden chrysanthemum of sixteen petals (菊).')];
     if (hit.kind === 'moon') {
       const T = TS.EPH.T(this.ms(S)), ml = TS.EPH.moon(T)[0], e = TS.EPH.pos('earth', T), sl = (Math.atan2(e[1], e[0]) * 180 / Math.PI + 540) % 360, el = ((ml - sl) % 360 + 360) % 360;
       const ph = el < 12 || el >= 348 ? '新月 (しんげつ), a new moon' : el < 80 ? '三日月 (みかづき), a waxing crescent' : el < 100 ? '上弦の月 (じょうげんのつき), the first quarter' : el < 168 ? 'a waxing gibbous moon' : el < 192 ? '満月 (まんげつ), a full moon' : el < 260 ? 'a waning gibbous moon' : el < 280 ? '下弦の月 (かげんのつき), the last quarter' : '有明の月 (ありあけのつき), a waning crescent, still up at dawn';
@@ -28827,7 +29015,7 @@ Bus.on('tree-world', () => { const S = TreeWorlds._hero; if (S && !S.dead && S.W
 /* in the phone app: the pictures of the worlds that are open are fetched quietly, one after the other, so that they are there without a connection too (the service worker keeps them) */
 TreeWorlds.keepOffline = function () {
   if (this._kept || typeof ZW.V === 'string' || !/^https?:$/.test(location.protocol) || !navigator.serviceWorker || !navigator.serviceWorker.controller) return; const c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return; this._kept = 1;
-  const L = ['thumbs', 'trees'].concat(TS.NINE.filter(w => Worlds.open(w)).map(w => w.id), ZW.near(Tree.gAt(Tree.view() ? Tree.view().N : 0)) ? TS.NINE.filter(w => Worlds.open(w)).map(w => 'near-' + w.id) : []), next = () => { const f = L.shift(); if (f) fetch(ZW.base + f + '.js?v=' + (ZW.V[f] || '0')).catch(() => {}).then(() => setTimeout(next, 1500)); }; setTimeout(next, 8000);
+  const L = ['thumbs', 'trees', 'sun'].concat(TS.NINE.filter(w => Worlds.open(w)).map(w => w.id), ZW.near(Tree.gAt(Tree.view() ? Tree.view().N : 0)) ? TS.NINE.filter(w => Worlds.open(w)).map(w => 'near-' + w.id) : []), next = () => { const f = L.shift(); if (f) fetch(ZW.base + f + '.js?v=' + (ZW.V[f] || '0')).catch(() => {}).then(() => setTimeout(next, 1500)); }; setTimeout(next, 8000);
 };
 { const _attach = TreeWorlds.attach; TreeWorlds.attach = function (S) { _attach.call(this, S); if (S.kind === 'hero') try { this.keepOffline(); } catch (e) {} }; }
 
@@ -29003,7 +29191,7 @@ Object.assign(TreeLive, {
   /** The things round the tree while it is seen from close by (YARD in 66-planet-spots). */
   yard(S, id, g) {
     const L = S.cam.L, out = []; for (const q of YARD) {
-      if (g < (q.from || 0) || g >= (q.till || 9) || q.of && q.of !== id || q.first && id !== ZW.FIRST) continue; const n = q.ware && ZW.WARE[id][2], w = n && WARES[n], s = w ? { jp: n, r: w[0], en: w[1], l: [w[2], w[3]], n: 1 } : q, o = q.old && ZW.oldPot(L, S.W), x = o ? o.x - o.w * 0.2 : q.p ? L.cx + q.p[0] * L.pot : L.cx + q.f[0] * L.s, y = o ? o.y - o.w * 0.30 : q.p ? L.soil + q.p[1] * L.pot : L.foot + q.f[1] * L.s; if (x > 6 && x < S.W - 6 && y > 6 && y < S.H - 6) out.push({ s: Object.assign({ n: 1, side: q.side }, s), x, y });
+      if (g < (q.from || 0) || g >= (q.till || 9) || q.of && q.of !== id || q.first && id !== ZW.FIRST) continue; const sol = q.sun && ZS.SOL.place(S.W, S.H, L, id, ZW.night(id)); if (q.sun && !(sol && sol.a > 0.5)) continue; const n = q.ware && ZW.WARE[id][2], w = n && WARES[n], s = w ? { jp: n, r: w[0], en: w[1], l: [w[2], w[3]], n: 1 } : q, o = q.old && ZW.oldPot(L, S.W), x = sol ? sol.X : o ? o.x - o.w * 0.2 : q.p ? L.cx + q.p[0] * L.pot : L.cx + q.f[0] * L.s, y = sol ? sol.Y - sol.R * 0.45 : o ? o.y - o.w * 0.30 : q.p ? L.soil + q.p[1] * L.pot : L.foot + q.f[1] * L.s; if (x > 6 && x < S.W - 6 && y > 6 && y < S.H - 6) out.push({ s: Object.assign({ n: 1, side: q.side }, s), x, y });
     } return out;
   },
   /** Where each name is written: beside its point, on its own side, out of the way of the others. */
@@ -29104,7 +29292,7 @@ Object.assign(TreeWorlds, {
   /** The camera for this frame, moved toward where it is wanted. */
   camNow(S, dt) {
     let U = S.uc; if (!U || U.W !== S.W || U.H !== S.H) { this.goHome(S, true); U = S.uc; U.W = S.W; U.H = S.H; }
-    const e = S.reduce || !dt ? 1 : 1 - Math.exp(-dt * (U.k || 7)), lz = Math.log(U.z); U.z = Math.exp(lz + (Math.log(U.tz) - lz) * e); U.x += (U.tx - U.x) * e; U.y += (U.ty - U.y) * e; if (Math.abs(U.z / U.tz - 1) < 0.0004) U.z = U.tz; return { z: U.z, rz: Math.pow(U.z, S.W < 520 ? 0.80 : 0.72), fx: U.x, fy: U.y, sx: S.W / 2, sy: S.H / 2 };
+    const e = S.reduce || !dt ? 1 : 1 - Math.exp(-dt * (U.k || 7)), lz = Math.log(U.z); U.z = Math.exp(lz + (Math.log(U.tz) - lz) * e); U.x += (U.tx - U.x) * e; U.y += (U.ty - U.y) * e; if (Math.abs(U.z / U.tz - 1) < 0.0004) U.z = U.tz; return { z: U.z, rz: Math.pow(U.z, S.W < 520 ? 0.92 : 0.72), fx: U.x, fy: U.y, sx: S.W / 2, sy: S.H / 2 };
   },
   /** A place on the screen, in the picture's own pixels. */
   camPt(S, sx, sy) { const U = S.uc; return [(sx - S.W / 2) / U.z + U.x, (sy - S.H / 2) / U.z + U.y]; },
@@ -29112,7 +29300,7 @@ Object.assign(TreeWorlds, {
   zoomAt(S, f, sx, sy) { const U = S.uc; if (!U) return; const z = clamp(U.tz * f, 1, 14), a = [(sx - S.W / 2) / U.tz + U.tx, (sy - S.H / 2) / U.tz + U.ty]; U.k = 7; this.camSet(S, z, a[0] - (sx - S.W / 2) / z, a[1] - (sy - S.H / 2) / z); },
   /** Close to a body: what the camera wants to see of it. */
   flyTo(S, hit) {
-    const G = S.sysCam; if (!G || !hit) return; let p = null, z = 5; if (hit.kind === 'orb') { p = G.P.find(x => x.w.id === hit.w); z = p.giant ? 4.6 : 6.5; } else if (hit.kind === 'sling') { p = G.hubs.find(h => h.hub === hit.hub && h.s === hit.s); z = 7; } else if (hit.kind === 'belt' || hit.kind === 'bonsai') { p = G.ceres; z = 5.2; } if (!p) return; const U = S.uc; U.k = 3.4; const q = [(p.X - S.W / 2) / U.z + U.x, (p.Y - S.H / 2) / U.z + U.y]; this.camSet(S, z, q[0], q[1]);
+    const G = S.sysCam; if (!G || !hit) return; let p = null, z = 5; if (hit.kind === 'orb') { p = G.P.find(x => x.w.id === hit.w); z = p.giant ? 4.6 : 6.5; } else if (hit.kind === 'sling') { p = G.hubs.find(h => h.hub === hit.hub && h.s === hit.s); z = 7; } else if (hit.kind === 'belt' || hit.kind === 'bonsai') { p = G.ceres; z = 5.2; } else if (hit.kind === 'sun') { p = G.sun; z = S.W < 520 ? 5.6 : 4.4; } if (!p) return; const U = S.uc; U.k = 3.4; const q = [(p.X - S.W / 2) / U.z + U.x, (p.Y - S.H / 2) / U.z + U.y]; this.camSet(S, z, q[0], q[1]);
   },
   camUi(S) {
     const b = S.zoomEl; if (!b || !S.uc) return; const all = S.uc.tz <= 1.001, near = this.camHome(S).z > 1.001; b._out.disabled = all; b._home.disabled = all && !near;      // (on a narrow screen the view rests close to the learner's world: from the whole system the button leads back there)
@@ -29175,10 +29363,22 @@ Object.assign(TreeWorlds, {
 
   /* ----- the cards ----- */
   const ja = t => h('span', { lang: 'ja' }, t), say = t => h('button.btn.small.ghost.pl-say', { type: 'button', title: 'Listen', 'aria-label': 'Listen', onclick: e => { e.stopPropagation(); try { Voice.speak(t); } catch (x) {} } }, '🔊'), line = (jp, plain, en) => [h('p.ts-line', ja(jp), ' ', say(plain || jp)), h('p.tw-note', en)];
+  const nb = t => h('span', { lang: 'ja', style: { whiteSpace: 'nowrap' } }, t);      // (a word that is never broken over two lines)
   const closer = (S, hit, t) => h('button.btn.small', { type: 'button', onclick: e => { e.stopPropagation(); TreeWorlds.tip(S, null); TreeWorlds.flyTo(S, hit); } }, t || 'Look closer');
   /** What is really at each of these places. */
   const L4 = { earth: { 1: 'Two small asteroids, 2010 TK7 and 2020 XL5, go round the Sun with the Earth at this place.', '-1': 'Nothing has been found at this place yet: it is still free.' }, jupiter: { 1: 'Thousands of asteroids, the Greek camp, have shared Jupiter’s orbit here since the Solar System was young.', '-1': 'Thousands of asteroids, the Trojan camp, have shared Jupiter’s orbit here since the Solar System was young.' }, saturn: { 1: 'One asteroid is known to be here, 2019 UO14, and it came only about 2,000 years ago.', '-1': 'Nothing is known to be here: Jupiter pulls things out of this place in time.' }, uranus: { 1: 'Two asteroids are known to be here, 2011 QF99 and 2014 YX49.', '-1': 'Nothing has been found at this place yet.' }, neptune: { 1: 'More than twenty asteroids are known to go before Neptune here.', '-1': 'A few asteroids are known to follow Neptune here.' } };
+  /** How long light is on its way over a distance (au), as people say it: '8分', its reading, and in English. */
+  const lightTime = au => { const m = au * 499.005 / 60, hours = m >= 90, n = Math.max(1, Math.round(hours ? m / 60 : m)), u = hours ? '時間' : '分'; let r = ''; try { r = Analyzer.counterRead(n, u); } catch (e) {} return { n, u, jp: n + u, r, en: n + (hours ? ' hours' : ' minutes') }; };
+  TreeWorlds.lightTime = lightTime;
   TreeWorlds.cardBody = function (S, hit) {
+    if (hit.kind === 'sun') {
+      const T = TS.EPH.T(this.ms(S)), au = b => { const p = TS.EPH.pos(b, T); return Math.hypot(p[0], p[1], p[2]); }, w = this.shown(S), b = TS.SYS.BODY[w.id], J = TS.REAL.JP[b], L = lightTime(au(b)), far = b === 'pluto' ? 'earth' : 'pluto', K = lightTime(au(far)), en = x => x.replace(/^the /, ''), st = Tree.state ? Tree.state() : null, real = this.skin() !== 'kotohana';
+      return [h('h4', ja('太陽'), ' the Sun ', h('span.tw-ro', { lang: 'ja' }, 'たいよう')),
+        line('木は日の光で大きくなります。', '', ['Trees grow big by the light of the sun, ', nb('日の光'), ' (', nb('ひのひかり'), ').']),
+        line('光は' + J[0] + 'まで' + L.jp + 'かかります。', '', 'Its light takes ' + L.en + (L.r ? ' (' + L.r + ')' : '') + ' to reach ' + J[2] + ', where you are, and ' + K.en + ' to reach ' + TS.REAL.JP[far][2] + '.'),
+        st && st.goal && !real ? h('p', h('b', { lang: 'ja' }, '今日の光'), ' Today’s light: ' + Math.round(S.sunDay != null ? S.sunDay * st.goal : st.today) + ' of ' + st.goal + '. The more you do in a day, the more of it runs along the rays to your trees.') : null,
+        h('p.tw-note', real ? ['This is its true colour, white. Its crown, ', ja('コロナ'), ', can be seen by eye only in a total eclipse: ', nb('皆既日食'), ' (', nb('かいきにっしょく'), ').'] : ['A saying for when nobody is looking: ', nb('お天道様が見ている'), ' (', nb('おてんとうさまがみている'), '), “the Sun is watching”.']), h('div.tw-acts', closer(S, hit))].flat().filter(Boolean);
+    }
     if (hit.kind === 'sling') {
       const J = TS.REAL.JP[hit.hub], n = hit.s > 0 ? 4 : 5; return [h('h4', ja('加速リング'), ' Sling ring ', h('span.tw-ro', { lang: 'ja' }, 'かそくリング'), h('span.tw-lv', ja(J[0]), ' L' + n)),
         line('列車は、このリングの中を何周も回って、だんだん速くなります。', '', 'The train goes round and round inside this ring and gets faster and faster. Then it is let go, and flies on without rails to the next ring, which catches it and slows it down.'), h('p', 'It stands 60° ' + (hit.s > 0 ? 'before ' : 'behind ') + J[2] + ' on the same orbit, a place where a thing stays where it is put. ' + L4[hit.hub][hit.s]),
