@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; script-src 'self' file: blob: 'wasm-unsafe-eval' 'sha256-M+R7qeRe4aTDs8+3s/hDXPyyMJgwsjX1RI4YDr80Bms=' 'sha256-4cH72/XV/KtbXK7JuB9OMsVhFve8J7aomhhcgBG6DoM=' https://www.youtube.com/iframe_api https://www.youtube.com/s/player/ https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js https://xravia.github.io/kotonoha/data/; worker-src 'self' file: blob:; style-src 'self' file: 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' file: data: https://fonts.gstatic.com; img-src 'self' file: data: blob: https://i.ytimg.com; media-src 'self' file: data: blob: https: http:; connect-src 'self' file: data: blob: https: http:; frame-src 'self' file: https://www.youtube.com https://www.youtube-nocookie.com https://xravia.github.io/kotonoha/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23263a7a%22/%3E%3Ctext x=%2232%22 y=%2246%22 font-size=%2238%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22serif%22%3E%E8%A8%80%3C/text%3E%3C/svg%3E">
 <title>Kotonoha Japanese Game</title>
@@ -209,7 +210,7 @@ dialog.modal::backdrop { background: rgba(10, 15, 35, .5); }
 .modal-in { display: flex; flex-direction: column; max-height: inherit; }
 .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 12px 20px; border-bottom: 1px solid var(--rule); }
 .modal-head h2 { font-size: 18px; }
-.modal-body { display: flex; flex-direction: column; gap: 16px; padding: 18px 20px 22px; overflow-y: auto; }
+.modal-body { position: relative; display: flex; flex-direction: column; gap: 16px; padding: 18px 20px 22px; overflow-y: auto; }      /* (relative: labels for screen readers stand absolute, and without it they made the dialog itself scroll on into an empty page) */
 .modal-body section { display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 1px solid var(--rule); }
 .modal-body section:first-child { border-top: 0; padding-top: 0; }
 .modal-body section h3 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
@@ -1087,6 +1088,8 @@ button.kcell:hover { border-color: var(--ai); }
 /* ---------- the phone app ---------- */
 .install-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border: 1px solid var(--ink); border-radius: var(--r); background: var(--surface); flex-wrap: wrap; }
 .install-card h2 { font-size: 18px; font-weight: 400; }
+.save-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }      /* two saves, side by side (34-backup) */
+.save-side { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: var(--well); border-radius: var(--r); } .save-side h3 { font-size: 14px; color: var(--ink-2); }
 .phone-set .btn-row { margin-top: 8px; }
 @media (max-width: 860px) {
   .tabbar .nav-jp, .tabbar .nav-en { white-space: nowrap; }
@@ -1417,9 +1420,12 @@ body.drop-on::after { content: 'Drop your songs: each becomes a lesson'; positio
 .th-nomedia .store-links { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.18); color: #e7ebf7; text-align: left; max-width: 640px; }
 .th-nomedia .store-links a { color: #fff; }
 .th-nomedia .store-links .fine { color: #b9c1d9; }
-.update-bar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 9000; display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 18px;
+/* the notice of a new version: as wide as its words, above whatever stands at the foot of the screen (the tabs, the quiz's own button, the player) */
+.update-bar { position: fixed; left: 8px; right: 8px; bottom: 18px; margin: 0 auto; width: fit-content; max-width: min(600px, calc(100vw - 16px)); z-index: 9000; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; line-height: 1.4;
   background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.18); font-size: 14px; }
-@media (max-width: 700px) { .update-bar { bottom: 76px; } }
+.update-bar .btn { flex: none; } .update-bar .icon-btn { margin-left: -8px; }
+body:has(.uta-go) .update-bar { bottom: 80px; }
+@media (max-width: 860px) { .update-bar { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); } body:has(.uta-go) .update-bar { bottom: calc(140px + env(safe-area-inset-bottom, 0px)); } }
 
 /* the downloader (56-dl) */
 .dl-card .dl-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 6px; }
@@ -13246,6 +13252,78 @@ function jpDate(d) {
   return (d.getMonth() + 1) + '月' + d.getDate() + '日（' + '日月火水木金土'[d.getDay()] + '）';
 }
 
+/* ===== 05-outside.js ===== */
+/* ---------- 05-outside: what the game loads from other sites, each at one exact state ----------
+   Made by `node tools/outside.js pin` (never by hand). Code has a fingerprint (sri) and is not run if one byte differs; a model is named by the commit it was
+   tested at, the voice's files by their SHA-256. Without this, "the newest version" of somebody else's code would run in the learner's page the day it appears. */
+'use strict';
+const OUTSIDE = {
+  code: {
+    hls: { url: 'https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js', sri: 'sha384-OYXwUsBNRex9vwWB4Qxhv5BJQXmysScivKT6Q/AC3xiCOcczxtUcVMrTZ4DbM7M2' },
+    asr: { url: 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js', sri: 'sha384-sOua6i337lNLWtuIG44PBf5JXIvhoicFClCcI4XHDe/eHW3dwhQ3Y6t6wQjfRrkT' },
+    asrGlue: { url: 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs', sri: 'sha384-7GJqH5vc83Yt7VHwrMXTM8bNCrt/e/8eCtok8zlB2u5dwqmhzSakzCkQWrfYGRN4' },
+    asrWasm: { url: 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm', sri: 'sha384-u/bDsx39c+wt0LbHmOCydxt4fyiig3118hQgOTfOvrfkgScM4hRo2IwTtlxyoI02' },
+    voiceWasm: { url: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort-wasm-simd-threaded.wasm', sri: 'sha384-bQJgW/bZhNOlc9KU45Zu0dyd0EFfNpkOZjfHyH/90dkZQSBBGkFTsAJaabSyYA4Z' }
+  },
+  voice: {
+    at: 'https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/',
+    files: {
+      'onnx/model_quantized.onnx': 'fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478',
+      'voices/jf_alpha.bin': '56b479360aad9f367aeb8cef908f9201cf48b4555e488c5f4590c9dfcd978bb6',
+      'voices/jf_gongitsune.bin': '0f1181f3772d27b7c12aaf4bcd71e31b186c4146e330d074a3dc64ee392af396',
+      'voices/jf_tebukuro.bin': '29c6c0561b4288d59639677bebe7533c919743d5ea68d0d2ae992644beea6696',
+      'voices/jf_nezumi.bin': '13cb71eebb0b48739d444558322aa35a8c9a489b80e1e631f14d2e6aea93026b',
+      'voices/jm_kumo.bin': '09e959d239724c734d65661f06f14cdabcddfd476bfaaad905a937099ae9e64f'
+    }
+  },
+  hear: {
+    'willopcbeta/whisper-small-jp-ONNX': 'f8eedc6706a5265bc2f8d7d7890d4cd8e0f7115c',
+    'onnx-community/whisper-small': '36050c46d777d46dc4b5f43f6d90574fc38f8732',
+    'onnx-community/whisper-base': '27a07b4b52b3a4c5886134bb4320e93e1a4bbc7c'
+  },
+  llm: {
+    libs: '031aa891fe09882276f106a580f29161fc1968e2',
+    models: {
+      'Qwen2.5-1.5B-Instruct-q4f16_1-MLC': {
+        at: '9bd564b064631febf14deadcac492efb761d60c3',
+        config: 'sha384-edTpAfxnd5O5jvlUbExraVs/Bmqwpni3s8wpFZMcNPSG+5O9sr1ltJJG9zQaM/Vb',
+        tokenizer: 'sha384-l5K5CpBtbywB5lTHysuesWqCadOP0PqIM5CaLYNPn2xpBA30Q5pAgRo4L1K2EjDM',
+        lib: 'sha384-LqpglGl7vUInmGS4OYNXTQAiqb9UGU2NrHr7CCy4vFqFiVPdk12p8FABkPSDvwRr'
+      },
+      'Qwen2.5-1.5B-Instruct-q4f32_1-MLC': {
+        at: 'a822ee410075710c9673005eafa017b90136b85d',
+        config: 'sha384-s7l0iGYBJ5APr2LPnSwXd3hasAK5nEGN1sn/CuuY34cGyQ6tFkvGxzWmv1x4G3ay',
+        tokenizer: 'sha384-l5K5CpBtbywB5lTHysuesWqCadOP0PqIM5CaLYNPn2xpBA30Q5pAgRo4L1K2EjDM',
+        lib: 'sha384-whU7/Bx5xEJ47pa1lMHbrCuwAxv7ep2zRqezLY5gKxeITrOM/Zx7hA1sFLK140sy'
+      },
+      'gemma-2-2b-jpn-it-q4f16_1-MLC': {
+        at: 'f052549e60b778bd6df27def1422e17ef4233fbb',
+        config: 'sha384-tCWQP3FBzBJ0jIXN8zpt6cR7VyzHGJHFANMORpLQmiM39D4h4OaMePaOh+tIcGz2',
+        tokenizer: 'sha384-IccHsMcE4AcRKsv+9PUluanG1HkPNYIvoACVCZWj4Ze2yGjl3gfkx+ds5d0An76l',
+        lib: 'sha384-fBzgrQmrcpRDFr0iM3DKO7OjCWPXr10wvvUgjN7S1dFrk96cw+K1C3Mm6NHnoWqJ'
+      },
+      'gemma-2-2b-jpn-it-q4f32_1-MLC': {
+        at: '5cc4cdbbf2c3e2e9f671e58228c18a243356be7b',
+        config: 'sha384-E6A7QMPbtuce7XbBNnb+FgzKWdmxhyLNoXHf2TsSlE3AuBBDID8fi2l6ngq/dJFC',
+        tokenizer: 'sha384-IccHsMcE4AcRKsv+9PUluanG1HkPNYIvoACVCZWj4Ze2yGjl3gfkx+ds5d0An76l',
+        lib: 'sha384-38MzSzL7HQB3+jrVcSHn3X4Zyk+hqC37cloxfIysGZLno+ZQRQmKVAgIEiKJK0tB'
+      },
+      'Qwen3-4B-q4f16_1-MLC': {
+        at: 'a5c9fab855e3ccbdfed2e7e69683d75f30332161',
+        config: 'sha384-Yo1DjNqBDvWubvvsyygtHsm1QMVZSH2/kEysKCGdOFTlH3pYFhOkkv5HTm9H7EBV',
+        tokenizer: 'sha384-bBcp1iraOY8O3lJXFKDjSlRbqFZ2wbSX1HMscuq4lbj4bO+YyBt2tRf6Kj8+hxFw',
+        lib: 'sha384-cwAPeZ0xlwml4GreBfWz6rgWtDDJX94WJKQozkQMBK9DNE3aPvYeYOWKlHhrMbry'
+      },
+      'Qwen3-4B-q4f32_1-MLC': {
+        at: 'b7e4eb1ba80728187fb5df44055cc1a7c32310e0',
+        config: 'sha384-fCk4mKYrYzHNg6Bqg7VTJpdhVqJgq9kj0NPOLq0VKr4+owioueKNNPnkkBcG1Cjt',
+        tokenizer: 'sha384-bBcp1iraOY8O3lJXFKDjSlRbqFZ2wbSX1HMscuq4lbj4bO+YyBt2tRf6Kj8+hxFw',
+        lib: 'sha384-j/0pgFjLIv4nBu52MKMBiKcz/vlJBnLwEnl2h5/GN88r84ae2SlRsIf8s4fcl7uV'
+      }
+    }
+  }
+};
+
 /* ===== 10-jp.js ===== */
 /* ---------- 10-jp: Japanese text utilities (pure, no DOM) ---------- */
 'use strict';
@@ -14331,18 +14409,31 @@ const Game = {
 const Lib = {
   list: [], _stageCache: new Map(),
   DYN: ['opened', 'offset', 'final', 'through', 'watch', 'lastMode', 'imSec', 'playAll', 'plan', 'fav', 'offsetSet', 'ytOffset', 'ytOffsetSet', 'timingOff', 'fileOff'], STAGE_DYN: ['st', 'best', 'stars', 'pre', 'tries', 'seen', 'eff', 'play'],
+  lost: [],            // lessons on the learner's list that did not open: { id, title, away }. away: only out of reach for now
   async load() {
-    const out = [];
+    const out = [], lost = [];
     for (const id of Game.p.media) {
       try {
         const m = await Store.get('m_' + id);
-        if (!m || !Array.isArray(m.lines) || !Array.isArray(m.stages)) continue;
+        if (!m || !Array.isArray(m.lines) || !Array.isArray(m.stages)) { lost.push({ id, title: (m && typeof m.title === 'string' && m.title) || '' }); continue; }
         const pr = await Store.get('mp_' + id);
         if (pr) this._applyProgress(m, pr);
         out.push(m);
-      } catch (e) { console.warn('media load failed', id, e); }
+      } catch (e) { console.warn('media load failed', id, e); lost.push({ id, title: '', away: true }); }
     }
-    this.list = out;
+    this.list = out; this.lost = lost;
+    for (const x of lost) if (!x.title) { try { x.title = await this.titleOfLost(x.id); } catch (e) {} }
+  },
+  /** One of them, in a sentence: “its title”, or what is known of it. */
+  called(x) { return !x.title ? 'a lesson' : /^(the|a) lesson /.test(x.title) ? x.title : '“' + x.title + '”'; },
+  /** What a lesson that is gone was called: from the save kept before the last import, the file kept for it, its words, or the day it was added (uid). */
+  async titleOfLost(id) {
+    let copy = null; try { copy = Store.mode === 'idb' ? JSON.parse(await Idb.kvGet('restoreCopy') || 'null') : null; } catch (e) {}
+    const was = copy && Array.isArray(copy.media) && copy.media.find(m => m && m.id === id); if (was && was.title) return String(was.title);
+    const f = await MediaCache.get(id); if (f && f.name) return JP.cleanTitle(f.name) || f.name;
+    const w = Array.from(Srs.items.values()).filter(it => it.src === id).slice(0, 3).map(it => it.w); if (w.length) return 'the lesson with ' + w.join('、');
+    const at = /^m[0-9a-z]{9,10}$/.test(id) ? parseInt(id.slice(1, 9), 36) : 0;
+    return at > 1.5e12 && at <= now() ? 'a lesson from ' + new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'long' }) : '';
   },
   _progressDoc(m) {
     const doc = { kind: 'mprog', id: m.id, opened: m.opened || 0, offset: m.offset || 0, final: m.final || { best: null, tries: 0 }, through: m.through || { n: 0, last: null },
@@ -14377,11 +14468,12 @@ const Lib = {
   },
   async remove(id) {
     const m = this.get(id);
-    this.list = this.list.filter(x => x.id !== id);
+    this.list = this.list.filter(x => x.id !== id); this.lost = this.lost.filter(x => x.id !== id);
     Game.p.media = Game.p.media.filter(x => x !== id);
     if (Game.p.lastMedia === id) Game.p.lastMedia = null;
     Game.touch();
     if (m) for (let n = 0; n < m.stages.length; n++) { this._stageCache.delete(id + ':' + n); await Store.del('st_' + id + '_' + n); }
+    else if (Store.mode === 'idb') for (const k of Idb.keys()) if (k.indexOf('st_' + id + '_') === 0) await Store.del(k);      // one that would not open: how many stages it had is not known
     await Store.del('m_' + id);
     await Store.del('mp_' + id);
     MediaCache.del(id);
@@ -14487,6 +14579,7 @@ const MediaCache = {
 'use strict';
 
 const Idb = {
+  KEPT: 'kotonoha.kept',                                   // in localStorage: there is a save in this browser's database
   db: null, cache: new Map(), _dirty: new Map(), _timer: 0, _busy: false, NAME: 'kotonoha-save', STORE: 'docs',
   open() {
     return new Promise((res, rej) => {
@@ -14501,9 +14594,10 @@ const Idb = {
   async init() {
     await this.open();
     await new Promise((res, rej) => {
-      const tx = this.db.transaction([this.STORE,'kv']), os = tx.objectStore(this.STORE);
-      const epoch = tx.objectStore('kv').get('restoreEpoch');
-      epoch.onsuccess = () => { this.epoch = epoch.result; };
+      // every start raises the epoch: whoever read the save before this one can no longer write to it (see flush, and 32-tabs)
+      const tx = this.db.transaction([this.STORE,'kv'], 'readwrite'), os = tx.objectStore(this.STORE), kv = tx.objectStore('kv');
+      const epoch = kv.get('restoreEpoch');
+      epoch.onsuccess = () => { this.epoch = (epoch.result || 0) + 1; kv.put(this.epoch, 'restoreEpoch'); };
       const rq = os.openCursor();
       rq.onsuccess = () => { const c = rq.result; if (c) { this.cache.set(c.key, c.value); c.continue(); } else res(); };
       rq.onerror = () => rej(rq.error);
@@ -14562,7 +14656,7 @@ const Idb = {
         if (epoch.result !== this.epoch) {
           this.stale = true;
           tx.abort();
-          toast('Progress changed in another tab. Reload before continuing.', 'bad');
+          if (typeof Tabs !== 'undefined') Tabs.lost();
           return;
         }
         for (const [k, put, value] of batch) { if (put) os.put(value, k); else os.delete(k); }
@@ -14596,8 +14690,13 @@ const Idb = {
         for (const k of moved) { const v = this.lsGet(k); if (v) Idb.set(k, v); }
         if (moved.length) await new Promise(r => setTimeout(r, 300));
       }
-      this.mode = 'idb'; this._status('local');
-    } catch (e) { console.warn('IndexedDB unavailable, using localStorage', e); }
+      this.mode = 'idb'; this._status('local'); if (Idb.cache.has('profile')) try { localStorage.setItem(Idb.KEPT, '1'); } catch (e) {}
+    } catch (e) {
+      // a browser that has kept a save here before and cannot open it now: say so, and never begin an empty game over it (review F6)
+      let kept = false; try { kept = localStorage.getItem(Idb.KEPT) === '1'; } catch (e2) {}
+      if (kept) throw new Error('this browser keeps a save of yours and could not open it just now (' + String(e && (e.message || e.name) || e).slice(0, 80) + '). Nothing was changed. A full disk or another open Kotonoha can be the reason');
+      console.warn('IndexedDB unavailable, using localStorage', e);
+    }
   };
   Store.get = async function (key) { if (this.mode === 'idb') return Idb.get(key); return base.get.call(this, key); };
   Store.set = function (key, obj) {
@@ -14607,6 +14706,89 @@ const Idb = {
   };
   Store.del = async function (key) { if (this.mode === 'idb') return Idb.del(key); return base.del.call(this, key); };
 })();
+
+/* ===== 32-tabs.js ===== */
+/* ---------- 32-tabs: one save, one open copy ---------- */
+'use strict';
+/* The game reads its whole save when it starts and writes whole documents back. Two open copies (two tabs, or the installed app and a tab) took each
+   other's progress away: 400 XP earned in one were gone when the other wrote its 10 (review of 30 Dec, F5; seen in a real browser on 31 Dec).
+   Now one copy at a time has the save, by a lock of the browser that ends with the tab. Whoever opens the game last is where the learner is, so:
+   the copy that has it writes down everything and steps back, at once when it is at rest (Today, Library, Progress, Guide), after a question in the
+   new copy when it is in the middle of something. A copy that stepped back says so, and comes back by itself when the other one is closed.
+   Underneath, the save itself refuses a second writer (31-idb: every start raises the epoch), so that also a copy that sleeps through all this, or an
+   older version of the game still open somewhere, can no longer write over newer progress. Works from the disk as well as from the web. */
+const Tabs = {
+  NAME: 'kotonoha-save', CALM: 3500, me: Math.random().toString(36).slice(2), ch: null, away: false, _free: null, _heard: null,
+  can() { try { return typeof navigator !== 'undefined' && !!(navigator.locks && navigator.locks.request) && typeof BroadcastChannel === 'function' && !window.claude; } catch (e) { return false; } },
+  /** Ask for the lock. how: 'now' (or not at all), a number (wait so many ms), 'steal'. Resolves to whether this copy has it, and keeps it until it steps back. */
+  hold(how) {
+    return new Promise(res => {
+      const o = {}; if (how === 'now') o.ifAvailable = true; else if (how === 'steal') o.steal = true; else { const c = new AbortController(); o.signal = c.signal; setTimeout(() => c.abort(), how); }
+      try {
+        navigator.locks.request(this.NAME, o, lock => { if (!lock) { res(false); return undefined; } res(true); return new Promise(free => { this._free = free; }); })
+          .catch(() => { if (this._free) { this._free = null; this.lost(); } else res(false); });                     // waited in vain; or it was taken from this copy, which had not answered
+      } catch (e) { console.warn('locks', e); res(null); }
+    });
+  },
+  say(t, more) { try { this.ch.postMessage(Object.assign({ t, from: this.me }, more)); } catch (e) {} },
+  listen() {
+    if (this.ch) return; this.ch = new BroadcastChannel(this.NAME);
+    this.ch.onmessage = e => { const m = e.data || {}; if (m.from === this.me) return;
+      if (m.t === 'who' && this._free) this.say('here', { to: m.from, busy: this.busy() });
+      else if (m.t === 'give' && this._free) this.stepBack();
+      else if (m.t === 'here' && m.to === this.me && this._heard) this._heard(m); };
+  },
+  /** What this copy is in the middle of, in words for the question; '' when a hand-over loses nothing. */
+  busy() {
+    try { if (!PhoneApp.holdsWork()) return ''; } catch (e) { return ''; }
+    return { jlpt: 'a mock test', test: 'a test', quiz: 'a quiz', themes: 'a quiz', review: 'a review', theater: 'a lesson', study: 'a lesson', through: 'a lesson', listen: 'the listening check', ear: 'the ear drill', cards: 'a card game', photo: 'a picture lesson', talk: 'a talk with Kotohana', write: 'a text', kiki: 'a story' }[App.cur] || 'something';
+  },
+  /** Before the save is read (90-main). Resolves to true when something was shown in `view` meanwhile. */
+  async take(view) {
+    if (!this.can() || (location.hash === '#sandbox')) return false;
+    this.listen(); const first = await this.hold('now'); if (first !== false) return false;                          // (null: this browser refuses locks here; the epoch still guards the save)
+    if (document.visibilityState === 'hidden') { await new Promise(r => document.addEventListener('visibilitychange', r, { once: true })); if (await this.hold('now')) return false; }      // opened in the background: it takes nothing until the learner looks at it
+    const heard = new Promise(r => { this._heard = r; setTimeout(() => r(null), 900); }); this.say('who'); const got = this.hold(900), a = await Promise.race([heard, got.then(g => g ? 'free' : heard)]);
+    if (a === 'free') return false;                                                                                  // it was only the page before a reload, on its way out
+    let shown = false, sure = false; try { sure = sessionStorage.getItem('ktn-here') === '1'; sessionStorage.removeItem('ktn-here'); } catch (e) {}
+    if ((!a || a.busy) && !sure) { shown = true; await this.question(view, a); }
+    this.say('give'); if (this._free || await got) return shown; if (!(await this.hold(a ? 4000 : 1200))) await this.hold('steal'); return shown;
+  },
+  question(view, a) {
+    return new Promise(res => mount(view, h('div.page.narrow.tabs-ask', h('p.loading-mark', { lang: 'ja' }, '言の葉'), h('h2', duo('別のタブで開いています', 'Open in another tab')),
+      h('p', a ? 'Kotonoha is open in another tab or window, in the middle of ' + a.busy + '.' : 'Kotonoha is open in another tab or window.'),
+      h('p.sub', 'Your progress is kept by one of them at a time. Use it here, and the other one saves and steps back' + (a ? '; what it is in the middle of ends there.' : '.') + ' Or close this tab and go on there.'),
+      h('div.btn-row.center', btn('Use it here', { cls: 'primary', onclick: res })))));
+  },
+  hush() { for (const f of [() => Session.pause && Session.pause(), () => KikiPlay.pause(), () => Voice.stop(), () => Player.pause(), () => Bgm.stop(), () => Radio.stop && Radio.stop()]) try { f(); } catch (e) {} },
+  /** Another copy takes over: write down everything, let go, and say so. */
+  async stepBack() {
+    if (this.away || !this._free) return; this.away = true; this.hush();
+    const all = async () => { await Promise.all([Srs.saveNow(), Answers.saveNow()]); await Game.flush(); while (Idb._dirty.size || Idb._busy) await sleep(25); };
+    try { await Promise.race([all(), sleep(3000)]); } catch (e) { console.warn(e); }
+    Idb.stale = true; const free = this._free; this._free = null; free(); this.screen();
+  },
+  /** The save has gone on without this copy: it slept while another one took over. Nothing it does is written any more. */
+  lost() { Idb.stale = true; if (this.away) return; this.away = true; this.hush(); if (this._free) { const f = this._free; this._free = null; f(); } this.screen(); },
+  screen() {
+    if (document.querySelector('dialog.tabs-away')) return; document.querySelectorAll('dialog').forEach(d => { try { d.close(); } catch (e) {} });
+    const here = () => { try { sessionStorage.setItem('ktn-here', '1'); } catch (e) {} location.reload(); };
+    const d = h('dialog.modal.tabs-away', h('div.modal-in', h('header.modal-head', h('h2', duo('別のタブで開いています', 'Open in another tab'))), h('div.modal-body',
+      h('p', 'Kotonoha is open in another tab or window now. What you did here is saved.'), h('p.sub', 'Close the other one and come back here, and this one goes on by itself.'), h('div.btn-row', btn('Use it here', { cls: 'primary', onclick: here })))));
+    d.addEventListener('cancel', e => e.preventDefault()); document.body.appendChild(d); try { d.showModal(); } catch (e) { d.setAttribute('open', ''); }
+    this.back();
+  },
+  /** Once the other copy is closed, this one opens the save again as soon as the learner looks at it. (A free lock may only mean that the other
+      one is being loaded again: so it looks a second time, a few seconds later.) */
+  async back() {
+    if (!this.can()) return; const L = navigator.locks, seen = () => document.visibilityState === 'visible' && document.hasFocus();
+    for (;;) {
+      try { await L.request(this.NAME, () => {}); } catch (e) { return; }                                             // granted: nobody has it now
+      await sleep(this.CALM); while (!seen()) await new Promise(r => { const go = () => { removeEventListener('focus', go); document.removeEventListener('visibilitychange', go); r(); }; addEventListener('focus', go); document.addEventListener('visibilitychange', go); });
+      if (await L.request(this.NAME, { ifAvailable: true }, l => !!l).catch(() => false)) { location.reload(); return; }
+    }
+  }
+};
 
 /* ===== 33-folder.js ===== */
 /* ---------- 33-folder: the learner's media folder on this computer ----------
@@ -14636,10 +14818,12 @@ const Folder = {
     let hd;
     try { hd = await window.showDirectoryPicker({ id: 'kotonoha-media', mode: 'readwrite' }); }
     catch (e) { if (e && e.name === 'AbortError') return false; throw e; }
+    let same = false; try { same = !!this.handle && await this.handle.isSameEntry(hd); } catch (e) {}
+    if (!same) await Backups.setFile('');                         // another folder: its own kotonoha-save.json, and its own question
     this.handle = hd; this.name = hd.name; this.perm = 'granted';
     try { await Idb.kvSet('folder', hd); } catch (e) {}
     await this.scan();
-    Bus.emit('folder');
+    Bus.emit('folder'); Backups.look().catch(() => {});
     return true;
   },
   /** The browser forgets folder access between visits unless the learner chose “allow on every visit”. Must run inside a click. */
@@ -14647,7 +14831,7 @@ const Folder = {
     if (!this.handle) return this.connect();
     try { this.perm = await this.handle.requestPermission({ mode: 'readwrite' }); } catch (e) { this.perm = 'denied'; }
     if (this.perm === 'granted') await this.scan();
-    Bus.emit('folder');
+    Bus.emit('folder'); if (this.perm === 'granted') Backups.look().catch(() => {});
     return this.perm === 'granted';
   },
   async forget() { this.handle = null; this.perm = 'none'; this.name = ''; this.entries = new Map(); try { await Idb.kvSet('folder', null); } catch (e) {} Bus.emit('folder'); },
@@ -14718,13 +14902,9 @@ const Folder = {
   lessonFor(entry) { return Lib.list.find(m => m.filePath === entry.path || (m.fileName && m.fileName === entry.name)) || null; },
   /** Keep a copy of the save in the folder (Chrome and Edge, when access was granted with editing allowed). */
   async backup(json) {
-    if (!this.handle || this.perm !== 'granted') return false;
-    try {
-      const fh = await this.handle.getFileHandle('kotonoha-save.json', { create: true });
-      const w = await fh.createWritable(); await w.write(json); await w.close();
-      this.lastBackup = now();
-      return true;
-    } catch (e) { console.warn('backup failed', e); return false; }
+    if (!this.handle || this.perm !== 'granted' || !await Backups.write(json)) return false;      // (34-backup)
+    this.lastBackup = now();
+    return true;
   }
 };
 
@@ -14744,6 +14924,266 @@ function mediaDuration(file) {
     } catch (e) { fin(0); }
   });
 }
+
+/* ===== 34-backup.js ===== */
+/* ---------- 34-backup: the copies of the save in the media folder ----------
+   (30 Dec 2026, after a new, empty browser could write its empty save over the only good copy.)
+   Before anything is written, the copy that is there is read. The game writes over it only when it goes on from it: the
+   same save, with nothing in the copy that is not here too. Anything else is a question for the learner, and until it is
+   answered nothing in the folder changes.
+     kotonoha-save.json                       the newest copy
+     kotonoha-save-2.json                     another game's copy, when the learner keeps both
+     kotonoha-saves/kotonoha-save-DAY.json    one for each day played: the last 7, then one a week for 4 weeks
+     kotonoha-saves/kotonoha-save-kept-….json put aside because it held something the newer one does not; never cleared
+   The day's copy is written and read back before the newest one is touched, so whatever breaks, one of the two is whole. */
+'use strict';
+
+const Backups = {
+  DIR: 'kotonoha-saves', DAYS: 7, WEEKS: 4,
+  ask: null,          // a save in the folder that is not this one: { name, there, here }
+  state: '',          // how the last try went: '' none yet, 'ok', 'ask', 'fail', 'perm'
+  kept: '',           // the last copy put aside in this visit
+  missing: '',        // what the last copy had to leave out, because it could not be read
+  _name: null, _told: {},
+
+  /* ----- what a save holds, and whether one goes on from another ----- */
+  /** The figures of a save file's text; null when it is no save of this game. */
+  sum(text) {
+    let d = null; try { d = JSON.parse(text); } catch (e) { return null; }
+    const rec = o => !!o && typeof o === 'object' && !Array.isArray(o), p = rec(d) && d.app === 'kotonoha' && d.v === 1 ? d.profile : null;
+    if (!rec(p)) return null;
+    const days = rec(p.days) ? p.days : {}, x = {}; for (const k in days) x[k] = +(days[k] && days[k].x) || 0;
+    return { created: p.created || 0, at: +d.at || 0, xp: +p.xp || 0, days: x, words: Array.isArray(d.srs) ? d.srs.length : 0,
+      lessons: Array.isArray(d.media) ? d.media.map(m => m && m.id) : [], stages: rec(d.stages) ? Object.keys(d.stages) : [], photos: rec(d.more) && rec(d.more.docs) ? Object.keys(d.more.docs) : [], left: Array.isArray(d.left) ? d.left : [] };
+  },
+  /** Nothing would be missed if it were gone. */
+  empty(s) { return !s.xp && !s.words && !s.lessons.length && !Object.values(s.days).some(Boolean); },
+  /** Whether `a` is the same save as `b`, later: begun at the same moment, with every day of `b` in it. A second browser that took
+      over a copy and went its own way fails this, as soon as the copy has a day that is not here. The effort log is cut
+      after three years (Game.load), so days before the first one here are not asked for. */
+  goesOn(a, b) {
+    if (a.created !== b.created || a.xp < b.xp) return false;
+    const from = Object.keys(a.days).sort()[0] || ''; return Object.keys(b.days).every(k => k < from || (a.days[k] || 0) >= b.days[k]);
+  },
+  /** Whether `b` holds something that `a` lost without being asked to: a lesson that would not open (a picture lesson, too), or a large part of the words. */
+  lacks(a, b) {
+    return a.left.some(x => x.word ? false : x.photo ? b.photos.includes('ph_' + x.photo) : x.n == null ? b.lessons.includes(x.id) : b.stages.includes(x.id + ':' + x.n)) || (b.words - a.words >= 20 && a.words < b.words * 0.8);
+  },
+
+  /* ----- files ----- */
+  /** The text of a file; '' when there is none. Throws when it is there and cannot be read: then it is not written over either. */
+  async text(dir, name) {
+    let fh; try { fh = await dir.getFileHandle(name); } catch (e) { if (e && e.name === 'NotFoundError') return ''; throw e; }
+    return await (await fh.getFile()).text();
+  },
+  /** Write a file and read it back. A new file that could not be filled is taken away again. */
+  async put(dir, name, text) {
+    const fh = await dir.getFileHandle(name, { create: true }); let w = null;
+    try {
+      w = await fh.createWritable(); await w.write(text); await w.close(); w = null;
+      if (await (await fh.getFile()).text() !== text) throw new Error(name + ' does not read back as it was written');
+    } catch (e) {
+      if (w) { try { await w.abort(); } catch (e2) {} }
+      try { if (!(await fh.getFile()).size) await dir.removeEntry(name); } catch (e2) {}
+      throw e;
+    }
+  },
+  /** Put a copy where nothing clears it. The same text is not kept twice. */
+  async setAside(dir, text, day) {
+    for (let n = 1; ; n++) {
+      const name = 'kotonoha-save-kept-' + day + (n > 1 ? '-' + n : '') + '.json', there = await this.text(dir, name);
+      if (there === text) return name;
+      if (!there) { await this.put(dir, name, text); this.kept = name; return name; }
+    }
+  },
+  dayFile(name, day) { return name.replace(/\.json$/, '-' + day + '.json'); },
+  /** The copies by day of one save file, the newest first. */
+  async days(dir, name) {
+    const stem = name.replace(/\.json$/, '-'), out = [];
+    for await (const [n, hd] of dir.entries()) if (hd.kind === 'file' && n.indexOf(stem) === 0 && /^\d{4}-\d\d-\d\d\.json$/.test(n.slice(stem.length))) out.push(n);
+    return out.sort().reverse();
+  },
+  /** The newest 7 stay, then the newest of each of the 4 weeks before them. Counted in days played: a long break clears nothing. */
+  async clear(dir, name) {
+    const all = await this.days(dir, name), weeks = new Set();
+    for (const n of all.slice(this.DAYS)) {
+      const day = n.slice(-15, -5), wk = Math.floor((Date.parse(day) / DAY + 3) / 7);       // weeks from Monday to Sunday
+      if (weeks.has(wk) || weeks.size >= this.WEEKS) await dir.removeEntry(n); else weeks.add(wk);
+    }
+  },
+  /** The file this game writes: kotonoha-save.json, unless the learner chose to keep both. */
+  async file() { if (this._name == null) this._name = (Idb.db && await Idb.kvGet('backupName')) || ''; return this._name || 'kotonoha-save.json'; },
+  async setFile(name) { this._name = name || ''; this.ask = null; this.state = ''; if (Idb.db) await Idb.kvSet('backupName', name || null); },
+
+  /* ----- one backup ----- */
+  /** True when the folder now holds this save. Every way out before the last line leaves the copy that was there as it was. */
+  async write(json) {
+    const root = Folder.handle, mine = this.sum(json), today = dayKey(); if (!mine) return false;
+    try {
+      const name = await this.file(), old = await this.text(root, name), was = old && this.sum(old);
+      if (was && !this.empty(was) && !this.goesOn(mine, was)) {
+        this.ask = { name, there: was, here: mine }; this.state = 'ask';
+        this.tell('ask', 'Your media folder holds another save. It was left as it is.'); Bus.emit('backup'); return false;
+      }
+      const dir = await root.getDirectoryHandle(this.DIR, { create: true });
+      if (old && !(was && this.empty(was))) {
+        const day = was && was.at ? dayKey(was.at) : today;
+        if (!was || this.lacks(mine, was)) await this.setAside(dir, old, day);
+        else if (day !== today && !await this.text(dir, this.dayFile(name, day))) await this.put(dir, this.dayFile(name, day), old);
+      }
+      const dated = this.dayFile(name, today), then = await this.text(dir, dated), s = then && this.sum(then);
+      if (then && !(s && (this.empty(s) || this.goesOn(mine, s) && !this.lacks(mine, s)))) await this.setAside(dir, then, today);
+      await this.put(dir, dated, json);
+      await this.put(root, name, json);
+      const again = this.state && this.state !== 'ok'; this.ask = null; this.state = 'ok'; if (again) Bus.emit('backup');
+      this.missing = SaveFile.leftOut(json); if (this.missing && !Lib.lost.length) this.tell('left', 'Not in your backup, because it could not be read: ' + this.missing + '. Everything else is.');      // (a lesson that did not open has its card on Today)
+      try { await this.clear(dir, name); } catch (e) { console.warn('old copies', e); }
+      return true;
+    } catch (e) {
+      console.warn('backup failed', e);
+      const perm = !!e && (e.name === 'NotAllowedError' || e.name === 'SecurityError'); this.state = perm ? 'perm' : 'fail';
+      if (perm) { Folder.perm = 'prompt'; Bus.emit('folder'); }
+      this.tell(this.state, perm ? 'Your browser closed the media folder. Open it again in the Library to go on with backups.' : 'The backup could not be written. The last good one is still there.');
+      Bus.emit('backup'); return false;
+    }
+  },
+  /** Said once an hour at most: a backup is tried every two minutes. */
+  tell(id, text) { if (this._told[id] && now() - this._told[id] < HOUR) return; this._told[id] = now(); toast(text, id === 'ask' ? '' : 'bad'); },
+
+  /* ----- the question ----- */
+  figures(s) { return [s.xp.toLocaleString() + ' XP', plural(s.words, 'word'), plural(s.lessons.length, 'lesson')].join(' · '); },
+  /** After the folder was opened in the Library: back up now, and ask there and then when it holds another save. */
+  async look() { const here = App.cur === 'library'; if (here) this._told.ask = now(); await SaveFile.autoBackup(true); if (this.ask && here && App.cur === 'library' && !document.querySelector('dialog')) this.open(); },
+  open() {
+    const q = this.ask; if (!q) return;
+    const more = q.there.xp >= q.here.xp, side = (title, s, when) => h('div.save-side', h('h3', title), h('b', this.figures(s)), h('span.fine', when));
+    const use = btn('Use the folder’s save', { cls: more ? 'primary' : '', onclick: () => { close(); this.use(); } }), both = btn('Keep both', { cls: more ? '' : 'primary', onclick: () => { close(); this.both(); } });
+    const close = openModal({ title: duo('セーブが二つ', 'Two saves'), body: [
+      h('p', '“' + Folder.name + '” already holds a save. Nothing in it has been changed. Which one do you want to play?'),
+      h('div.save-two', side('In your folder', q.there, 'Last saved ' + (q.there.at ? new Date(q.there.at).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : 'some time ago')), side('In this game', q.here, this.empty(q.here) ? 'New and still empty' : 'What you see now')),
+      h('div.btn-row', more ? [use, both] : [both, use], btn('Decide later', { cls: 'ghost', onclick: () => close() })),
+      h('p.fine', h('b', 'Use the folder’s save'), ' opens the game again with it. What is here now can be brought back once: Settings, Restore previous save.'),
+      h('p.fine', h('b', 'Keep both'), ' goes on with this game and gives it a backup file of its own. Until you choose, this game has no backup here.')] });
+  },
+  /** Take over the save in the folder, by the same careful way as Import. */
+  async use() {
+    let data; try { data = Restore.parse(await this.text(Folder.handle, this.ask.name)); }
+    catch (e) { return toast('That save could not be opened. Nothing was changed.', 'bad'); }
+    if (Store.mode !== 'idb' || Idb.stale) return toast('This browser cannot take over a save. Nothing was changed.', 'bad');
+    await Restore.apply(data);
+  },
+  /** This game gets a file of its own: the first number that is free, or that holds an earlier copy of this same game. */
+  async both() {
+    try {
+      const here = this.ask.here;
+      for (let n = 2; ; n++) {
+        const name = 'kotonoha-save-' + n + '.json', t = await this.text(Folder.handle, name), s = t && this.sum(t);
+        if (!t || s && (this.empty(s) || this.goesOn(here, s))) { await this.setFile(name); break; }
+      }
+    } catch (e) { return toast('The folder could not be read. Nothing was changed.', 'bad'); }
+    if (await SaveFile.autoBackup(true)) toast('Both are kept. This game’s backup is ' + this._name + '.', 'good');
+    Bus.emit('backup');
+  },
+  /** On Today, while the question waits. */
+  card() {
+    if (!this.ask || Folder.perm !== 'granted') return null;
+    return h('section.install-card', h('div', h('h2', duo('セーブが二つ', 'Two saves')), h('p.sub', 'Your media folder holds a save with ' + this.figures(this.ask.there) + '. It is safe. This game is not backed up there until you choose.')),
+      btn('Choose', { cls: 'primary', onclick: () => this.open() }));
+  },
+  /** In Settings: how the backup stands. */
+  line() {
+    if (Folder.perm !== 'granted') return null;
+    if (this.ask) return h('p.fine', 'Your media folder holds another save, so this game is not backed up there yet. ', btn('Choose', { cls: 'small', onclick: () => this.open() }));
+    if (this.state === 'fail') return h('p.fine', 'The last backup could not be written. The one before it is still in “' + Folder.name + '”. Is the disk full, or was the folder moved?');
+    return h('p.fine', 'A backup, ' + (this._name || 'kotonoha-save.json') + ', is kept in “' + Folder.name + '”' + (Folder.lastBackup ? ', last at ' + new Date(Folder.lastBackup).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '') + (this.missing ? ', without ' + this.missing + ', which could not be read' : '') + '. Copies of the last days and weeks are beside it, in ' + this.DIR + '.');
+  }
+};
+
+/* ===== 35-keeps.js ===== */
+/* ---------- 35-keeps: everything the game keeps, in one list ----------
+   (31 Dec 2026, review F7.) The backup knew nothing of what was added after it: the picture lessons, the notebook and the gym diary of Kotohana's
+   places, the conversation under way. After a restore the list of picture lessons stood there without its lessons. "Erase all progress" forgot
+   the same things, the learner's own pictures among them, and the ElevenLabs key. Now both work from this list, and test/unit-keeps.js fails when
+   the game begins to keep something that is not in it.
+     copy    it goes into the backup and the export ('own': written by SaveFile.snapshot, piece by piece)
+     erase   "Erase all progress" takes it away
+   What is neither belongs to this device: songs, downloaded voices and models, how loud it is. */
+'use strict';
+const Keeps = {
+  LIST: [
+    { at: 'doc', re: /^(profile$|srs_|ans_|m_|mp_|st_)/, en: 'progress, words, answers and lessons', copy: 'own', erase: true },
+    { at: 'doc', re: /^ph_/, en: 'picture lessons', copy: true, erase: true },
+    { at: 'doc', re: /^talk_cur$/, en: 'the conversation under way', copy: true, erase: true },
+    { at: 'doc', re: /^batch$/, en: 'songs that wait to become lessons', erase: true },
+    { at: 'doc', re: /^dl$/, en: 'which of the helper’s downloads were taken', erase: true },
+    { at: 'browser', re: /^kotohana\.notebook$/, en: 'the notebook of Kotohana’s places', copy: true, erase: true },
+    { at: 'browser', re: /^kotohana\.fit$/, en: 'the gym diary', copy: true, erase: true },
+    { at: 'browser', re: /^kotonoha\.elevenKey$/, en: 'the ElevenLabs key', erase: true },      // a key costs its owner money: never in a file
+    { at: 'browser', re: /^kotohana\.(pts|scene|music|vol|sound|voice)$/, en: 'how her places look and sound on this device' },
+    { at: 'browser', re: /^kotonoha\.(dl|localHelper|kept)$/, en: 'the helpers of this device' },
+    { at: 'database', re: /^kotonoha-photos$/, en: 'the pictures of picture lessons', erase: true },
+    { at: 'database', re: /^kotonoha-media$/, en: 'songs and videos, and a picture of your own behind the game', erase: true },      // lesson by lesson (Lib.remove)
+    { at: 'database', re: /^kotonoha-(clips|voice|see)$|^kotohana-vrm$/, en: 'recorded lines, downloaded voices, the reader of pictures, her 3D model' },
+    { at: 'note', re: /^(restoreCopy|restoreEpoch|folder|backupName|copyAt|asl-down|net:.*)$/, en: 'the save before the last import, the media folder, what other sites answered' }
+  ],
+  DOCS: /^(ph_[\w-]+|talk_cur)$/, BESIDE: ['kotohana.notebook', 'kotohana.fit'],
+
+  _rec: o => !!o && typeof o === 'object' && !Array.isArray(o),
+  photo(d, id) { return this._rec(d) && d.id === id && Array.isArray(d.things) && d.things.every(this._rec) && (d.back === undefined || d.back === null || Array.isArray(d.back) && d.back.every(this._rec)); },
+  _json(t) { try { return typeof t === 'string' && this._rec(JSON.parse(t)); } catch (e) { return false; } },
+  /** For a copy: { docs: { name: document }, beside: { name: text } }, and in `lost` the picture lessons that could not be read. */
+  async copy() {
+    const docs = {}, beside = {}, lost = [], get = async k => { try { return await Store.get(k); } catch (e) { return null; } };
+    for (const r of Array.isArray(Game.p.photos) ? Game.p.photos : []) { const d = await get('ph_' + r.id); if (this.photo(d, r.id)) docs['ph_' + r.id] = d; else lost.push(r.id); }
+    const t = await get('talk_cur'); if (this._rec(t)) docs.talk_cur = t;
+    if (!Store.sandbox) for (const k of this.BESIDE) { let v = null; try { v = localStorage.getItem(k); } catch (e) {} if (this._json(v)) beside[k] = v; }
+    return { docs, beside, lost };
+  },
+  /** Is this part of a save file whole? (Restore.parse) */
+  sound(m) {
+    return this._rec(m) && this._rec(m.docs) && this._rec(m.beside) && Object.keys(m.beside).every(k => this.BESIDE.includes(k) && this._json(m.beside[k])) &&
+      Object.keys(m.docs).every(k => this.DOCS.test(k) && (k === 'talk_cur' ? this._rec(m.docs[k]) : this.photo(m.docs[k], k.slice(3))));
+  },
+  /** After a restore: what her places keep beside the game's own store. What the copy does not have was not there. */
+  putBeside(b) { for (const k of this.BESIDE) try { if (b[k]) localStorage.setItem(k, b[k]); else localStorage.removeItem(k); } catch (e) { console.warn(k, e); } },
+  /** "Erase all progress", for everything beside progress, words and lessons. */
+  async erase() {
+    const ids = (Array.isArray(Game.p.photos) ? Game.p.photos : []).map(r => 'ph_' + r.id), own = this.LIST[0].re, gone = this.LIST.filter(x => x.at === 'doc' && x.erase && x.re !== own);
+    for (const k of uniq(ids.concat(['talk_cur', 'batch', 'dl'], Store.mode === 'idb' ? Array.from(Idb.keys()) : []))) if (gone.some(x => x.re.test(k))) await Store.del(k);
+    Talk.cur = null; Batch.items = []; Dl._seen = new Set(); Photo._pics.clear();
+    if (Store.sandbox) return;
+    for (const k of this.BESIDE) try { localStorage.removeItem(k); } catch (e) {}
+    if (Eleven.key()) Eleven.setKey('');
+    try { const db = await Photo.db(); await new Promise(res => { const tx = db.transaction('pics', 'readwrite'); tx.objectStore('pics').clear(); tx.oncomplete = tx.onerror = tx.onabort = () => res(); }); } catch (e) { console.warn('pictures', e); }
+    await MediaCache.del('__backdrop__'); Backdrop.url = null; Backdrop.apply();
+    this.copyAt = 0; if (Store.mode === 'idb') await Idb.kvSet('copyAt', null);
+  },
+  /** For the learner, in Settings. */
+  line() {
+    return h('p.fine', 'In a copy: ' + this.LIST.filter(x => x.copy).map(x => x.en).join('; ') + '. Not in it, because they are large or belong to this device: songs and videos, the pictures of picture lessons, downloaded voices, your ElevenLabs key.');
+  },
+
+  /* ----- when the last copy was made, and a reminder where nothing makes one by itself ----- */
+  copyAt: 0, REST: 14 * 86400000,
+  async init() { try { this.copyAt = (Store.mode === 'idb' && +(await Idb.kvGet('copyAt'))) || 0; } catch (e) {} },
+  /** A copy was put outside the browser: an exported file, or the backup in the media folder. */
+  made() { const t = now(); if (t - this.copyAt < 3600000) return; this.copyAt = t; if (Store.mode === 'idb' && !Store.sandbox) Idb.kvSet('copyAt', t); },
+  /** The media folder makes copies by itself. */
+  byItself() { return Folder.perm === 'granted' && Game.p.settings.backup !== false && !Backups.ask; },
+  when() { return this.copyAt ? 'The last copy of your progress is from ' + new Date(this.copyAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : 'There is no copy of your progress yet.'; },
+  /** Two weeks without a copy, and something to lose: five days played. "Not now" is good for two weeks more. */
+  due() {
+    const p = Game.p; if (Store.mode !== 'idb' || Store.sandbox || Idb.stale || this.byItself() || Object.keys(p.days).filter(k => (p.days[k] || {}).x).length < 5) return false;
+    return now() - Math.max(this.copyAt, p.flags.copyLater || 0, p.created || 0) > this.REST;
+  },
+  card() {
+    if (!this.due()) return null;
+    return h('section.install-card', h('div', h('h2', duo('バックアップ', 'Keep a copy')), h('p.sub', 'What you have learned is only on this device. ' + this.when() + ' One file holds it all.')),
+      h('div.btn-row', btn('Save a copy', { cls: 'primary', onclick: async () => { await SaveFile.exportAll(); if (App.cur === 'today') App.refresh(); } }), btn('Not now', { cls: 'ghost', onclick: () => { Game.p.flags.copyLater = now(); Game.touch(); App.refresh(); } })));
+  },
+  /** On Progress: one line, always there. */
+  note() { return Store.mode !== 'idb' || Store.sandbox ? null : h('p.fine.copy-note', this.byItself() ? 'A copy of your progress is kept in your media folder.' : this.when() + ' ', this.byItself() ? null : btn('Save a copy', { cls: 'small ghost', onclick: async () => { await SaveFile.exportAll(); if (App.cur === 'progress') App.refresh(); } })); }
+};
 
 /* ===== 40-srs.js ===== */
 /* ---------- 40-srs: the word garden (spaced repetition) ---------- */
@@ -17581,57 +18021,60 @@ const KG2P = {
     return T[kk] || '';
   },
   word(hira) { let o = ''; for (let i = 0; i < hira.length; i++) o += this.one(i ? hira[i - 1] : null, hira[i], i < hira.length - 1 ? hira[i + 1] : null); return o; },
-  /** Japanese text → Kokoro's phonemes. Needs the dictionary (Analyzer.tk). Endings join their verb, as in
-      misaki's word list: 行きます → ikʲimasɨ, 呼んで → jonde, 行こう → ikoː. */
-  /** Numbers with counters as the game's analyser reads them (45-readings): kuromoji alone says 一本 いちほん, 二十分
-      にじゅうふん, 十歳 じゅうさい; the analyser says いっぽん, にじゅっぷん, じゅっさい, ひとつ. Returns the text in parts: plain
-      text for kuromoji, and { s, r } for a word written with a kanji numeral and the analyser's reading of it, which is said
-      as one word. Numbers in digits are left to normalize(), which already reads them with their counters. Without the
-      analyser (not loaded yet, or it failed on this line), the whole text is one plain part, as before. */
-  NUMERAL: /[〇一二三四五六七八九十百千万]/,
-  readNumbers(text) {
-    text = String(text || '');
-    if (!this.NUMERAL.test(text) || typeof Analyzer === 'undefined' || typeof Analyzer.ready !== 'function' || !Analyzer.ready()) return [text];
-    let l = null;
-    try { l = Analyzer.line(text, 0); } catch (e) { return [text]; }
-    if (!l || !l.t) return [text];
-    const parts = [];
-    let at = 0;
-    for (const tok of l.t) {
-      if (!tok.s || !this.NUMERAL.test(tok.s) || !tok.r || !/^[ぁ-ゖァ-ヺー]+$/.test(tok.r)) continue;
-      const k = text.indexOf(tok.s, at);
-      if (k === -1) continue;                                  // the analyser spelt this word differently: kuromoji reads it
-      if (k > at) parts.push(text.slice(at, k));
-      parts.push({ s: tok.s, r: JP.toHira(tok.r) });
-      at = k + tok.s.length;
+  /** The readings the game shows over a text (a line, or one sentence of it): [[from, to, reading in hiragana], …]. Its own furigana when it was
+      just said with some (SR.say), otherwise what the analyser would put over it (45-readings: 一本 いっぽん, 二十分 にじゅっぷん); null without either. */
+  KANA: /^[ぁ-ゖァ-ヺー]+$/, NUMERAL: /[〇一二三四五六七八九十百千万]/,
+  shown(text) {
+    if (typeof SR !== 'undefined' && SR.seen) {
+      let P = SR.seen.get(text), from = 0; if (!P) for (const [line, Q] of SR.seen) { const k = line.indexOf(text); if (k >= 0) { P = Q; from = k; } }
+      if (P) { const out = []; let at = -from; for (const p of P) { if (p.r != null && at >= 0 && at < text.length && this.KANA.test(p.r.replace(/・/g, ''))) out.push([at, at + p.t.length, JP.toHira(p.r.replace(/・/g, ''))]); at += p.t.length; } return out; }
     }
-    if (at < text.length) parts.push(text.slice(at));
-    return parts;
+    if (typeof Analyzer === 'undefined' || typeof Analyzer.ready !== 'function' || !Analyzer.ready()) return null;
+    let l = null; try { l = Analyzer.line(text, 0); } catch (e) {} if (!l || !l.t) return null;
+    const out = []; let at = 0;
+    for (const t of l.t) { if (!t.s || !JP.hasKanji(t.s) || !t.r || !this.KANA.test(t.r)) continue; const k = text.indexOf(t.s, at); if (k === -1) continue; out.push([k, k + t.s.length, JP.toHira(t.r)]); at = k + t.s.length; }
+    return out;
   },
-  phonemes(text) {
-    const words = [];
-    let prev = null;
-    for (const part of this.readNumbers(text)) {
-      if (typeof part !== 'string') { words.push({ surf: part.s, hira: JP.toHira(this.said(part.r)) }); prev = null; continue; }
-      const toks = Analyzer.tk.tokenize(this.normalize(part));
-      for (const t of toks) {
-        const surf = t.surface_form, w = words[words.length - 1];
-        if (/^[\x00-\x7f]*$/.test(surf)) { words.push({ surf, roma: surf }); prev = null; continue; }
-        if (t.pos === '記号') { words.push({ surf, roma: Array.from(surf).map(c => this.T[c] != null ? this.T[c] : c).join('') }); prev = null; continue; }
-        let p = t.pronunciation && t.pronunciation !== '*' ? t.pronunciation : t.reading && t.reading !== '*' ? t.reading : surf;
-        if (t.pos !== '動詞') {
-          p = p.replace(/([エケセテネヘメレゲゼデベペェ])イ/g, '$1ー');                                  // 先生 センセイ is said センセー
-          if (t.pos === '形容詞' || /[一-鿿々]/.test(surf) || surf === 'いい') p = p.replace(/([イキシチニヒミリギジヂビピィ])イ$/, '$1ー');   // 楽しい タノシー
-        }
-        let hira = JP.toHira(p);
-        const ending = prev && w && w.hira != null && ((t.pos === '助動詞' && !/^(です|だ)$/.test(t.basic_form) && /^(動詞|助動詞|形容詞)$/.test(prev.pos)) || (t.pos === '助詞' && t.pos_detail_1 === '接続助詞' && /^[てで]$/.test(surf) && /^(動詞|助動詞|形容詞)$/.test(prev.pos)));
-        if (ending) {
-          if (t.pos === '助動詞' && surf === 'う' && /[おこそとのほもよろをごぞどぼぽょぉ]$/.test(w.hira)) hira = 'ー';   // ましょ+う: maɕoː
-          w.hira += hira; w.surf += surf;
-        } else words.push({ surf, hira });
-        prev = t;
-      }
+  /** The words of a text as they are said: [{ surf, hira } or, for signs and Latin letters, { surf, roma }]; r is the plain reading. kuromoji finds
+      the words; where the game shows another reading than its dictionary has (何ですか なん, 一人 ひとり, 階段の下 した), the one shown is said. Until
+      31 Dec the dictionary's was, and one word in twenty of what Kotohana reads was not what stood over it. Endings join their verb, as in misaki's
+      word list: 行きます → ikʲimasɨ, 呼んで → jonde, 行こう → ikoː. */
+  words(text) {
+    text = String(text || ''); const words = [], S = this.shown(text), T = [], N = [], MARK = '\uE000'; let prev = null, at = 0, spelt = text;
+    if (S) for (const [a, b, r] of S.slice().reverse()) if (/[0-9０-９]/.test(text.slice(a, b))) { spelt = spelt.slice(0, a) + MARK + spelt.slice(b); N.unshift([a, b, r]); }      // 18歳 じゅうはっさい, 46分 よんじゅうろっぷん, 2万7千人: as shown, each one word
+    for (const t of Analyzer.tk.tokenize(this.normalize(spelt))) {                                           // each word with its place in the text; what normalize() has written out (numbers) has none
+      const s = t.surface_form; if (s.includes(MARK)) { for (const c of s) if (c === MARK) { const q = N.shift(); at = q[1]; T.push([null, q[0], q[1], q[2]]); } continue; }
+      const k = S && S.length && !/^[\s\x00-\x7f]*$/.test(s) ? text.indexOf(s, at) : -1, near = k >= 0 && !/[ぁ-ゖァ-ヺ]/.test(text.slice(at, k)); T.push([t, near ? k : -1, near ? k + s.length : -1]); if (near) at = k + s.length;
     }
+    const kata = t => t.reading && t.reading !== '*' ? t.reading : t.surface_form;
+    const over = (a, b) => { let o = '', any = false; for (let i = a; i < b;) { const s = S.find(s => s[0] <= i && s[1] > i); if (s) { if (s[0] < i || s[1] > b) return ''; o += s[2]; i = s[1]; any = true; } else { if (JP.hasKanji(text[i])) return ''; o += JP.toHira(text[i++]); } } return any ? o : ''; };
+    const long = (p, t, surf) => { if (t.pos === '動詞') return p; p = p.replace(/([エケセテネヘメレゲゼデベペェ])イ/g, '$1ー'); return t.pos === '形容詞' || /[一-鿿々]/.test(surf) || surf === 'いい' ? p.replace(/([イキシチニヒミリギジヂビピィ])イ$/, '$1ー') : p; };      // 先生 センセイ is said センセー, 楽しい タノシー
+    for (let i = 0; i < T.length; i++) {
+      const [t, a] = T[i], w = words[words.length - 1]; if (!t) { words.push({ surf: text.slice(a, T[i][2]), r: T[i][3], hira: JP.toHira(this.said(T[i][3])) }); prev = null; continue; }
+      const surf = t.surface_form;
+      if (a >= 0 && (JP.hasKanji(surf) || S.some(s => s[0] === a && s[1] > T[i][2]))) {
+        const next = () => j + 1 < T.length && j < i + 6 && T[j + 1][0] && T[j + 1][1] === T[j][2]; let j = i, r = over(a, T[i][2]); while (!r && next()) r = over(a, T[++j][2]);
+        if (r && this.NUMERAL.test(surf)) while (next() && T[j + 1][0].pos === '名詞' && /^(数|接尾)$/.test(T[j + 1][0].pos_detail_1)) { const q = over(a, T[j + 1][2]); if (!q) break; r = q; j++; }      // a number and what is counted are one word: 六時 ɾokɯʥi
+        if (r && ((j > i && this.NUMERAL.test(surf)) || r !== JP.toHira(T.slice(i, j + 1).map(x => kata(x[0])).join('')))) {
+          const z = T[j][0], all = T.slice(i, j + 1).map(x => x[0].surface_form).join(''), tail = z.pos === '動詞' && /う$/.test(r) ? 'ウ' : '';       // 思う is said with its う
+          words.push({ surf: all, r, hira: JP.toHira(long(this.said(tail ? r.slice(0, -1) : r) + tail, z, all)) }); prev = z; i = j; continue;
+        }
+      }
+      if (/^[\x00-\x7f]*$/.test(surf)) { words.push({ surf, roma: surf }); prev = null; continue; }
+      if (t.pos === '記号') { words.push({ surf, roma: Array.from(surf).map(c => this.T[c] != null ? this.T[c] : c).join('') }); prev = null; continue; }
+      let hira = JP.toHira(long(t.pronunciation && t.pronunciation !== '*' ? t.pronunciation : kata(t), t, surf)); const r = JP.toHira(kata(t));
+      const ending = prev && w && w.hira != null && ((t.pos === '助動詞' && !/^(です|だ)$/.test(t.basic_form) && /^(動詞|助動詞|形容詞)$/.test(prev.pos)) || (t.pos === '助詞' && t.pos_detail_1 === '接続助詞' && /^[てで]$/.test(surf) && /^(動詞|助動詞|形容詞)$/.test(prev.pos)));
+      if (ending) {
+        if (t.pos === '助動詞' && surf === 'う' && /[おこそとのほもよろをごぞどぼぽょぉ]$/.test(w.hira)) hira = 'ー';   // ましょ+う: maɕoː
+        w.hira += hira; w.surf += surf; w.r += r;
+      } else words.push({ surf, r, hira });
+      prev = t;
+    }
+    return words;
+  },
+  /** Japanese text → Kokoro's phonemes. Needs the dictionary (Analyzer.tk). */
+  phonemes(text) {
+    const words = this.words(text);
     const out = [];
     for (const w of words) {
       const roma = w.hira != null ? this.word(w.hira) : w.roma, surf = w.surf;
@@ -17649,9 +18092,7 @@ const KG2P = {
 };
 
 const Kokoro = {
-  REPO: 'https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/',
-  MODEL: 'onnx/model_quantized.onnx',
-  WASM: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort-wasm-simd-threaded.wasm',
+  MODEL: 'onnx/model_quantized.onnx',                          // where it all comes from, and how each file must look: OUTSIDE (05-outside.js)
   MB: 108,
   VOICES: [['jf_alpha', 'Alpha', 'a woman, the clearest'], ['jf_gongitsune', 'Gongitsune', 'a woman reading a story'], ['jf_tebukuro', 'Tebukuro', 'a woman reading a story'],
     ['jf_nezumi', 'Nezumi', 'a woman reading a story'], ['jm_kumo', 'Kumo', 'a man']],
@@ -17682,10 +18123,10 @@ const Kokoro = {
     if (this.state === 'downloading') return;
     this.state = 'downloading'; this.progress = 0; this.err = ''; Bus.emit('kokoro', this.state);
     try {
-      const parts = [['wasm', this.WASM, 15], ['model', this.REPO + this.MODEL, 92], ['voice:' + this.voice(), this.REPO + 'voices/' + this.voice() + '.bin', 0.5]];
+      const V = OUTSIDE.voice, W = OUTSIDE.code.voiceWasm, one = 'voices/' + this.voice() + '.bin', parts = [['wasm', W.url, 15, W.sri], ['model', V.at + this.MODEL, 92, V.files[this.MODEL]], ['voice:' + this.voice(), V.at + one, 0.5, V.files[one]]];
       const total = parts.reduce((a, p) => a + p[2], 0); let done = 0;
-      for (const [key, url, mb] of parts) {
-        if (!(await this.get(key))) await this.put(key, await this.fetchBytes(url, f => { this.progress = (done + f * mb) / total; Bus.emit('kokoro', this.state); }));
+      for (const [key, url, mb, sum] of parts) {
+        if (!(await this.get(key))) await this.put(key, await this.fetchBytes(url, f => { this.progress = (done + f * mb) / total; Bus.emit('kokoro', this.state); }, sum));
         done += mb;
       }
       this.state = 'loading'; Bus.emit('kokoro', this.state);
@@ -17698,7 +18139,18 @@ const Kokoro = {
     }
     Bus.emit('kokoro', this.state); Bus.emit('voice-ready');
   },
-  async fetchBytes(url, onProgress) {
+  /** Is this, byte for byte, the file the game was tested with? (OUTSIDE names SHA-256 for data, a browser's integrity text for code.) */
+  async same(bytes, sum) {
+    if (!sum || !(window.crypto && crypto.subtle)) return true;
+    const code = /^sha384-/.test(sum), d = new Uint8Array(await crypto.subtle.digest(code ? 'SHA-384' : 'SHA-256', bytes));
+    return sum === (code ? 'sha384-' + btoa(String.fromCharCode(...d)) : Array.from(d, b => b.toString(16).padStart(2, '0')).join(''));
+  },
+  async fetchBytes(url, onProgress, sum) {
+    const b = await this._fetch(url, onProgress);
+    if (!(await this.same(b, sum))) throw new Error('The file ' + url.split('/').pop() + ' did not arrive as it should. Nothing of it was kept. Try again; if it stays so, the game needs an update.');
+    return b;
+  },
+  async _fetch(url, onProgress) {
     const r = await fetch(url, { mode: 'cors', credentials: 'omit' });
     if (!r.ok) throw new Error('Download failed (' + r.status + ') for ' + url.split('/').pop());
     const size = +r.headers.get('content-length') || 0;
@@ -17764,7 +18216,7 @@ const Kokoro = {
   async voiceData(id) {
     if (this._voices.has(id)) return this._voices.get(id);
     let b = await this.get('voice:' + id);
-    if (!b) { b = await this.fetchBytes(this.REPO + 'voices/' + id + '.bin', () => {}); await this.put('voice:' + id, b); }
+    if (!b) { const f = 'voices/' + id + '.bin'; b = await this.fetchBytes(OUTSIDE.voice.at + f, () => {}, OUTSIDE.voice.files[f]); await this.put('voice:' + id, b); }
     const f = new Float32Array(b);
     this._voices.set(id, f);
     return f;
@@ -21363,7 +21815,7 @@ const Seer = {
         for (const [k, mb] of parts) {
           if (!(await this.get(k))) {
             const old = k === 'wasm' && typeof Kokoro !== 'undefined' && Kokoro.installed ? await Kokoro.get('wasm').catch(() => null) : null; let b = old, why = null;      // the voice brings the same runtime
-            for (const u of old ? [] : k === 'wasm' ? [Kokoro.WASM] : this.sources(k)) { try { b = await Kokoro.fetchBytes(u, f => { this.progress = (done + f * mb) / total; Bus.emit('seer', this.state); }); if (b && b.byteLength > 1e6) break; b = null; } catch (e) { why = e; b = null; } }
+            for (const u of old ? [] : k === 'wasm' ? [OUTSIDE.code.voiceWasm.url] : this.sources(k)) { try { b = await Kokoro.fetchBytes(u, f => { this.progress = (done + f * mb) / total; Bus.emit('seer', this.state); }, k === 'wasm' ? OUTSIDE.code.voiceWasm.sri : ''); if (b && b.byteLength > 1e6) break; b = null; } catch (e) { why = e; b = null; } }
             if (!b) throw why || new Error('Download failed'); await this.put(k, b);
           }
           done += mb; this.progress = done / total; Bus.emit('seer', this.state);
@@ -21866,7 +22318,7 @@ const Radio = {
   isHls(url) { return /\.m3u8(\?|$)/i.test(url); },
   async hlsLib() {
     if (window.Hls) return window.Hls;
-    await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js'; s.onload = res; s.onerror = () => rej(new Error('The HLS player could not be loaded.')); document.head.appendChild(s); });
+    await new Promise((res, rej) => { const s = document.createElement('script'), o = OUTSIDE.code.hls; s.crossOrigin = 'anonymous'; s.integrity = o.sri; s.src = o.url; s.onload = res; s.onerror = () => rej(new Error('The HLS player could not be loaded.')); document.head.appendChild(s); });
     return window.Hls;
   },
   /** Two players: one whose audio a page can read (it runs through the catch buffer), one for stations that don't allow
@@ -21947,21 +22399,30 @@ const Radio = {
     for (let i = 0; i < pcm.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i])) * 0x7fff, true);
     return new Blob([v.buffer], { type: 'audio/wav' });
   },
-  /** The speech model runs in its own worker, loaded once from the web and kept by the browser. */
-  WORKER: `import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
-env.allowLocalModels = false;
-let asr = null, used = '';
+  /** The speech model runs in its own worker, loaded once from the web and kept by the browser. The code comes at one exact version and is run only if its
+      fingerprint is right (OUTSIDE); a model comes at the commit it was tested at, or, if this browser has kept an earlier download, as it is.
+      It is a plain worker, not a module: a page opened from the folder on the computer cannot start a module worker, and Catch never worked there until 31 Dec 2026.
+      Runtime and glue go in as addresses of checked copies; given as `wasmBinary` the runtime never comes back. Tried for real by test/net-radio.js. */
+  WORKER: `let asr = null, used = '', lib = null;
+const copy = async (o, type) => URL.createObjectURL(new Blob([await (await fetch(o.url, { integrity: o.sri })).arrayBuffer()], { type: type || 'text/javascript' }));
+const load = async C => {
+  const m = await import(await copy(C.asr));
+  m.env.allowLocalModels = false; m.env.backends.onnx.wasm.wasmPaths = { mjs: await copy(C.asrGlue), wasm: await copy(C.asrWasm, 'application/wasm') };
+  return m;
+};
+const kept = async id => { try { return (await (await caches.open('transformers-cache')).keys()).some(r => r.url.includes('/' + id + '/resolve/main/onnx/')); } catch (e) { return false; } };
 self.onmessage = async e => {
-  const { pcm, ids, device } = e.data;
+  const { pcm, ids, device, code, at } = e.data;
   try {
+    const { pipeline } = lib = lib || await load(code);
     for (const id of ids) {
       if (asr && used === id) break;
       try {
-        asr = await pipeline('automatic-speech-recognition', id, { device, dtype: device === 'webgpu' ? { encoder_model: 'fp32', decoder_model_merged: 'q4' } : 'q8', progress_callback: p => self.postMessage({ progress: p }) });
+        asr = await pipeline('automatic-speech-recognition', id, { revision: await kept(id) ? 'main' : at[id], device, dtype: device === 'webgpu' ? { encoder_model: 'fp32', decoder_model_merged: 'q4' } : 'q8', progress_callback: p => self.postMessage({ progress: p }) });
         used = id; break;
       } catch (err) { asr = null; self.postMessage({ warn: id + ': ' + (err && err.message || err) }); }
     }
-    if (!asr) throw new Error('No speech model could be loaded.');
+    if (!asr) throw new Error('No speech model could be loaded. Check the connection and try again in a few minutes.');
     const out = await asr(pcm, { language: 'japanese', task: 'transcribe', return_timestamps: true, chunk_length_s: 30 });
     self.postMessage({ done: true, model: used, text: out.text || '', chunks: out.chunks || [] });
   } catch (err) { self.postMessage({ error: (err && err.message) || String(err) }); }
@@ -21969,12 +22430,12 @@ self.onmessage = async e => {
   async transcribe(pcm, onProgress) {
     const pick = (Game.p.settings && Game.p.settings.radioModel) || 'accurate', ids = (this.MODELS[pick] || this.MODELS.accurate).ids;
     const device = navigator.gpu ? 'webgpu' : 'wasm';
-    if (!this._w) this._w = new Worker(URL.createObjectURL(new Blob([this.WORKER], { type: 'text/javascript' })), { type: 'module' });
+    if (!this._w) this._w = new Worker(URL.createObjectURL(new Blob([this.WORKER], { type: 'text/javascript' })));
     const w = this._w;
     const out = await new Promise((res, rej) => {
       w.onmessage = e => { const d = e.data; if (d.progress && onProgress) onProgress(d.progress); if (d.done) res(d); if (d.error) rej(new Error(d.error)); };
       w.onerror = e => rej(new Error(e.message || 'The speech model stopped.'));
-      w.postMessage({ pcm, ids, device }, [pcm.buffer]);
+      w.postMessage({ pcm, ids, device, code: OUTSIDE.code, at: OUTSIDE.hear }, [pcm.buffer]);
     });
     const lines = (out.chunks.length ? out.chunks : [{ text: out.text, timestamp: [0, pcm.length / 16000] }])
       .map(c => ({ a: +(c.timestamp && c.timestamp[0]) || 0, b: +(c.timestamp && c.timestamp[1]) || 0, jp: String(c.text || '').trim() })).filter(l => l.jp);
@@ -22566,12 +23027,16 @@ const Local = {
     if (!this._lib) this._lib = Offline._script(Offline.BASE + 'webllm.js').then(() => { if (!window.webllm) throw new Error('data/webllm.js did not load'); return window.webllm; });
     return this._lib;
   },
-  appConfig(lib) {
+  /** The engine's list of models. Every address names the exact state this version was tested with, and what sets the model up or runs as code has a fingerprint the engine checks
+      (OUTSIDE, 05-outside.js). A model that was downloaded before keeps the address it was stored under, or it would all be fetched again (up to 2.3 GB). `id`: the real one. */
+  async appConfig(lib, id) {
     // a page opened from disk has no Cache API; IndexedDB works everywhere
-    const disk = location.protocol === 'file:';
-    return { model_list: lib.prebuiltAppConfig.model_list, cacheBackend: disk ? 'indexeddb' : 'cache' };
+    const disk = location.protocol === 'file:', list = lib.prebuiltAppConfig.model_list, was = { model_list: list, cacheBackend: disk ? 'indexeddb' : 'cache' }, L = OUTSIDE.llm;
+    try { if (await lib.hasModelInCache(id, was)) return was; } catch (e) {}
+    return Object.assign({}, was, { model_list: list.map(m => { const p = L.models[m.model_id]; return !p ? m : Object.assign({}, m, { model: m.model + '/resolve/' + p.at + '/', model_lib: m.model_lib.replace('/main/', '/' + L.libs + '/'),
+      integrity: { config: p.config, model_lib: p.lib, tokenizer: { 'tokenizer.json': p.tokenizer }, onFailure: 'error' } }); }) });
   },
-  async downloaded(id) { try { const lib = await this.lib(); return await lib.hasModelInCache(await this.realId(id), this.appConfig(lib)); } catch (e) { return false; } },
+  async downloaded(id) { try { const lib = await this.lib(); const real = await this.realId(id); return await lib.hasModelInCache(real, await this.appConfig(lib, real)); } catch (e) { return false; } },
   _set(state, progress, text) { this.state = state; if (progress != null) this.progress = progress; if (text != null) this.text = text; Bus.emit('local', state); },
   /** Download (first time) and load the model into the graphics chip. */
   async start(id) {
@@ -22585,8 +23050,8 @@ const Local = {
       try {
         const lib = await this.lib();
         if (this.engine) { try { await this.engine.unload(); } catch (e) {} this.engine = null; }
-        const engine = await lib.CreateMLCEngine(await this.realId(id), {
-          appConfig: this.appConfig(lib),
+        const real = await this.realId(id), engine = await lib.CreateMLCEngine(real, {
+          appConfig: await this.appConfig(lib, real),
           initProgressCallback: r => { const fetching = /fetch|download|cache\[/i.test(r.text || ''); this._set(fetching ? 'downloading' : 'loading', r.progress || 0, r.text || ''); }
         });
         this.engine = engine; this.model = id;
@@ -22610,7 +23075,7 @@ const Local = {
   async remove(id) {
     id = id || this.settings().model;
     await this.stop();
-    try { const lib = await this.lib(); await lib.deleteModelAllInfoInCache(await this.realId(id), this.appConfig(lib)); } catch (e) { console.warn(e); }
+    try { const lib = await this.lib(); const real = await this.realId(id); await lib.deleteModelAllInfoInCache(real, await this.appConfig(lib, real)); } catch (e) { console.warn(e); }
     const s = this.settings(); if (s.model === id) { s.on = false; } this.saveSettings(); Bus.emit('local', 'removed');
   },
   SYSTEM: 'You are Kotohana (言花), a careful Japanese teacher and friendly conversation partner inside a learning game. Explanations are in clear, simple English. Be accurate: if you are not sure, say so briefly rather than guessing. Never invent facts about people, songs or culture.',
@@ -26488,7 +26953,7 @@ Object.assign(YM, {
    (66-tree-live.js). */
 const ZW = {
   T: 0.5,                                                                  // how far the tree's pole leans toward us (the pictures are made for it)
-  base: 'data/planets/', V: {"bunsei":"7c3483ba","kasei":"c8728ac2","kyosei":"3bc1f1fd","meisei":"24f7993f","near-bunsei":"2627417b","near-kasei":"4b29447c","near-kyosei":"8a212c36","near-meisei":"e1c06710","near-onsei":"5f1c4277","near-sensei":"6e1f27bc","near-shusei":"e4313cc4","near-wasei":"9373f410","near-yusei":"edd524d0","onsei":"f5197530","sensei":"aec4a732","shusei":"cbf87f31","sun":"fdb79f9a","thumbs":"5e033e1e","trees":"c974d9a0","wasei":"dc99873f","yusei":"252bc8c4"}, pics: {}, NOPIC: {}, USE: 0,
+  base: 'data/planets/', V: {"bunsei":"7c3483ba","kasei":"c8728ac2","kyosei":"3bc1f1fd","meisei":"24f7993f","near-bunsei":"2627417b","near-kasei":"4b29447c","near-kyosei":"8a212c36","near-meisei":"e1c06710","near-onsei":"5f1c4277","near-sensei":"6e1f27bc","near-shusei":"e4313cc4","near-wasei":"9373f410","near-yusei":"edd524d0","onsei":"f5197530","sensei":"aec4a732","shusei":"cbf87f31","sun":"fcaaff31","thumbs":"5e033e1e","trees":"c974d9a0","wasei":"dc99873f","yusei":"252bc8c4"}, pics: {}, NOPIC: {}, USE: 0,
   /* each world's own light: sky from top to foot, its two mists, the ring of air round the planet, the tree's own light.
      km: how wide the ground is that the tree stands on; g: how strongly it pulls (the Earth: 1); air: how much air there is without the tree; far: what hangs in its
      sky (its middle from the picture's middle and top, its radius, in heights of the picture; back: how far it sits back
@@ -27402,7 +27867,7 @@ ZS.SOL = {
     const paint = (a, w, h, tint) => { const o = this.cv(w, h), x = o.getContext('2d'), d = x.createImageData(w, h), e = new Uint32Array(d.data.buffer); for (let n = 0; n < e.length; n++) if (a[n] > 2) e[n] = tint(a[n], n, dith[(n * 7 + (n >> 9)) & 1023]); x.putImageData(d, 0, 0); return o; }, pack = (c, al) => ((Math.max(0, Math.min(255, al)) << 24) | (Math.round(c[2]) << 16) | (Math.round(c[1]) << 8) | Math.round(c[0])) >>> 0;
     return [() => { O.lut = new Uint32Array(256); O.tx = T.gain.map(() => new Uint16Array(256)); for (let i = 0; i < 256; i++) { O.lut[i] = pack(this.ramp(T.S, i / 255), 255); T.gain.forEach((G, j) => { O.tx[j][i] = Math.max(0, Math.min(255, (T.base + (i - q.mean) / 255 * G) * 255)); }); } },
       () => { const R = 512, col = new Uint32Array(R), k2 = new Float32Array(R), pw = new Float32Array(256); for (let i = 0; i < R; i++) { const r = i / R * 5.7; col[i] = pack(this.ramp(T.crown, r), 0); k2[i] = 0.27 + 0.68 * TS.ss(1.0, 2.0, r); } for (let i = 0; i < 256; i++) pw[i] = Math.pow(i / 255, 1 / 0.62) * 1.12 * 255; const f = R / 5.7 / 80; O.crown = this.sizes(paint(q.cr, 640, 640, (v, n, j) => { const x = n % 640 - 319.5, y = ((n / 640) | 0) - 319.5, i = Math.min(R - 1, (Math.sqrt(x * x + y * y) * f) | 0), al = pw[v] * k2[i] + j; return al < 0.5 ? 0 : ((Math.min(255, al) << 24) | col[i]) >>> 0; }), 4); },
-      () => { const col = new Uint32Array(256); for (let i = 0; i < 256; i++) col[i] = pack(this.ramp(T.fire, i / 255), Math.min(255, i * 1.7)); O.fire = this.sizes(paint(q.lo, q.lw, q.lh, v => col[v]), 4); }, () => { q[k] = O; }];
+      () => { const col = new Uint32Array(256); for (let i = 0; i < 256; i++) col[i] = pack(this.ramp(T.fire, Math.min(1, i / 175)), Math.min(255, i * 2.3)); O.fire = this.sizes(paint(q.lo, q.lw, q.lh, v => col[v]), 4); }, () => { q[k] = O; }];
   },
   /** One of the two lights; null while it is still being mixed. */
   light(k) { const q = this.P; if (!q || !q.ok) return null; if (q[k]) return q[k]; if (!q['_' + k]) { q['_' + k] = 1; this.inSteps(this.lightSteps(q, k), () => { const T = typeof TreeWorlds !== 'undefined' && TreeWorlds._hero; if (T) Tree.kick(T); }); } return null; },
@@ -27439,16 +27904,24 @@ ZS.SOL = {
   },
 
   /* ----- what stands on its edge, and its crown ----- */
-  /** Flames: latitude and longitude on the map (over the bright fields, and along the dark ribbons), which picture, how wide and how high (in its radii). */
-  FLAMES: [[18, 24, 0, 0.50, 0.42], [-36, 118, 1, 0.94, 0.50], [23, 118, 3, 0.40, 0.36], [-21, 166, 0, 0.60, 0.52], [44, 190, 2, 0.96, 0.42], [13, 214, 3, 0.46, 0.38], [-42, 238, 4, 0.72, 0.66], [32, 262, 1, 0.78, 0.42], [20, 300, 0, 0.54, 0.46], [52, 330, 4, 0.66, 0.58], [-30, 20, 2, 0.90, 0.36], [38, 62, 2, 1.00, 0.44], [-11, 338, 3, 0.42, 0.36], [-14, 78, 0, 0.46, 0.40], [62, 128, 1, 0.70, 0.36], [-58, 300, 2, 0.90, 0.36], [66, 250, 3, 0.50, 0.40], [-60, 60, 4, 0.60, 0.50]],
+  /** The flames at the moment t. Each has its own place on the edge: there it rises out of the Sun, stands for a while and sinks back, and then another rises near by. (Aaron, 31 Dec: "weird sun artifacts stick out when rotating".
+      They were fixed to the turning globe, so they slid round its edge like fingers.) a: where, from the top and with the clock; e: how far it has risen, 0 to 1; k: which picture. */
+  TONGUES: 8,
+  dice(a, b) { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); },
+  tongues(t) {
+    const N = this.TONGUES, L = []; for (let i = 0; i < N; i++) { const d = b => this.dice(i + 1, b), P = 19 + 9 * d(1), x = t / P + d(2), n = Math.floor(x), u = x - n, m = n % 997 * 7 + 11; L.push({ id: i + ':' + n, k: Math.floor(d(m) * 6), a: (i + 0.16 + 0.68 * d(m + 2)) / N * 6.2831853, flip: d(m + 3) < 0.5, m: 0.94 + 0.18 * d(m + 4), e: TS.ss(0, 0.28, u) * (1 - TS.ss(0.68, 1, u)), left: (1 - u) * P }); } return L;
+  },
+  /** How high each of the six pictures stands over the edge, in the Sun's radii. */
+  HIGH: [0.10, 0.14, 0.17, 0.13, 0.09, 0.14],
   /** Where a point of the map stands on the disc: right, up, and toward us (in its radii). */
   onDisc(la, lo, F, turn) { const D = Math.PI / 180, a = lo * D - turn * 6.28318531, n = Math.sin(la * D), c = Math.cos(la * D), e = c * Math.cos(a); return [c * Math.sin(a), n * F.s - e * F.q, n * F.q + e * F.s]; },
-  flames(c, X, Y, R, F, turn, t, light, front, dpr, tall) {
+  /** Drawn before the globe: what has not risen yet is behind it. */
+  flames(c, X, Y, R, t, light, dpr) {
     const S = this.P[light].fire; c.save(); c.imageSmoothingQuality = 'low'; const A = c.globalAlpha;
-    this.FLAMES.forEach(([la, lo, k, w, h], i) => {
-      const [x, y, z] = this.onDisc(la, lo, F, turn), d = Math.hypot(x, y); if ((z >= 0) !== front || z > 0.26 || z < -0.56 || d * (1 + h) < 1.02) return; const al = z >= 0 ? 1 - TS.ss(0.02, 0.28, z) : TS.ss(-0.56, -0.34, z), br = 1 + 0.07 * Math.sin(t * 0.9 + i * 2.1), hh = h * d * R * br * (tall || 1), ww = w * R * (1 + 0.03 * Math.sin(t * 0.6 + i));
-      c.save(); c.translate(X + x * R, Y - y * R); c.rotate(Math.atan2(x, y)); if (i % 2) c.scale(-1, 1); const im = this.fit(S, ww * dpr * 5), q = im.width / 5, b = A * al * (0.86 + 0.14 * Math.sin(t * 1.3 + i * 1.7)); c.globalCompositeOperation = front ? 'lighter' : 'source-over'; c.globalAlpha = b * (front ? 0.8 : 1); c.drawImage(im, k * q, 0, q, im.height, -ww / 2, -hh, ww, hh); c.restore();
-    }); c.restore();
+    for (const q of this.tongues(t)) {
+      if (q.e < 0.02) continue; const z = R * q.m / 400, im = this.fit(S, 1536 * z * dpr), w = im.width / 6, h = im.height / 2, al = A * Math.pow(q.e, 0.7), mix = 0.5 + 0.5 * Math.sin(t * 0.9 + q.a * 5);
+      c.save(); c.translate(X + Math.sin(q.a) * R, Y - Math.cos(q.a) * R); c.rotate(q.a); if (q.flip) c.scale(-1, 1); const y = -102 * z + (1 - q.e) * this.HIGH[q.k] * q.m * R; for (const [row, k] of [[0, 1], [1, mix]]) if (k > 0.02) { c.globalAlpha = al * k; c.drawImage(im, q.k * w, row * h, w, h, -128 * z, y, 256 * z, 128 * z); } c.restore();
+    } c.restore();
   },
   /** One turn of it takes this long here (seconds). In space: 25 days at its middle, 36 at its poles. */
   TURN: 100, turn(t) { return -t / this.TURN + 0.06; },
@@ -27464,12 +27937,11 @@ ZS.SOL = {
     }
     c.restore(); } const turn = this.turn(t);
     if (P) {
-      if (R > 7) this.flames(c, X, Y, R, F, turn, t, light, false, dp, o.tall); const D = this.size(R * 2 * dp, F), g = this.globe(D, F, turn, o.still ? 0 : Math.round(t * 20) / 20, light), r = R * D / (D - 2); c.save(); c.imageSmoothingQuality = 'low'; c.drawImage(g, X - r, Y - r, 2 * r, 2 * r); c.restore();
+      if (R > 7) this.flames(c, X, Y, R, o.still && !o.bare ? 33 : t, light, dp); const D = this.size(R * 2 * dp, F), g = this.globe(D, F, turn, o.still ? 0 : Math.round(t * 20) / 20, light), r = R * D / (D - 2); c.save(); c.imageSmoothingQuality = 'low'; c.drawImage(g, X - r, Y - r, 2 * r, 2 * r); c.restore();
     } else { const g = c.createRadialGradient(X, Y, 0, X, Y, R); (wm ? [[0, '#fff2cc'], [0.55, '#ffd27a'], [0.86, '#f59a34'], [1, '#d2561a']] : [[0, '#fffdf2'], [0.6, '#fff0cc'], [1, '#f2b468']]).forEach(([p, q]) => g.addColorStop(p, q)); c.fillStyle = g; c.beginPath(); c.arc(X, Y, R, 0, TAU); c.fill(); }
     c.save(); c.globalCompositeOperation = 'lighter';                                              // light over it: its middle burns white, and a thin red skin of gas (彩層) glows round the edge
     let g = c.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, wm ? 'rgba(255,238,190,0.34)' : 'rgba(255,255,250,0.30)'); g.addColorStop(0.55, wm ? 'rgba(255,210,130,0.12)' : 'rgba(255,250,236,0.10)'); g.addColorStop(1, 'rgba(255,170,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(X, Y, R, 0, TAU); c.fill();
-    const e = Math.max(0.05, 1.6 / R); g = c.createRadialGradient(X, Y, R * (1 - e * 0.9), X, Y, R * (1 + e * 1.9)); const m = 0.9 / 2.8; g.addColorStop(0, 'rgba(255,120,50,0)'); g.addColorStop(m, wm ? 'rgba(255,150,74,0.62)' : 'rgba(255,170,150,0.34)'); g.addColorStop(m + 0.22, wm ? 'rgba(255,98,48,0.30)' : 'rgba(255,120,130,0.14)'); g.addColorStop(1, 'rgba(255,60,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(X, Y, R * (1 + e * 1.9), 0, TAU); c.arc(X, Y, R * (1 - e * 0.9), 0, TAU, true); c.fill(); c.restore();
-    if (P && R > 7) this.flames(c, X, Y, R, F, turn, t, light, true, dp, o.tall);
+    const e = Math.max(0.05, 1.6 / R); g = c.createRadialGradient(X, Y, R * (1 - e * 0.9), X, Y, R * (1 + e * 1.9)); const m = 0.9 / 2.8; g.addColorStop(0, 'rgba(255,120,50,0)'); g.addColorStop(m, wm ? 'rgba(255,150,74,0.62)' : 'rgba(255,170,150,0.34)'); g.addColorStop(m + 0.22, wm ? 'rgba(255,98,48,0.30)' : 'rgba(255,120,130,0.14)'); g.addColorStop(1, 'rgba(255,60,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(X, Y, R * (1 + e * 1.9), 0, TAU); c.moveTo(X + R * (1 - e * 0.9), Y); c.arc(X, Y, R * (1 - e * 0.9), 0, TAU, true); c.fill(); c.restore();
   },
 
   /** The Sun in the sky of a world. It is seen from the four worlds near it, each time as large as it looks from there beside the others (3, 1.4, 1 and 0.7 of
@@ -27478,7 +27950,7 @@ ZS.SOL = {
       moons of the giants it is not seen: the giant's face is full, so the Sun stands behind us.
       near: its place over the first ground, from the middle and from the horizon, and its radius, in the picture's own measure; day: it is gone by night. */
   SKY: {
-    shusei: { x: 0.345, y: -0.045, r: 0.082, t: 72, far: 56, tall: 0.62, crown: 4.6, glow: [[11, [[0, [255, 150, 84], 0.34], [0.12, [255, 128, 84], 0.25], [0.35, [228, 92, 92], 0.11], [1, [150, 60, 120], 0]]], [2.6, [[0, [255, 206, 130], 0.50], [0.38, [255, 178, 100], 0.34], [1, [255, 140, 80], 0]]]] },
+    shusei: { x: 0.345, y: -0.045, r: 0.082, t: 72, far: 56, crown: 4.6, glow: [[11, [[0, [255, 150, 84], 0.34], [0.12, [255, 128, 84], 0.25], [0.35, [228, 92, 92], 0.11], [1, [150, 60, 120], 0]]], [2.6, [[0, [255, 206, 130], 0.50], [0.38, [255, 178, 100], 0.34], [1, [255, 140, 80], 0]]]] },
     onsei: { x: -0.300, y: -0.098, r: 0.047, t: 8, crown: 5.6, day: 1, white: 1, veil: [246, 150, 96], glow: [[17, [[0, [255, 190, 130], 0.42], [0.14, [255, 160, 108], 0.28], [0.40, [238, 116, 120], 0.13], [1, [170, 80, 150], 0]]], [3.4, [[0, [255, 214, 140], 0.50], [0.30, [255, 204, 128], 0.42], [0.55, [255, 184, 112], 0.18], [1, [255, 170, 110], 0]]]] },
     kyosei: { x: -0.168, y: -0.362, r: 0.031, t: 8, crown: 7.2, day: 1, white: 1, veil: [240, 164, 84], glow: [[19, [[0, [255, 206, 140], 0.44], [0.10, [255, 184, 120], 0.29], [0.30, [255, 150, 112], 0.13], [0.62, [150, 130, 200], 0.05], [1, [80, 100, 200], 0]]], [4.4, [[0, [255, 220, 150], 0.52], [0.24, [255, 212, 136], 0.46], [0.55, [255, 190, 116], 0.18], [1, [255, 180, 110], 0]]]] },
     kasei: { x: -0.088, y: -0.070, r: 0.021, t: 8, crown: 0, day: 1, white: 1, veil: [92, 142, 236], glow: [[26, [[0, [120, 178, 255], 0.46], [0.08, [104, 162, 255], 0.34], [0.24, [96, 132, 240], 0.16], [0.55, [150, 90, 190], 0.05], [1, [150, 60, 120], 0]]], [5.0, [[0, [140, 196, 255], 0.55], [0.22, [132, 190, 255], 0.46], [0.55, [116, 176, 255], 0.20], [1, [110, 170, 255], 0]]]] }
@@ -27494,7 +27966,7 @@ ZS.SOL = {
     c.save(); c.globalCompositeOperation = 'lighter'; for (const [r, st] of U.glow) { const k = R * r * (near ? 1 : 0.8), g = c.createRadialGradient(X, Y, 0, X, Y, k); st.forEach(([p, col, a]) => g.addColorStop(p, TS.rgb(col, a))); c.fillStyle = g; c.fillRect(X - k, Y - k, 2 * k, 2 * k); }
     if (P && U.crown) { const w = R * U.crown; c.globalAlpha *= U.white ? 0.62 : 0.96; c.save(); c.translate(X, Y); c.rotate(0.3); c.imageSmoothingQuality = 'high'; c.drawImage(P.crown[0], -w, -w, 2 * w, 2 * w); c.restore(); } c.restore();
     if (U.white) { const m = id === 'kasei' ? '236,246,255' : '255,244,212', g = c.createRadialGradient(X, Y, 0, X, Y, R * 1.45); g.addColorStop(0, '#ffffff'); g.addColorStop(0.58, '#ffffff'); g.addColorStop(0.70, 'rgba(' + m + ',0.86)'); g.addColorStop(0.84, 'rgba(' + m + ',0.30)'); g.addColorStop(1, 'rgba(' + m + ',0)'); c.fillStyle = g; c.beginPath(); c.arc(X, Y, R * 1.45, 0, 6.2832); c.fill(); }      // through air, and by eye, it is only light
-    else this.draw(c, { X, Y, R }, { q, s: Math.sqrt(1 - q * q), W: 1e5, H: 1e5 }, near ? U.t : U.far, { dpr, still: true, bare: true, tall: U.tall }); c.restore();
+    else this.draw(c, { X, Y, R }, { q, s: Math.sqrt(1 - q * q), W: 1e5, H: 1e5 }, near ? U.t : U.far, { dpr, still: true, bare: true }); c.restore();
   },
   /** The Moon beside the Sun in the sky of the Earth is a thin crescent, its light on the side of the Sun. */
   crescent(c, x, y, R, L, N) {
@@ -27505,14 +27977,14 @@ ZS.SOL = {
   SPOTS: [[18, 20], [-14, 74], [23, 114], [-21, 162], [13, 210], [-17, 258], [20, 296], [-11, 334]],
   labels(c, G, o) {
     const F = G.F, { X, Y, R } = G.sun, al = TS.ss(2.7, 3.5, G.z) * (1 - TS.ss(0, 0.2, F.tr)) * (o.focus ? 0 : 1); if (al < 0.02 || !this.light('gold') || R < 46) return; const W = F.W, H = F.H, turn = this.turn(o.t || 0), K = this._lb || (this._lb = {}), small = W < 520, px = small ? 13 : 15;
-    const at = L => L.map(([la, lo]) => this.onDisc(la, lo, F, turn)), sp = at(this.SPOTS), fl = this.FLAMES.map(([la, lo, k, w, h]) => { const p = this.onDisc(la, lo, F, turn), d = Math.hypot(p[0], p[1]); return [p[0] / d, p[1] / d, p[2], d * (1 + h * 0.62), h]; });
-    const okS = p => p[2] > 0.40 && Math.abs(X + p[0] * R - W / 2) < W * 0.48 && Math.abs(Y - p[1] * R - H / 2) < H * 0.46, okF = p => p[2] < 0.10 && p[2] > -0.34 && p[3] > 1.08 && Math.abs(X + p[0] * p[3] * R - W / 2) < W * 0.44 && Math.abs(Y - p[1] * p[3] * R - H / 2) < H * 0.42; const pick = (L, ok, i, v) => { if (i != null && L[i] && ok(L[i])) return i; let b = null, bv = -9; L.forEach((p, j) => { if (ok(p) && v(p) > bv) { bv = v(p); b = j; } }); return b; };
-    K.s = pick(sp, okS, K.s, p => p[2] - p[0] * 0.3); K.f = pick(fl, okF, K.f, p => p[4] * (p[3] - 0.9) * 3 - Math.abs(p[1]) * 0.2);
+    const at = L => L.map(([la, lo]) => this.onDisc(la, lo, F, turn)), sp = at(this.SPOTS), fl = this.tongues(o.t || 0).map(q => { const h = this.HIGH[q.k] * q.m; return { id: q.id, p: [Math.sin(q.a), Math.cos(q.a), 0, 1 + h * 0.55], e: q.e, h, left: q.left }; });
+    const okS = p => p[2] > 0.40 && Math.abs(X + p[0] * R - W / 2) < W * 0.48 && Math.abs(Y - p[1] * R - H / 2) < H * 0.46, okF = q => q.e > 0.55 && Math.abs(X + q.p[0] * q.p[3] * R - W / 2) < W * 0.44 && Math.abs(Y - q.p[1] * q.p[3] * R - H / 2) < H * 0.42; const pick = (L, ok, i, v) => { if (i != null && L[i] && ok(L[i])) return i; let b = null, bv = -9; L.forEach((p, j) => { if (ok(p) && v(p) > bv) { bv = v(p); b = j; } }); return b; };
+    K.s = pick(sp, okS, K.s, p => p[2] - p[0] * 0.3); let f = fl.find(q => q.id === K.f && okF(q)); if (!f) { f = null; for (const q of fl) if (okF(q) && q.left > 6 && (!f || q.h - Math.abs(q.p[1]) * 0.04 > f.h - Math.abs(f.p[1]) * 0.04)) f = q; K.f = f ? f.id : null; }
     c.save(); c.globalAlpha *= al; c.lineJoin = 'round'; c.lineCap = 'round'; c.textBaseline = 'middle'; const tag = (x, y, side, jp, sub) => { c.textAlign = side > 0 ? 'left' : 'right'; c.strokeStyle = 'rgba(8,6,24,0.88)'; c.lineWidth = 3.4; c.font = '700 ' + px + 'px ' + WX.MIN; c.fillStyle = '#fff2d2'; c.strokeText(jp, x, y - px * 0.52); c.fillText(jp, x, y - px * 0.52); c.font = '500 ' + (px * 0.74).toFixed(1) + 'px ' + WX.GOT; c.fillStyle = 'rgba(255,220,156,0.95)'; c.strokeText(sub, x, y + px * 0.55); c.fillText(sub, x, y + px * 0.55); };
     const put = [], w = px * 7.4, h = px * 2.7, free = (x, y, side) => put.every(q => Math.abs(y - q[1]) > h || (side > 0 ? x : x - w) > (q[2] > 0 ? q[0] + w : q[0]) || (side > 0 ? x + w : x) < (q[2] > 0 ? q[0] : q[0] - w));
     const lead = (x, y, r, side, jp, sub) => { const tx = side > 0 ? Math.min(W - w - 6, Math.max(x + r + 16, X + R * 1.16)) : Math.max(w + 6, Math.min(x - r - 16, X - R * 1.16)); let ty = TS.clamp(y + (y > Y ? R * 0.16 : -R * 0.10), 26, H - 26); if (!free(tx, ty, side)) ty = TS.clamp(put[0][1] + (ty >= put[0][1] ? h : -h), 26, H - 26); put.push([tx, ty, side]); const a = Math.atan2(ty - y, tx - side * 6 - x); for (const [col, lw] of [['rgba(8,6,24,0.55)', 3], ['rgba(255,238,200,0.92)', 1.2]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); c.lineTo(tx - side * 6, ty); c.stroke(); } tag(tx, ty, side, jp, sub); };
     if (K.s != null) { const p = sp[K.s]; lead(X + p[0] * R, Y - p[1] * R, R * 0.085, p[0] > 0.12 ? 1 : -1, '黒点', 'こくてん · sunspots'); }
-    if (K.f != null) { const p = fl[K.f]; lead(X + p[0] * p[3] * R, Y - p[1] * p[3] * R, R * 0.05, p[0] >= 0 ? 1 : -1, '紅炎', 'こうえん · a flame'); }
+    if (f) { const p = f.p, a = c.globalAlpha; c.globalAlpha = a * TS.ss(0.55, 0.80, f.e); lead(X + p[0] * p[3] * R, Y - p[1] * p[3] * R, R * 0.05, p[0] >= 0 ? 1 : -1, '紅炎', 'こうえん · a flame'); c.globalAlpha = a; }
     const C = [[-0.62, 1.62, -1], [0.62, 1.62, 1], [-0.62, -1.62, -1], [0.62, -1.62, 1]], okC = i => { const q = C[i], x = X + q[0] * R, y = Y + q[1] * R; return y > 60 && y < H - 60 && x > w * 0.8 && x < W - w * 0.8 && free(x, y, q[2]); }; if (K.c == null || !okC(K.c)) K.c = [0, 1, 2, 3].find(okC); if (K.c != null) tag(X + C[K.c][0] * R, Y + C[K.c][1] * R, C[K.c][2], 'コロナ', 'the crown'); K.put = put; c.restore();
   },
 
@@ -29475,7 +29947,7 @@ Object.assign(TreeWorlds, {
    The day's light is in it too: the nearer today's goal, the more of the lights are lit. */
 const TreeWind = {
   NX: 64, NY: 44, N: 90,                                                     // the net, and the points of a line
-  ROUND: 26, GUST: 11,                                                      // seconds for a light to cross, and from one breath of wind to the next
+  ROUND: 46, GUST: 11,                                                      // seconds for a light to cross, and from one breath of wind to the next
 
   /** What the air cannot enter: for each column of the net the top and the foot of the crown (px), and the ground. */
   body(cam) {
@@ -29516,10 +29988,13 @@ const TreeWind = {
   /** Where something is on the air: side ('over', 'under'), lane 0 to 1 across its lines, u 0 to 1 along them. Behind the tree the air turns a little (e: how much); with t below 0 it is the plain line. */
   at(A, side, lane, u, ph, t, H) {
     const L = A[side], l = Math.max(0, Math.min(0.9999, lane)) * (L.length - 1), i = Math.floor(l), f = l - i, s = Math.max(0, Math.min(0.9999, u)) * (this.N - 1), n = Math.floor(s) * 2, r = s - n / 2, a = L[i], b = L[i + 1], g = k => { const p = a[n + k] + (a[n + 2 + k] - a[n + k]) * r, q = b[n + k] + (b[n + 2 + k] - b[n + k]) * r; return p + (q - p) * f; };
-    const x = g(0); if (t < 0) return [x, g(1)]; const lee = TS.ss(A.b.x1 - H * 0.10, A.b.x1 + H * 0.06, x) * (1 - TS.ss(A.b.x1 + H * 0.12, A.b.x1 + H * 0.60, x)), e = H * (0.005 + 0.020 * lee * (1 - 0.6 * lane)), w = t * (0.7 + 0.8 * lee) + ph * 6.2832; return [x + Math.cos(w) * e, g(1) + Math.sin(w * 1.13 + x / H * 3) * e];
+    const x = g(0); if (t < 0) return [x, g(1)]; const lee = TS.ss(A.b.x1 - H * 0.10, A.b.x1 + H * 0.06, x) * (1 - TS.ss(A.b.x1 + H * 0.12, A.b.x1 + H * 0.60, x)), e = H * (0.004 + 0.012 * lee * (1 - 0.6 * lane)), w = t * 0.55 + ph * 6.2832;      // (its pace is the same everywhere. Until 31 Dec it depended on the place, times the seconds since the page was opened: after a few minutes the lights flew about like mad)
+    return [x + Math.cos(w) * e, g(1) + Math.sin(w * 1.13 + x / H * 3) * e];
   },
   /** The wind breathes: how far the air has gone by the time t, in rounds, and how strong it is (0 to 1) at a place x across the picture. */
-  gone(t) { const w = 6.2832 / this.GUST; return (t + 0.62 / w * Math.sin(w * t)) / this.ROUND; },
+  gone(t) { const w = 6.2832 / this.GUST; return (t + 0.34 / w * Math.sin(w * t)) / this.ROUND; },
+  /** How close a place is to the tree (1 at the crown, 0 a fifth of the picture's height away from it). What drifts in the air is seen only there: out in the open sky a small moving light looks like a star that has gone mad (Aaron, 31 Dec: "some of the stars in the background are spazzing out"). There the stars stand still. */
+  near(A, x, y, H) { const b = A.b; return 1 - TS.ss(0.05, 0.20, Math.hypot(Math.max(0, b.x0 - x, x - b.x1), Math.max(0, b.top - y, y - b.foot)) / H); },
   gust(t, x, W) { return Math.pow(0.5 + 0.5 * Math.cos(6.2832 * (t / this.GUST - 0.34 * x / W)), 2); },
 
   /** The veils: wide and soft, in the tree's own light, behind the tree. Each breath of wind is one stream that comes from the left, opens in two before the crown, and closes again behind it; a fainter one goes with it higher up. Painted small and drawn large, which makes them soft and costs little.
@@ -29541,8 +30016,8 @@ const TreeWind = {
 
   /** One light: bright in its middle and gone before its edge, in the tree's own colour. */
   light(col) {
-    const k = col.join(','), M = this._li || (this._li = {}); if (M[k]) return M[k]; const o = document.createElement('canvas'); o.width = o.height = 64; const x = o.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32), hot = TS.mixC(col, [255, 255, 255], 0.5);
-    for (const [p, a, h] of [[0, 1, 1], [0.10, 0.92, 1], [0.20, 0.46, 0], [0.38, 0.17, 0], [0.66, 0.045, 0], [1, 0, 0]]) g.addColorStop(p, TS.rgb(h ? hot : col, a)); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (M[k] = o);
+    const k = col.join(','), M = this._li || (this._li = {}); if (M[k]) return M[k]; const o = document.createElement('canvas'); o.width = o.height = 64; const x = o.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32), hot = TS.mixC(col, [255, 255, 255], 0.22);
+    for (const [p, a, h] of [[0, 0.80, 1], [0.12, 0.66, 1], [0.26, 0.36, 0], [0.46, 0.15, 0], [0.72, 0.040, 0], [1, 0, 0]]) g.addColorStop(p, TS.rgb(h ? hot : col, a)); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (M[k] = o);
   },
   /** The lights, and what the season gives to the wind. half: 'back' behind the tree, 'front' before it. */
   lights(S, c, cam, t, k, half) {
@@ -29550,7 +30025,7 @@ const TreeWind = {
     const n = hero ? 16 : 8, lit = n * (0.6 + 0.4 * clamp(S.fill || 0, 0, 1)); c.save(); const k0 = c.globalAlpha * k;
     for (let i = 0; i < n; i++) {
       const a = rnd(), b = rnd(), p = rnd(), z = rnd(), v = 0.80 + 0.45 * rnd(), on = Math.min(1, lit - i); if ((i % 3 === 0) !== (half === 'back') || on <= 0) continue;
-      const u = (gn * v + p) % 1, side = i % 5 < 3 ? 'over' : 'under', [x, y] = this.at(A, side, side === 'over' ? a * a : a, u, b, t, H), g = this.gust(t, x, W), e = TS.ss(0, 0.10, u) * (1 - TS.ss(0.88, 1, u)) * on * (0.45 + 0.20 * N + 0.35 * g) * (0.86 + 0.14 * Math.sin(t * 1.7 + b * 6.28)), r = Math.max(1.2, H * (0.0034 + 0.0040 * z));
+      const u = (gn * v + p) % 1, side = i % 5 < 3 ? 'over' : 'under', [x, y] = this.at(A, side, side === 'over' ? a * a : a, u, b, t, H), g = this.gust(t, x, W), e = TS.ss(0, 0.10, u) * (1 - TS.ss(0.88, 1, u)) * on * (0.45 + 0.20 * N + 0.35 * g) * (0.86 + 0.14 * Math.sin(t * 1.7 + b * 6.28)) * this.near(A, x, y, H), r = Math.max(1.2, H * (0.0034 + 0.0040 * z));
       if (e < 0.02) continue; const R = r * (5.0 + 1.4 * g); c.globalCompositeOperation = 'lighter'; c.globalAlpha = k0 * e * (1 - 0.25 * sf); c.drawImage(dot, x - R, y - R, 2 * R, 2 * R);
     }
     if (half === 'front' && hero) this.carried(c, cam, A, t, k0, gn);
@@ -29561,7 +30036,7 @@ const TreeWind = {
     const { W, H, sp } = cam, sid = cam.season, petal = sp.bloom && sp.bloom[sid] || sid === 'spring', kind = petal ? 'petal' : sid === 'winter' ? 'snow' : sid === 'autumn' ? 'leaf' : ''; if (!kind) return;
     const [M, Lt] = YM.pal(cam), rnd = TS.rng(cam.wid.length * 29 + 4), fl = kind === 'snow' ? YM.glowDot([238, 246, 255]) : null; c.globalCompositeOperation = 'source-over';
     for (let i = 0, n = kind === 'snow' ? 12 : 7; i < n; i++) {
-      const a = rnd(), b = rnd(), p = rnd(), z = rnd(), u = (gn * (0.9 + 0.5 * z) + p) % 1, side = i % 3 ? 'over' : 'under', [x, y] = this.at(A, side, a, u, b, t * 1.2, H), e = TS.ss(0, 0.10, u) * (1 - TS.ss(0.88, 1, u)); if (e < 0.03) continue; c.globalAlpha = k * e * 0.85;
+      const a = rnd(), b = rnd(), p = rnd(), z = rnd(), u = (gn * (0.9 + 0.5 * z) + p) % 1, side = i % 3 ? 'over' : 'under', [x, y] = this.at(A, side, a, u, b, t, H), e = TS.ss(0, 0.10, u) * (1 - TS.ss(0.88, 1, u)) * this.near(A, x, y, H); if (e < 0.03) continue; c.globalAlpha = k * e * 0.85;
       if (fl) { const r = H * (0.0042 + 0.0034 * z); c.drawImage(fl, x - r, y - r, 2 * r, 2 * r); continue; }
       const s = H * (0.0056 + 0.0034 * z); c.save(); c.translate(x, y); c.rotate(b * 6.28 + t * (0.9 + z)); c.scale(1, 0.40 + 0.60 * Math.abs(Math.cos(t * 1.4 + b * 6.28)));
       if (petal) { c.fillStyle = i % 3 ? '#ffd3de' : '#fff0f3'; c.beginPath(); c.moveTo(0, s); c.bezierCurveTo(-s * 1.1, s * 0.2, -s * 0.7, -s * 1.1, 0, -s * 0.7); c.bezierCurveTo(s * 0.7, -s * 1.1, s * 1.1, s * 0.2, 0, s); c.fill(); }
@@ -30194,7 +30669,9 @@ const SR = {
   },
   plain(s) { return this.parse(s).map(p => p.t).join(''); },
   kana(s) { return this.parse(s).map(p => p.r != null ? p.r : p.t).join(''); },
-  say(s) { return this.parse(s).map(p => p.say ? p.r : p.t).join(''); },
+  say(s) { const P = this.parse(s).map(p => p.say ? { t: p.r } : p), text = P.map(p => p.t).join(''); if (P.some(p => p.r != null)) { this.seen.delete(text); this.seen.set(text, P); if (this.seen.size > 300) this.seen.delete(this.seen.keys().next().value); } return text; },
+  /** The lines said last, with their furigana: the voice on this device looks here, so that it says what the learner sees (51-kokoro, shown). */
+  seen: new Map(),
   /** A line with furigana; its kanji open their cards. 《 》 around letters marks them. */
   el(s, cls) {
     const el = h('span.st-rb' + (furiMode() === 'none' ? '.st-nofuri' : '') + (cls ? '.' + cls : ''), { lang: 'ja' });
@@ -30652,8 +31129,8 @@ Story.LESSONS.echo = async function (L) {
     const it = E.beats[k], mo = SR.morae(it.k);
     const dots = h('div.ec-dots'), echo = h('div.ec-echo'), drum = h('button.ec-drum', { type: 'button', 'aria-label': 'Drum', dataset: { n: String(mo.length) } }, h('span', { lang: 'ja' }, 'ドン'));
     const done = btn('That’s it', { cls: 'small', disabled: true });
-    mount(card, h('div.ec-word', SR.el(it.w), h('small', it.en[1])), voice ? btn('Hear it', { cls: 'small ghost', icon: 'speaker', onclick: () => this.speak(SR.plain(it.w), { auto: false }) }) : null, drum, dots, h('div.btn-row', done), echo);
-    if (voice) this.speak(SR.plain(it.w), { auto: false });
+    mount(card, h('div.ec-word', SR.el(it.w), h('small', it.en[1])), voice ? btn('Hear it', { cls: 'small ghost', icon: 'speaker', onclick: () => this.speak(SR.say(it.w), { auto: false }) }) : null, drum, dots, h('div.btn-row', done), echo);
+    if (voice) this.speak(SR.say(it.w), { auto: false });
     let n = 0, idle = null;
     const count = await new Promise(res => {
       const fin = () => { clearTimeout(idle); drum.disabled = true; done.disabled = true; res(n); };
@@ -30663,7 +31140,7 @@ Story.LESSONS.echo = async function (L) {
     for (const m of mo) { echo.append(h('span.ec-mora', { lang: 'ja' }, m)); StSfx.drum(); await sleep(230); }
     const ok = count === mo.length;
     L.got(ok); L.react(ok, ok ? '' : SR.plain(it.w) + ' has ' + mo.length + ' beats: ' + mo.join('・') + '.');
-    if (voice) this.speak(SR.plain(it.w), { auto: false });
+    if (voice) this.speak(SR.say(it.w), { auto: false });
     await L.next('Next word', card);
   }
   if (voice) {
@@ -30672,8 +31149,8 @@ Story.LESSONS.echo = async function (L) {
     const qa = h('div.ec-card'); L.body.append(qa);
     for (const [a, b] of E.pairs) {
       const A = E.beats[a], B = E.beats[b], t = Math.random() < 0.5 ? A : B;
-      mount(qa, h('p', 'Listen:'), btn('Hear it again', { cls: 'small ghost', icon: 'speaker', onclick: () => this.speak(SR.plain(t.w), { auto: false }) }));
-      this.speak(SR.plain(t.w), { auto: false });
+      mount(qa, h('p', 'Listen:'), btn('Hear it again', { cls: 'small ghost', icon: 'speaker', onclick: () => this.speak(SR.say(t.w), { auto: false }) }));
+      this.speak(SR.say(t.w), { auto: false });
       await L.choose([A, B].map(x => ({ label: [SR.el(x.w), h('small', ' ' + x.en[1])], ok: x === t })), { into: qa, hint: 'Count its beats as you listen.' });
       await sleep(500);
     }
@@ -30692,8 +31169,8 @@ Story.LESSONS.echo = async function (L) {
   const NAME = { HLL: 'high, then low', LHH: 'low, then high, staying high', LHL: 'low, high, then falling on が' };
   for (const pr of shuffle(E.pitch.slice())) {
     const t = Math.random() < 0.5 ? pr.a : pr.b, kana = SR.kana(t.w);
-    mount(pc, h('div.ec-word', SR.el(t.w), h('small', t.en[1])), voice ? btn('Hear it', { cls: 'small ghost', icon: 'speaker', onclick: () => this.speak(SR.plain(t.w) + 'が', { auto: false }) }) : null);
-    if (voice) this.speak(SR.plain(t.w) + 'が', { auto: false });
+    mount(pc, h('div.ec-word', SR.el(t.w), h('small', t.en[1])), voice ? btn('Hear it', { cls: 'small ghost', icon: 'speaker', onclick: () => this.speak(SR.say(t.w) + 'が', { auto: false }) }) : null);
+    if (voice) this.speak(SR.say(t.w) + 'が', { auto: false });
     await L.choose(['HLL', 'LHH', 'LHL'].map(p => ({ label: line(p, kana), ok: p === t.p })), { into: pc, cls: 'pitch', hint: SR.plain(t.w) + ' is ' + NAME[t.p] + '.' });
     const o = t === pr.a ? pr.b : pr.a;
     pc.append(h('p.sub', SR.el(t.w), ' ' + t.en[1] + ': ' + NAME[t.p] + '. ', SR.el(o.w), ' ' + o.en[1] + ': ' + NAME[o.p] + '.'));
@@ -31163,16 +31640,17 @@ function openSettings() {
     h('section', h('h3', 'Your save'),
       h('p.fine', Store.mode === 'db' ? 'Progress is saved to your Claude account for this page and follows you across devices.'
         : BUILD.hosted ? 'Progress is saved on this device, in the app’s own storage. Export a copy now and then; Import save moves progress between this app and the folder version on your computer.'
-        : BUILD.local ? 'Progress is saved in this browser on this computer. Keep the same browser for the game, and export a copy now and then.' + (Folder.perm === 'granted' ? ' A backup copy, kotonoha-save.json, is also kept in your media folder.' : '')
+        : BUILD.local ? 'Progress is saved in this browser on this computer. Keep the same browser for the game, and export a copy now and then.'
         : 'Progress is saved in this browser only. Open the game inside Claude while signed in to keep it across devices. Export a copy now and then.'),
-      Folder.supported() ? field('Keep a backup in my media folder', 'Writes kotonoha-save.json there every ten minutes while you play.', check('set-backup', 'backup')) : null,
+      Folder.supported() ? field('Keep a backup in my media folder', 'Written there every ten minutes while you play. It never replaces another save.', check('set-backup', 'backup')) : null,
+      s.backup !== false ? Backups.line() : null, Keeps.line(),
       h('div.btn-row',
         btn('Export save', { cls: 'small', onclick: () => SaveFile.exportAll() }),
         btn('Export word list (CSV)', { cls: 'small', onclick: () => SaveFile.exportWords() }),
         h('label.btn.small.ghost', { for: 'set-import' }, 'Import save'),
         Store.mode === 'idb' ? btn('Restore previous save', { cls: 'small', onclick: () => SaveFile.rollback() }) : null,
         h('input.visually-hidden', { type: 'file', id: 'set-import', accept: '.json,application/json', onchange: e => { const f = e.target.files[0]; e.target.value = ""; if (f) SaveFile.importAll(f); } })),
-      h('div.btn-row', btn('Erase all progress', { cls: 'small danger', onclick: () => confirmModal('Erase all progress?', 'This removes your words, lessons and history from this save. It cannot be undone.', 'Erase everything', () => SaveFile.reset(), true) })))
+      h('div.btn-row', btn('Erase all progress', { cls: 'small danger', onclick: () => confirmModal('Erase all progress?', 'This removes your words, lessons and history from this device, your picture lessons with their pictures, the notebook and gym diary of Kotohana’s places, and your ElevenLabs key. Copies you saved as a file stay. It cannot be undone.', 'Erase everything', () => SaveFile.reset(), true) })))
   ];
   openModal({ title: 'Settings', body, wide: true, onClose: () => App.refresh() });
 }
@@ -31204,27 +31682,35 @@ const Restore = {
       return seen;
     }
     ids(srs);
-    for (const card of srs) check(typeof card.w === 'string' && count(card.s) && card.s <= 9 && count(card.due), 'review card');
+    for (const card of srs) check(this.card(card), 'review card');
     check(p.srsShards >= Math.ceil(srs.length / Srs.CAP), 'card count');
     p.srsShards = Math.ceil(srs.length / Srs.CAP);
-    if (data.answers !== undefined) check(Array.isArray(data.answers) && data.answers.every(r => Array.isArray(r) && r.length >= 4 && count(r[0]) && typeof r[1] === 'string' && typeof r[2] === 'string'), 'answers');
+    if (data.answers !== undefined) check(Array.isArray(data.answers) && data.answers.every(this.answer), 'answers');
+    if (data.more !== undefined) check(Keeps.sound(data.more), 'picture lessons or notebook');      // since 31 Dec 2026 (35-keeps)
     const lessons = ids(media);
     check(p.media.length === lessons.size && new Set(p.media).size === lessons.size && p.media.every(id => lessons.has(id)), 'lesson index');
     const keys = new Set(Object.keys(stages));
     for (const m of media) {
-      check(typeof m.title === 'string' && Array.isArray(m.lines) && m.lines.every(l => record(l) && typeof l.jp === 'string'), 'lesson lines');
-      check(Array.isArray(m.stages) && (!m.lines.length || m.stages.length), 'lesson stages');
+      check(this.lesson(m), 'lesson');
       m.stages.forEach((s,n) => {
-        check(record(s) && count(s.from) && count(s.to) && s.from <= s.to && s.to < m.lines.length && count(s.st) && s.st <= 3 && Array.isArray(s.seen) && s.seen.every(count), 'stage range');
         const key = m.id + ':' + n;
         if (!keys.delete(key)) { check(s.st === 0, 'missing stage'); return; }
-        const doc = stages[key];
-        check(record(doc) && doc.mid === m.id && doc.n === n && Array.isArray(doc.lines) && doc.lines.every(record), 'stage content');
+        check(this.stage(m, n, stages[key]), 'stage content');
       });
     }
     check(!keys.size, 'unlinked stage');
     return data;
   },
+  /* The rules for one piece, used here and by SaveFile.snapshot, which leaves out a piece that breaks them instead of losing the whole copy. */
+  _rec: o => !!o && typeof o === 'object' && !Array.isArray(o), _count: n => Number.isSafeInteger(n) && n >= 0,
+  card(c) { return typeof c.w === 'string' && this._count(c.s) && c.s <= 9 && this._count(c.due); },
+  answer: r => Array.isArray(r) && r.length >= 4 && Number.isSafeInteger(r[0]) && r[0] >= 0 && typeof r[1] === 'string' && typeof r[2] === 'string',
+  lesson(m) {
+    const count = this._count;
+    return typeof m.title === 'string' && Array.isArray(m.lines) && m.lines.every(l => this._rec(l) && typeof l.jp === 'string') && Array.isArray(m.stages) && (!m.lines.length || m.stages.length > 0) &&
+      m.stages.every(s => this._rec(s) && count(s.from) && count(s.to) && s.from <= s.to && s.to < m.lines.length && count(s.st) && s.st <= 3 && Array.isArray(s.seen) && s.seen.every(count));
+  },
+  stage(m, n, doc) { return this._rec(doc) && doc.mid === m.id && doc.n === n && Array.isArray(doc.lines) && doc.lines.every(this._rec); },
   /** Answers not written yet (41-answers). */
   pending() { return typeof Answers !== 'undefined' && Answers.dirty.size > 0; },
   documents(data) {
@@ -31236,6 +31722,8 @@ const Restore = {
       const A = Answers.documents(data.answers || []); data.profile.ans = { a: 0, b: A.length };
       A.forEach(d => docs.set('ans_' + d.n, d));
     }
+    if (data.more) for (const k in data.more.docs) docs.set(k, data.more.docs[k]);
+    else if (Array.isArray(data.profile.photos)) data.profile.photos = data.profile.photos.filter(r => r && Idb.cache.has('ph_' + r.id));      // an older copy did not hold the picture lessons: those still on this device stay in the list
     for (const m of data.media) {
       docs.set('m_' + m.id, m);
       docs.set('mp_' + m.id, Lib._progressDoc(m));
@@ -31246,7 +31734,7 @@ const Restore = {
     }
     return docs;
   },
-  exchange(idb, next, previous) {
+  exchange(idb, next, previous, whole, copyAt) {
     // All requests, including verification, run before commit. Never await external work here.
     return new Promise((resolve,reject) => {
       const tx = idb.db.transaction([idb.STORE,'kv'],'readwrite');
@@ -31263,7 +31751,7 @@ const Restore = {
           if (idb._dirty.size || Game._dirty || Srs.dirty.size || Restore.pending()) return tx.abort();
           if (c) {
             if (JSON.stringify(idb.cache.get(c.key)) !== JSON.stringify(c.value)) return tx.abort();
-            if (/^(profile$|srs_|ans_|m_|mp_|st_)/.test(c.key)) c.delete();
+            if (/^(profile$|srs_|ans_|m_|mp_|st_)/.test(c.key) || whole && Keeps.DOCS.test(c.key)) c.delete();
             remaining--;
             c.continue();
             return;
@@ -31278,12 +31766,13 @@ const Restore = {
           };
           verifiedPut(kv,'restoreCopy',previous);
           verifiedPut(kv,'restoreEpoch',(idb.epoch || 0)+1);
+          if (copyAt) kv.put(copyAt,'copyAt');                    // it came from a file: that is this device's last copy (35-keeps)
           for (const [key,value] of next) verifiedPut(docs,key,value);
         };
       };
     });
   },
-  async apply(data) {
+  async apply(data, fromFile) {
     if (Idb.stale || this.busy || SaveFile.backingUp) return toast('A save operation is running. Try again shortly.');
     this.busy = true;
     try {
@@ -31299,7 +31788,8 @@ const Restore = {
       this.parse(previous);
       if (Idb._busy || Idb._dirty.size || Game._dirty || Srs.dirty.size || this.pending()) throw Error('Pending changes');
       Idb.restoring = true;
-      await this.exchange(Idb,next,previous);
+      await this.exchange(Idb,next,previous,!!data.more,fromFile ? data.at : 0);
+      if (data.more) Keeps.putBeside(data.more.beside);
     } catch (e) {
       this.busy = Idb.restoring = false;
       if (Idb._dirty.size) Idb._kick();
@@ -31317,7 +31807,7 @@ const SaveFile = {
     try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { dl = null; }
     if (dl) {
       try { await dl.save({ filename, data }); toast('Saved ' + filename); return; }
-      catch (e) { if (e && e.code === 'declined') return; }
+      catch (e) { if (e && e.code === 'declined') return false; }
     }
     // an ordinary browser download (the folder version, or any normal page)
     if (!window.claude) {
@@ -31336,13 +31826,35 @@ const SaveFile = {
   },
   async snapshot() {
     await Game.flush();
-    const out = { app: 'kotonoha', v: 1, at: now(), profile: Game.p, srs: Array.from(Srs.items.values()), media: [], stages: {} };
-    if (typeof Answers !== 'undefined') out.answers = Answers.all();
+    const out = { app: 'kotonoha', v: 1, at: now(), profile: Game.p, srs: [], media: [], stages: {} };
+    // One piece that cannot be read (30 Dec 2026: it blocked every copy, for good) is left out and named in the file:
+    // { id, title } a lesson, { id, title, n } the analysis of one stage, { word } a word of the garden
+    const left = Lib.lost.map(x => ({ id: x.id, title: x.title }));
+    for (const it of Srs.items.values()) if (Restore.card(it)) out.srs.push(it); else left.push({ word: String(it.w || it.id) });
+    if (typeof Answers !== 'undefined') out.answers = Answers.all().filter(Restore.answer);
     for (const m of Lib.list) {
-      out.media.push(m);
-      for (let n = 0; n < m.stages.length; n++) { const st = await Lib.getStage(m, n); if (st) out.stages[m.id + ':' + n] = st; }
+      if (!Restore.lesson(m)) { left.push({ id: m.id, title: String(m.title || '') }); continue; }
+      let c = m;
+      for (let n = 0; n < m.stages.length; n++) {
+        const st = await Lib.getStage(m, n);
+        if (st && Restore.stage(m, n, st)) out.stages[m.id + ':' + n] = st;
+        else if (m.stages[n].st) {                      // its analysis is gone: in the copy it counts as not opened yet, and opening it makes it again
+          if (c === m) c = Object.assign({}, m, { stages: m.stages.slice() });
+          c.stages[n] = Object.assign({}, m.stages[n], { st: 0 }); left.push({ id: m.id, title: m.title, n });
+        }
+      }
+      out.media.push(c);
     }
+    if (Game.p && Array.isArray(Game.p.media)) out.profile = Object.assign({}, Game.p, { media: out.media.map(m => m.id) });
+    const K = await Keeps.copy(); out.more = { docs: K.docs, beside: K.beside };                   // picture lessons, the talk under way, the notebook and gym diary of her places
+    if (K.lost.length) { out.profile.photos = Game.p.photos.filter(r => !K.lost.includes(r.id)); K.lost.forEach(id => left.push({ photo: id })); }
+    if (left.length) out.left = left;
     return JSON.stringify(out);
+  },
+  /** The lessons and words a copy had to leave out, in words; '' when it is whole. */
+  leftOut(json) {
+    const L = JSON.parse(json).left || [], T = L.filter(x => !x.word && !x.photo && x.n == null).map(x => Lib.called(x)), w = L.filter(x => x.word).length, ph = L.filter(x => x.photo).length;
+    if (w) T.push(plural(w, 'word')); if (ph) T.push(plural(ph, 'picture lesson')); return T.length > 3 ? T.slice(0, 2).join(', ') + ' and ' + (T.length - 2) + ' more' : T.join(', ');
   },
   async exportAll() {
     const json = await this.snapshot();
@@ -31352,7 +31864,8 @@ const SaveFile = {
         () => this._download('kotonoha-incomplete-' + dayKey() + '.json', json));
       return;
     }
-    return this._download('kotonoha-save-' + dayKey() + '.json', json);
+    if (await this._download('kotonoha-save-' + dayKey() + '.json', json) !== false) { Keeps.made(); if (typeof PhoneApp !== 'undefined' && PhoneApp.mobile) toast('Put the file where it outlives this phone: in your Drive, or in a mail to yourself.'); }
+    const left = this.leftOut(json); if (left) toast('Not in this copy, because it could not be read: ' + left + '. Everything else is.');
   },
   /** Folder version: keep kotonoha-save.json in the connected media folder, at most every ten minutes. */
   async autoBackup(force) {
@@ -31365,9 +31878,9 @@ const SaveFile = {
       Restore.parse(json);
       if (Store.mode === 'idb' && (await Idb.kvGet('restoreEpoch') ?? undefined) !== Idb.epoch) return false;
       if (Idb.stale || !await Folder.backup(json)) return false;
-      Folder.lastBackup = now();
+      Folder.lastBackup = now(); Keeps.made();
       return true;
-    } catch (e) { toast('Backup stopped. Check your save and folder access.', 'bad'); return false; }
+    } catch (e) { console.warn('backup', e); if (!this._toldAt || now() - this._toldAt > 60 * MIN) { this._toldAt = now(); toast('Backup stopped. Check your save and folder access.', 'bad'); } return false; }
     finally { this.backingUp = false; }
   },
   exportWords() {
@@ -31389,16 +31902,16 @@ const SaveFile = {
     const summary = new Date(data.at).toLocaleString() + ' · ' + data.srs.length + ' words · ' + data.media.length + ' lessons';
     confirmModal(rollback ? 'Restore previous progress?' : 'Replace your current progress?',
       summary + '. Close other game tabs first. This replaces your progress and reloads the game. Your current save becomes the only recovery copy in Settings on this device. Media files stay in place.',
-      rollback ? 'Restore previous' : 'Import', () => Restore.apply(data), true);
+      rollback ? 'Restore previous' : 'Import', () => Restore.apply(data, !rollback), true);
   },
   async _wipe() {
-    for (const m of Lib.list.slice()) await Lib.remove(m.id);
+    for (const m of Lib.list.concat(Lib.lost)) await Lib.remove(m.id);
     for (let k = 0; k < (Game.p.srsShards || 0); k++) await Store.del('srs_' + k);
     await Answers.wipe();
   },
   async reset() {
     if (Store.mode === 'idb' && !await Idb.kvSet('restoreCopy', null)) return toast('Could not clear recovery copy.', 'bad');
-    await this._wipe();
+    await this._wipe(); await Keeps.erase();
     Game.p = Game.defaults();
     Srs.items.clear(); Srs.shardOf.clear(); Srs.shardSize = []; Srs.dirty.clear();
     Lib.list = []; Lib._stageCache.clear();
@@ -32043,10 +32556,12 @@ Views.today = {
     const page = h('div.page');
     page.appendChild(pageHead(greet[0], greet[1], jpDate() + ' · ' + new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })));
     const inst = PhoneApp.banner(); if (inst) page.appendChild(inst);
+    for (const el of [Backups.card(), this.lost()]) if (el) page.appendChild(el);              // two saves (34-backup), or a lesson that did not open
     if (!p.level) page.appendChild(this.welcome());
     const back = this.back(); if (back) page.appendChild(back);
     if (p.level || Srs.items.size || Lib.list.length) page.appendChild(this.plan());         // what to do now comes first (71-flow)
     page.appendChild(this.goal(d));
+    const keep = Keeps.card(); if (keep) page.appendChild(keep);                              // two weeks without a copy (35-keeps)
     if (typeof Japan !== 'undefined') { const jc = Japan.todayCard(); if (jc) page.appendChild(jc); }      // a place in Japan every day (87-japan)
     if (typeof Places !== 'undefined') { const nc = Places.seasonCard(); if (nc) page.appendChild(nc); }       // お正月, in its season (86-places)
     if (typeof Story !== 'undefined') { const sc = Story.todayCard(); if (sc) page.appendChild(sc); }
@@ -32055,6 +32570,16 @@ Views.today = {
     if (Views.make.available() && p.level) page.appendChild(h('section.make-today', h('h2', duo('新しい歌', 'Learn a new song')), makeBox({ id: 'today-make', label: 'Make a lesson', placeholder: 'Any song, “… opening”, or a YouTube link' })));
     page.appendChild(this.figures());
     root.appendChild(page);
+  },
+  /** A lesson that could not be read: which one, that the rest is safe, and the way to take it off the list. */
+  lost() {
+    const L = Lib.lost; if (!L.length || this._lostLater) return null;
+    const one = L.length === 1, away = L.every(x => x.away), list = L.slice(0, 3).map(x => Lib.called(x)).join(', ') + (L.length > 3 ? ' and ' + (L.length - 3) + ' more' : '');
+    const text = away ? ' could not be reached just now. Nothing is lost: it usually comes back when you open the game again.' : ' could not be read. Everything else is here, and your backups go on without ' + (one ? 'it' : 'them') + '.';
+    const off = async () => { for (const x of L.slice()) if (!x.away) await Lib.remove(x.id); await Game.flush(); toast(one ? 'Taken off your list.' : 'They are off your list.'); App.render(false); };
+    return h('section.install-card', h('div', h('h2', duo('開かない教材', one ? 'A lesson that will not open' : 'Lessons that will not open')), h('p.sub', list.charAt(0).toUpperCase() + list.slice(1) + text)),
+      h('div.btn-row', away ? null : btn('Take ' + (one ? 'it' : 'them') + ' off my list', { onclick: () => confirmModal('Take ' + (one ? 'it' : 'them') + ' off your list?', 'The words you learned from ' + (one ? 'it' : 'them') + ' stay in your garden. If you have an older backup with ' + (one ? 'this lesson' : 'these lessons') + ', it is not changed.', 'Take off', off) }),
+        btn('Not now', { cls: 'ghost', onclick: () => { this._lostLater = true; App.render(false); } })));
   },
   welcome() {
     const pickLevel = id => {
@@ -34860,7 +35385,7 @@ Views.test = {
     } else if (q.big) {
       wrap.appendChild(h('div.kanji-big.q-big', { lang: 'ja' }, q.big));
     } else if (q.type === 'order') {
-      wrap.appendChild(h('p.q-en', q.en));
+      if (q.en) wrap.appendChild(h('p.q-en', q.en));      // (a line of the learner's own may have no English)
     } else if (q.li != null) {
       const o = { furi: 'none' };
       if (q.hi != null) o.hi = q.hi;
@@ -37316,7 +37841,7 @@ const ListenCheck = {
   /** Say a sentence; resolves when it is over: true with its own voice, 'device' with the device's, false with none. */
   async say(s, el) {
     const u = await this.url(s.id); if (u) { const ok = await new Promise(res => { const a = el || (this._a || (this._a = new Audio())); a.onended = () => res(true); a.onerror = () => res(false); a.src = u; const p = a.play(); if (p && p.catch) p.catch(() => res(false)); this._stop = () => { try { a.pause(); } catch (e) {} res(true); }; }); this._stop = null; if (ok) return true; }
-    if (!Voice.available()) return false; return await Voice.speak(SR.plain(s.sr), {}) === false ? false : 'device';
+    if (!Voice.available()) return false; return await Voice.speak(SR.say(s.sr), {}) === false ? false : 'device';
   },
   hush() { if (this._stop) { this._stop(); this._stop = null; } Voice.stop(); },
   /** Keep a finished check. The points are the same for everyone who gets to the end. */
@@ -37701,7 +38226,7 @@ Views.photo = {
   /** Kotohana beside something she says: { mood, sr, en }. */
   kh(line, cls) {
     const face = h('span.ph-face'), draw = () => { const u = KH.pic('chibi', line.mood); mount(face, u ? h('img', { src: u, alt: '', 'aria-hidden': 'true', draggable: 'false' }) : h('span.talk-avatar', { lang: 'ja', 'aria-hidden': 'true' }, '言花')); }; draw(); if (!KH.pic('chibi', line.mood)) KH.load().then(ok => { if (ok && face.isConnected) draw(); });
-    return h('div.ph-kh' + (cls ? '.' + cls : ''), face, h('div.ph-bubble', h('p', SR.el(line.sr), ' ', speakBtn(SR.plain(line.sr))), h('p.en', line.en), line.kids || null));
+    return h('div.ph-kh' + (cls ? '.' + cls : ''), face, h('div.ph-bubble', h('p', SR.el(line.sr), ' ', speakBtn(SR.say(line.sr))), h('p.en', line.en), line.kids || null));
   },
   check(d, fresh) {
     this.d = d; this.L = null; const G = Photo.groups(d), F = Photo.focus(d).map(g => g.w.jp), sel = new Set(F), pane = this.pane = new PhotoPane(d, { tap: (x, y) => { const t = pane.hits(x, y).find(t => !tagged.has(t.i)); if (t) this.fix(d, t); else { const u = Photo.maybes(d).find(t => !tagged.has(t.i) && x > t.b[0] && x < t.b[0] + t.b[2] && y > t.b[1] && y < t.b[1] + t.b[3]); u ? this.ask(d, u) : this.add(d, x, y); } } }), tagged = new Set(), Q = Photo.maybes(d).slice(0, 4);
@@ -37712,7 +38237,7 @@ Views.photo = {
     const row = g => { const it = Srs.get(Photo.entry(g.w).id), b = h('button.ph-word' + (sel.has(g.w.jp) ? '.on' : ''), { type: 'button', 'aria-pressed': sel.has(g.w.jp) ? 'true' : 'false', onclick: () => { sel.has(g.w.jp) ? sel.delete(g.w.jp) : sel.add(g.w.jp); b.classList.toggle('on', sel.has(g.w.jp)); b.setAttribute('aria-pressed', sel.has(g.w.jp) ? 'true' : 'false'); draw(); } }, h('span.ph-tick', icon('check', 14)), h('span', SR.el(g.w.sr), g.all.length > 1 ? h('small', ' ×' + g.all.length) : null, h('small.ph-en', g.w.en)), (d.done || []).includes(g.w.jp) ? h('small.ph-known', 'learned here') : it && it.s > 0 ? h('small.ph-known', 'in your garden') : null); return h('li', b, speakBtn(g.w.jp)); };
     const line = Photo.react(d), more = h('details.ph-more', { open: !fresh && !!d.tests }, names, h('p.sub', 'Tick what you want to learn. A name is wrong? Tap it in the picture.'), h('ul.ph-words', G.map(row))), does = this.doingList(d, pane, draw);
     mount(this.page, h('div.ph-top', h('button.back', { type: 'button', onclick: () => this.home() }, icon('prev', 16), 'Pictures')), h('div.ph-two', h('div', pane.el), h('div.ph-q', this.kh(line), Q.length ? this.askRow(d, Q) : null, G.length ? [h('div.btn-row.ph-learn', go, (d.done || []).length ? btn('Quick test', { onclick: () => this.test(d) }) : null), more, does ? h('details.ph-more', h('summary', 'What are they doing?'), does) : null] : h('p.sub', 'Tap something in the picture and name it yourself, or try another picture.'), h('p.fine', 'Something is missing? Tap the picture there.'))));
-    if (G.length) draw(); else { Q.forEach(t => { tagged.add(t.i); pane.tag(t, '？', 'ask', () => this.ask(d, t)); }); pane.settle(); } window.scrollTo(0, 0); if (fresh) this._t = setTimeout(() => { if (App.cur === 'photo' && this.d === d && !this.L) Voice.speak(SR.plain(line.sr), {}); }, 350);
+    if (G.length) draw(); else { Q.forEach(t => { tagged.add(t.i); pane.tag(t, '？', 'ask', () => this.ask(d, t)); }); pane.settle(); } window.scrollTo(0, 0); if (fresh) this._t = setTimeout(() => { if (App.cur === 'photo' && this.d === d && !this.L) Voice.speak(SR.say(line.sr), {}); }, 350);
   },
   /** What the game saw but could not name: she asks, the learner picks. */
   askRow(d, Q) { return h('div.ph-asks', h('p', SR.el('これは{何|なん}ですか。'), h('span.en', 'I am not sure about ' + (Q.length === 1 ? 'this one' : 'these') + '. Can you tell me?')), h('div.ph-askrow', Q.map(t => { const c = h('button.ph-askpic', { type: 'button', 'aria-label': 'Name this thing', onclick: () => this.ask(d, t) }); Photo.piece(d, t, 84).then(e => { if (e) c.appendChild(e); }); return c; }))); },
@@ -37722,7 +38247,7 @@ Views.photo = {
   },
   /** What people wear and do in it: the learner says which of the sentences are true. */
   doingList(d, pane, redraw) {
-    const L = Photo.doing(d); if (!L.length) return null; return h('div.ph-doing', h('p.sub', 'The game is guessing. Tick what is true; it is used in your lesson.'), h('ul.ph-words', L.map(f => { const b = h('button.ph-word' + (f.on ? '.on' : ''), { type: 'button', 'aria-pressed': f.on ? 'true' : 'false', onclick: () => { f.on = !f.on; (d.does = d.does || {})[f.id] = f.on; Photo.save(d); b.classList.toggle('on', f.on); b.setAttribute('aria-pressed', f.on ? 'true' : 'false'); redraw(); pane.box(f.who, 'on').box(f.what, 'on'); }, onmouseenter: () => { redraw(); pane.box(f.who, 'on').box(f.what, 'on'); }, onmouseleave: () => redraw() }, h('span.ph-tick', icon('check', 14)), h('span', SR.el(f.sr), h('small.ph-en', f.en))); return h('li', b, speakBtn(SR.plain(f.sr))); })));
+    const L = Photo.doing(d); if (!L.length) return null; return h('div.ph-doing', h('p.sub', 'The game is guessing. Tick what is true; it is used in your lesson.'), h('ul.ph-words', L.map(f => { const b = h('button.ph-word' + (f.on ? '.on' : ''), { type: 'button', 'aria-pressed': f.on ? 'true' : 'false', onclick: () => { f.on = !f.on; (d.does = d.does || {})[f.id] = f.on; Photo.save(d); b.classList.toggle('on', f.on); b.setAttribute('aria-pressed', f.on ? 'true' : 'false'); redraw(); pane.box(f.who, 'on').box(f.what, 'on'); }, onmouseenter: () => { redraw(); pane.box(f.who, 'on').box(f.what, 'on'); }, onmouseleave: () => redraw() }, h('span.ph-tick', icon('check', 14)), h('span', SR.el(f.sr), h('small.ph-en', f.en))); return h('li', b, speakBtn(SR.say(f.sr))); })));
   },
   /** A name that may be wrong: other guesses, a word of one's own, or nothing there. */
   fix(d, t) {
@@ -37763,7 +38288,7 @@ Views.photo = {
   },
   next() { const L = this.L; if (!L) return; Voice.stop(); clearTimeout(this._t); L.i++; if (L.i >= L.S.length) return this.end(); const s = L.S[L.i]; L.tap = null; L.done = false; L.pane.clear(); L.pane.el.classList.remove('ask'); L.bar.style.width = 100 * L.i / L.S.length + '%'; L.num.textContent = L.test ? (L.i + 1) + ' / ' + L.S.length : ''; this['s_' + s.t](s, L); },
   nextBtn(label) { return btn(label || 'Next', { cls: 'primary big next-btn', icon: 'next', onclick: () => this.next() }); },
-  say(sr, kids) { const jp = SR.plain(sr); this._t = setTimeout(() => Voice.speak(jp, {}), 180); return h('button.ph-say', { type: 'button', 'aria-label': 'Hear it again', onclick: () => { Voice.stop(); Voice.speak(jp, {}); } }, icon('speaker', 26), kids || null); },
+  say(sr, kids) { const jp = SR.say(sr); this._t = setTimeout(() => Voice.speak(jp, {}), 180); return h('button.ph-say', { type: 'button', 'aria-label': 'Hear it again', onclick: () => { Voice.stop(); Voice.speak(jp, {}); } }, icon('speaker', 26), kids || null); },
   /** Right or wrong: counted, shown, and in the lesson a miss comes again a little later. */
   mark(ok, skill, kids) {
     const L = this.L, s = L.S[L.i]; if (L.done) return; L.done = true; L.tap = null; L.pane.el.classList.remove('ask'); L.asked++; if (ok) L.right++; L.res.push({ s, ok }); Game.skill(skill, ok); Game.addXp(ok ? 3 : 2, 'photo'); if (!ok && !L.test && (s.back || 0) < 1) L.S.splice(Math.min(L.S.length, L.i + 4), 0, Object.assign({}, s, { back: (s.back || 0) + 1 }));
@@ -37798,7 +38323,7 @@ Views.photo = {
     mount(L.q, h('h2.qz-ask', duo('これは何ですか。', 'What is this?')), this.four(L, opts, g.w, o => h('span.jp', { lang: 'ja' }, o.jp), ok => { Voice.speak(g.w.jp, {}); this.mark(ok, 'vocab', h('p.ph-line', SR.el(g.w.sr), h('span.en', g.w.en))); }));
   },
   s_act(s, L) {
-    const g = s.g, w = g.w; g.bg ? L.pane.dot(g.best, 'on') : L.pane.box(g.best, 'on'); const opts = shuffle([w].concat(Photo.others(w))); mount(L.q, h('h2.qz-ask', duo('何をしますか。', 'What does one do with it?')), h('p.ph-big', SR.el(w.sr), h('span.ph-gap', '　＿＿')), this.four(L, opts, w, o => SR.el(o.act), ok => { Voice.speak(SR.plain(w.sr + w.act), {}); this.mark(ok, 'vocab', h('p.ph-line', SR.el(w.sr + w.act + '。'), h('span.en', 'to ' + this.actEn(w)))); }));
+    const g = s.g, w = g.w; g.bg ? L.pane.dot(g.best, 'on') : L.pane.box(g.best, 'on'); const opts = shuffle([w].concat(Photo.others(w))); mount(L.q, h('h2.qz-ask', duo('何をしますか。', 'What does one do with it?')), h('p.ph-big', SR.el(w.sr), h('span.ph-gap', '　＿＿')), this.four(L, opts, w, o => SR.el(o.act), ok => { Voice.speak(SR.say(w.sr + w.act), {}); this.mark(ok, 'vocab', h('p.ph-line', SR.el(w.sr + w.act + '。'), h('span.en', 'to ' + this.actEn(w)))); }));
   },
   s_tf(s, L) {
     const f = s.f, lie = s.lie ? f.no() : null, line = lie || f, truth = !lie; const ans = v => { if (L.done) return; row.querySelectorAll('button').forEach(b => { b.disabled = true; if ((b.dataset.v === '1') === truth) b.classList.add('right'); else if ((b.dataset.v === '1') === v) b.classList.add('wrong'); }); this.point(f, true); this.mark(v === truth, 'listen', [h('p.ph-line', SR.el(line.sr), truth ? h('span.en', f.en) : null), truth ? null : h('p.ph-line', h('small', lie.why ? 'In the picture: ' : 'Not in this picture. True is: '), SR.el(lie.why ? lie.why.sr : f.sr), h('span.en', f.en))]); };
@@ -37808,7 +38333,7 @@ Views.photo = {
   s_build(s, L) {
     const f = s.f, P = f.p, tiles = shuffle(P.map((t, i) => ({ t, i }))), got = [], out = h('div.ph-build'), bank = h('div.ph-tiles'); if (tiles.every((x, i) => x.i === i)) tiles.push(tiles.shift());
     const draw = () => { mount(out, got.length ? got.map(x => h('button.ph-tile', { type: 'button', disabled: L.done, onclick: () => { got.splice(got.indexOf(x), 1); draw(); } }, SR.el(x.t))) : h('span.sub', 'Tap the pieces in order')); mount(bank, tiles.filter(x => !got.includes(x)).map(x => h('button.ph-tile', { type: 'button', onclick: () => { got.push(x); draw(); if (got.length === P.length) done(); } }, SR.el(x.t)))); };
-    const done = () => { const ok = got.map(x => SR.plain(x.t)).join('') === P.map(t => SR.plain(t)).join(''); this.point(f, true); Voice.speak(SR.plain(f.sr), {}); const sp = L.test ? null : Speak.ui({ target: SR.plain(f.sr), key: f.sr, memo: L.memo, xp: n => { Game.addXp(n, 'speak'); return n; }, label: 'Say it' }); this.mark(ok, 'grammar', [ok ? null : h('p.ph-line', SR.el(f.sr)), sp ? h('div.btn-row.center', sp.b) : null, sp ? sp.out : null]); draw(); };
+    const done = () => { const ok = got.map(x => SR.plain(x.t)).join('') === P.map(t => SR.plain(t)).join(''); this.point(f, true); Voice.speak(SR.say(f.sr), {}); const sp = L.test ? null : Speak.ui({ target: SR.plain(f.sr), key: f.sr, memo: L.memo, xp: n => { Game.addXp(n, 'speak'); return n; }, label: 'Say it' }); this.mark(ok, 'grammar', [ok ? null : h('p.ph-line', SR.el(f.sr)), sp ? h('div.btn-row.center', sp.b) : null, sp ? sp.out : null]); draw(); };
     this.point(f); mount(L.q, h('h2.qz-ask', duo('日本語にしてください。', 'Say it in Japanese')), h('p.ph-mean', f.en), out, bank); draw();
   },
   s_place(s, L) { const pl = s.pl, opts = shuffle([[pl.sr, pl.en]].concat(shuffle(Photo.PLACES.filter(p => SR.plain(p[0]) !== pl.jp)).slice(0, 3))), right = opts.find(o => o[1] === pl.en); mount(L.q, h('h2.qz-ask', duo('ここはどこでしょう。', 'Where could this be?')), this.four(L, opts, right, o => SR.el(o[0]), ok => { Voice.speak('ここは' + pl.jp + 'です。', {}); this.mark(ok, 'context', h('p.ph-line', SR.el('ここは' + pl.sr + 'です。'), h('span.en', 'This is a ' + pl.en + '.'))); })); },
@@ -37823,18 +38348,18 @@ Views.photo = {
     const L = this.L, d = L.d, r = Photo.rec(d.id); Voice.stop(); if (!L.test) return this.roundEnd(L, d);
     const pc = Math.round(100 * L.right / Math.max(1, L.asked)), miss = new Set(); L.res.filter(x => !x.ok).forEach(x => x.s.g ? miss.add(x.s.g.w.jp) : (x.s.f ? x.s.f.words : []).forEach(w => miss.add(w))); d.tests = (d.tests || 0) + 1; const fresh = r && (r.best == null || pc > r.best); if (r) { r.tries = (r.tries || 0) + 1; if (fresh) r.best = pc; } Game.addXp(10, 'photo'); Game.log('t', 1); const added = this.garden(d, miss); Photo.save(d); const facts = Photo.facts(d), word = pc >= 90 ? ['すごい！', 'Excellent'] : pc >= 70 ? ['よくできました', 'Well done'] : pc >= 45 ? ['いい調子', 'Getting there'] : ['もう一度', 'Once more?'], pane = new PhotoPane(d, {}); this.L = null;
     const F = Photo.focus(d); mount(this.page, h('div.ph-top', h('button.back', { type: 'button', onclick: () => this.home() }, icon('prev', 16), 'Pictures')), h('div.ph-two', h('div', pane.el), h('div.ph-q.qz-end', h('p.qz-word', duo(word[0], word[1])), h('b.qz-total', L.right + ' / ' + L.asked), added.length ? h('p', plural(added.length, 'word') + ' went to Review, each with its piece of your picture: ', h('span.jp', { lang: 'ja' }, added.map(e => e.w).join('、')), '.') : h('p.sub', 'All of these words are in your garden already.'), h('div.btn-row.center', btn('Another picture', { cls: 'primary', icon: 'camera', onclick: () => this.home() }), btn('Once more', { onclick: () => this.test(d) }), Session.on ? null : btn('Review', { cls: 'ghost', onclick: () => App.go('review') })))),
-      h('section', h('h2', duo('この写真で言えること', 'What you can say about this picture')), h('p.sub', 'Every sentence is true of it. Listen, then say it yourself.'), h('ul.ph-facts', this.order(facts).slice(0, 14).map(f => h('li', speakBtn(SR.plain(f.sr)), h('div', h('p.jp', { lang: 'ja' }, SR.el(f.sr)), h('p.en', f.en)))))));
+      h('section', h('h2', duo('この写真で言えること', 'What you can say about this picture')), h('p.sub', 'Every sentence is true of it. Listen, then say it yourself.'), h('ul.ph-facts', this.order(facts).slice(0, 14).map(f => h('li', speakBtn(SR.say(f.sr)), h('div', h('p.jp', { lang: 'ja' }, SR.el(f.sr)), h('p.en', f.en)))))));
     F.forEach(g => pane.tag(g.best, h('span.jp', { lang: 'ja' }, g.w.jp), miss.has(g.w.jp) ? '' : 'on')); pane.settle(); window.scrollTo(0, 0);
   },
   /** A round is done: what he can say now, in her words and his own picture; then he chooses. */
   roundEnd(L, d) {
     const F = L.F, miss = new Set(); L.res.filter(x => !x.ok && x.s.g).forEach(x => miss.add(x.s.g.w.jp)); d.done = uniq((d.done || []).concat(F.map(g => g.w.jp))); Game.addXp(8, 'photo'); Game.log('t', 1); const added = this.garden(d, miss, F); Photo.save(d); const left = Photo.focus(d).filter(g => !d.done.includes(g.w.jp)), firsts = L.res.filter(x => !x.s.back), right = firsts.filter(x => x.ok).length, say = this.order(Photo.facts(d).filter(f => f.words.every(w => w === '人' || d.done.includes(w)))).slice(0, 3), pane = new PhotoPane(d, {}); this.L = null; const q = Photo.chat(d, F);
     const kh = this.kh({ mood: right === firsts.length ? 'celebrate' : right >= firsts.length * 0.6 ? 'proud' : 'encouraging', sr: right === firsts.length ? '{全部|ぜんぶ}できました！' : Photo.num(F.length, 'つ') + '{覚|おぼ}えましたね。', en: right === firsts.length ? 'You got every one right the first time!' : 'You have learned ' + plural(F.length, 'word') + '.' });
-    mount(this.page, h('div.ph-top', h('button.back', { type: 'button', onclick: () => this.check(d) }, icon('prev', 16), 'This picture'), h('span.ph-count2', d.done.length + ' of ' + (d.done.length + left.length) + ' words')), h('div.ph-two', h('div', pane.el), h('div.ph-q.ph-round', kh, h('p.ph-got', F.map(g => h('span', SR.el(g.w.sr), h('small', g.w.en.split(',')[0])))), say.length ? [h('h3', 'You can say this about your picture'), h('ul.ph-facts', say.map(f => h('li', speakBtn(SR.plain(f.sr)), h('div', h('p.jp', { lang: 'ja' }, SR.el(f.sr)), h('p.en', f.en)))))] : null, q ? this.chatRow(q) : null, added.length ? h('p.sub', added.length === F.length ? 'They are in Review now, each with its piece of your picture.' : plural(added.length, 'new word') + ' went to Review with its piece of your picture.') : null, h('div.btn-row.center', left.length ? btn('Next ' + (left.length === 1 ? 'word' : Math.min(left.length, this.ROUND) + ' words'), { cls: 'primary big', icon: 'next', onclick: () => this.lesson(d) }) : null, btn('Quick test', { cls: left.length ? '' : 'primary big', onclick: () => this.test(d) }), btn('Another picture', { cls: 'ghost', icon: 'camera', onclick: () => this.home() })))));
-    F.forEach(g => pane.tag(g.best, h('span.jp', { lang: 'ja' }, g.w.jp), 'on')); pane.settle(); window.scrollTo(0, 0); this._t = setTimeout(() => { if (App.cur === 'photo' && !this.L) Voice.speak(SR.plain(right === firsts.length ? '{全部|ぜんぶ}できました！' : Photo.num(F.length, 'つ') + '{覚|おぼ}えましたね。'), {}); }, 300);
+    mount(this.page, h('div.ph-top', h('button.back', { type: 'button', onclick: () => this.check(d) }, icon('prev', 16), 'This picture'), h('span.ph-count2', d.done.length + ' of ' + (d.done.length + left.length) + ' words')), h('div.ph-two', h('div', pane.el), h('div.ph-q.ph-round', kh, h('p.ph-got', F.map(g => h('span', SR.el(g.w.sr), h('small', g.w.en.split(',')[0])))), say.length ? [h('h3', 'You can say this about your picture'), h('ul.ph-facts', say.map(f => h('li', speakBtn(SR.say(f.sr)), h('div', h('p.jp', { lang: 'ja' }, SR.el(f.sr)), h('p.en', f.en)))))] : null, q ? this.chatRow(q) : null, added.length ? h('p.sub', added.length === F.length ? 'They are in Review now, each with its piece of your picture.' : plural(added.length, 'new word') + ' went to Review with its piece of your picture.') : null, h('div.btn-row.center', left.length ? btn('Next ' + (left.length === 1 ? 'word' : Math.min(left.length, this.ROUND) + ' words'), { cls: 'primary big', icon: 'next', onclick: () => this.lesson(d) }) : null, btn('Quick test', { cls: left.length ? '' : 'primary big', onclick: () => this.test(d) }), btn('Another picture', { cls: 'ghost', icon: 'camera', onclick: () => this.home() })))));
+    F.forEach(g => pane.tag(g.best, h('span.jp', { lang: 'ja' }, g.w.jp), 'on')); pane.settle(); window.scrollTo(0, 0); this._t = setTimeout(() => { if (App.cur === 'photo' && !this.L) Voice.speak(SR.say(right === firsts.length ? '{全部|ぜんぶ}できました！' : Photo.num(F.length, 'つ') + '{覚|おぼ}えましたね。'), {}); }, 300);
   },
   /** One small question from her about his thing; he answers in Japanese, she answers him. */
-  chatRow(q) { const box = h('div.ph-chat'), draw = () => mount(box, this.kh({ mood: 'curious', sr: q.sr, en: q.en, kids: h('div.quiz-chips', q.a.map(a => h('button.chip-btn', { type: 'button', onclick: () => { Voice.stop(); Voice.speak(SR.plain(a.sr), {}); Game.skill('context', true); Game.addXp(2, 'photo'); mount(box, h('p.ph-mine', SR.el(a.sr), h('span.en', a.en)), this.kh({ mood: a.mood, sr: a.re[0], en: a.re[1] })); } }, h('span', SR.el(a.sr)), h('small', a.en)))) })); draw(); return box; },
+  chatRow(q) { const box = h('div.ph-chat'), draw = () => mount(box, this.kh({ mood: 'curious', sr: q.sr, en: q.en, kids: h('div.quiz-chips', q.a.map(a => h('button.chip-btn', { type: 'button', onclick: () => { Voice.stop(); Voice.speak(SR.say(a.sr), {}); Game.skill('context', true); Game.addXp(2, 'photo'); mount(box, h('p.ph-mine', SR.el(a.sr), h('span.en', a.en)), this.kh({ mood: a.mood, sr: a.re[0], en: a.re[1] })); } }, h('span', SR.el(a.sr)), h('small', a.en)))) })); draw(); return box; },
   order(L) { const k = { do: 0, count: 1, is: 2, side: 3, where: 4, see: 5 }; return L.slice().sort((a, b) => k[a.k] - k[b.k]); },
   /** The words of the lesson on their way to Review, each with a true sentence and its place in the picture. */
   garden(d, miss, only) {
@@ -39243,6 +39768,7 @@ Views.progress = {
         t.c ? fig(t.c, 'sentences in Talk') : null,
         fig(t.l, 'lines studied'), fig(t.r, 'review answers'), fig(t.t, 'tests taken'), fig(t.r ? pct(t.k, t.r) + '%' : '–', 'review accuracy'))));
 
+    const copy = Keeps.note(); if (copy) page.appendChild(copy);                              // when a copy was last made (35-keeps)
     const ears = Views.listen.section(); if (ears) page.appendChild(ears);
     page.appendChild(h('div.two-col', this.calendar(), this.activity()));
     page.appendChild(this.skills());
@@ -40073,10 +40599,9 @@ const PhoneApp = {
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!had) { had = true; return; }
         if (this._reloading) return;
-        if (this._updating || this.safeToReload()) { this._reloading = true; location.reload(); }
+        if (this._updating || this.safeToReload()) this.reopen(this._updating);
         else { this._pending = true; this.updateBar(); }
       });
-      Bus.on('view', () => { if (this._pending && !this._reloading && this.safeToReload()) { this._reloading = true; location.reload(); } });
       this.checkOffline();
     }
     try {
@@ -40091,30 +40616,54 @@ const PhoneApp = {
     this.prompt = null;
     try { p.prompt(); const r = await p.userChoice; return r && r.outcome === 'accepted'; } catch (e) { return false; } finally { App.refresh(); }
   },
-  update() { if (!this.waiting) return; this._updating = true; try { this.waiting.postMessage('skip-waiting'); } catch (e) { location.reload(); } },
+  /** Open the page again in the new version. What waits to be saved is written first (answers wait up to 5 s otherwise), and if
+      the learner went into something meanwhile, it waits again. asked: they pressed the button and said yes. */
+  async reopen(asked) {
+    if (this._reloading || Tabs.away) return; this._reloading = true;          // (a copy that stepped back opens again when the learner asks for it there)
+    try { await Promise.race([Promise.all([Srs.saveNow(), Answers.saveNow()]).then(() => Game.flush()), sleep(3000)]); } catch (e) { console.warn(e); }
+    if (asked || this.safeToReload()) { location.reload(); return; }
+    this._reloading = false; this._pending = true; this.updateBar();
+  },
+  /** Let the waiting version take over; the page opens again once it has (controllerchange, above). */
+  update(asked) { if (!this.waiting) return; this._updating = !!asked; try { this.waiting.postMessage('skip-waiting'); } catch (e) { this.reopen(asked); } },
+  /** “Reload now” and “Update now”: at once where nothing is lost, after a question where something is. */
+  askUpdate() {
+    const go = () => { if (this._pending || !this.waiting) this.reopen(true); else this.update(true); };
+    if (this.holdsWork(true)) confirmModal('Reload now?', 'What you are in the middle of would start again. Your saved progress stays. Or finish first: the new version opens by itself when you are back on Today.', 'Reload', go); else go();
+  },
   /** A version waiting to take over (from before updates took over by themselves): use it now if nothing is lost. */
   applyUpdate() {
     if (!this.waiting) return;
     if (this.safeToReload()) this.update();
     else { this._pendingWaiting = true; this.updateBar(); }
   },
-  /** Reloading loses nothing: the game has just opened, or the learner is on a screen that is not a lesson or a round,
-      and nothing is playing. */
-  safeToReload() {
-    if (typeof performance !== 'undefined' && performance.now() < 30000) return true;
-    const busy = ['theater', 'study', 'test', 'write', 'talk', 'review', 'import'];
-    if (busy.indexOf(App.cur) !== -1) return false;
-    if (typeof Batch !== 'undefined' && Batch.running) return false;
-    try { if (Player.isPlaying() || (typeof Bgm !== 'undefined' && Bgm.on) || (typeof KikiPlay !== 'undefined' && KikiPlay.on)) return false; } catch (e) {}
-    return true;
+  /* The screens that hold nothing a reload would lose. Every other one, a new one too, counts as busy (until 30 Dec 2026 it was
+     the other way round, and the mock test, the quizzes and the drills were missing from the list). */
+  CALM: ['today', 'library', 'progress', 'guide'],
+  /** Whether a reload would throw something away: a test, a round, a lesson, an open dialog, words half typed, something being made or
+      fetched. inDialog: asked from a button in Settings, so the dialog itself does not count. */
+  holdsWork(inDialog) {
+    if (this.CALM.indexOf(App.cur) === -1) return true;
+    if (!inDialog && document.querySelector('dialog')) return true;
+    if (Session.on || Restore.busy || SaveFile.backingUp || Batch.running || Shelf._busy || Starter._busy || Radio.ui.busy) return true;
+    if (Views.quiz.job || Views.make.M && Views.make.M.busy || Maker._bg && Maker._bg.size || [Local, Kokoro, Seer].some(x => x.state === 'downloading')) return true;
+    return $$('#view input, #view textarea').some(e => /^(text|search|url|textarea)$/.test(e.type) && e.value.trim() && e.value !== e.defaultValue);
   },
-  /** A quiet bar: a new version is ready, reload when you like (or it reloads when you leave the lesson). */
+  /** An update may open the page again by itself: nothing is lost by it, and nothing is playing. */
+  safeToReload() {
+    try { return !this.holdsWork() && !(Player.isPlaying() || Bgm.on || KikiPlay.on || Radio.playing()); } catch (e) { console.warn(e); return false; }
+  },
+  /** A quiet bar: a new version is ready. It opens by itself once the learner is back on a calm screen; a moment later, so that the last word of a round is read. */
   updateBar() {
     if (document.getElementById('update-bar')) return;
-    const bar = h('div#update-bar.update-bar', { role: 'status' }, h('span', 'Kotonoha has been updated.'),
-      btn('Reload now', { cls: 'small primary', onclick: () => { if (this._pendingWaiting) this.update(); else { this._reloading = true; location.reload(); } } }));
+    const bar = h('div#update-bar.update-bar', { role: 'status' }, h('span', 'Kotonoha has a new version. It opens when you are done here.'),
+      btn('Reload now', { cls: 'small', onclick: () => this.askUpdate() }), btn('', { cls: 'icon-btn small', icon: 'x', aria: 'Put this away', onclick: () => { bar.hidden = true; } }));      // (put away, it still opens by itself later)
     document.body.appendChild(bar);
-    if (this._pendingWaiting) Bus.on('view', () => { if (this._pendingWaiting && this.safeToReload()) { this._pendingWaiting = false; this.update(); } });
+    let seen = App.cur, t = 0;
+    Bus.on('view', v => {
+      if (v === seen) return; seen = v; clearTimeout(t);                      // the same screen drawn again is not a way out of it: something may be half typed
+      t = setTimeout(() => { if (this.safeToReload()) { if (this._pending) this.reopen(); else this.update(); } }, 1500);
+    });
   },
   /** Is everything the game needs kept on the phone? */
   async checkOffline() {
@@ -40152,7 +40701,7 @@ const PhoneApp = {
     draw();
     box.append(lines, h('div.btn-row',
       this.prompt && !this.installed() ? btn('Install the app', { cls: 'small primary', icon: 'download', onclick: () => this.install() }) : null,
-      this.waiting ? btn('Update now', { cls: 'small primary', icon: 'sync', onclick: () => this.update() }) : null));
+      this.waiting ? btn('Update now', { cls: 'small primary', icon: 'sync', onclick: () => this.askUpdate() }) : null));
     return box;
   }
 };
@@ -42810,7 +43359,8 @@ async function boot(snap) {
   try {
     Player.init();
     App.drawTop();
-    mount(view, h('div.page.narrow.loading', h('p.loading-mark', { lang: 'ja' }, '言の葉'), msg, help));
+    const opening = () => mount(view, h('div.page.narrow.loading', h('p.loading-mark', { lang: 'ja' }, '言の葉'), msg, help)); opening();
+    if (await Tabs.take(view)) opening();                                     // one open copy has the save (32-tabs)
     slow = setTimeout(() => { msg.textContent = 'Still ' + (STEPS[step] || step) + '…'; }, 3500);
     stuck = setTimeout(() => {
       if (started) return;
@@ -42821,7 +43371,7 @@ async function boot(snap) {
     await Store.init();
     step = 'game'; await Game.load();
     try { await Game.migrateLocalIfNeeded(); } catch (e) { console.warn(e); }
-    step = 'srs'; await Srs.load(); await Answers.load();
+    step = 'srs'; await Srs.load(); await Answers.load(); await Keeps.init();
     step = 'lib'; await Lib.load(); try { await Starter.tidy(); } catch (e) { console.warn(e); }
     clearTimeout(slow);
     Dict.load();
@@ -42847,6 +43397,7 @@ async function boot(snap) {
     Share.check().catch(e => console.warn('share', e));                      // opened by a share from another app (59-share)
     Bus.on('phone', () => { if (App.cur === 'today') App.refresh(); });
     Bus.on('folder', () => { if (App.cur === 'library') App.render(false); });
+    Bus.on('backup', () => { if (App.cur === 'today') App.refresh(); });      // the folder holds another save, or no longer does (34-backup)
     setInterval(() => { SaveFile.autoBackup().catch(() => {}); }, 2 * MIN);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') SaveFile.autoBackup().catch(() => {}); });
     if (Offline.wanted()) { Bus.on('offline', st => { if (st === 'ready' || st === 'missing' || st === 'error') late(); }); Offline.load(); }
