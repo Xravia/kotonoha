@@ -29,7 +29,9 @@
   .stage.is2d .artwrap { display: block; }
   .artwrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transition: opacity .18s; }
   .artwrap .kh-eyes { position: absolute; pointer-events: none; filter: var(--art-filter, none); }
-  .stage.talking .artwrap img, .stage.talking .artwrap .kh-eyes { animation: talk .36s ease-in-out infinite; }
+  /* her two pictures and the layer with her eyes and mouth, in one frame: what moves it moves them together */
+  .arttalk { position: absolute; inset: 0; }
+  .stage.talking .arttalk { animation: talk .36s ease-in-out infinite; }
   /* her body in the 2D art moves with how she feels */
   .stage[data-mood="welcome"] .artwrap { animation: sway 3.2s ease-in-out infinite; }
   .stage[data-mood="happy"] .artwrap { animation: bob 1.7s ease-in-out infinite; }
@@ -142,11 +144,11 @@
   .side .nm { font-weight: 700; margin-top: 8px; } .side .fine { margin: 0; }
   @media (max-width: 1080px) { main { grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.1fr); } .side { display: none; } }
   @media (max-width: 720px) { main { grid-template-columns: 1fr; } .stage { aspect-ratio: 1 / 1; max-width: 460px; margin: 0 auto; } .log { height: 52vh; } }
-  @media (prefers-reduced-motion: reduce) { .artwrap, .stage .artwrap, .stage.talking .artwrap img, .stage.talking .artwrap .kh-eyes, .msg, .msg.k .ico { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .artwrap, .stage .artwrap, .stage.talking .arttalk, .msg, .msg.k .ico { animation: none !important; } }
   .vpk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
   .vpk select { font: inherit; color: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid rgba(0,0,0,.15); background: #fff; max-width: 15em; }
 </style>
-<script src="../data/kotohana/index.js"></script><script>window.KT_MODEL = "../data/kotohana/model.js?v=3424bbfd7d";</script><script src="embed.js"></script><script src="../data/kotohana/kimono.js?v=0a8fa0b3eb"></script>
+<script src="../data/kotohana/index.js"></script><script>window.KT_MODEL = "../data/kotohana/model.js?v=3424bbfd7d";</script><script src="embed.js"></script><script src="../data/kotohana/kimono.js?v=7cfe0e1f8e"></script>
 </head>
 <body>
 <div class="top">
@@ -163,7 +165,7 @@
   <section class="presenter">
     <div class="stage is2d" id="stage">
       <canvas id="cv"></canvas>
-      <div class="artwrap"><img id="arA" alt="Kotohana"><img id="arB" alt="" style="opacity:0"></div>
+      <div class="artwrap"><div class="arttalk"><img id="arA" alt="Kotohana"><img id="arB" alt="" style="opacity:0"></div></div>
       <div class="still" id="still"><img id="stA" alt=""><img id="stB" alt=""></div>
       <svg class="fx" id="fx"></svg>
       <div class="glow"></div>
@@ -203,7 +205,7 @@
   <button id="fmFull"></button><button id="fmChibi"></button><button id="morph"></button><button id="d3"></button><button id="d2"></button>
   <button id="fUpper"></button><script src="scene.js"></script><script src="sound.js"></script><button id="fFull"></button><ul id="script"></ul>
 </div>
-<script src="live.js"></script><script>KLive.V = {"fitness":"f572a4f3","goth":"3fa3a86d","gyaru":"26d14efc","hakama":"0f0b59f6","kimono":"c74778e3","maid":"e8295fe7","miko":"852708d9","suit":"7dd0402a","swim":"f8dd9609","tennis":"e5df59c4","yukata":"d96fbe90"}; KLive.BASE = "../data/"; KLive.off = /(^|[#&])still=1(&|$)/.test(location.hash);</script>
+<script src="live.js"></script><script>KLive.V = {"fitness":"16eeb122","goth":"4483bd5a","gyaru":"9790a512","hakama":"6cb20b8c","kimono":"ddbd2b2f","maid":"e75c7e15","miko":"7b513295","suit":"193ca274","swim":"14950c29","tennis":"b79f7115","yukata":"7647d383"}; KLive.BASE = "../data/"; KLive.off = /(^|[#&])still=1(&|$)/.test(location.hash);</script>
 <script src="vrm.js"></script>
 <script src="body.js"></script>
 <script src="cloth.js"></script>
@@ -506,7 +508,7 @@
   let artFront = 'arA', artShown = '';
   // where her words are: beside her, to the right on the screen, or under her on a phone
   const words = () => { try { return matchMedia('(max-width: 720px)').matches ? 'D' : 'R'; } catch (e) { return 'R'; } };
-  const LIVE = typeof KLive !== 'undefined' ? KLive : null;      // blinks and glances (the game's own 63-live)
+  const LIVE = typeof KLive !== 'undefined' ? KLive : null;      // blinks, glances and her mouth (the game's own 63-live)
   function showArt() {
     const url = spr('face', mood); if (url === artShown) return; artShown = url;
     const a = $(artFront), b = $(artFront === 'arA' ? 'arB' : 'arA');
@@ -567,6 +569,7 @@
       const v = want === 'browser' && voiceJa();
       if (v) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(jp); u.lang = 'ja-JP'; u.voice = v; u.pitch = 1.0; u.rate = 0.95; speechSynthesis.speak(u); }
     }
+    if (LIVE) LIVE.say(jp, speech.dur === Infinity ? 0 : speech.dur * 1000, 0.95);      // her drawn mouth goes with it (63-live); the 3D mouth has its own shapes
     return new Promise(res => { speech.done = res; });
   }
   // where the current line is: st seconds since it began; sv the moment for the mouth (a Claude voice may outlast the
@@ -628,7 +631,7 @@
   }
   function finishLine(ok) {
     if (!speech) return;
-    const sp = speech; speech = null;
+    const sp = speech; speech = null; if (LIVE) LIVE.hush();
     if (window.KSound) KSound.duck(false);
     sp.el.jp.textContent = sp.jp; sp.el.en.textContent = sp.en || ''; sp.el.row.classList.remove('live');
     stage.classList.remove('talking');

@@ -2344,7 +2344,7 @@ body.in-round .subtabs { display: none; }
 .kk-src b { font-family: var(--f-jp); }
 .kk-series { margin: 0; font-size: 14px; color: var(--ink-2); } .kk-series [lang] { font-family: var(--f-jp); color: var(--ink); font-weight: 700; }
 .kk-ask { margin: 2px 0 0; padding: 6px 12px; border-left: 3px solid var(--shu); background: var(--well); border-radius: 0 8px 8px 0; font-size: 15px; justify-self: start; }
-.kk-story { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 14px 18px; margin: 12px 0 0; display: grid; gap: 10px; } .kk-story h2 { margin: 0; } .kk-story p { margin: 0; } .kk-story .kk-dots i { cursor: default; flex: 1 1 14px; max-width: 34px; } .kk-story .kk-dots i.done { background: var(--ai); opacity: .55; } .kk-eps summary { cursor: pointer; color: var(--ink-2); font-size: 14.5px; }
+.kk-story { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 14px 18px; margin: 12px 0 0; display: grid; gap: 10px; } .kk-story h2 { margin: 0; } .kk-story p { margin: 0; } .kk-story .kk-dots i { cursor: default; flex: 1 1 14px; max-width: 34px; } .kk-story .kk-dots i.done { background: var(--ai); opacity: .55; } .kk-eps summary { cursor: pointer; color: var(--ink-2); font-size: 14.5px; } .kk-more { border-top: 1px solid var(--rule); padding-top: 10px; } .kk-more .label { margin: 0 0 8px; }
 .kk-title { margin: 2px 0 0; font-size: 22px; } .kk-title .duo-en { font-size: 14px; }
 .kk-dots { display: flex; gap: 5px; flex-wrap: wrap; } .kk-dots i { width: 22px; height: 5px; border-radius: 3px; background: var(--rule); cursor: pointer; } .kk-dots i.done { background: var(--ai-soft); } .kk-dots i.on { background: var(--ai); }
 .kk-line { min-height: 118px; display: grid; align-content: center; gap: 6px; padding: 12px 14px; border-radius: 12px; background: var(--paper); }
@@ -13122,7 +13122,7 @@ body.has-kiki #view { padding-bottom: 150px; } body.has-kiki .toasts { bottom: 1
 比率	ひりつ	ratio, proportion, percentage	1	0
 </script>
 <script>
-window.KTN_BUILD = {"target":"local","v":"2.0","built":"2026-12-29","hosted":true,"web":"https://xravia.github.io/kotonoha/"};
+window.KTN_BUILD = {"target":"local","v":"2.0","built":"2026-12-30","hosted":true,"web":"https://xravia.github.io/kotonoha/"};
 </script>
 <script>
 /* ===== 00-util.js ===== */
@@ -17102,6 +17102,7 @@ const KVoice = {
       this._fin = fin;
       a.src = blobUrl || this.url(file);
       try { a.preservesPitch = true; a.playbackRate = clamp(rate || 1, 0.7, 1.5); } catch (e) {}
+      a.onplaying = () => { a.onplaying = null; if (!done) Voice.mouth(text, a.duration * 1000 / (a.playbackRate || 1)); };
       a.onended = () => fin(true);
       a.onerror = () => fin(null);
       try { const p = a.play(); if (p && p.catch) p.catch(e => fin(e && e.name === 'AbortError' ? false : null)); } catch (e) { fin(null); }
@@ -17257,7 +17258,7 @@ const Voice = {
     }
     if (eng === 'claude') {
       if (opts.auto && now() < (this.coolUntil || 0)) return false;       // unrequested speech waits out a rate limit
-      try { await this.tts.speak(text.slice(0, 1900), { language: 'ja', rate }); return true; }
+      this.mouth(text, 0, rate, opts.who); try { await this.tts.speak(text.slice(0, 1900), { language: 'ja', rate }); return true; }
       catch (e) { return this._claudeFail(e, () => this._browserSpeak(text, rate), opts.auto); }
     }
     if (eng === 'kokoro') { this._seq = null; return Kokoro.speak(text, rate, opts.who === 'm' ? 'jm_kumo' : opts.who === 'f' ? 'jf_alpha' : null); }
@@ -17289,7 +17290,7 @@ const Voice = {
     if (eng === 'claude') {
       let off = null;
       try {
-        if (opts.onLine) off = this.tts.onLine(e => { const k = e.id != null ? parseInt(e.id, 10) : e.line; if (!isNaN(k)) opts.onLine(k); });
+        if (opts.onLine) off = this.tts.onLine(e => { const k = e.id != null ? parseInt(e.id, 10) : e.line; if (!isNaN(k)) { opts.onLine(k); this.mouth(texts[k], 0, rate); } });
         await this.tts.speak(texts.map((t, k) => ({ text: t.slice(0, 1900), language: 'ja', rate, id: String(k) })));
         return true;
       } catch (e) {
@@ -17307,7 +17308,7 @@ const Voice = {
         if (this._seq !== token) return false;
         next = k + 1 < texts.length ? make(texts[k + 1]) : null;
         if (opts.onLine) opts.onLine(k);
-        const ok = b ? await ClipPlayer.play(b) : await this._fallback(texts[k], rate, true);
+        const ok = b ? await ClipPlayer.play(b, texts[k]) : await this._fallback(texts[k], rate, true);
         if (!ok || this._seq !== token) return false;
         await sleep(250);
       }
@@ -17323,7 +17324,7 @@ const Voice = {
         if (!a) return false;
         if (opts.onLine) opts.onLine(k);
         const my = ++Kokoro._gen;
-        const ok = await Kokoro.play(a, null, my);
+        const ok = await Kokoro.play(a, null, my, texts[k]);
         if (!ok || this._seq !== token) return false;
         await sleep(250);
       }
@@ -17338,6 +17339,8 @@ const Voice = {
     }
     return true;
   },
+  /** A voice begins to say `text` now (ms: how long the clip is, when known): her mouth goes with it (63-live). */
+  mouth(text, ms, rate, who) { try { if (typeof KLive !== 'undefined') KLive.say(text, ms, rate, who); } catch (e) {} },
   _claudeFail(e, fallback, auto) {
     const code = e && e.code;
     if (code === 'stopped') return false;
@@ -17365,6 +17368,7 @@ const Voice = {
         u.pitch = who === 'm' && !this.MALE.test((v && v.name) || '') ? 0.72 : who === 'f' && this.MALE.test((v && v.name) || '') ? 1.3 : 1;   // no voice of that kind: change the pitch
         let done = false;
         const fin = ok => { if (done) return; done = true; this.state = 'idle'; Bus.emit('voice-state', 'idle'); res(ok); };
+        u.onstart = () => { if (!done) this.mouth(text, 0, rate, who); };
         u.onend = () => fin(true);
         u.onerror = ev => {
           // a voice that needs the internet failed: say it with a voice on this device instead
@@ -17816,12 +17820,12 @@ const Kokoro = {
       if (my !== this._gen) return false;
       next = i + 1 < parts.length ? this.audio(parts[i + 1], speed, voice) : null;
       if (next) next.catch(() => {});
-      if (a.length && !(await this.play(a, ctx, my))) return false;
+      if (a.length && !(await this.play(a, ctx, my, voice === 'jm_kumo' ? '' : parts[i]))) return false;
       if (my !== this._gen) return false;
     }
     return parts.length > 0;
   },
-  play(a, ctx, my) {
+  play(a, ctx, my, text) {
     ctx = ctx || this.ctx();
     const buf = ctx.createBuffer(1, a.length, this.RATE); buf.copyToChannel(a, 0);
     const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
@@ -17829,7 +17833,7 @@ const Kokoro = {
       let done = false; const fin = ok => { if (done) return; done = true; if (this._src === src) this._src = null; res(ok); };
       src.onended = () => fin(my === this._gen);
       this._src = src; this._fin = fin;
-      try { src.start(); } catch (e) { fin(false); }
+      try { src.start(); if (text) Voice.mouth(text, a.length / this.RATE * 1000); } catch (e) { fin(false); }
       setTimeout(() => fin(my === this._gen), a.length / this.RATE * 1000 + 1500);
     });
   },
@@ -17877,7 +17881,7 @@ const Kokoro = {
  *  could not play. A new play() or stop() ends the one playing. */
 const ClipPlayer = {
   audio: null, _fin: null,
-  play(blob) {
+  play(blob, text) {
     this.stop();
     return new Promise(res => {
       const a = new Audio(); let url = null, done = false;
@@ -17893,6 +17897,7 @@ const ClipPlayer = {
       try { url = URL.createObjectURL(blob); a.src = url; } catch (e) { fin(null); return; }
       a.onended = () => fin(true);
       a.onerror = () => fin(null);
+      if (text) a.onplaying = () => { a.onplaying = null; if (!done) Voice.mouth(text, a.duration * 1000); };
       try { const p = a.play(); if (p && p.catch) p.catch(() => fin(null)); } catch (e) { fin(null); }
     });
   },
@@ -17982,7 +17987,7 @@ const VoiceBox = {
     let b;
     try { b = await this.clip(k, text, rate); }
     catch (e) { if (this.state[k] === 'ok') { this.state[k] = 'unknown'; this.check(k); } return null; }   // closed meanwhile: look again
-    return ClipPlayer.play(b);
+    return ClipPlayer.play(b, text);
   },
   async test(k) {
     Voice.stop(); Bus.emit('speaking', true);
@@ -23205,7 +23210,7 @@ const KH = {
   portrait(mood, cls) {
     const u = this.pic('face', mood); if (!u) return null;
     const im = h('img.kh-portrait' + (cls ? '.' + cls : ''), { src: u, alt: '', 'aria-hidden': 'true', draggable: 'false' });
-    this.live(im, im, mood, { words: cls === 'big' ? 'D' : 'R' });
+    this.live(im, im, mood, { words: cls === 'big' ? 'D' : 'R', breath: true });
     return im;
   },
   /** Her face beside a screen (flashcards): cross-fades to each new mood, with the mood's name under it. Null without her
@@ -23219,7 +23224,7 @@ const KH = {
       const url = this.pic('face', m); if (!url) return;
       S.mood = m;
       const next = imgs[1 - S.front]; next.src = url; next.classList.remove('off'); imgs[S.front].classList.add('off'); S.front = 1 - S.front;
-      this.live(S, next, m, { words: this.words, fade: 380 });
+      this.live(S, next, m, { words: this.words, fade: 380, breath: true });
       mount(cap, h('b', { lang: 'ja' }, this.MOODS[m][0]), h('span', this.MOODS[m][1]));
     };
     S.set(mood);
@@ -23253,23 +23258,25 @@ Bus.on('xp', async e => {
 });
 
 /* ===== 63-live.js ===== */
-/* ---------- 63-live: Kotohana blinks and looks around ----------
+/* ---------- 63-live: Kotohana blinks, looks around, speaks and breathes ----------
    Her faces are still pictures. This lays small patches over the eyes of the one being shown: half closed, closed, looking
    left, right or down (data/kotohana/eyes/<outfit>.js, one small picture per outfit, made from her own art by
    tools/kotohana-eyes.py). The art itself is never touched, and a face drawn with an eye shut has no patches and stays still.
    KLive.Mind decides when: blinks come at uneven gaps, some double, some only half; now and then she glances at her words,
    or aside while she thinks, and comes back to you. Nothing runs between two movements: one timer waits for the next.
+   While a voice reads, her mouth goes with it (KLive.say): four shapes, closed, i, a and o, taken from her own drawn mouths by
+   tools/kotohana-mouth.py, one for each mora. Her portrait rises and falls by a pixel or two, as breath does.
    Still when the device asks for less motion, when the learner turned it off (Talk), and while the page is hidden.
    Her places (places-src/index.html) use this same file for the pictures and Mind for the 3D model. */
 'use strict';
 
 const KLive = {
-  V: {"fitness":"f572a4f3","goth":"3fa3a86d","gyaru":"26d14efc","hakama":"0f0b59f6","kimono":"c74778e3","maid":"e8295fe7","miko":"852708d9","suit":"7dd0402a","swim":"f8dd9609","tennis":"e5df59c4","yukata":"d96fbe90"},                       // outfit → the version of its patches (filled in by tools/build.js)
+  V: {"fitness":"16eeb122","goth":"4483bd5a","gyaru":"9790a512","hakama":"6cb20b8c","kimono":"ddbd2b2f","maid":"e75c7e15","miko":"7b513295","suit":"193ca274","swim":"14950c29","tennis":"b79f7115","yukata":"7647d383"},                       // outfit → the version of its patches (filled in by tools/build.js)
   BASE: 'data/',
   rnd: Math.random,
   speaking: false,
   off: false,                            // set by her places when the learner turned this off in the game
-  STATE: { half: 0, shut: 1, L: 2, R: 3, D: 4 },
+  STATE: { half: 0, shut: 1, L: 2, R: 3, D: 4 }, LIPS: { n: 0, i: 1, a: 2, o: 3 },
   /** How each mood behaves; what is not named here is an easy, attentive face.
       gap: usual time between blinks (s); look: usual time between glances; hold: how long one lasts; to: where, weighted
       (T = toward her words, A = aside, away from them, D = down). */
@@ -23327,6 +23334,56 @@ const KLive = {
     }
   },
 
+  /* ----- her mouth ----- */
+  ROWS: { a: 'あかさたなはまやらわがざだばぱぁゃゎ', i: 'いきしちにひみりぎじぢびぴぃうくすつぬふむゆるぐずづぶぷぅゅえけせてねへめれげぜでべぺぇ', o: 'おこそとのほもよろをごぞどぼぽぉょ' },
+  LONG: { a: 'a', i: 'i', o: 'o', n: 'n' },
+  /** The shapes of a line, one after another: [shape, length in morae]. The lips meet before m, b and p; a shape that comes twice
+      running closes a little between, so that the mouth is seen to move. Kanji have no reading here: about two morae each. */
+  morae(text) {
+    const out = [], put = (s, t) => out.push([s, t]), V = this._vow || (this._vow = Object.fromEntries(Object.entries(this.ROWS).flatMap(([v, r]) => [...r].map(c => [c, v]))));
+    const said = v => { const p = out[out.length - 1]; if (p && p[0] === v) { p[1] -= 0.15; put(v === 'i' ? 'n' : 'i', 0.3); put(v, 0.85); } else put(v, 1); };
+    for (const c0 of String(text || '').replace(/（[^）]*）|\([^)]*\)/g, '')) {
+      const c = /[ァ-ヶ]/.test(c0) ? String.fromCharCode(c0.charCodeAt(0) - 96) : c0, p = out[out.length - 1];
+      if ('ゃゅょぁぃぅぇぉゎ'.includes(c) && p && V[c]) p[0] = V[c];
+      else if (V[c]) { if ('まみむめもばびぶべぼぱぴぷぺぽ'.includes(c) && p && p[0] !== 'n') put('n', 0.25); said(V[c]); }
+      else if ('んっ'.includes(c)) put('n', 1);
+      else if ('ーｰ〜～'.includes(c)) { if (p) p[1] += 1; }
+      else if (/[、,，・]/.test(c)) put('n', 2);
+      else if (/[。．.！!？?…]/.test(c)) put('n', 3);
+      else if (/[一-鿿々]/.test(c)) { const k = c.charCodeAt(0); said('aio'[k % 3]); said('iaio'[(k >> 3) % 4]); }
+      else if (/[aeiou0-9]/i.test(c)) said(/a/i.test(c) ? 'a' : /[ou]/i.test(c) ? 'o' : 'i');
+    }
+    while (out.length && out[out.length - 1][0] === 'n') out.pop();
+    return out;
+  },
+  _say: null,
+  /** A voice begins to read `text` now. ms: how long it will take, when that is known; otherwise at an ordinary pace (about
+      7.5 morae a second at rate 1), and round again until the voice is done. Not for a man's part in a dialogue. */
+  say(text, ms, rate, who) {
+    this._say = null; if (who === 'm' || !this.acts.size || !this.on()) return;
+    const q = this.morae(text), n = q.reduce((a, x) => a + x[1], 0); if (!n) return;
+    const known = ms > 0 && isFinite(ms), u = known ? Math.max(40, (ms - 120) / n) : 133 / (rate || 1); let t = 0;
+    this._say = { at: this.now() + (known ? 60 : 30), end: known ? n * u : Infinity, long: n * u, q: q.map(([s, d]) => { const r = [t, s]; t += d * u; return r; }) };
+    this.wake();
+  },
+  hush() { if (this._say) { this._say = null; this.wake(); } },
+  /** The shape of her mouth at a moment, and how long it stays: ['', Infinity] when she is silent (as drawn). */
+  lips(now) {
+    const s = this._say; if (!s) return ['', Infinity];
+    let t = now - s.at; if (t < 0) return ['', -t]; if (t >= s.end) { this._say = null; return ['', Infinity]; }
+    t %= s.long; let k = 0; while (k + 1 < s.q.length && s.q[k + 1][0] <= t) k++;
+    return [s.q[k][1], Math.max(16, (k + 1 < s.q.length ? s.q[k + 1][0] : s.long) - t)];
+  },
+
+  /* ----- her breath ----- */
+  /** Her portrait (never taller than drawn, so nothing is cut off at the top of its frame; and the layer over it) rises and falls together: the browser's own animation, no script while it runs. */
+  breathe(el) {
+    if (!el || !el.animate || el._breath) return;
+    const a = el._breath = el.animate([{ transform: 'none' }, { transform: 'scale(.998,.991)' }, { transform: 'none' }], { duration: 4600, iterations: Infinity, easing: 'ease-in-out' });
+    el.style.transformOrigin = '50% 100%'; try { a.startTime = 0; } catch (e) {}                                  // one clock for the picture and the layer
+  },
+  rest(el) { if (el && el._breath) { el._breath.cancel(); el._breath = null; } },
+
   /* ----- on her pictures ----- */
   /** Whether she may move now. */
   on() {
@@ -23344,25 +23401,29 @@ const KLive = {
       s.src = this.BASE + 'kotohana/eyes/' + id + '.js?v=' + this.V[id]; s.async = true; s.onerror = no;
       s.onload = () => {
         const d = (window.KEYES || {})[id]; if (!d || (packV && d.v !== packV)) { res(null); return; }      // her pictures were redrawn since: wait for new patches
-        const img = new Image(); img.onload = () => res({ c: d.c, f: d.f, img }); img.onerror = no; img.src = d.src; d.src = '';
+        const img = new Image(); img.onerror = no; img.src = d.src; d.src = '';
+        const M = d.m, lips = M && new Image(), S = { c: d.c, f: d.f, img, m: null }; if (lips) { lips.onload = () => { S.m = { c: M.c, f: M.f, img: lips }; }; lips.src = M.src; M.src = ''; }
+        img.onload = () => res(S);
       };
       document.head.appendChild(s);
     });
     return this._p[id];
   },
   /** Her face `mood` of an outfit is now in `img`: her eyes live from here on. `key` is what stays the same when her face
-      changes (a stage with two crossfading pictures); o: {v: the version of the outfit's pictures, words: where her words are ('R', 'L' or 'D', or a function), fade: ms to wait for the crossfade}. */
+      changes (a stage with two crossfading pictures); o: {v: the version of the outfit's pictures, words: where her words are ('R', 'L' or 'D', or a function), fade: ms to wait for the crossfade, breath: her portrait breathes}. */
   show(key, img, id, mood, o) {
     o = o || {};
     let a = this.acts.get(key);
+    if (img && o.breath && this.on()) this.breathe(img); else this.rest(img);
     if (!img || !id || !this.V[id] || !this.on()) { if (a) this.drop(key); return; }
     if (a) this.wipe(a); else this.acts.set(key, a = { cv: null, born: this.now() });
     const from = this.now() + (o.fade || 0);
-    a.img = img; a.id = id; a.face = mood; a.words = o.words || 'R'; a.from = from; a.set = null; a.drawn = '';
+    a.img = img; a.id = id; a.face = mood; a.words = o.words || 'R'; a.from = from; a.set = null; a.drawn = ''; a.breath = !!o.breath;
     if (a.mind) a.mind.set(mood, from); else a.mind = new this.Mind(mood, from);
-    this.load(id, o.v).then(S => { if (a.img === img && a.id === id && a.face === mood) { a.set = S; if (S && S.f[mood]) this.wake(); else if (this.acts.get(key) === a) this.drop(key); } });
+    this.load(id, o.v).then(S => { if (a.img === img && a.id === id && a.face === mood) { a.set = S; if (S && (S.f[mood] || (S.m && S.m.f[mood]) || (window.KEYES[id].m || { f: {} }).f[mood])) this.wake(); else if (this.acts.get(key) === a) this.drop(key, true); } });
   },
-  drop(key) { const a = this.acts.get(key); if (a) { if (a.cv) a.cv.remove(); this.acts.delete(key); } },
+  /** keep: this face has no patches, but she goes on breathing. */
+  drop(key, keep) { const a = this.acts.get(key); if (a) { if (!keep) this.rest(a.img); if (a.cv) { this.rest(a.cv); a.cv.remove(); } this.acts.delete(key); } },
   wipe(a) { if (a.cv && a.drawn) a.cv.getContext('2d').clearRect(0, 0, a.cv.width, a.cv.height); a.drawn = ''; },
   /** Which patch shows a state: the lid first, then the glance, when this face has room for it on that side. */
   pick(st, can, words) {
@@ -23380,32 +23441,37 @@ const KLive = {
     const c = a.cv;
     if (c.width !== im.naturalWidth || c.height !== im.naturalHeight) { c.width = im.naturalWidth; c.height = im.naturalHeight; a.drawn = ''; }
     if (c.previousElementSibling !== im) im.after(c);
+    if (a.breath && im._breath) this.breathe(c); else this.rest(c);
     const s = c.style, px = n => n + 'px', b = parseFloat(cs.borderTopWidth) || 0;
     s.left = px(im.offsetLeft); s.top = px(im.offsetTop); s.width = px(im.offsetWidth); s.height = px(im.offsetHeight);
     s.objectFit = cs.objectFit; s.objectPosition = cs.objectPosition; s.borderRadius = cs.borderRadius; s.border = b ? b + 'px solid transparent' : '0';
     return c;
   },
-  paint(a, what) {
-    if (what === a.drawn) return;
-    if (!what) { this.wipe(a); return; }
+  paint(a, what, lip) {
+    const f = a.set.f[a.face], M = a.set.m, m = lip && M && M.f[a.face]; if (!f) what = ''; if (!m) lip = '';
+    const now = what + (lip ? '+' + lip : ''); if (now === a.drawn) return;
+    if (!now) { this.wipe(a); return; }
     const im = a.img; if (!im.naturalWidth) return;
-    const c = this.layer(a), g = c.getContext('2d'), f = a.set.f[a.face], [cw, ch] = a.set.c, s = this.STATE[what];
-    g.clearRect(0, 0, c.width, c.height);
-    for (let n = 0; n < 2; n++) g.drawImage(a.set.img, (n * 5 + s) * cw, f[0] * ch, cw, ch, f[2 + n * 2], f[3 + n * 2], cw, ch);
-    a.drawn = what;
+    const c = this.layer(a), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+    if (what) { const [cw, ch] = a.set.c, s = this.STATE[what]; for (let n = 0; n < 2; n++) g.drawImage(a.set.img, (n * 5 + s) * cw, f[0] * ch, cw, ch, f[2 + n * 2], f[3 + n * 2], cw, ch); }
+    if (lip) { const [cw, ch] = M.c; g.drawImage(M.img, this.LIPS[lip] * cw, m[0] * ch, cw, ch, m[1], m[2], cw, ch); }
+    a.drawn = now;
   },
   /** Every face moved to where it should be now, and the timer set for the next movement. */
   wake() {
     clearTimeout(this._t); this._t = null;
     if (!this.acts.size || document.hidden) return;
-    const now = this.now(), on = this.on(); let next = Infinity;
+    const now = this.now(), on = this.on(), [lip, lipFor] = this.lips(now); let next = Infinity;
     for (const [key, a] of this.acts) {
       if (!on || (!a.img.isConnected && (a.seen || now - a.born > 20000))) { this.drop(key); continue; }
       if (!a.set) continue;                                                             // its patches are still on the way
       if (a.img.isConnected) a.seen = true;
       if (now < a.from) { next = Math.min(next, a.from - now); continue; }
       const st = a.mind.at(now, this.speaking), there = a.img.isConnected && a.img.offsetWidth > 0;
-      this.paint(a, there ? this.pick(st, a.set.f[a.face][1], typeof a.words === 'function' ? a.words() : a.words) : '');
+      const f = a.set.f[a.face], m = a.set.m && a.set.m.f[a.face];
+      this.paint(a, there && f ? this.pick(st, f[1], typeof a.words === 'function' ? a.words() : a.words) : '', there && m ? lip : '');
+      if (there && m) next = Math.min(next, lipFor);
+      if (!f) { if (!m) this.drop(key, true); continue; }
       next = Math.min(next, there ? st.next : Math.max(400, st.next));
     }
     if (next < Infinity) this._t = setTimeout(() => this.wake(), Math.ceil(next));
@@ -23414,7 +23480,7 @@ const KLive = {
     if (typeof document === 'undefined' || !document.addEventListener) return;
     document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(this._t); this._t = null; } else this.wake(); });
     if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { for (const a of this.acts.values()) if (a.cv && a.drawn && a.img.isConnected) this.layer(a); });
-    if (typeof Bus !== 'undefined') Bus.on('speaking', v => { this.speaking = !!v; });
+    if (typeof Bus !== 'undefined') Bus.on('speaking', v => { this.speaking = !!v; if (!v) this.hush(); });
   }
 };
 KLive.init();
@@ -31503,7 +31569,7 @@ const Session = {
     // the last thing that counts: one sentence, said or written (79-say)
     if (Srs.items.size && typeof Output !== 'undefined') { const w = Output.word(), o = w && Output.day(); if (w) out.push({ id: 'say', jp: '今日の一文', en: 'One sentence', min: 2, text: o.u > 0 ? ['Yours for today: ', h('span', { lang: 'ja' }, '「' + (o.ut || '') + '」')] : o.s > 0 ? 'Said aloud. Write one of your own as well, if you like.' : ['Say a line, or make one of your own with ', h('span', { lang: 'ja' }, w.w), '.'], done: Output.done(), go: () => App.go('say') }); }
     // last and optional: 聞き流し is for while the hands are busy, so it never stands in front of the steps that need the eyes
-    if (typeof Kiki !== 'undefined' && typeof Offline !== 'undefined' && Offline.wanted()) { const k = Kiki.minutes(1) || 0, nx = Kiki.st().next; out.push({ id: 'kiki', jp: '聞き流し', en: 'Listen along', min: 5, opt: true, text: k ? plural(k, 'minute') + ' today.' : Array.isArray(nx) && Kiki.opt().src.story ? ['The story goes on: episode ' + nx[0] + ', ', h('span.jp', { lang: 'ja' }, nx[1]), '.'] : 'Optional: Kotohana reads a story and short passages while you do something else.', done: k >= 5, go: () => App.go('kiki', { start: true }) }); }
+    if (typeof Kiki !== 'undefined' && typeof Offline !== 'undefined' && Offline.wanted()) { const k = Kiki.minutes(1) || 0, nx = Kiki.st().next; out.push({ id: 'kiki', jp: '聞き流し', en: 'Listen along', min: 5, opt: true, text: k ? plural(k, 'minute') + ' today.' : Array.isArray(nx) && Kiki.opt().src.story ? nx[0] === 1 && nx[3] ? ['A story begins: ', h('span.jp', { lang: 'ja' }, nx[3]), '.'] : ['The story goes on: episode ' + nx[0] + ', ', h('span.jp', { lang: 'ja' }, nx[1]), '.'] : 'Optional: Kotohana reads a story and short passages while you do something else.', done: k >= 5, go: () => App.go('kiki', { start: true }) }); }
     return out;
   },
   seen(id) { const o = Game.p.sess; return !!(o && o.d === dayKey() && o[id]); },
@@ -36328,7 +36394,7 @@ Views.talk = {
     const url = KH.pic('face', m); if (!url) return;
     k.mood = m;
     const next = k.imgs[1 - k.front]; next.src = url; next.classList.remove('off'); k.imgs[k.front].classList.add('off'); k.front = 1 - k.front;
-    KH.live(k, next, m, { words: KH.words, fade: 380 });
+    KH.live(k, next, m, { words: KH.words, fade: 380, breath: true });
     mount(k.cap, h('b', { lang: 'ja' }, KH.MOODS[m][0]), h('span', KH.MOODS[m][1]));
   },
 
@@ -36746,8 +36812,9 @@ Views.ear = {
    later days, at a speed that can be turned down and then back up, with the text hidden at first and shown when wanted, and
    a gap to repeat each sentence aloud (shadowing) for when the learner has a moment.
    What she reads, all of it already in the game or written for it:
-     物語 a story that goes on, ten short episodes (data/kiki/kiki.js, tools/kiki/story-src.js): the learner goes on where they
-          stopped, and after a question she waits a moment, so that they can answer;
+     物語 stories that go on, ten short episodes each (data/kiki/kiki.js, tools/kiki/story-src.js): the learner goes on where they
+          stopped, and after a question she waits a moment, so that they can answer. One story follows another; one above the
+          learner's level waits behind the passages until they choose it;
      話   passages written for the game, four levels (data/kiki/kiki.js, tools/kiki), recorded in her own voice by the
           voice maker on the PC once (tools/build-voice-lines.js lists them);
      旅   今日の日本 talks the learner has finished, at their level;
@@ -36757,7 +36824,7 @@ Views.ear = {
    Settings, and the screen names the one that is really speaking. The sound goes on when the screen is locked or another app is
    in front (the controls on the lock screen work: Media Session) and on the game's other screens, with a small bar (KikiBar):
    she gives way when something else there speaks, plays or listens, and takes the sentence up again afterwards. Saved in Game.p.kiki: { o: options, h: { id: [times, last day] },
-   m: { day: seconds }, at: [track id, line], next: the story's next episode [number, Japanese, English] (for Today) }. */
+   m: { day: seconds }, at: [track id, line], next: the story's next episode [number, Japanese, English, the story's title] (for Today) }. */
 'use strict';
 const Kiki = {
   LV: { 1: ['N5', 'やさしい'], 2: ['N4', 'すこし'], 3: ['N3', 'ふつう'], 4: ['N2', 'むずかしい'] },
@@ -36809,17 +36876,24 @@ const Kiki = {
     if (!this.D) return []; const lv = this.level(), K = this.known(), sure = K.size >= 30;   // with fewer words in the garden the share says little: the level decides
     return this.D.p.map(p => ({ id: p.id, src: 'kiki', jp: p.jp, en: p.en, lv: p.lv, mora: p.mora, cover: sure ? this.cover(p, K, lv) : null, lines: p.t.map(l => ({ sr: l[0], en: l[1] })) }));
   },
-  /** The story's episodes as tracks, in order. */
-  story() {
-    const S = this.D && Array.isArray(this.D.s) ? this.D.s[0] : null; if (!S) return []; const lv = this.level(), K = this.known(), sure = K.size >= 30;
-    return S.eps.map((p, i) => ({ id: p.id, src: 'story', jp: p.jp, en: p.en, lv: p.lv, mora: p.mora, ep: i + 1, of: S.eps.length, story: { jp: S.jp, en: S.en }, cover: sure ? this.cover(p, K, lv) : null, lines: p.t.map(l => ({ sr: l[0], en: l[1], ask: l[2] ? 1 : 0 })) }));
+  /** The stories, in the order they are told, each with its episodes as tracks. */
+  stories() {
+    const lv = this.level(), K = this.known(), sure = K.size >= 30;
+    return (this.D && Array.isArray(this.D.s) ? this.D.s : []).map(S => {
+      const story = { id: S.id, lv: S.lv, jp: S.jp, en: S.en, about: S.about || '' };
+      return Object.assign({ eps: S.eps.map((p, i) => ({ id: p.id, src: 'story', jp: p.jp, en: p.en, lv: p.lv, mora: p.mora, ep: i + 1, of: S.eps.length, story, cover: sure ? this.cover(p, K, lv) : null, lines: p.t.map(l => ({ sr: l[0], en: l[1], ask: l[2] ? 1 : 0 })) })) }, story);
+    });
   },
-  /** The first episode not heard yet; null when the story has been heard to its end. */
-  nextEp() { return this.story().find(t => !this.heard(t.id)[0]) || null; },
-  /** Where a new list begins: at the story's next episode when the story leads the list, else at the top. */
-  first(L) { const i = L.length && L[0].src === 'story' ? L.findIndex(t => t.src === 'story' && !this.heard(t.id)[0]) : 0; return Math.max(0, i); },
+  /** The first episode of a story not heard yet; undefined when it has been heard to its end. */
+  left(S) { return S.eps.find(t => !this.heard(t.id)[0]); },
+  /** The stories she offers by herself: not finished, and at the learner's level or below it, or begun already (then they chose it). */
+  going() { return this.stories().filter(S => this.left(S) && (S.lv <= this.level() || S.eps.some(t => this.heard(t.id)[0]))); },
+  /** The episode that comes next: in the story the learner is in the middle of, else in the first one on offer; null when there is none. */
+  nextEp() { const G = this.going(), at = (this.st().at || [])[0], S = G.find(x => x.eps.some(t => t.id === at)) || G[0]; return S ? this.left(S) : null; },
+  /** Where a new list begins: at the next episode when a story leads the list, else at the top. */
+  first(L) { const nx = L.length && L[0].src === 'story' ? this.nextEp() : null; return nx ? Math.max(0, L.findIndex(t => t.id === nx.id)) : 0; },
   /** Today says which episode comes next (71-flow), without loading the passages. */
-  noteNext() { const S = this.story(); if (!S.length) return; const t = this.nextEp(), st = this.st(), v = t ? [t.ep, t.jp, t.en] : 0; if (JSON.stringify(st.next) !== JSON.stringify(v)) { st.next = v; Game.touch(); } },
+  noteNext() { if (!this.stories().length) return; const t = this.nextEp(), st = this.st(), v = t ? [t.ep, t.jp, t.en, t.story.jp] : 0; if (JSON.stringify(st.next) !== JSON.stringify(v)) { st.next = v; Game.touch(); } },
   /** The ones to play today: those that come round again first (a passage gets easier each time), then new ones at the learner's
       level whose words are mostly known (the closest to 95 % first), then the next level up for a learner who is ready for it. */
   pick(n) {
@@ -36856,19 +36930,20 @@ const Kiki = {
       .sort((a, b) => (b.opened || 0) - (a.opened || 0)).slice(0, max || 1e4)
       .map(m => ({ id: 'm:' + m.id, src: 'own', jp: m.title, en: m.titleEn || '', lv: this.level(), cover: null, lines: m.lines.filter(l => /[ぁ-んァ-ヶ一-龯]/.test(l.jp || '')).map(l => ({ jp: l.jp, en: l.en || '' })) }));
   },
-  /** Everything she can read, in the order she reads it, with no end: the story first while it goes on (after the passages once it
-      has been heard, or for a learner well past its level), then every passage (those that come round again first, then
+  /** Everything she can read, in the order she reads it, with no end: the stories on offer first (after the passages once they
+      have been heard, or while they are above the learner's level, or for a learner well past N4), then every passage (those that come round again first, then
       the best fits, the hardest last), the learner's texts at once; with more, every finished talk and the garden's sentences,
       which can take a while to load on a slow connection (ten seconds each at most). When the list runs out it is made again. */
   async playlist(more) {
     await this.load(); const S = this.opt().src, slow = (f, n) => Promise.race([f.call(this, n).catch(() => []), new Promise(r => setTimeout(() => r([]), 10000))]);
     if (more) return (await Promise.all([S.japan ? slow(this.japan) : [], S.words ? slow(this.words) : []])).flat();
-    const T = S.story ? this.story() : [], lead = T.length && this.nextEp() && this.level() <= 2, P = S.kiki ? this.pick(1e4) : [];
-    return (lead ? T.concat(P) : P.concat(T)).concat(S.own ? this.own() : []);
+    this.noteNext(); const T = S.story ? this.stories() : [], go = this.level() <= 2 ? this.going().map(x => x.id) : [], P = S.kiki ? this.pick(1e4) : [];
+    const eps = on => [].concat(...T.filter(x => go.includes(x.id) === on).map(x => x.eps));
+    return eps(true).concat(P, eps(false), S.own ? this.own() : []);
   },
   /** The whole list in one go (for starting over at the end). */
   async full() { const A = await this.playlist(), B = await this.playlist(true), k = this.cut(A); return A.slice(0, k).concat(B, A.slice(k)); },
-  /** Where the talks and the garden's sentences go into a list: after the story and the passages. */
+  /** Where the talks and the garden's sentences go into a list: after the stories and the passages. */
   cut(L) { return L.filter(t => t.src === 'kiki' || t.src === 'story').length; },
   /** What she says for a line: the reading where the furigana says it is said otherwise (SR's ! form), else the text. */
   say(l) { return l.sr ? SR.say(l.sr) : l.jp; },
@@ -37125,7 +37200,7 @@ Views.kiki = {
         h('button.icon-btn', { type: 'button', 'data-k': 'nn', 'aria-label': 'Next passage', title: 'Next passage', onclick: () => P.track(1) }, icon('next', 20), icon('next', 20))),
       h('p.fine.kk-voice', voice, P.sleepAt ? ' Sleep timer: stops at ' + new Date(P.sleepAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.' : ''),
       nx && o.loop !== 'one' ? h('button.kk-next', { type: 'button', 'data-k': 'nx', onclick: () => P.track(1) }, t.ep && nx.ep === t.ep + 1 ? h('small', h('span', { lang: 'ja' }, 'つづき'), ' · Next episode') : h('small', h('span', { lang: 'ja' }, 'つぎは'), ' · Next'), h('span.kk-nt', h('b', { lang: 'ja' }, SR.plain(nx.jp)), nx.en ? h('span', nx.en) : null), icon('next', 16)) : null));
-    if (alive && alive.isConnected) KH.live('kiki', alive, Kiki.MOOD[when], { words: 'R' });      // she blinks and looks toward the words (63-live)
+    if (alive && alive.isConnected) KH.live('kiki', alive, Kiki.MOOD[when], { words: 'R', breath: true });      // she blinks and looks toward the words (63-live)
     this.nowWho();
     const c = JSON.stringify(o) + (P.sleepAt ? P._sl : 0); if (c !== this._c) { this._c = c; this.keep(this.el.ctl, () => this.drawCtl()); }
     const k = P.L.length + '|' + P.ti + '|' + P.L.map(x => Kiki.heard(x.id)[0]).join(''); if (k !== this._l) { const n = this._n !== P.L.length; this._l = k; this._n = P.L.length; this.drawList(); if (n) this.drawWho(); }
@@ -37154,18 +37229,28 @@ Views.kiki = {
     mount(this.el.list, h('h2', duo('今日のリスト', 'Today’s list')), Object.keys(Kiki.SRC).filter(k => k !== 'story' && by[k]).map(group),
       h('details.kk-src-pick', h('summary', 'What she reads'), h('div.kk-chips', Object.keys(Kiki.SRC).map(pick))));
   },
-  /** The story's own card, under the player: how far the learner is, つづき to go on when something else is playing, and the episodes
-      heard so far. The titles still to come stay closed. */
-  story(eps) {
-    const P = KikiPlay, S = eps[0][0].story, was = x => Kiki.heard(x.id)[0], n = eps.filter(([x]) => was(x)).length, nx = eps.find(([x]) => !was(x)), here = !!P.cur() && P.cur().src === 'story';
+  /** The story's own card, under the player: how far the learner is, つづき to go on when something else is playing, the episodes
+      heard so far (the titles still to come stay closed), and the other stories. all: every episode in the list, [track, its place]. */
+  story(all) {
+    const P = KikiPlay, now = P.cur(), nxt = Kiki.nextEp(), S = (now && now.story) || (nxt || all[0][0]).story, eps = all.filter(([x]) => x.story.id === S.id), was = x => Kiki.heard(x.id)[0], n = eps.filter(([x]) => was(x)).length, nx = eps.find(([x]) => !was(x)), here = !!now && now.src === 'story';
     const shown = eps.filter(([x, i]) => was(x) || (nx && x === nx[0]) || i === P.ti), left = eps.length - shown.length;
     return h('div.kk-story' + (here ? '.kk-here' : ''), here ? null : h('div', h('p.kk-series', h('b', { lang: 'ja' }, '物語'), ' A story in ' + eps.length + ' episodes'), h('h2', duo(S.jp, S.en))),
       h('div.kk-dots', { role: 'img', 'aria-label': n + ' of ' + eps.length + ' episodes heard' }, eps.map(([x, i]) => h('i' + (i === P.ti ? '.on' : was(x) ? '.done' : '')))),
-      h('p.fine', !n ? 'Each night a leaf leaves Kotohana’s tree, and its word goes with it. You may know the word when she doesn’t.' : nx ? n + ' of ' + eps.length + ' episodes heard. Stop when you like: your place is kept.' : 'You have heard the whole story. Any episode can be heard again.'),
+      h('p.fine', !n ? S.about : nx ? n + ' of ' + eps.length + ' episodes heard. Stop when you like: your place is kept.' : 'You have heard the whole story. Any episode can be heard again.'),
       nx && nx[1] !== P.ti && !(here && nx[1] === P.ti + 1) ? h('button.kk-next', { type: 'button', 'data-k': 'story', onclick: () => P.track(0, nx[1]) }, h('small', h('span', { lang: 'ja' }, n ? 'つづき' : 'はじめる'), n ? ' · Go on' : ' · Begin'), h('span.kk-nt', h('b', { lang: 'ja' }, '第' + nx[0].ep + '話 ' + nx[0].jp), h('span', nx[0].en)), icon('play', 16)) : null,
       h('details.kk-eps', { open: !!this._eps, ontoggle: e => { this._eps = e.target.open; } }, h('summary', { 'data-k': 'eps' }, 'Episodes so far'),
         h('ol.kk-tracks', shown.map(([x, i]) => h('li' + (i === P.ti ? '.on' : ''), h('button.kk-track', { type: 'button', 'data-k': 'ep' + x.ep, onclick: () => P.track(0, i) }, h('span.kk-tt', { lang: 'ja' }, '第' + x.ep + '話 ' + x.jp), h('small', x.en + ' · ' + (was(x) ? 'heard ' + was(x) + '×' : 'new')))))),
-        left > 0 ? h('p.fine', left + ' more to come.') : null));
+        left > 0 ? h('p.fine', left + ' more to come.') : null),
+      this.others(all, S.id));
+  },
+  /** The other stories, each with its level and how far the learner is: a press goes on where they stopped, or begins. */
+  others(all, id) {
+    const L = Kiki.stories().filter(S => S.id !== id && all.some(([x]) => x.story.id === S.id)); if (!L.length) return null;
+    return h('div.kk-more', h('p.label', duo('ほかの物語', 'Other stories')), h('ol.kk-tracks', L.map(S => {
+      const n = S.eps.filter(t => Kiki.heard(t.id)[0]).length, to = (Kiki.left(S) || S.eps[0]).id;
+      return h('li', h('button.kk-track', { type: 'button', 'data-k': 'st-' + S.id, onclick: () => KikiPlay.track(0, all.find(([x]) => x.id === to)[1]) }, h('span.kk-tt', { lang: 'ja' }, S.jp),
+        h('small', [S.en, (Kiki.LV[S.lv] || Kiki.LV[1])[0] + (S.lv > Kiki.level() ? ', a step up' : ''), !n ? 'new' : n < S.eps.length ? n + ' of ' + S.eps.length + ' heard' : 'heard to its end'].join(' · '))));
+    })));
   },
   key(e) {
     if (App.cur !== 'kiki' || /^(INPUT|TEXTAREA|SELECT|SUMMARY)$/.test((e.target && e.target.tagName) || '') || document.querySelector('.modal')) return;
