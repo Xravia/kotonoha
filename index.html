@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; script-src 'self' file: blob: 'wasm-unsafe-eval' 'sha256-M+R7qeRe4aTDs8+3s/hDXPyyMJgwsjX1RI4YDr80Bms=' 'sha256-4cH72/XV/KtbXK7JuB9OMsVhFve8J7aomhhcgBG6DoM=' https://www.youtube.com/iframe_api https://www.youtube.com/s/player/ https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js https://xravia.github.io/kotonoha/data/; worker-src 'self' file: blob:; style-src 'self' file: 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' file: data: https://fonts.gstatic.com; img-src 'self' file: data: blob: https://i.ytimg.com; media-src 'self' file: data: blob: https: http:; connect-src 'self' file: data: blob: https: http:; frame-src 'self' file: https://www.youtube.com https://www.youtube-nocookie.com https://xravia.github.io/kotonoha/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; script-src 'self' file: blob: 'wasm-unsafe-eval' 'sha256-e933ixBXa3oEs7nkGYakLP/5uF6WoeBSc/nLXgLPAug=' 'sha256-qOhWMLfyfqKc+lMfFtwG8QHmbjwcHnoCRdpGsFNtcms=' https://www.youtube.com/iframe_api https://www.youtube.com/s/player/ https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js; worker-src 'self' file: blob:; style-src 'self' file: 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' file: data: https://fonts.gstatic.com; img-src 'self' file: data: blob: https://i.ytimg.com; media-src 'self' file: data: blob: https: http:; connect-src 'self' file: data: blob: https: http:; frame-src 'self' file: https://www.youtube.com https://www.youtube-nocookie.com https://xravia.github.io/kotonoha/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23263a7a%22/%3E%3Ctext x=%2232%22 y=%2246%22 font-size=%2238%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22serif%22%3E%E8%A8%80%3C/text%3E%3C/svg%3E">
 <title>Kotonoha Japanese Game</title>
@@ -2159,7 +2159,7 @@ dialog.jpn { background: #14264a; }
 .jp-ehead { display: flex; gap: 16px; align-items: flex-start; } .jp-ehead img { border-radius: 8px; border: 1px solid var(--rule); background: var(--well); object-fit: cover; flex: none; } .jp-ehead h3 { margin: 0; font-family: var(--f-jp); font-size: 21px; line-height: 1.8; } .jp-ehead .st-seal { vertical-align: middle; } .jp-ehead p { margin: 3px 0; }
 .jp-end h4 { margin: 8px 0 0; font-size: 16px; } .jp-words { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; }
 .jp-words li { display: flex; gap: 8px; align-items: center; border: 1px solid var(--rule); border-radius: 10px; padding: 4px 8px; background: var(--well); } .jp-words li > span { flex: 1; font-family: var(--f-jp); font-size: 18px; line-height: 1.7; } .jp-words small { display: block; font: 400 13px/1.3 var(--f-ui); color: var(--ink-2); } .jp-add { white-space: nowrap; }
-.jp-note { margin: 0; padding: 8px 12px; border-left: 3px solid #b0271f; background: var(--well); border-radius: 0 8px 8px 0; } .jp-src { font-size: 14px; } .jp-src summary { cursor: pointer; color: var(--ink-2); } .jp-src ul, .jp-src ol { margin: 6px 0; padding-left: 20px; } .jp-src li { margin: 3px 0; } .jp-src sup { color: var(--ink-3); }
+.jp-note { margin: 0; padding: 8px 12px; border-left: 3px solid #b0271f; background: var(--well); border-radius: 0 8px 8px 0; } .jp-src { font-size: 14px; } .jp-src summary { cursor: pointer; color: var(--ink-2); } .jp-src ul, .jp-src ol { margin: 6px 0; padding-left: 20px; } .jp-src ol { list-style: decimal; padding-left: 28px; } .jp-src ol li::marker { color: var(--ink-2); font-size: 0.86em; } .jp-src li { margin: 3px 0; } .jp-src sup { color: var(--ink-3); }
 /* a prefecture's page in the notebook */
 .jp-sheet { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); width: min(760px, 96vw); max-height: 46vh; overflow: auto; overscroll-behavior: contain; background: var(--surface); color: var(--ink); border-radius: 16px; padding: 12px 16px 16px; box-shadow: 0 14px 50px rgba(0,0,0,0.5); }
 .jp-sheet header { display: flex; justify-content: space-between; align-items: flex-start; } .jp-sheet h3 { margin: 0; font-family: var(--f-jp); font-size: 23px; line-height: 1.8; } .jp-sheet h3 > span:last-child { font: 500 15px var(--f-ui); color: var(--ink-2); } .jp-sheet .sub { margin: 0; }
@@ -13128,7 +13128,7 @@ body.has-kiki #view { padding-bottom: 150px; } body.has-kiki .toasts { bottom: 1
 比率	ひりつ	ratio, proportion, percentage	1	0
 </script>
 <script>
-window.KTN_BUILD = {"target":"local","v":"2.0","built":"2026-12-30","hosted":true,"web":"https://xravia.github.io/kotonoha/"};
+window.KTN_BUILD = {"target":"local","v":"2.0","built":"2026-12-31","hosted":true,"web":"https://xravia.github.io/kotonoha/"};
 </script>
 <script>
 /* ===== 00-util.js ===== */
@@ -15123,7 +15123,7 @@ const Keeps = {
     { at: 'browser', re: /^kotonoha\.(dl|localHelper|kept)$/, en: 'the helpers of this device' },
     { at: 'database', re: /^kotonoha-photos$/, en: 'the pictures of picture lessons', erase: true },
     { at: 'database', re: /^kotonoha-media$/, en: 'songs and videos, and a picture of your own behind the game', erase: true },      // lesson by lesson (Lib.remove)
-    { at: 'database', re: /^kotonoha-(clips|voice|see)$|^kotohana-vrm$/, en: 'recorded lines, downloaded voices, the reader of pictures, her 3D model' },
+    { at: 'database', re: /^kotonoha-(clips|voice|see|events)$|^kotohana-vrm$/, en: 'recorded lines, downloaded voices, the reader of pictures, the newest places in Japan, her 3D model' },
     { at: 'note', re: /^(restoreCopy|restoreEpoch|folder|backupName|copyAt|asl-down|net:.*)$/, en: 'the save before the last import, the media folder, what other sites answered' }
   ],
   DOCS: /^(ph_[\w-]+|talk_cur)$/, BESIDE: ['kotohana.notebook', 'kotohana.fit'],
@@ -16007,7 +16007,7 @@ const Analyzer = {
   GLOSS: { 'いつか': 'someday; one day', 'きり': 'only; just', 'すごい': 'amazing; intense', '凄い': 'amazing; intense', 'やばい': 'awful; amazing (slang)', 'うるさい': 'noisy; annoying; “shut up!”', '煩い': 'noisy; annoying; “shut up!”', 'いい': 'good; fine', 'よい': 'good; fine', '良い': 'good; fine',
     'ある': 'to be; to exist (things)', 'いる': 'to be; to exist (living things)', 'する': 'to do', 'なる': 'to become', 'くる': 'to come', '来る': 'to come', 'いく': 'to go', '行く': 'to go', 'できる': 'can do; to be made', '出来る': 'can do; to be made',
     'わかる': 'to understand', '分かる': 'to understand', '思う': 'to think; to feel', '言う': 'to say', '見る': 'to see; to look', 'こと': 'thing; matter', '事': 'thing; matter', 'もの': 'thing', '物': 'thing', 'とき': 'time; when', '時': 'time; when',
-    'ない': 'not; there is no', '無い': 'not; there is no', 'そう': 'so; like that', 'もう': 'already; anymore', 'まだ': 'still; not yet', 'ちょっと': 'a little; hey', 'どう': 'how', 'なに': 'what', '何': 'what', 'だめ': 'no good; must not', '駄目': 'no good; must not',
+    'ない': 'not; there is no', '無い': 'not; there is no', 'そう': 'so; like that', 'もう': 'already; anymore', 'ちょっと': 'a little; hey', 'どう': 'how', 'なに': 'what', '何': 'what', 'だめ': 'no good; must not', '駄目': 'no good; must not',
     '大丈夫': 'all right; okay', 'ほんと': 'really; truth', 'ずっと': 'all along; the whole time; by far', 'きっと': 'surely; certainly', 'もっと': 'more', 'また': 'again', '今': 'now', 'いつも': 'always', 'どうせ': 'anyway; after all', 'まだ': 'still; (not) yet', '本当': 'really; truth', 'やる': 'to do (casual); to give', 'くれる': 'to give (to me)', 'あげる': 'to give', 'もらう': 'to receive', 'かわいい': 'cute', '可愛い': 'cute' },
   SUF: { '様': '(honorific title, politer than さん)', 'さん': 'Mr.; Ms. (polite title)', 'ちゃん': '(affectionate title)', '君': '(title for boys and juniors)', '目': '-th (ordinal)', 'たち': '(plural, people)', '達': '(plural, people)', 'ら': '(plural, casual)',
     'さ': '-ness', '的': '-like; -ic', '中': 'during; throughout', '化': '-ization', '性': 'nature; -ness', '屋': 'shop; seller', '者': 'person who', '方': 'way of doing', '氏': 'Mr. (formal)', 'っぽい': '-ish', '用': 'for the use of', '風': 'style', '感': 'feeling of' },
@@ -16792,7 +16792,7 @@ const PART_NAMES = {
   '⺋': 'kneeling person; seal', '又': 'hand; again', '彡': 'hair; ornament', '豕': 'pig', '隹': 'small bird', '頁': 'head; page', '隶': 'reach', '酉': 'sake jar', '釆': 'distinguish',
   '舛': 'opposite feet', '⺈': 'knife', '⺊': 'divination', '⺧': 'cow', '牜': 'cow', '⺨': 'animal', '⺪': 'cloth; pole', '⺫': 'net', '⺶': 'sheep', '⺷': 'sheep', '⺹': 'old', '⻊': 'foot',
   '𧾷': 'foot', '飠': 'eat; food', '⻞': 'eat; food', '𠂉': 'person on top', '⺅': 'person', '⺡': 'water', '⺖': 'heart; feeling', '⺘': 'hand', '⺗': 'heart (bottom)', '⺣': 'fire',
-  '⺮': 'bamboo', '⻌': 'movement; road', '⻍': 'movement; road', '⻏': 'town', '⻖': 'hill', '⺾': 'grass; plant', '⺿': 'grass; plant', '龷': 'together', '𠆢': 'person; roof',
+ '⻌': 'movement; road', '⻍': 'movement; road', '⻏': 'town', '⻖': 'hill', '⺾': 'grass; plant', '⺿': 'grass; plant', '龷': 'together', '𠆢': 'person; roof',
   '丨': 'line', '一': 'one', '冊': 'book', '囗': 'enclosure', '彐': 'snout; hand', '⺕': 'snout; hand', '龸': 'pointed roof', '⺁': 'cliff', '⺂': 'hook', '⺄': 'hook', 'ユ': 'hook shape', 'ヨ': 'hand shape',
   'マ': 'shape like マ', 'ク': 'shape like ク', 'ノ': 'stroke to the left', 'メ': 'cross', 'ム': 'private; self', 'コ': 'corner shape', 'ハ': 'eight; divide', 'ㇾ': 'hook stroke'
 };
@@ -40844,6 +40844,95 @@ const Places = {
   }
 };
 
+/* ===== 87-japan-check.js ===== */
+/* ---------- 87-japan-check: the day's events arrive as text, and are read as text ----------
+   (31 Dec 2026, review F8.) New events go live by themselves every morning, made by a run that reads many web pages. They used to arrive as
+   a script, and a script may do anything in the page. Now they arrive as data: data/japan/events.json (the list) and e0.json, e1.json… (their
+   talks, twelve events a file), and this reads them, field by field: each has its kind, its length and the characters it may hold.
+   What comes out is a new object with those fields and no others. An event that is not right is left out; a list that is not right is not used.
+   The same check runs where events are made (tools/events.js) and before they are published (tools/publish-events.js), so what would not be
+   read here never gets that far.   JapanCheck.list(data), JapanCheck.pack(data); with `strict` the first mistake is thrown, with its reason. */
+'use strict';
+
+const JapanCheck = {
+  V: 3,
+  POOLS: ['holiday', 'history', 'culture'],
+  MOODS: ['welcome', 'explain', 'curious', 'thinking', 'surprised', 'happy', 'excited', 'proud', 'impressed', 'moved', 'laugh', 'correct', 'wrong', 'encouraging', 'celebrate', 'comfort', 'strict', 'sad', 'sorry', 'worried', 'embarrassed', 'smug', 'neutral', 'determined', 'shy'],
+  HOLIDAYS: { 元日: 'New Year’s Day', 成人の日: 'Coming of Age Day', 建国記念の日: 'National Foundation Day', 天皇誕生日: 'The Emperor’s Birthday', 春分の日: 'Spring Equinox Day', 昭和の日: 'Shōwa Day', 憲法記念日: 'Constitution Memorial Day', みどりの日: 'Greenery Day', こどもの日: 'Children’s Day', 海の日: 'Marine Day', 山の日: 'Mountain Day', 敬老の日: 'Respect for the Aged Day', 秋分の日: 'Autumn Equinox Day', スポーツの日: 'Sports Day', 文化の日: 'Culture Day', 勤労感謝の日: 'Labour Thanksgiving Day' },
+
+  /* ----- the small pieces ----- */
+  no(why) { throw new Error(why); },
+  rec: o => !!o && typeof o === 'object' && !Array.isArray(o),
+  int: (x, a, b) => Number.isInteger(x) && x >= a && x <= b,
+  row(x, n, what) { if (!Array.isArray(x) || (Array.isArray(n) ? x.length < n[0] || x.length > n[1] : x.length !== n)) this.no(what + ': ' + (Array.isArray(x) ? x.length + ' of them' : 'not a list')); return x; },
+  /** Latin letters, kana, kanji, figures and the marks a text needs: no < or >, nothing that cannot be seen, no other alphabet that looks like this one. */
+  CH: /^[\p{Script=Latin}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Nd}½⅓¼¾ \u3000、。，．・：；？！「」『』（）〈〉《》【】〔〕〆〇ー〜～…‥—–―−‘’“”′″'"!?.,:;()[\]/&%+×÷°±=*#@_＆＠＋＝／％¥€£→←↑↓-]+$/u,
+  /** No text sends a learner to an address: links stand only among the sources. */
+  ADDR: /:\s?\/\/|\bwww\.|[\w-]{2,}\.(?:com|net|org|jp|info|biz|io|co|xyz|ru|cn|me|app|dev|link|shop|site|online|top|click)\b/i,
+  words(s, max, what) {
+    if (typeof s !== 'string' || !s.trim() || s.length > max) this.no(what + ': ' + (typeof s === 'string' ? s.length + ' characters, 1 to ' + max + ' are right' : 'no text'));
+    if (!this.CH.test(s)) this.no(what + ': a character that does not belong there: ' + JSON.stringify(Array.from(s).find(c => !this.CH.test(c)) || '')); return s;
+  },
+  text(s, max, what) { this.words(s, max, what); if (this.ADDR.test(s)) this.no(what + ': an address'); return s; },
+  /** Japanese with its readings, {漢字|かんじ}; `max` counts what one sees. */
+  MARK: /\{([^{}|]{1,40})\|!?[ぁ-ゖァ-ヺー・]{1,80}\}/g,
+  jp(s, max, what) { if (typeof s !== 'string' || s.length > max * 8) this.no(what + ': no text, or far too long'); this.text(s.replace(this.MARK, '$1'), max, what); return s; },      // a mark that is not closed leaves { | or } behind, and those are not among the characters
+  link(u, what) {
+    let x = null; try { x = typeof u === 'string' && u.length <= 500 ? new URL(u) : null; } catch (e) {}
+    if (!x || !/^https?:$/.test(x.protocol) || x.username || x.password || x.port || !/^(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]+$/.test(x.hostname)) this.no(what + ': not an ordinary web address'); return x.href;
+  },
+  mood(m, what) { if (!this.MOODS.includes(m)) this.no(what + ': no face called ' + String(m).slice(0, 20)); return m; },
+
+  /* ----- an event in the list ----- */
+  entry(e) {
+    if (!this.rec(e) || typeof e.id !== 'string' || !/^[a-z][a-z0-9]{1,31}$/.test(e.id) || e.id in {}) this.no('an event without a proper id');
+    if (!this.int(e.f, 0, 999)) this.no('its file'); if (!this.POOLS.includes(e.pool)) this.no('its pool'); if (!this.int(e.pref, 1, 47)) this.no('its prefecture'); if (!this.int(e.g, 0, 7)) this.no('its region');
+    const at = this.row(e.at, 2, 'its place on the map'); if (!at.every(Number.isFinite) || at[0] < 20 || at[0] > 46.5 || at[1] < 122 || at[1] > 154.5) this.no('a place outside Japan');
+    const o = { id: e.id, f: e.f, pool: e.pool, pref: e.pref, g: e.g, at: at.slice(), place: this.jp(e.place, 60, 'place'), placeEn: this.text(e.placeEn, 90, 'placeEn'), title: this.jp(e.title, 60, 'title'), en: this.text(e.en, 90, 'en'), seal: this.text(e.seal, 2, 'seal'), scene: e.scene };
+    if (Array.from(o.seal).length !== 1) this.no('the seal is one character'); if (typeof e.scene !== 'string' || !/^[a-z0-9]+(?: [a-z0-9]+){0,15}$/.test(e.scene) || e.scene.length > 120) this.no('the scene is a few plain words');
+    if (e.when !== undefined) { const m = /^(?:(\d\d)-(\d\d)|mon ([1-9]|1[0-2]) [1-5]|equinox (?:spring|autumn))$/.exec(e.when); if (!m || m[1] && !(this.int(+m[1], 1, 12) && this.int(+m[2], 1, [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m[1] - 1]))) this.no('its day'); o.when = e.when; }
+    if (e.hol !== undefined) { const h = this.row(e.hol, 2, 'its holiday'); if (!Object.prototype.hasOwnProperty.call(this.HOLIDAYS, h[0]) || h[1] !== this.HOLIDAYS[h[0]]) this.no('no holiday of that name'); o.hol = h.slice(); }
+    if ((e.pool === 'holiday') !== !!o.hol || o.hol && !o.when) this.no('a holiday has its name and its day, and nothing else has');
+    if (e.season !== undefined) { if (!this.row(e.season, [1, 12], 'its months').every(m => this.int(m, 1, 12))) this.no('its months'); o.season = e.season.slice(); }
+    if (e.year !== undefined) { if (!this.int(e.year, 1, 2100)) this.no('its year'); o.year = e.year; }
+    if (e.old !== undefined) o.old = this.jp(e.old, 40, 'old'); if (e.b !== undefined) { if (e.b !== 1) this.no('b'); o.b = 1; } return o;
+  },
+  /** The list: { v, all, packs: [the fingerprint of every file of talks], list }, or null. */
+  list(o, strict) {
+    try {
+      if (!this.rec(o) || o.v !== this.V) this.no('not a list of version ' + this.V); if (!this.int(o.all, 1, 9999)) this.no('all'); const packs = this.row(o.packs, [1, 600], 'packs'); if (!packs.every(h => typeof h === 'string' && /^[0-9a-f]{16}$/.test(h))) this.no('a fingerprint');
+      const ids = new Set(), list = [];
+      for (const e of this.row(o.list, [1, 6000], 'list')) try { const x = this.entry(e); if (ids.has(x.id)) this.no('it is there twice'); if (x.f >= packs.length) this.no('its file is not there'); ids.add(x.id); list.push(x); } catch (err) { if (strict) this.no((e && e.id) + ': ' + err.message); }
+      return { v: o.v, all: o.all, packs: packs.slice(), list };
+    } catch (err) { if (strict) throw err; return null; }
+  },
+
+  /* ----- what she tells ----- */
+  opts(x, what) { const o = this.row(x, 3, what).map((a, i) => { this.row(a, 3, what + ', answer ' + (i + 1)); if (a[2] !== 0 && a[2] !== 1) this.no(what + ': right or wrong'); return [this.jp(a[0], 90, what), this.text(a[1], 200, what + ' (English)'), a[2]]; }), n = o.filter(a => a[2]).length; if (!n || n === 3) this.no(what + ': ' + n + ' right answers'); return o; },
+  talk(t) {
+    if (!this.rec(t)) this.no('no talk'); const o = {};
+    for (const v of ['a', 'b', 'c']) {
+      const L = t[v]; if (!this.rec(L)) this.no('no level ' + v);
+      const beats = this.row(L.t, [4, 14], v).map((b, i) => { const w = v + ' ' + (i + 1); if (!Array.isArray(b) || b.length !== 3 && b.length !== 5) this.no(w + ': a sentence, or a question with its answers'); const x = [this.mood(b[0], w), this.jp(b[1], 160, w), this.text(b[2], 500, w + ' (English)')]; if (b.length === 5) { const r = this.row(b[4], 3, w + ', her reaction'); x.push(this.opts(b[3], w), [this.mood(r[0], w), this.jp(r[1], 160, w), this.text(r[2], 500, w + ' (English)')]); } return x; });
+      const q = this.row(L.q, 4, v + ', the last question'), last = this.opts(q[2], v + ', the last question'); if (last.filter(a => a[2]).length !== 1) this.no(v + ': the last question has one right answer');
+      o[v] = { t: beats, q: [this.jp(q[0], 160, v + ', the last question'), this.text(q[1], 300, v + ', the last question (English)'), last, this.text(q[3], 400, v + ', why')] };
+    }
+    o.words = this.row(t.words, [3, 7], 'words').map(w => { this.row(w, 3, 'a word'); if (typeof w[1] !== 'string' || !/^[ぁ-ゖァ-ヺー・]{1,30}$/.test(w[1])) this.no('the reading of a word'); return [this.text(w[0], 24, 'a word'), w[1], this.text(w[2], 120, 'a word (English)')]; });
+    const vis = this.row(t.visit, 2, 'visit'); o.visit = [this.jp(vis[0], 300, 'visit'), this.text(vis[1], 700, 'visit (English)')]; o.note = this.text(t.note, 1200, 'note');
+    o.src = this.row(t.src, [1, 60], 'sources').map((s, i) => { const w = 'source ' + (i + 1); this.row(s, [1, 2], w); return s.length > 1 ? [this.words(s[0], 200, w), this.link(s[1], w)] : [this.words(s[0], 200, w)]; });
+    o.facts = this.row(t.facts, [1, 80], 'facts').map((f, i) => { const w = 'fact ' + (i + 1); this.row(f, 2, w); if (!this.row(f[1], [0, 40], w).every(n => this.int(n, 1, o.src.length))) this.no(w + ': its sources'); return [this.text(f[0], 500, w), f[1].slice()]; });
+    return o;
+  },
+  /** A file of talks: { id: talk }, or null. */
+  pack(o, strict) {
+    try {
+      if (!this.rec(o) || o.v !== this.V || !this.rec(o.ev)) this.no('not a file of talks of version ' + this.V); const ids = Object.keys(o.ev), out = {}; if (ids.length > 60) this.no(ids.length + ' events in one file');
+      for (const id of ids) try { if (!/^[a-z][a-z0-9]{1,31}$/.test(id) || id in {}) this.no('an event without a proper id'); out[id] = this.talk(o.ev[id]); } catch (err) { if (strict) this.no(id + ': ' + err.message); }
+      return out;
+    } catch (err) { if (strict) throw err; return null; }
+  }
+};
+
 /* ===== 87-japan-scenes.js ===== */
 /* ---------- 87-japan-scenes: 今日の日本, the places as woodblock prints ----------
    Flat colours laid over each other from far to near, a graded sky (ぼかし), a dark key line, paper and wood grain.
@@ -42906,7 +42995,8 @@ const JScenes = (() => {
    A telling that is finished plants a banner on the map; with five a prefecture turns to gold, and every ten more are told.
    Every fact is checked before it goes in (tools/events.js, docs/events-workflow.md) and listed at the end with its sources.
    There are to be four years of days (tools/events.js), and every holiday has another story each year.
-   Data: data/japan/map.js (the prefectures), index.js (the list), p0.js, p1.js… (the talks, twelve events a file).
+   Data: data/japan/map.js (the prefectures), index.js (the list) and p0.js, p1.js… (the talks, twelve events a file) came with this copy of the
+   game; what is newer comes from the phone app's site as text, events.json and e0.json, e1.json…, read by JapanCheck (87-japan-check).
    Saved in Game.p.japan: { day: { k, id }, done: { id: [first day, last day, times, 'abc' told, best] }, rate: [[lv, ok, n]…] }. */
 'use strict';
 
@@ -42934,24 +43024,60 @@ const Japan = {
   /* ----- the data ----- */
   M() { return window.JAPAN_MAP || null; },
   I() { return this._I || window.JAPAN_EVENTS || null; },
-  ready() { return !!(this.M() && this.I()); },
-  /** Where new events go up every morning. The phone app has them as soon as it has brought itself up to date; the copy on
-      a computer (opened from its folder) asks for them here, and keeps to the ones beside it when there is no connection. */
-  NEW: 'https://xravia.github.io/kotonoha/data/japan/', at: '',
+  ready() { return !!(this.M() && this.I() && (this._on || BUILD.target !== 'local')); },
+  /** New events go up every morning on the phone app's site, as text and never as a script (87-japan-check). The phone app asks beside itself, the copy
+      on a computer asks the site. What is read there is kept on the device, so the new events are there without a connection as well. An event that
+      came with this copy of the game is told as it came. */
+  site() { return BUILD.hosted ? new URL(Offline.BASE + 'japan/', location.href).href : (BUILD.web || 'https://xravia.github.io/kotonoha/') + 'data/japan/'; },
   load() {
     if (this.ready()) return Promise.resolve(true);
-    if (!this._p.i) this._p.i = Promise.all([KH._script(Offline.BASE + 'japan/map.js', 20000), KH._script(Offline.BASE + 'japan/index.js', 20000)]).then(() => { if (!this.ready()) delete this._p.i; else if (BUILD.target === 'local') return this.newer().then(() => true); return this.ready(); });
+    if (!this._p.i) this._p.i = Promise.all([KH._script(Offline.BASE + 'japan/map.js', 20000), KH._script(Offline.BASE + 'japan/index.js', 20000)]).then(async () => { if (this.M() && this.I()) { if (BUILD.target === 'local') await this.shelf(); this._on = true; this.newer(); } else delete this._p.i; return this.ready(); });
     return this._p.i;
   },
-  /** The newer list, if there is one: at most two and a half seconds are spent on it. */
-  newer() {
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve(false); const old = this._I = this.I(), D = new Date();
-    return KH._script(this.NEW + 'index.js?d=' + dayKey(D) + '-' + D.getHours(), 2500).catch(() => false).then(() => { const I = window.JAPAN_EVENTS, ok = !!(I && I !== old && I.v === old.v && Array.isArray(I.list) && I.list.length >= old.list.length); if (ok) { this._I = I; this.at = this.NEW; } return ok; });      // (a list that comes too late is left alone)
+  _db: null,
+  /** The shelf for what came from the site: kept(name) reads, kept(name, value) writes, kept(name, null) takes it away. Without one (a private window, #sandbox) the game just asks again. */
+  async kept(k, v) {
+    if (Store.sandbox) return undefined;
+    try {
+      const db = await (this._db = this._db || new Promise((res, rej) => { const rq = indexedDB.open('kotonoha-events', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('files'); rq.onsuccess = () => res(rq.result); rq.onerror = rq.onblocked = () => rej(rq.error); }));
+      return await new Promise((res, rej) => { const os = db.transaction('files', v === undefined ? 'readonly' : 'readwrite').objectStore('files'), rq = v === undefined ? os.get(k) : v === null ? os.delete(k) : os.put(v, k); rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error); });
+    } catch (e) { return undefined; }
   },
-  /** The file with an event's talks. */
+  /** A file from the site as text, or null: no answer, not found, or larger than any such file can be. An unchanged list is not sent twice. */
+  async fromSite(f, ms) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+    try { const r = await fetch(this.site() + f, { signal: c.signal, cache: 'no-cache', credentials: 'omit', referrerPolicy: 'no-referrer' }), s = r.ok ? await r.text() : null; return s && s.length < 4e6 ? s : null; } catch (e) { return null; } finally { clearTimeout(t); }
+  },
+  /** The event as it came with this copy of the game. */
+  own(id) { const I = window.JAPAN_EVENTS; if (this._ol !== I) { this._ol = I; this._om = new Map(I.list.map(e => [e.id, e])); } return this._om.get(id) || null; },
+  /** A list as JapanCheck reads it, or null; one that lacks an event of this copy is not used. */
+  readList(s) { let I = null; try { I = s ? JapanCheck.list(JSON.parse(s)) : null; } catch (e) {} if (!I) return null; const ids = new Set(I.list.map(e => e.id)); return window.JAPAN_EVENTS.list.every(e => ids.has(e.id)) ? I : null; },
+  /** The list from the last time, at once. */
+  async shelf() { const I = this.readList(await Promise.race([this.kept('events.json'), sleep(1500)])); if (I) this._I = I; },
+  /** The list the site has now, in the background: nobody waits for it, and it is taken as soon as no journey is under way. Asked at the start, and again
+      when the game has been open for some hours (the phone app can stay open for days). */
+  async newer() {
+    if (BUILD.target !== 'local' || this._asked && now() - this._asked < 3 * 3600e3 || typeof navigator !== 'undefined' && navigator.onLine === false) return false; this._asked = now();
+    const s = await this.fromSite('events.json', 30000), I = this.readList(s); if (!I) { if (!s) this._asked = 0; return false; }
+    this.kept('events.json', s); while (this.cur) await sleep(1000); this._I = I; setTimeout(() => this.fill(I).catch(() => {}), 4000); return true;
+  },
+  /** Brings the talks of the new events over while nothing else happens, for the times without a connection; those that have come with this copy of the
+      game meanwhile need no place of their own any more. */
+  async fill(I) {
+    const need = new Set(I.list.filter(e => !this.own(e.id)).map(e => e.f));
+    for (let f = 0; f < I.packs.length; f++) { const h = await this.kept('e' + f + '#'); if (!need.has(f)) { if (h) { await this.kept('e' + f + '.json', null); await this.kept('e' + f + '#', null); } } else if (h !== I.packs[f]) await this.far(f, I.packs[f]); }
+  },
+  /** A file of talks from the site: only the very file the list means (its fingerprint), and only what JapanCheck reads. */
+  async far(f, h) {
+    const n = 'e' + f + '.json', fit = async s => { try { const d = s && new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))); return d && Array.from(d.slice(0, 8), x => x.toString(16).padStart(2, '0')).join('') === h ? JapanCheck.pack(JSON.parse(s)) : null; } catch (e) { return null; } };
+    let P = await fit(await this.kept(n)); if (!P) { const s = await this.fromSite(n + '?h=' + h, 30000); P = await fit(s); if (P) { await this.kept(n, s); await this.kept(n.replace('.json', '#'), h); } }
+    if (!P) return false; const T = window.JAPAN_EV = window.JAPAN_EV || {}; for (const id in P) if (!this.own(id)) T[id] = P[id]; return true;
+  },
+  /** Brings an event's talks: from this copy, or from the site. */
   talks(e) {
-    const k = 'p' + e.f, get = b => KH._script(b + k + '.js' + (b === this.NEW ? '?n=' + this.I().list.length : ''), 20000).catch(() => false).then(ok => !!(ok && this.text(e.id)));
-    if (!this._p[k]) this._p[k] = (this.at ? get(this.at).then(ok => ok || get(Offline.BASE + 'japan/')) : get(Offline.BASE + 'japan/')).then(ok => { if (!ok) delete this._p[k]; return ok; }); return this._p[k];
+    const o = this.own(e.id), h = o ? '' : (this.I().packs || [])[e.f], k = o ? 'p' + o.f : 'e' + e.f + '#' + h;
+    if (!this._p[k]) this._p[k] = (o ? KH._script(Offline.BASE + 'japan/' + k + '.js', 20000) : h ? this.far(e.f, h) : Promise.resolve(false)).catch(() => false).then(ok => { if (!ok) delete this._p[k]; return !!ok; });
+    return this._p[k].then(ok => ok && !!this.text(e.id));
   },
   ev(id) { const I = this.I(); if (!I) return null; if (this._ix !== I.list) { this._ix = I.list; this._id = new Map(I.list.map(e => [e.id, e])); } return this._id.get(id) || null; },
   text(id) { return (window.JAPAN_EV || {})[id] || null; },
@@ -43072,7 +43198,7 @@ const Japan = {
           h('div.btn-row', btn(read ? 'Once more' : 'Go there', { cls: read ? '' : 'primary', onclick: () => this.open(e.id, { today: true }) }), btn('Map of Japan', { cls: 'ghost', onclick: () => this.open(null) }),
             h('span.sub.jp-tn', this.lands() + ' of 47 prefectures · ' + plural(this.flags(), 'banner')))));
     };
-    if (this.ready()) draw(); else { box.hidden = true; this.load().then(ok => { if (ok) { box.hidden = false; draw(); } }); }
+    if (this.ready()) { draw(); this.newer(); } else { box.hidden = true; this.load().then(ok => { if (ok) { box.hidden = false; draw(); } }); }
     return box;
   },
   /** The stamp card: the holidays of the month, and a small banner on the days a place was visited. */
@@ -43286,6 +43412,8 @@ const Japan = {
     if (!was) { this.plant(S, e, true); await sleep(this.still() ? 0 : 380); StSfx.drum(); } L.setAttribute('fill', this.tint(e.pref)); const q = this.said(full ? 'full' : 'flag', P.sr, P.en).map((x, i) => x.replace('$', i ? step : '{' + step + '本|' + this.STEPS[step] + '}')); mount(S.place, h('span.jp-brand', duo('今日の日本', 'Today in Japan'))); if (!was) this.line(S, full ? 'celebrate' : 'proud', q[0], q[1], { hold: true, quiet: true }); else { const x = this.said('end'); this.line(S, 'happy', x[0], x[1], { hold: true, quiet: true }); }
     await sleep(this.still() ? 200 : 900); await this.fly(S, [0, 0, this.M().w, this.M().h], 1500); if (S.closed) return; if (!was) StSfx.chime(); await sleep(this.still() ? 200 : 700); if (S.closed) return; this.card(S, was, today);
   },
+  /** The site a link leads to, as it stands beside the name of a source. */
+  host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } },
   /** What the trip leaves: words to keep, how to go there, the facts and where they come from. */
   card(S, was, today) {
     const e = S.ev, T = S.t, P = this.pref(e.pref), c = this.count(e.pref), w = this.want(e.pref), q = ['a', 'b', 'c'], up = q[q.indexOf(S.lv) + 1];
@@ -43299,7 +43427,7 @@ const Japan = {
         h('p', SR.el(P.sr), ' ', h('b', c + ' / ' + w), ' · ', h('span', { lang: 'ja' }, '全国'), ' ', h('b', this.lands() + ' / 47'), h('span.sub', ' prefectures with your banner')))),
       h('h4', duo('言葉', 'Words from this place')), h('ul.jp-words', T.words.map(word)),
       h('h4', duo('行ってみよう', 'If you go')), h('p.st-pmo', SR.el(T.visit[0])), h('p.st-pen', T.visit[1]), T.note ? h('p.jp-note', T.note) : null,
-      h('details.jp-src', h('summary', 'What this is based on: ' + plural(T.facts.length, 'fact') + ', ' + plural(T.src.length, 'source')), h('ul', T.facts.map(f => h('li', f[0], f[1].length ? h('sup', ' ' + f[1].join(' ')) : null))), h('ol', T.src.map(s => h('li', s[1] ? h('a', { href: s[1], target: '_blank', rel: 'noopener' }, s[0]) : s[0])))),
+      h('details.jp-src', h('summary', 'What this is based on: ' + plural(T.facts.length, 'fact') + ', ' + plural(T.src.length, 'source')), h('ul', T.facts.map(f => h('li', f[0], f[1].length ? h('sup', ' ' + f[1].join(' ')) : null))), h('ol', T.src.map(s => h('li', s[1] ? h('a', { href: s[1], target: '_blank', rel: 'noopener' }, s[0]) : s[0], s[1] ? h('small.sub', ' ' + this.host(s[1])) : null)))),
       h('div.btn-row.end', up ? btn(this.LV[up].jp + ' · ' + this.LV[up].en, { cls: 'ghost', title: 'Hear it again at ' + this.LV[up].note, onclick: () => again(up) }) : null,
         Talk.available() ? btn('Talk more about it', { cls: 'ghost', icon: 'mic', onclick: () => this.chat(S) }) : null, btn('Map of Japan', { cls: 'ghost', onclick: () => { S.panel.hidden = true; this.atlas(S); } }), btn('Done', { cls: 'primary', onclick: () => this.close(S) }))));
     S.panel.scrollTop = 0;
