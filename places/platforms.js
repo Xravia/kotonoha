@@ -407,7 +407,7 @@
     { id: 'ramen', jp: 'ラーメン屋', kana: 'ラーメンや', en: 'Ramen shop', sub: 'Meal tickets, 〜め and いただきます', scene: 'shibuya-night', outfit: 'gyaru', music: 'lofi', kind: 'story', story: 'ramen', icon: '🍜' },
     { id: 'office', jp: 'オフィス', kana: 'オフィス', en: 'Office', sub: 'Business Japanese and keigo', scene: 'cafe', outfit: 'suit', music: 'lofi', kind: 'story', story: 'office' },
     { id: 'station', jp: '駅', kana: 'えき', en: 'Train station', sub: 'IC cards, tracks and changing lines', scene: 'shibuya', outfit: 'suit', music: 'citypop', kind: 'story', story: 'station', icon: '🚉' },
-    { id: 'clinic', jp: '病院', kana: 'びょういん', en: 'At the doctor’s', sub: 'Symptoms, 〜んです and the pharmacy', scene: 'g-plain', outfit: 'suit', music: 'piano', kind: 'story', story: 'clinic', icon: '🏥' },
+    { id: 'clinic', jp: '病院', kana: 'びょういん', en: 'At the doctor’s', sub: 'Symptoms, 〜んです and the pharmacy', scene: 'room', img: 'bg/clinic.webp', outfit: 'suit', music: 'piano', kind: 'story', story: 'clinic', icon: '🏥' },
     { id: 'festival', jp: '夏祭り', kana: 'なつまつり', en: 'Summer festival', sub: 'Stalls, fireworks and yukata', scene: 'festival', outfit: 'yukata', music: 'lofi', kind: 'story', story: 'festival' },
     { id: 'onsen', jp: '温泉旅館', kana: 'おんせん りょかん', en: 'Hot-spring inn', sub: 'Check-in, bath manners and kaiseki', scene: 'onsen', outfit: 'yukata', music: 'koto', kind: 'story', story: 'onsen', icon: '♨️' },
     { id: 'shrine', jp: '初詣', kana: 'はつもうで', en: 'New Year shrine', sub: 'Greetings, omikuji and manners', scene: 'shrine', outfit: 'miko', music: 'moon', kind: 'story', story: 'shrine', newyear: true },
@@ -471,7 +471,7 @@
     if (window.KFit) KFit.unmount(); if (window.KFood) KFood.unmount(); if (window.KNew) KNew.unmount();
     cur = pl; run = null; renderBar();
     if (KV.placeMusic) KV.placeMusic(pl.music);   // before the backdrop changes, or the backdrop's track starts first
-    place(pl.scene);
+    place(pl.scene, pl.img);
     const ok = KV.outfit && hasOutfit(pl.outfit) ? await KV.outfit(pl.outfit) : false;
     const alt = !ok && pl.alt && KV.outfit && hasOutfit(pl.alt) ? await KV.outfit(pl.alt) : false;   // its own outfit is still being drawn
     if (!ok && !alt && KV.outfit && hasOutfit('kimono')) await KV.outfit('kimono');
