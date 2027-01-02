@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; script-src 'self' file: blob: 'wasm-unsafe-eval' 'sha256-be/6VcnbaD4K0YJrGOU3n6eBGY4u45+Lv6VBcG5gg/0=' 'sha256-HrgEYjEA2HHouasWN17QoyU2kMN9aaGLM9+Rp0KQBMU=' https://www.youtube.com/iframe_api https://www.youtube.com/s/player/ https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js; worker-src 'self' file: blob:; style-src 'self' file: 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' file: data: https://fonts.gstatic.com; img-src 'self' file: data: blob: https://i.ytimg.com; media-src 'self' file: data: blob: https: http:; connect-src 'self' file: data: blob: https: http:; frame-src 'self' file: https://www.youtube.com https://www.youtube-nocookie.com https://xravia.github.io/kotonoha/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; script-src 'self' file: blob: 'wasm-unsafe-eval' 'sha256-5ghpP8PQDuHaT10H+kN/orqIN2Zy5wm4bnSXMEdsaUI=' 'sha256-vU13uY2xvXlyixL8hV5MsO02st0/WRyrkGq4N2WLPtE=' https://www.youtube.com/iframe_api https://www.youtube.com/s/player/ https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js; worker-src 'self' file: blob:; style-src 'self' file: 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' file: data: https://fonts.gstatic.com; img-src 'self' file: data: blob: https://i.ytimg.com; media-src 'self' file: data: blob: https: http:; connect-src 'self' file: data: blob: https: http:; frame-src 'self' file: https://www.youtube.com https://www.youtube-nocookie.com https://xravia.github.io/kotonoha/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23263a7a%22/%3E%3Ctext x=%2232%22 y=%2246%22 font-size=%2238%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22serif%22%3E%E8%A8%80%3C/text%3E%3C/svg%3E">
 <title>Kotonoha Japanese Game</title>
@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Antique&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root {
+:root { --tab: 64px;      /* how high the row of tabs is on a phone: what floats above it counts on this */
   /* Layout idea: an indigo-ink study notebook with a left rail. Study text is set in a textbook hand;
      vermilion is kept for stamps, particles and nothing else. Progress is shown the way a school stamp card shows it. */
   --paper: #f1f3f8;
@@ -505,7 +505,7 @@ dialog.modal::backdrop { background: rgba(10, 15, 35, .5); }
 .rv-reading.ok .jp { color: var(--good); }
 .rv-reading.no .jp { color: var(--bad); }
 .learn-word { display: flex; align-items: center; justify-content: center; gap: 8px; }
-.stay { position: sticky; bottom: 0; z-index: 3; margin: -6px -22px -22px; padding: 16px 22px 18px; border-radius: 0 0 14px 14px; background: linear-gradient(transparent, var(--surface) 28%); } @media (max-width: 860px) { .stay { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); } }
+.stay { position: sticky; bottom: 0; z-index: 3; margin: -6px -22px -22px; padding: 16px 22px 18px; border-radius: 0 0 14px 14px; background: linear-gradient(transparent, var(--surface) 28%); } @media (max-width: 860px) { .stay { bottom: calc(var(--tab) + env(safe-area-inset-bottom, 0px)); } }
 .learn-gloss { font-size: 22px; font-weight: 700; text-align: center; }
 .review-card .wp-tags, .review-card .wp-kanji { justify-content: center; }
 .learn-ctx { padding: 12px 16px; background: var(--paper); border-radius: var(--r); }
@@ -947,7 +947,7 @@ button.kcell:hover { border-color: var(--ai); }
 /* the lesson in one column: the line, what to do with it and the way on are all in sight. What is seldom used folds away. */
 @media (max-width: 1100px) { .th-veil-play { display: none; } .theater .th-panel { overflow: visible; } }
 @media (max-width: 860px) {
-  .theater .th-next-row { position: sticky; bottom: 0; z-index: 4; margin: 0 -18px -22px; padding: 14px 18px max(14px, env(safe-area-inset-bottom)); border-radius: 0 0 14px 14px; background: linear-gradient(transparent, var(--surface) 26%); } body.in-round .theater .th-next-row { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); padding-bottom: 12px; }
+  .theater .th-next-row { position: sticky; bottom: 0; z-index: 4; margin: 0 -18px -22px; padding: 14px 18px max(14px, env(safe-area-inset-bottom)); border-radius: 0 0 14px 14px; background: linear-gradient(transparent, var(--surface) 26%); } body.in-round .theater .th-next-row { bottom: calc(var(--tab) + env(safe-area-inset-bottom, 0px)); padding-bottom: 12px; }
   .theater .th-next-row .btn { flex: 1; justify-content: center; } .theater .th-next-row .fine { display: none; }
   .theater.mode-learn .th-panel > h2 { display: none; } .theater.mode-learn .th-lines { min-height: 0; padding: 8px 12px; } .theater.mode-learn .th-next, .theater.mode-test .th-lines, .theater.setting-up :is(.th-lines, .th-ctl) { display: none; }
   .theater.mode-play .th-lines { min-height: 0; padding: 10px 12px; } .theater.mode-play .th-opts-grid:not(.qt-sense) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .theater.mode-play .th-opt { min-height: 50px; padding: 6px 10px; } .theater.mode-play .opt-key { display: none; }
@@ -1212,7 +1212,7 @@ label.check { display: inline-flex; gap: 8px; align-items: center; font-size: 14
 .typing .dots i:nth-child(2) { animation-delay: .15s; } .typing .dots i:nth-child(3) { animation-delay: .3s; }
 @keyframes talk-dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 @media (max-width: 860px) { .talk-log li { scroll-margin-bottom: 236px; }      /* a new line comes to rest above the box for writing, not behind it */
-  .talk-compose { bottom: calc(58px + env(safe-area-inset-bottom)); } .bubble, .talk-fb { max-width: 94%; } }
+  .talk-compose { bottom: calc(var(--tab) + env(safe-area-inset-bottom)); } .bubble, .talk-fb { max-width: 94%; } }
 
 /* ---------- background listening bar ---------- */
 .bgm { position: fixed; right: 16px; bottom: 16px; z-index: 45; width: min(400px, calc(100vw - 32px)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center;
@@ -1240,9 +1240,9 @@ body.has-bgm .toasts { bottom: 150px; }
 .bgm-card, .bgm-set { gap: 10px; }
 .bgm-card { flex-direction: row !important; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 16px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--surface); }
 @media (max-width: 860px) {
-  .bgm { left: 8px; right: 8px; width: auto; bottom: calc(62px + env(safe-area-inset-bottom)); grid-template-columns: auto minmax(0, 1fr) auto; }
+  .bgm { left: 8px; right: 8px; width: auto; bottom: calc(var(--tab) + 4px + env(safe-area-inset-bottom)); grid-template-columns: auto minmax(0, 1fr) auto; }
   .bgm.thumb .bgm-thumb { width: 64px; height: 36px; }
-  body.has-bgm .talk-compose { bottom: calc(150px + env(safe-area-inset-bottom)); }
+  body.has-bgm .talk-compose { bottom: calc(var(--tab) + 92px + env(safe-area-inset-bottom)); }
   .tabbar .nav-jp { font-size: 15px; }
   .tabbar .nav-en { font-size: 10px; }
 }
@@ -1425,7 +1425,7 @@ body.drop-on::after { content: 'Drop your songs: each becomes a lesson'; positio
   background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.18); font-size: 14px; }
 .update-bar .btn { flex: none; } .update-bar .icon-btn { margin-left: -8px; }
 body:has(.uta-go) .update-bar { bottom: 80px; }
-@media (max-width: 860px) { .update-bar { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); } body:has(.uta-go) .update-bar { bottom: calc(140px + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 860px) { .update-bar { bottom: calc(var(--tab) + 10px + env(safe-area-inset-bottom, 0px)); } body:has(.uta-go) .update-bar { bottom: calc(var(--tab) + 82px + env(safe-area-inset-bottom, 0px)); } }
 
 /* the downloader (56-dl) */
 .dl-card .dl-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 6px; }
@@ -1742,7 +1742,7 @@ img[hidden] + .kh-eyes, .kh-frame img.off + .kh-eyes, .st-box.nar .kh-eyes { dis
   .tree-cap b { font-size: 24px; }
   .tree-hero .tree-cap b { font-size: 30px; }
 }
-@media (prefers-reduced-motion: reduce) { .tree-mini.pulse { animation: none; } .tree-cap, .tree-ff { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tree-mini.pulse { animation: none; } .ho-cap { transition: none; } .tree-cap, .tree-ff { transition: none; } }
 .tree-ff .tf-day { opacity: 0.85; }
 
 /* ----- the nine worlds and the solar system on the tree (66-tree-game) ----- */
@@ -2186,7 +2186,7 @@ dialog.jpn { background: #14264a; }
 .kv-one label > span { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; } .kv-one small { color: var(--ink-3); font-size: 13px; }
 
 /* ---------- six tabs, the day's round, the song quiz (71-flow, 79-songquiz) ---------- */
-.subtabs { display: flex; gap: 6px; padding: 14px 20px 6px; max-width: 1080px; margin: 0 auto; }
+.subtabs { display: flex; gap: 6px; padding: 14px 20px 18px; max-width: 900px; margin: 0 auto; } .subtabs.g-quiz { max-width: 720px; }
 .sub-tab { position: relative; flex: 0 1 auto; display: flex; align-items: baseline; gap: 7px; padding: 7px 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--ink-2); }
 .sub-tab span { font-family: var(--f-display); font-size: 16px; white-space: nowrap; } .sub-tab small { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
 .sub-tab .badge { position: static; font-family: var(--f-ui); font-size: 11px; }
@@ -2242,7 +2242,7 @@ body.in-round .subtabs { display: none; }
 .qz-end { text-align: center; } .qz-word .duo { justify-content: center; font-size: 22px; } .qz-total { display: block; font-size: 64px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--shu); } .qz-end .figures { margin: 18px 0; text-align: left; } .qz-end .btn-row { justify-content: center; margin-top: 14px; }
 .qz-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--rule); } .qz-list .jp, .qz-list .jp-line { font-size: 18px; } .qz-marks { display: flex; gap: 5px; font-size: 18px; } .qz-marks i { font-style: normal; } .qz-marks .ok { color: var(--good); } .qz-marks .no { color: var(--bad); }
 @media (max-width: 720px) {
-  .subtabs { padding: 12px 0; gap: 5px; } .sub-tab { flex: 1 1 0; flex-direction: column; align-items: center; gap: 0; padding: 6px 2px; border-radius: 12px; } .sub-tab span { font-size: 15px; } .sub-tab small { font-size: 10.5px; } .sub-tab .badge { position: absolute; top: -5px; right: -2px; }
+  .subtabs { padding: 12px 0 16px; gap: 5px; } .sub-tab { flex: 1 1 0; flex-direction: column; align-items: center; gap: 0; padding: 6px 2px; border-radius: 12px; } .sub-tab span { font-size: 15px; } .sub-tab small { font-size: 10.5px; } .sub-tab .badge { position: absolute; top: -5px; right: -2px; }
   .sess-card .step { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; } .sess-card .step::before { font-size: 20px; }
   .qz-stage { max-height: 27vh; border-radius: 14px; } .qz-line { font-size: 20px; } .qz-opts { gap: 8px; } .qz-opt { min-height: 50px; padding: 8px 11px; font-size: 15px; } .qz-opt .jp { font-size: 17px; } .qz-opt kbd { display: none; } .qz-opts.word, .qz-opts.song, .qz-opts.anime { grid-template-columns: 1fr 1fr; } .qz-ask .duo-en { font-size: 13px; }
 }
@@ -2388,8 +2388,8 @@ body.in-round .subtabs { display: none; }
 .kb-face { flex: none; width: 44px; height: 44px; border-radius: 12px; overflow: hidden; background: var(--ai-soft); color: var(--ai); display: grid; place-items: center; } .kb-face img { width: 44px; height: 44px; object-fit: cover; object-position: 50% 12%; }
 .kb-play { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--btn); color: var(--on-btn); cursor: pointer; } .kiki-bar.on .kb-play { box-shadow: 0 0 0 3px var(--ai-soft); }
 .kiki-bar .icon-btn { flex: none; min-width: 40px; min-height: 44px; }
-body.has-kiki #view { padding-bottom: 150px; } body.has-kiki .toasts { bottom: 150px; } body.has-kiki .next-btn { scroll-margin-bottom: calc(150px + env(safe-area-inset-bottom)); }
-@media (max-width: 860px) { .kiki-bar { left: 8px; right: 8px; width: auto; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); } body.has-kiki #view { padding-bottom: 210px; } body.has-kiki .update-bar { bottom: calc(134px + env(safe-area-inset-bottom, 0px)); } }
+body.has-kiki #view { padding-bottom: 150px; } body.has-kiki .toasts { bottom: 150px; } body.has-kiki .next-btn { scroll-margin-bottom: calc(var(--tab) + 92px + env(safe-area-inset-bottom)); }
+@media (max-width: 860px) { .kiki-bar { left: 8px; right: 8px; width: auto; bottom: calc(var(--tab) + 8px + env(safe-area-inset-bottom, 0px)); } body.has-kiki #view { padding-bottom: 210px; } body.has-kiki .update-bar { bottom: calc(var(--tab) + 76px + env(safe-area-inset-bottom, 0px)); } }
 @media (max-width: 620px) { .kk-say.kk-with { grid-template-columns: 72px minmax(0, 1fr); gap: 8px; } .kk-face { width: 72px; } }
 @media (max-width: 620px) { .kk-row { grid-template-columns: 1fr; gap: 4px; } .kk-line .jp { font-size: 21px; } .kk-now { padding: 14px 12px 12px; } .kk-btns { gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { .kk-play.on::after { animation: none; } }
@@ -2425,8 +2425,8 @@ body.has-kiki #view { padding-bottom: 150px; } body.has-kiki .toasts { bottom: 1
 .ph-dot.pop { animation: ph-pop .45s cubic-bezier(.2, 1.6, .4, 1) both; } @keyframes ph-pop { from { transform: translate(-50%, -50%) scale(0); } }
 .ph-guess { display: grid; gap: 9px; } .ph-guess .qz-opt { justify-content: center; font-size: 21px; } .ph-soon { margin-top: 12px; } .ph-count2 { margin-left: auto; }
 .ph-got { display: flex; flex-wrap: wrap; gap: 9px; margin: 0 0 16px; } .ph-got span { padding: 6px 14px 7px; border-radius: 13px; background: var(--well); font-size: 21px; line-height: 1.7; } .ph-got small { display: block; font-size: 13px; line-height: 1.3; color: var(--ink-2); } .ph-round h3 { margin: 4px 0; font-size: 15px; }
-@media (max-width: 860px) { .next-btn { scroll-margin-bottom: calc(92px + env(safe-area-inset-bottom)); }      /* it gets the focus after an answer: never under the row of tabs */
-  .ph-learn { bottom: calc(58px + env(safe-area-inset-bottom)); } .ph-two { grid-template-columns: 1fr; gap: 14px; } .ph-pic { width: min(100%, calc(44vh * var(--ar))); } .ph-tag { font-size: 14.5px; padding: 2px 8px 3px; } .ph-big { font-size: 32px; } .ph-hunt { flex-wrap: wrap; } }
+@media (max-width: 860px) { .next-btn { scroll-margin-bottom: calc(var(--tab) + 34px + env(safe-area-inset-bottom)); }      /* it gets the focus after an answer: never under the row of tabs */
+  .ph-learn { bottom: calc(var(--tab) + env(safe-area-inset-bottom)); } .ph-two { grid-template-columns: 1fr; gap: 14px; } .ph-pic { width: min(100%, calc(44vh * var(--ar))); } .ph-tag { font-size: 14.5px; padding: 2px 8px 3px; } .ph-big { font-size: 32px; } .ph-hunt { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { .ph-pic.scan::after, .ph-dot.on, .ph-dot.pop { animation: none; } }
 
 /* ----- 病院: a visit to the doctor (79-doctor). On a phone the room is a window above the task, on a computer it stands beside it. The pictures keep their paper in the dark. ----- */
@@ -2535,6 +2535,91 @@ dialog.dv:not([open]) { display: none; } dialog.dv::backdrop { background: rgba(
 @media (max-width: 859px) and (max-height: 700px) { .sh-lab { display: none; } .sh-card .dv-t em:not(.q) { line-height: 1.5; } .sh-card .dv-t { padding: 4px 3px 3px; } .sh-card .dp { width: 76%; margin: 0 auto; } .sh-p { padding: 2px 3px; } .sh-parts { gap: 7px; } .sh-cash { min-height: 78px; padding: 6px 8px 22px; } .sh-purse { margin-top: 9px; gap: 5px 8px; } .sh-tray { min-height: 104px; } .sh-pic .dp { width: 88%; margin: 0 auto; } }
 @media (max-width: 380px) { .sh-work { grid-template-columns: 124px minmax(0, 1fr); gap: 10px; } .sh-menu b, .sh-p em { font-size: 12px; } .sh-purse .n .sh-coin .dp { width: 84px; } .sh-purse .sh-coin .dp { width: 45px; } .sh .dv-act .dv-ty:not(.sq) { min-width: 100px; } }
 @media (prefers-reduced-motion: reduce) { .cr-arrow, .cr-big, .cr-pad.no, .sh-tray button, .sh-cash button, .sh-won .new svg, .sh-make.no .sh-pic, .sh-make.no .sh-tray, .sh-cash.no, .sh-slips .no { animation: none; } }
+
+/* ---------- the opening (73-opening) ---------- */
+dialog.op { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #050309; color: #fff; overflow: hidden; font-family: var(--f-ui); transition: opacity .7s; }
+dialog.op:not([open]) { display: none; } dialog.op.gone { opacity: 0; } dialog.op::backdrop { background: #050309; } .op-on, .op-on body { overflow: hidden; }
+.op-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .op-touch { position: absolute; inset: 0; width: 100%; height: 100%; background: none; border: 0; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.op-text, .op-leaves { position: absolute; inset: 0; pointer-events: none; } .op-text > * { transition: opacity .5s; } .op-text > .out { opacity: 0; }
+.op-top { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 14px; display: flex; gap: 8px; z-index: 3; } .op-b { min-width: 44px; height: 44px; padding: 0 12px; border: 0; border-radius: 22px; background: rgba(16,12,34,.42); color: rgba(255,255,255,.86); font: 500 14px var(--f-ui); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; } .op-b:hover { background: rgba(40,32,74,.7); color: #fff; } .op-b.off { color: rgba(255,255,255,.5); } .op-b:focus-visible { outline: 2px solid #ffe8b0; outline-offset: 2px; }
+.op-ask { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px 24px max(7.5vh, 44px); margin: 0; text-align: center; opacity: 0; transition: opacity .8s; pointer-events: none; text-shadow: 0 1px 12px rgba(0,0,0,.9); } .op-ask.on { opacity: 1; } .op-ask b { display: block; font: 400 27px/1.9 var(--f-display); letter-spacing: .12em; color: #ffeec6; } .op-ask > span { display: block; font-size: 16px; color: rgba(255,255,255,.92); } .op-ask small { display: block; margin-top: 6px; font-size: 13px; color: rgba(255,255,255,.6); } .op-ask rt { font-size: .42em; letter-spacing: 0; }
+.op-verse { position: absolute; top: max(8vh, 66px); right: max(7vw, calc(50vw - 420px)); display: flex; flex-direction: row-reverse; gap: clamp(20px, 6vw, 46px); } .op-verse p { writing-mode: vertical-rl; margin: 0; font: 400 clamp(17px, 3.9vh, 38px)/1.5 var(--f-display); letter-spacing: .14em; color: #fff4d8; text-shadow: 0 0 22px rgba(255,206,120,.65), 0 1px 4px rgba(0,0,0,.8); } .op-verse .op-v2 { margin-top: 4.5vh; } .op-verse rt { font-size: .40em; letter-spacing: 0; color: rgba(255,244,216,.78); }
+.op-l { display: inline-block; opacity: 0; animation: op-ink 1.1s ease-out forwards; } @keyframes op-ink { from { opacity: 0; filter: blur(7px); } to { opacity: 1; filter: blur(0); } }
+.op-sub, .op-line, .op-ask { background: linear-gradient(rgba(5,3,14,0), rgba(5,3,14,.55) 38%, rgba(5,3,14,.78)); }
+.op-sub { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px 24px max(6.5vh, 38px); text-align: center; text-shadow: 0 1px 10px rgba(0,0,0,.95); animation: op-up .9s ease-out both; } .op-sub p { margin: 0 auto 2px; max-width: 30em; font-size: 17.5px; line-height: 1.55; } .op-sub p[lang] { font: 400 25px/1.9 var(--f-display); color: #fff4d8; } .op-sub .late { opacity: 0; animation: op-up 1s 3.5s ease-out forwards; } .op-sub small { display: block; margin-top: 10px; font-size: 12.5px; color: rgba(255,255,255,.62); opacity: 0; animation: op-up 1s 5s ease-out forwards; } .op-sub rt { font-size: .42em; } @keyframes op-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.op-word { position: absolute; top: max(7vh, 52px); left: 0; right: 0; text-align: center; } .op-k { margin: 0; display: inline-block; } .op-kj { width: min(30vh, 54vw); height: min(30vh, 54vw); display: block; overflow: visible; } .op-k figcaption { font-size: 16px; color: rgba(255,255,255,.86); text-shadow: 0 1px 8px rgba(0,0,0,.9); opacity: 0; animation: op-up .8s 1.2s ease-out forwards; }
+.op-kj path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: op-draw .17s linear forwards; } .op-kj .glow { stroke: hsla(var(--h), 95%, 66%, .30); stroke-width: 9; } .op-kj .line { stroke: hsl(var(--h), 92%, 89%); stroke-width: 3.9; } .op-kj.had path { animation: none; stroke-dashoffset: 0; } @keyframes op-draw { to { stroke-dashoffset: 0; } }
+.op-yomi { margin: -2px 0 0; font: 400 30px/1.4 var(--f-display); letter-spacing: .18em; text-indent: .18em; color: #ffeec6; text-shadow: 0 0 16px rgba(255,206,120,.6), 0 1px 5px #000; opacity: 0; animation: op-up .8s .9s ease-out forwards; } .op-word .op-k { display: flex; flex-direction: column-reverse; align-items: center; } .op-word figcaption { position: absolute; top: calc(min(30vh, 54vw) + 46px); }
+.op-sum { position: absolute; top: max(8vh, 58px); left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 6px; } .op-sum .op-kj { width: min(21vh, 38vw); height: min(21vh, 38vw); } .op-sum .op-k { text-align: center; } .op-sum i { font: 400 26px var(--f-ui); color: rgba(255,255,255,.7); margin-bottom: 24px; }
+.op-is { position: absolute; top: calc(max(8vh, 58px) + min(21vh, 38vw) + 34px); left: 0; right: 0; text-align: center; animation: op-ink 1.2s ease-out both; } .op-kotoba { margin: 0; font: 400 clamp(46px, 8vh, 74px)/1.55 var(--f-display); letter-spacing: .12em; text-indent: .12em; color: #fff4d8; text-shadow: 0 0 30px rgba(150,255,190,.55), 0 2px 6px rgba(0,0,0,.8); } .op-kotoba rt { font-size: .30em; letter-spacing: 0; } .op-is .op-en { margin: 0; font-size: 16px; color: rgba(255,255,255,.86); }
+.op-leaf { position: absolute; will-change: transform, opacity; } .op-leaf .op-pic { width: 100%; height: 100%; display: block; } .op-line { position: absolute; left: 0; right: 0; bottom: 0; padding: 90px 18px max(9vh, 50px); text-align: center; text-shadow: 0 1px 12px rgba(0,0,0,.95), 0 0 30px rgba(0,0,0,.7); animation: op-up .6s ease-out both; } .op-line p { margin: 0; font-size: 17.5px; } .op-line p[lang] { font: 400 clamp(30px, 4.9vh, 46px)/1.75 var(--f-display); letter-spacing: .08em; color: #fff4d8; } .op-line rt { font-size: .36em; letter-spacing: 0; }
+.op-title { position: absolute; top: 15vh; left: 0; right: 0; text-align: center; animation: op-ink 1.8s ease-out both; } .op-title b { display: block; font: 400 clamp(58px, 11vh, 108px)/1.25 var(--f-display); letter-spacing: .2em; text-indent: .2em; color: #fff8e6; text-shadow: 0 0 40px rgba(255,214,140,.7), 0 2px 10px rgba(0,0,0,.6); } .op-title span { text-shadow: 0 1px 10px rgba(10,4,30,.95), 0 0 26px rgba(10,4,30,.8); font-size: 18px; letter-spacing: .34em; text-indent: .34em; display: block; color: rgba(255,255,255,.86); }
+.op-talk { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 16px max(18px, env(safe-area-inset-bottom)); max-width: 720px; margin: 0 auto; background: linear-gradient(rgba(6,4,20,0), rgba(6,4,20,.72) 26%, rgba(6,4,20,.9)); animation: op-up .8s ease-out both; } .op-kh { height: min(37vh, 300px); margin-bottom: -12px; display: flex; justify-content: center; align-items: flex-end; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); } .op-kh img { height: 100%; width: auto; }
+.op-bub { position: relative; border-radius: 16px; background: rgba(252,250,244,.96); color: #17203d; padding: 14px 18px 12px; } .op-nm { position: absolute; top: -17px; left: 16px; padding: 2px 12px 0; border-radius: 9px; background: #4a2f86; color: #fff; font: 400 16px/1.9 var(--f-display); } .op-nm rt { font-size: .5em; } .op-bub p { margin: 0; font-size: 15px; color: #47506b; } .op-bub p[lang] { font: 600 22px/1.85 var(--f-jp); color: #17203d; }
+.op-levels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; pointer-events: auto; } .op-levels:empty { display: none; } .op-levels button { text-align: left; min-height: 52px; padding: 8px 12px; border: 1px solid rgba(255,255,255,.24); border-radius: 12px; background: rgba(54,42,104,.72); color: #fff; font: 500 15px/1.35 var(--f-ui); cursor: pointer; } .op-levels button:last-child:nth-child(odd) { grid-column: 1 / -1; } .op-levels span { display: block; font-size: 12.5px; font-weight: 400; color: rgba(255,255,255,.78); } .op-levels button:hover { background: rgba(84,66,156,.9); } .op-levels button:focus-visible { outline: 2px solid #ffe8b0; outline-offset: 2px; }
+@media (min-aspect-ratio: 6/5) { .op-word { left: 3vw; right: 55vw; top: 14vh; } .op-ask.up { left: 3vw; right: 55vw; bottom: 20vh; padding: 20px; background: none; } .op-levels { grid-template-columns: repeat(5, 1fr); } .op-levels button:last-child:nth-child(odd) { grid-column: auto; } .op-talk { max-width: 980px; } .op-kh { height: min(40vh, 330px); } }
+@media (max-height: 620px) { .op-kh { height: 26vh; } .op-levels button { min-height: 44px; padding: 5px 10px; font-size: 14px; } .op-levels span { font-size: 11.5px; } .op-bub p[lang] { font-size: 19px; } }
+@media (prefers-reduced-motion: reduce) { .op-l, .op-sub, .op-sub .late, .op-sub small, .op-yomi, .op-k figcaption, .op-is, .op-line, .op-title, .op-talk { animation-duration: .01s; animation-delay: 0s; } .op-kj path { animation: none; stroke-dashoffset: 0; } }
+
+/* ---------- the frame by night: top bar, the vine at the side, the row of tabs (70-ui-core, 73-treehome) ---------- */
+:root { --night: #130e2e; --night-2: #1d1645; --night-line: rgba(255,255,255,.10); --moon: #f6f1ff; --moon-2: rgba(240,234,255,.74); }
+.topbar { background: var(--night); border-bottom-color: transparent; color: var(--moon); } .topbar .wm-jp { color: #fff; } .topbar .wm-en, .topbar .top-label, .topbar .top-num, .topbar .save-state, .topbar .top-chip { color: var(--moon-2); } .topbar .top-chip b { color: var(--moon); } .topbar .top-chip.rank b { color: #ffb9a6; border-color: rgba(255,150,128,.75); } .topbar .icon-btn { color: var(--moon-2); } .topbar .icon-btn:hover:not(:disabled) { background: rgba(255,255,255,.12); color: #fff; } .topbar .xp-pop { color: #9df0b4; } .topbar .save-state.s-error { color: #ffb0a0; }
+.nav-i { --c: hsl(var(--h), 88%, 74%); flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--moon-2); transition: color .2s, background .2s, box-shadow .2s; } .nav-item .nav-en { font: 600 15px/1.3 var(--f-ui); letter-spacing: 0; color: var(--moon); } .nav-item .nav-jp { font: 400 14px/1.3 var(--f-display); min-width: 0; color: var(--moon-2); } .nav-what { font-size: 12px; line-height: 1.4; color: rgba(236,230,255,.62); } .nav-item.on .nav-i { color: var(--c); background: hsla(var(--h), 80%, 62%, .20); box-shadow: 0 0 0 1px hsla(var(--h), 85%, 70%, .55), 0 0 18px hsla(var(--h), 90%, 62%, .45); } .nav-item.on::before { display: none; }
+.shell { grid-template-columns: 232px minmax(0, 1fr); }
+.rail { top: 57px; align-self: stretch; height: calc(100vh - 57px); height: calc(100dvh - 57px); overflow-y: auto; gap: 0; padding: 12px 10px 20px; background: linear-gradient(var(--night), #1a1238 42%, #241634 74%, #2c1a26); scrollbar-width: none; }
+.rail .nav-item { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; column-gap: 11px; align-items: center; padding: 9px 10px 9px 6px; border-radius: 14px; color: var(--moon); flex: 0 0 auto; } .rail .nav-item:hover { background: rgba(255,255,255,.07); } .rail .nav-item.on { background: rgba(255,255,255,.09); box-shadow: none; } .rail .nav-i { grid-row: 1 / 3; position: relative; z-index: 1; background: #1c1440; box-shadow: 0 0 0 1px rgba(255,255,255,.16); } .rail .nav-item.on .nav-i { background: hsl(var(--h), 46%, 24%); } .rail .nav-en { display: inline; align-self: end; } .rail .nav-jp { align-self: end; text-align: right; } .rail .nav-what { grid-column: 2 / -1; align-self: start; } .rail .badge { position: absolute; left: 34px; top: 5px; z-index: 2; margin: 0; background: #ffcf70; color: #2b1a02; }
+.rail .nav-item::after { content: ""; position: absolute; left: 26px; top: 50%; height: 100%; width: 2px; background: linear-gradient(hsla(var(--a, 44), 80%, 66%, .55), hsla(var(--b, 338), 70%, 66%, .55)); z-index: 0; } .rail .nav-item:last-child::after { display: none; } .rail .nav-item:nth-child(1) { --a: 44; --b: 338; } .rail .nav-item:nth-child(2) { --a: 338; --b: 138; } .rail .nav-item:nth-child(3) { --a: 138; --b: 204; } .rail .nav-item:nth-child(4) { --a: 204; --b: 28; } .rail .nav-item:nth-child(5) { --a: 28; --b: 268; }
+.head-i { --c: hsl(var(--h), 62%, 42%); align-self: center; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: hsl(var(--h), 90%, 80%); background: var(--night-2); box-shadow: 0 0 0 1px hsla(var(--h), 70%, 60%, .5), 0 0 14px hsla(var(--h), 90%, 60%, .28); } .head-why { color: var(--ink-3); }
+.view.view-today { padding-top: 0; padding-left: 0; padding-right: 0; } .ho-sheet { position: relative; z-index: 2; margin-top: -22px; padding: 30px 24px 0; border-radius: 24px 24px 0 0; background: var(--paper); box-shadow: 0 -14px 28px -14px rgba(8,4,26,.5); } .ho-sheet .sess-head .btn.primary { background: none; color: var(--ai); border-color: var(--ai); } .ho-sheet .sess-head .btn.primary:hover:not(:disabled) { background: var(--ai-soft); filter: none; } .ho-sheet::before { content: ""; position: absolute; left: 50%; top: 10px; width: 44px; height: 4px; margin-left: -22px; border-radius: 2px; background: var(--rule); }
+/* on the home screen the tree itself is the way: the vine beside it keeps to its signs */
+@media (min-width: 861px) { .shell { transition: grid-template-columns .28s; } body[data-view="today"] .shell { grid-template-columns: 92px minmax(0, 1fr); } body[data-view="today"] .rail { padding: 14px 6px; } body[data-view="today"] .rail .nav-item { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: 3px; padding: 7px 2px 9px; } body[data-view="today"] .rail .nav-i { grid-row: auto; } body[data-view="today"] .rail .nav-en { font-size: 12px; font-weight: 500; } body[data-view="today"] .rail .nav-item.on .nav-en { font-weight: 700; } body[data-view="today"] .rail .nav-jp, body[data-view="today"] .rail .nav-what { display: none; } body[data-view="today"] .rail .nav-item::after { left: calc(50% - 1px); top: 34px; } body[data-view="today"] .rail .nav-en { position: relative; z-index: 1; padding: 0 4px; background: #1a1238; border-radius: 6px; } body[data-view="today"] .rail .nav-item.on .nav-en { background: none; } body[data-view="today"] .rail .badge { left: calc(50% + 6px); top: 3px; } }
+
+/* ---------- the tree as the home screen ---------- */
+.ho { position: relative; height: clamp(520px, calc(100vh - 57px - 50px), 820px); height: clamp(520px, calc(100dvh - 57px - 50px), 820px); overflow: hidden; background: radial-gradient(120% 90% at 50% 70%, #3a2458, #150f33 70%); color: #fff; isolation: isolate; }
+.ho-base, .ho-live { position: absolute; inset: 0; width: 100%; height: 100%; } .ho-base { opacity: 0; transition: opacity .6s; } .ho.ready .ho-base { opacity: 1; } .ho-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .ho-lines path { fill: none; stroke: hsla(var(--h), 90%, 78%, .72); stroke-width: 1.3; stroke-dasharray: 1 5; stroke-linecap: round; } .ho-lines circle { fill: hsl(var(--h), 95%, 86%); stroke: hsla(var(--h), 95%, 70%, .5); stroke-width: 4; } .ho-lines g { transition: opacity .3s; }
+.ho-head { position: absolute; left: 20px; right: 20px; top: 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; } .ho-hi { margin: 0; line-height: 1.35; text-shadow: 0 1px 8px rgba(8,4,24,.9); } .ho-hi b { font: 400 25px/1.3 var(--f-display); letter-spacing: .04em; } .ho-hi span { font-size: 14px; color: var(--moon-2); margin-left: 6px; } .ho-hi small { display: block; font-size: 13px; color: var(--moon-2); } .ho-what { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 13px; border: 1px solid rgba(255,255,255,.18); border-radius: 18px; background: rgba(18,12,44,.5); color: var(--moon); font: 500 13px var(--f-ui); cursor: pointer; white-space: nowrap; } .ho-what:hover { background: rgba(52,40,104,.75); }
+.ho-c { position: absolute; display: flex; align-items: center; gap: 12px; width: 268px; padding: 11px 15px 11px 11px; border: 1px solid rgba(255,255,255,.13); border-radius: 16px; background: rgba(17,11,42,.60); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); color: #fff; text-align: left; font-family: var(--f-ui); transition: background .2s, border-color .2s, opacity .3s, transform .2s; } button.ho-c { cursor: pointer; } button.ho-c:hover, button.ho-c:focus-visible { background: rgba(44,32,92,.82); border-color: hsla(var(--h), 90%, 76%, .7); transform: translateY(-1px); } .ho-c:focus-visible, .ho-go:focus-visible, .ho-what:focus-visible { outline: 3px solid #ffe3a3; outline-offset: 3px; border-radius: 16px; } .ho-go:focus-visible, .ho-what:focus-visible { border-radius: 99px; }
+.ho-i { position: relative; flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; color: hsl(var(--h), 92%, 80%); background: hsla(var(--h), 70%, 50%, .18); box-shadow: 0 0 0 1px hsla(var(--h), 85%, 72%, .42), 0 0 16px hsla(var(--h), 90%, 60%, .30); } .ho-i .badge { position: absolute; top: -7px; right: -2px; margin: 0; background: #ffcf70; color: #2b1a02; } .ho-t { min-width: 0; } .ho-t b { display: block; font-size: 17px; font-weight: 700; line-height: 1.3; } .ho-t i { font: 400 16px var(--f-display); font-style: normal; color: hsl(var(--h), 88%, 84%); margin-left: 3px; } .ho-t small { display: block; font-size: 13px; line-height: 1.4; color: rgba(246,241,255,.86); }
+.c-today { background: rgba(38,26,24,.62); border-color: rgba(255,214,130,.34); } .ho-go { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 18px 0 14px; border: 0; border-radius: 22px; background: linear-gradient(#ffe09a, #ffc14f); color: #2a1804; font: 700 16px var(--f-ui); box-shadow: 0 0 22px rgba(255,200,100,.45); cursor: pointer; } .ho-go:hover { filter: brightness(1.07); } .ho-go:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.c-quiz { left: max(20px, calc(50% - 480px)); top: 19%; } .c-practice { left: max(20px, calc(50% - 480px)); top: 47%; } .c-library { left: max(20px, calc(50% - 480px)); top: 74%; } .c-today { right: max(20px, calc(50% - 480px)); top: 14%; width: 348px; } .c-talk { right: max(20px, calc(50% - 480px)); top: 42%; } .c-progress { right: max(20px, calc(50% - 480px)); top: 72%; }
+.ho-what.new { border-color: rgba(255,217,138,.85); color: #ffe9bd; box-shadow: 0 0 0 3px rgba(255,217,138,.16), 0 0 18px rgba(255,200,100,.28); }
+.ho-cap { position: absolute; z-index: 3; left: 50%; bottom: 46px; transform: translate(-50%, 8px); display: flex; align-items: baseline; gap: 12px; width: max-content; max-width: calc(100% - 32px); padding: 5px 20px 9px; border-radius: 99px; background: rgba(14,9,40,.80); border: 1px solid rgba(255,222,150,.38); color: #fff6dd; opacity: 0; pointer-events: none; transition: opacity .5s, transform .5s; } .ho-cap.on { opacity: 1; transform: translate(-50%, 0); } .ho-cap b { font: 400 24px/1.7 var(--f-display); letter-spacing: .06em; white-space: nowrap; } .ho-cap rt { font-size: .46em; } .ho-cap span { font-size: 13.5px; color: #d9d2ee; } .ho.growing { cursor: pointer; }
+.ho.touring .ho-c { opacity: .26; } .ho.touring .ho-c.now { opacity: 1; background: rgba(50,36,104,.9); border-color: hsla(var(--h), 92%, 78%, .95); box-shadow: 0 0 0 4px hsla(var(--h), 90%, 70%, .18), 0 0 34px hsla(var(--h), 90%, 62%, .5); transform: scale(1.03); } .ho.touring .ho-lines g { opacity: .15; } .ho.touring .ho-lines g.now { opacity: 1; } .ho.touring .ho-lines g.now path { stroke-width: 2.2; } .ho.touring .ho-head { opacity: .2; } .ho.touring ~ .ho-sheet { pointer-events: none; } .ho-sheet::after { content: ''; position: absolute; inset: 0; z-index: 5; border-radius: inherit; background: #0c0824; opacity: 0; pointer-events: none; transition: opacity .4s; } .ho.touring ~ .ho-sheet::after { opacity: .86; }
+.wk { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; max-width: 620px; margin: 0 auto; padding: 0 14px max(14px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; animation: op-up .35s ease-out both; } .wk-kh { flex: none; width: 124px; height: 150px; margin-right: -14px; position: relative; z-index: 1; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; -webkit-mask-image: linear-gradient(#000 86%, transparent); mask-image: linear-gradient(#000 86%, transparent); } .wk-kh img { height: 168px; width: auto; max-width: none; } .wk-kh:empty { display: none; }
+.wk-b { flex: 1; min-width: 0; border-radius: 18px; background: #fdfbf5; color: #17203d; padding: 12px 16px 12px 22px; box-shadow: 0 10px 44px rgba(6,3,24,.55); } .wk-b p { margin: 0; } .wk-nm b { font-size: 18px; } .wk-nm > i { font: 400 18px var(--f-display); font-style: normal; margin-left: 2px; } .wk-nm > span { float: right; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: hsl(var(--h), 62%, 34%); } .wk-nm > span i { font: 400 15px var(--f-display); font-style: normal; } .wk-nm rt { font-size: .5em; } .wk-ja { font: 600 19px/1.9 var(--f-jp); } .wk-ja rt { font-size: .48em; } .wk-en { font-size: 14.5px; color: #47506b; } .wk-why { margin-top: 7px !important; padding-top: 7px; border-top: 1px solid #e4dfd2; font-size: 14px; line-height: 1.5; } .wk-r { display: flex; align-items: center; gap: 8px; margin-top: 9px; } .wk-dots { display: flex; gap: 6px; margin-right: auto; } .wk-dots i { width: 9px; height: 9px; border-radius: 50%; background: #d9d4e6; } .wk-dots i.on { background: hsl(var(--h), 78%, 52%); box-shadow: 0 0 0 3px hsla(var(--h), 78%, 52%, .2); } .wk-dots i.was { background: hsla(var(--h), 60%, 55%, .6); } .wk-no, .wk-next { min-height: 42px; border: 0; border-radius: 21px; padding: 0 16px; font: 600 15px var(--f-ui); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; } .wk-no { background: none; color: #5c6480; font-weight: 500; } .wk-next { background: #2b2160; color: #fff; }
+@media (max-width: 860px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .tabbar { box-sizing: border-box; height: calc(var(--tab) + env(safe-area-inset-bottom, 0px)); background: var(--night); border-top: 1px solid rgba(255,255,255,.08); padding: 1px 4px env(safe-area-inset-bottom, 0px); } .tabbar .nav-item { gap: 1px; padding: 4px 1px 3px; background: none; } .tabbar .nav-item.on, .tabbar .nav-item:hover { background: none; } .tabbar .nav-i { width: 34px; height: 34px; } .tabbar .nav-en { font-size: 11.5px; font-weight: 500; color: var(--moon-2); } .tabbar .nav-item.on .nav-en { color: #fff; font-weight: 700; } .tabbar .nav-jp, .tabbar .nav-what { display: none; } .tabbar .badge { right: 50%; margin-right: -27px; top: 2px; background: #ffcf70; color: #2b1a02; }
+  .ho { --v: 100vh; height: clamp(430px, max(min(var(--v) - 72px - var(--tab), 520px), var(--v) - 102px - var(--tab)), 800px); } .ho-sheet { padding: 28px 16px 0; }
+  .ho-head { left: 14px; right: 12px; top: 9px; } .ho-hi b { font-size: 21px; } .ho-hi span { display: none; } .ho-hi small { display: inline; margin-left: 9px; font-size: 12.5px; }
+  .ho-c { width: calc(50% - 17px); max-width: 214px; gap: 9px; padding: 8px 10px 8px 8px; border-radius: 14px; } .ho-i { width: 36px; height: 36px; } .ho-i .ico { width: 21px; height: 21px; } .ho-t b { font-size: 15px; } .ho-t i { font-size: 13.5px; } .ho-t small { font-size: 12px; line-height: 1.32; }
+  .c-today { left: 12px; right: 12px; top: 50px; width: auto; max-width: none; } .c-quiz { left: 12px; top: 124px; } .c-talk { right: 12px; left: auto; top: 124px; } .c-practice { left: 12px; top: 46%; } .c-library { left: 12px; top: auto; bottom: 32px; } .c-progress { right: 12px; left: auto; top: auto; bottom: 32px; }
+  .ho-cap { bottom: 130px; padding: 3px 16px 7px; gap: 9px; } .ho-cap b { font-size: 20px; } .ho-cap span { font-size: 12.5px; }
+  .wk { bottom: calc(var(--tab) + env(safe-area-inset-bottom)); padding: 0 8px 8px; } .wk-kh { width: 92px; height: 124px; margin-right: -12px; } .wk-kh img { height: 138px; } .wk-b { padding: 10px 12px 10px 18px; } .wk-ja { font-size: 17px; }
+}
+@media (max-width: 359px) { .ho-t small { font-size: 11px; } .ho-i { width: 30px; height: 30px; } }
+/* the opening, two corrections for wide screens */
+.op-talk { background: none; } .op-talk::before { content: ""; position: absolute; left: calc(50% - 50vw); right: calc(50% - 50vw); top: -4vh; bottom: 0; background: linear-gradient(rgba(6,4,20,0), rgba(6,4,20,.72) 26%, rgba(6,4,20,.9)); } .op-talk > * { position: relative; }
+@media (min-aspect-ratio: 6/5) { .op-word::before { content: ""; position: absolute; left: 50%; top: 46%; width: 520px; height: 560px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(5,3,14,.62), rgba(5,3,14,.34) 55%, rgba(5,3,14,0)); } .op-word > * { position: relative; } .op-word figcaption { position: absolute; } }
+.ho-t small { text-wrap: balance; } .ho-hi small { white-space: nowrap; }
+@media (max-width: 379px) { .ho-hi small { display: none; } .wk-no { padding: 0 8px; } .wk-next { padding: 0 12px; } .wk-dots { gap: 4px; } .wk-dots i { width: 8px; height: 8px; } }
+.wk { transition: translate .5s cubic-bezier(.3,.8,.3,1); } .nav-item.now .nav-i { color: hsl(var(--h), 92%, 84%); background: hsl(var(--h), 46%, 26%); box-shadow: 0 0 0 2px hsla(var(--h), 92%, 74%, .95), 0 0 16px hsla(var(--h), 92%, 62%, .75); } .tabbar .nav-item.now .nav-en, .rail .nav-item.now .nav-en { color: #fff; font-weight: 700; } body.walking .nav-item.on:not(.now) .nav-i { background: #1c1440; color: var(--moon-2); box-shadow: 0 0 0 1px rgba(255,255,255,.16); } body.walking .nav-item.on:not(.now) { background: none; } body.walking .tabbar .nav-item.on:not(.now) .nav-en, body.walking .rail .nav-item.on:not(.now) .nav-en { color: var(--moon-2); font-weight: 500; }      /* in the walk the tab of the place she speaks of lights up with it */
+@media (min-width: 861px) { .wk { max-width: min(620px, 46vw); } }
+@media (prefers-reduced-motion: reduce) { .wk { transition: none; animation: none; } }
+@media (max-width: 860px) and (max-height: 600px) { .wk-en { display: none; } }
+/* a window that is wide and low: a phone or a small tablet on its side */
+@media (min-width: 861px) and (max-height: 560px) {
+  .ho { height: max(300px, calc(100vh - 67px)); height: max(300px, calc(100dvh - 67px)); } .ho-head { top: 7px; } .ho-hi b { font-size: 21px; } .ho-hi small { display: inline; margin-left: 9px; font-size: 12.5px; }
+  .ho-c { width: 236px; gap: 9px; padding: 6px 12px 6px 7px; border-radius: 14px; } .ho-i { width: 36px; height: 36px; } .ho-i .ico { width: 21px; height: 21px; } .ho-t b { font-size: 15px; } .ho-t i { font-size: 14px; } .ho-t small { font-size: 12px; line-height: 1.3; } .c-quiz { top: 54px; } .c-today { top: 52px; width: 322px; } .ho-go { min-height: 44px; }
+  body[data-view="today"] .rail { padding: 5px 4px; } body[data-view="today"] .rail .nav-item { padding: 3px 2px 4px; row-gap: 1px; } body[data-view="today"] .rail .nav-i { width: 32px; height: 32px; } body[data-view="today"] .rail .nav-i .ico { width: 20px; height: 20px; } body[data-view="today"] .rail .nav-en { font-size: 11px; line-height: 1.2; } body[data-view="today"] .rail .nav-item::after { top: 28px; }
+  .wk-b { padding: 8px 12px 8px 18px; } .wk-ja { font-size: 17px; line-height: 1.8; } .wk-en { display: none; } .wk-why { margin-top: 3px !important; padding-top: 5px; font-size: 13px; } .wk-r { margin-top: 5px; } .wk-kh { width: 92px; height: 124px; margin-right: -12px; } .wk-kh img { height: 138px; }
+}
+body.has-backdrop .ho-sheet { background: none; box-shadow: none; margin-top: 0; border-radius: 0; } body.has-backdrop .ho-sheet::before { display: none; }
+@supports (height: 100dvh) { .ho { --v: 100dvh !important; } }
+/* the opening on short screens: smaller type, and on a lying phone everything stands beside the plant */
+@media (min-aspect-ratio: 6/5) and (min-height: 481px) { .op-sum, .op-is { left: 3vw; right: 55vw; } .op-sub.low { padding-left: 3vw; padding-right: 55vw; } }      /* on a wide screen the plant stands on the right and the words beside it, in the dark sky and away from the Sun */
+@media (max-height: 640px) { .op-sub p { font-size: 15.5px; } .op-sub p[lang] { font-size: 21px; } .op-sub small { display: none; } .op-sub, .op-ask { padding-bottom: 26px; padding-top: 50px; } .op-ask b { font-size: 23px; } .op-ask > span { font-size: 15px; } .op-word { top: 58px; } .op-kj { width: min(25vh, 46vw); height: min(25vh, 46vw); } .op-word figcaption { top: calc(min(25vh, 46vw) + 42px); } .op-yomi { font-size: 25px; } .op-sum .op-kj { width: min(17vh, 34vw); height: min(17vh, 34vw); } .op-is { top: calc(max(8vh, 58px) + min(17vh, 34vw) + 26px); } .op-kotoba { font-size: 38px; line-height: 1.45; } }
+@media (max-height: 480px) and (min-aspect-ratio: 6/5) { .op-verse { top: 20px; right: 150px; } .op-verse .op-v2 { margin-top: 10px; } .op-verse p { font-size: min(4.9vh, 21px); } .op-sub { text-align: left; padding-left: 5vw; padding-right: 46vw; } .op-sub.low { padding-right: 50vw; } .op-sub .late { white-space: normal; } .op-word { top: 30px; left: 54vw; right: 4vw; } .op-kj { width: 38vh; height: 38vh; } .op-word figcaption { top: calc(38vh + 40px); } .op-ask.up { left: 54vw; right: 4vw; bottom: 0; padding: 10px 10px 16px; } .op-ask.up b { line-height: 1.6; } .op-sum { top: 22px; left: 0; right: 52vw; } .op-sum .op-kj { width: 30vh; height: 30vh; } .op-is { top: 46px; left: 56vw; } .op-title { top: 8vh; } .op-line { padding-bottom: 20px; } .op-line p[lang] { font-size: 30px; } .op-kh { height: 24vh; margin-bottom: -8px; } .op-levels { grid-template-columns: repeat(3, 1fr); gap: 6px; } .op-levels button:last-child:nth-child(odd) { grid-column: auto; } .op-bub { padding: 9px 16px 8px; } .op-bub p[lang] { font-size: 18px; line-height: 1.7; } .op-talk { max-width: 800px; padding-bottom: 10px; } }
 
 </style>
 </head>
@@ -13235,7 +13320,7 @@ dialog.dv:not([open]) { display: none; } dialog.dv::backdrop { background: rgba(
 比率	ひりつ	ratio, proportion, percentage	1	0
 </script>
 <script>
-window.KTN_BUILD = {"target":"local","v":"2.0","built":"2027-01-01","hosted":true,"web":"https://xravia.github.io/kotonoha/"};
+window.KTN_BUILD = {"target":"local","v":"2.0","built":"2027-01-02","hosted":true,"web":"https://xravia.github.io/kotonoha/"};
 </script>
 <script>
 /* ===== 00-util.js ===== */
@@ -14687,6 +14772,7 @@ const MediaCache = {
 
 const Idb = {
   KEPT: 'kotonoha.kept',                                   // in localStorage: there is a save in this browser's database
+  LATE: 'kotonoha.late',                                   // in localStorage, only for a moment: what a page that was closing had not yet written into the database (see late)
   db: null, cache: new Map(), _dirty: new Map(), _timer: 0, _busy: false, NAME: 'kotonoha-save', STORE: 'docs',
   open() {
     return new Promise((res, rej) => {
@@ -14709,17 +14795,35 @@ const Idb = {
       rq.onsuccess = () => { const c = rq.result; if (c) { this.cache.set(c.key, c.value); c.continue(); } else res(); };
       rq.onerror = () => rej(rq.error);
     });
+    this.fetchLate();
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
     // leaving or hiding the page: write what is waiting now, not in 250 ms (a reload right after a change kept the old copy)
     if (typeof window !== 'undefined') {
-      const soon = () => {
-        try { if (typeof Game !== 'undefined' && Game.p) Game.flush(); } catch (e) {}   // the profile waits 4 s otherwise
+      const soon = gone => {
+        // the profile waits 4 s otherwise, words and answers 5 s
+        try { if (typeof Game !== 'undefined' && Game.p) { Game.flush(); if (typeof Srs !== 'undefined' && Srs.dirty.size) Srs.saveNow(); if (typeof Answers !== 'undefined' && Answers.dirty.size) Answers.saveNow(); } } catch (e) {}
+        if (gone) this.late();
         if (this._timer) { clearTimeout(this._timer); this._timer = 0; }
         if (this._dirty.size) this.flush();
       };
-      window.addEventListener('pagehide', soon);
+      window.addEventListener('pagehide', () => soon(true));
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') soon(); });
     }
+  },
+  /** The page is being closed or loaded anew, and a database is not written to the end by a page that is gone. What is not in it yet goes into localStorage, which is
+      written at once, and the next start takes it from there. */
+  late() {
+    if (this.stale || this.restoring || !this.db) return; const K = new Map(this._flight || []); for (const [k, put] of this._dirty) K.set(k, put); if (!K.size) return;
+    const note = keys => { localStorage.setItem(this.LATE, JSON.stringify({ e: this.epoch, set: keys.map(k => K.get(k) ? [k, this.cache.get(k)] : [k]) })); this._noted = new Set(keys); }, all = Array.from(K.keys());
+    try { note(all); } catch (e) { try { note(all.filter(k => /^(profile$|srs_|ans_)/.test(k))); } catch (e2) { try { localStorage.removeItem(this.LATE); } catch (e3) {} } }      // too much for the small store: at least the words, the answers and the points
+  },
+  /** These are in the database now: once everything noted is, the note goes. */
+  written(batch) { if (!this._noted) return; for (const [k] of batch) if (!this._dirty.has(k)) this._noted.delete(k); if (!this._noted.size) { this._noted = null; try { localStorage.removeItem(this.LATE); } catch (e) {} } },
+  /** What the page before this one could not finish: taken over only when nobody has opened the save in between and where it is newer, and then written into the database. */
+  fetchLate() {
+    let L = null; try { L = JSON.parse(localStorage.getItem(this.LATE) || 'null'); } catch (e) {} const good = L && L.e === this.epoch - 1 && Array.isArray(L.set) && L.set.every(x => Array.isArray(x) && typeof x[0] === 'string' && (x.length === 1 || x[1] && typeof x[1] === 'object'));
+    if (!good) { try { localStorage.removeItem(this.LATE); } catch (e) {} return; } this._noted = new Set();
+    for (const [k, v] of L.set) { const has = this.cache.get(k); if (v && has && (has._w || 0) > (v._w || 0)) continue; if (v) this.cache.set(k, v); else this.cache.delete(k); this._dirty.set(k, !!v); this._noted.add(k); } this._noted.add(''); this.written([['']]); this._kick();
   },
   get(key) { const v = this.cache.get(key); return v === undefined ? null : deepClone(v); },
   set(key, val) { this.cache.set(key, deepClone(val)); this._dirty.set(key, true); this._kick(); return this._whenFlushed(); },
@@ -14735,11 +14839,11 @@ const Idb = {
     if (this._busy) { this._kick(); return; }
     if (!this._dirty.size) { const w = this._waiters; this._waiters = []; w.forEach(r => r(true)); return; }
     const batch = Array.from(this._dirty, ([key,put]) => [key,put,this.cache.get(key)]), waiters = this._waiters;
-    this._dirty.clear(); this._waiters = []; this._busy = true;
+    this._dirty.clear(); this._waiters = []; this._busy = true; this._flight = batch.map(([k, put]) => [k, put]);
     Store._status('saving');
     let tx;
     const done = ok => {
-      this._busy = false;
+      this._busy = false; this._flight = null;
       if (this.stale) {
         Store._status('error');
         waiters.concat(this._waiters.splice(0)).forEach(resolve => resolve(false));
@@ -14751,7 +14855,7 @@ const Idb = {
         if (!this._toldAt || now() - this._toldAt > 60000) { this._toldAt = now(); Bus.emit('store-error', {}); }
         setTimeout(() => this._kick(), 3000);
       }
-      else if (!this._dirty.size) Store._status('local');
+      else { this.written(batch); if (!this._dirty.size) Store._status('local'); }
       waiters.forEach(r => r(ok));
       if (this._dirty.size) this._kick();
     };
@@ -15229,6 +15333,7 @@ const Keeps = {
     { at: 'browser', re: /^kotonoha\.elevenKey$/, en: 'the ElevenLabs key', erase: true },      // a key costs its owner money: never in a file
     { at: 'browser', re: /^kotohana\.(pts|scene|music|vol|sound|voice)$/, en: 'how her places look and sound on this device' },
     { at: 'browser', re: /^kotonoha\.(dl|localHelper|kept)$/, en: 'the helpers of this device' },
+    { at: 'browser', re: /^kotonoha\.late$/, en: 'for a moment, what a page that was closing had not finished writing (31-idb)', erase: true },
     { at: 'database', re: /^kotonoha-photos$/, en: 'the pictures of picture lessons', erase: true },
     { at: 'database', re: /^kotonoha-media$/, en: 'songs and videos, and a picture of your own behind the game', erase: true },      // lesson by lesson (Lib.remove)
     { at: 'database', re: /^kotonoha-(clips|voice|see|events)$|^kotohana-vrm$/, en: 'recorded lines, downloaded voices, the reader of pictures, the newest places in Japan, her 3D model' },
@@ -15260,7 +15365,7 @@ const Keeps = {
     for (const k of uniq(ids.concat(['talk_cur', 'batch', 'dl'], Store.mode === 'idb' ? Array.from(Idb.keys()) : []))) if (gone.some(x => x.re.test(k))) await Store.del(k);
     Talk.cur = null; Batch.items = []; Dl._seen = new Set(); Photo._pics.clear();
     if (Store.sandbox) return;
-    for (const k of this.BESIDE) try { localStorage.removeItem(k); } catch (e) {}
+    for (const k of this.BESIDE.concat(Idb.LATE)) try { localStorage.removeItem(k); } catch (e) {}
     if (Eleven.key()) Eleven.setKey('');
     try { const db = await Photo.db(); await new Promise(res => { const tx = db.transaction('pics', 'readwrite'); tx.objectStore('pics').clear(); tx.oncomplete = tx.onerror = tx.onabort = () => res(); }); } catch (e) { console.warn('pictures', e); }
     await MediaCache.del('__backdrop__'); Backdrop.url = null; Backdrop.apply();
@@ -27449,7 +27554,7 @@ Object.assign(ZW, {
       c.lineWidth = w * 0.036; const r = c.createLinearGradient(x - rx, 0, x + rx, 0); r.addColorStop(0, rgb(mix(body, G2, 0.35), 1)); r.addColorStop(0.3, rgb(mix(G2, [255, 255, 255], clay ? 0.1 : 0.4), 1)); r.addColorStop(0.65, rgb(mix(body, G2, 0.35), 1)); r.addColorStop(1, rgb(mix(body, [0, 0, 20], 0.35), 1)); c.strokeStyle = r; c.beginPath(); c.ellipse(x, yr, rx - w * 0.012, ry - w * 0.004, 0, 0, Math.PI); c.stroke(); c.strokeStyle = 'rgba(255,255,255,0.30)'; c.lineWidth = w * 0.006; c.beginPath(); c.ellipse(x, yr - w * 0.008, rx - w * 0.010, ry - w * 0.004, 0, 0.25 * Math.PI, 0.96 * Math.PI); c.stroke();
     } else {                                                               // cut open: the clay of the wall, and the ground in it as it lies
       const t = w * 0.036, yi = yb - t * 1.1; c.beginPath(); side(); c.lineTo(x + bx, yb); back(); c.closePath(); const q = c.createLinearGradient(0, yr, 0, yb); q.addColorStop(0, '#c98a66'); q.addColorStop(1, '#8e5638'); c.fillStyle = q; c.fill(); c.strokeStyle = rgb(mix(body, G2, 0.25), 1); c.lineWidth = w * 0.013; c.beginPath(); side(); c.moveTo(x + bx, yb); back(); c.stroke();
-      const inner = () => { c.beginPath(); c.moveTo(x - rx + t, ys); c.bezierCurveTo(x - rx * 1.015 + t, yr + h * 0.42, x - bx * 1.08 + t, yb - h * 0.16, x - bx + t, yi); c.lineTo(x + bx - t, yi); c.bezierCurveTo(x + bx * 1.08 - t, yb - h * 0.16, x + rx * 1.015 - t, yr + h * 0.42, x + rx - t, ys); c.closePath(); }; inner(); c.save(); c.clip(); const d = yi - ys, g3 = c.createLinearGradient(0, ys, 0, yi); g3.addColorStop(0, '#3c2a20'); g3.addColorStop(0.14, '#523a2a'); g3.addColorStop(0.62, '#7a5236'); g3.addColorStop(0.80, '#6a4a38'); g3.addColorStop(1, '#40342e'); c.fillStyle = g3; c.fillRect(x - rx, ys, w, d + 2);
+      const inner = () => { c.beginPath(); c.moveTo(x - rx + t, yr + w * 0.002); c.lineTo(x - rx + t, ys); c.bezierCurveTo(x - rx * 1.015 + t, yr + h * 0.42, x - bx * 1.08 + t, yb - h * 0.16, x - bx + t, yi); c.lineTo(x + bx - t, yi); c.bezierCurveTo(x + bx * 1.08 - t, yb - h * 0.16, x + rx * 1.015 - t, yr + h * 0.42, x + rx - t, ys); c.lineTo(x + rx - t, yr + w * 0.002); c.closePath(); }; inner(); c.save(); c.clip(); const d = yi - ys, g3 = c.createLinearGradient(0, ys, 0, yi); g3.addColorStop(0, '#3c2a20'); g3.addColorStop(0.14, '#523a2a'); g3.addColorStop(0.62, '#7a5236'); g3.addColorStop(0.80, '#6a4a38'); g3.addColorStop(1, '#40342e'); c.fillStyle = g3; c.fillRect(x - rx, yr, w, d + (ys - yr) + 2); c.fillStyle = 'rgba(168,124,84,0.34)'; c.fillRect(x - rx, yr, w, Math.max(0.6, w * 0.0035));
       for (let i = 0; i < 420; i++) { const v = rn(), X = x - rx + w * rn(), Y = ys + d * 0.82 * v, k = v < 0.16 ? [[62, 44, 32], [84, 62, 44]][i % 2] : [[146, 98, 62], [110, 74, 48], [172, 122, 80], [88, 58, 40]][i % 4], z = w * (0.004 + 0.007 * rn()); c.fillStyle = rgb(k, 0.55 + 0.35 * rn()); c.beginPath(); c.ellipse(X, Y, z, z * 0.8, rn() * 3, 0, TAU); c.fill(); }
       for (let i = 0; i < 64; i++) { const X = x - bx + 2 * bx * ((i % 32) + 0.5 + 0.5 * (rn() - 0.5)) / 32, Y = yi - d * (i < 32 ? 0.045 : 0.125) + w * 0.006 * (rn() - 0.5), z = w * (0.013 + 0.007 * rn()), k = [[150, 146, 138], [118, 112, 106], [178, 172, 160], [134, 118, 104]][i % 4], p = c.createRadialGradient(X - z * 0.4, Y - z * 0.5, z * 0.1, X, Y, z * 1.1); p.addColorStop(0, rgb(mix(k, [255, 255, 255], 0.25), 1)); p.addColorStop(1, rgb(mix(k, [20, 16, 20], 0.55), 1)); c.fillStyle = p; c.beginPath(); c.ellipse(X, Y, z, z * 0.82, rn() * 3, 0, TAU); c.fill(); }      // the stones at the bottom, so that water runs out
       const sh = c.createLinearGradient(x - rx, 0, x + rx, 0); sh.addColorStop(0, 'rgba(8,4,12,0.45)'); sh.addColorStop(0.14, 'rgba(8,4,12,0)'); sh.addColorStop(0.80, 'rgba(8,4,12,0)'); sh.addColorStop(1, 'rgba(8,4,12,0.55)'); c.fillStyle = sh; c.fillRect(x - rx, ys, w, d + 2); c.restore();
@@ -31542,6 +31647,7 @@ const ICONS = {
   pause: '<rect x="6" y="4" width="4" height="16" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" fill="currentColor" stroke="none"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor" stroke="none"/>',
   speaker: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>',
+  mute: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/>',
   loop: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -31564,6 +31670,12 @@ const ICONS = {
   music: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/>',
+  't-today': '<circle cx="12" cy="12" r="4.1"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M5.4 18.6l1.8-1.8M16.8 7.2l1.8-1.8"/>',
+  't-quiz': '<g stroke-width="1.7">' + [0, 72, 144, 216, 288].map(a => '<path transform="rotate(' + a + ' 12 12)" d="M12 10.6C9.2 9 8.4 4.9 10.5 3.2L12 4.5l1.5-1.3c2.1 1.7 1.3 5.8-1.5 7.4z"/>').join('') + '</g><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  't-talk': '<path d="M4.2 20.4c.2-1.6.8-2.8 1.7-3.9C3.4 9.6 9 3.8 20.2 4c.5 10-5.3 15.4-12.2 13.4-1.2.8-2.4 1.8-3.8 3z"/><path d="M8.6 15c2.2-3.2 4.4-5 7.4-6.7"/>',
+  't-practice': '<path d="M12 3.2c3.7 4.5 6.1 7.6 6.1 10.9a6.1 6.1 0 0 1-12.2 0C5.9 10.8 8.3 7.7 12 3.2z"/><path d="M9 14.3a3.1 3.1 0 0 0 2.7 3"/>',
+  't-library': '<path d="M12 2.8v18.4"/><path d="M12 8.4c-.2 4.6-1.7 7.8-5.7 10.4M12 8.4c.2 4.6 1.7 7.8 5.7 10.4"/><path d="M9.7 14.2c-1.9.7-4.1.5-6-.6M14.3 14.2c1.9.7 4.1.5 6-.6"/><path d="M4 6.6h4.6M15.4 6.6H20"/>',
+  't-progress': '<path d="M12 2.9c5.2-.2 9.2 3.9 9.1 9.1 0 5.1-4 9.2-9.1 9.1-5.1 0-9.2-4-9.1-9.1C2.9 6.9 6.9 3 12 2.9z"/><path d="M12.2 6.7c3-.1 5.2 2.3 5.2 5.4 0 3-2.5 5.3-5.5 5.2-3 0-5.3-2.3-5.2-5.3 0-3 2.4-5.2 5.5-5.3z"/><circle cx="12.1" cy="12" r="1.7"/>',
   heart: '<path d="M12 20s-7.4-4.5-9.1-9.2C1.7 7.4 4 4.2 7.3 4.2c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.3 0 5.6 3.2 4.4 6.6C19.4 15.5 12 20 12 20z"/>'
 };
 function icon(name, size) {
@@ -31722,7 +31834,7 @@ function wordRow(w) {
 /* ----- settings ----- */
 function openSettings() {
   const s = Game.p.settings;
-  const set = (k, v) => { s[k] = v; Game.touch(); Bus.emit('settings', k); };
+  const set = (k, v) => { s[k] = v; Game.touch(); Bus.emit('settings', k); }, shut = () => { const d = document.querySelector('dialog[open]'); if (d) d.close(); };
   const field = (label, hint, control) => h('div.field', h('label', { for: control.id }, label, hint ? h('small', hint) : null), control);
   const select = (id, key, opts, cast) => {
     const el = h('select', { id, onchange: e => set(key, cast ? cast(e.target.value) : e.target.value) }, opts.map(o => h('option', { value: String(o[0]), selected: String(s[key]) === String(o[0]) }, o[1])));
@@ -31754,6 +31866,7 @@ function openSettings() {
       field('Game sounds', 'Little chimes for right and wrong answers in Play mode.', check('set-sfx', 'sfx')),
       null),
     PhoneApp.section(),
+    h('section', h('h3', 'How it began'), h('p.fine', 'The opening with the seed, and Kotohana’s walk round the six places of the tree.'), h('div.btn-row', btn('Watch the opening', { icon: 'play', onclick: () => { shut(); Opening.open({ again: true }); } }), btn('What is what?', { icon: 'help', onclick: () => { shut(); TreeHome.soon = true; App.go('today'); } }))),
     h('section', h('h3', 'Your save'),
       h('p.fine', Store.mode === 'db' ? 'Progress is saved to your Claude account for this page and follows you across devices.'
         : BUILD.hosted ? 'Progress is saved on this device, in the app’s own storage. Export a copy now and then; Import save moves progress between this app and the folder version on your computer.'
@@ -32053,9 +32166,15 @@ const SaveFile = {
 };
 
 /* ----- shell and navigation ----- */
+/* The six places, from the light down to the roots: what one does there, why, and the part of the tree that stands for it (73-treehome).
+   No text here may hold the name of another place, or a search for it finds two. (71-flow: what sits inside Quiz, Practice and Progress) */
 const NAV = [
-  { id: 'today', jp: '今日', en: 'Today' }, { id: 'library', jp: '教材', en: 'Library' }, { id: 'quiz', jp: '曲当て', en: 'Quiz' },
-  { id: 'practice', jp: '練習', en: 'Practice' }, { id: 'talk', jp: '話す', en: 'Talk' }, { id: 'progress', jp: '成長', en: 'Progress' }     // (71-flow: what sits inside Practice and Progress)
+  { id: 'today', jp: '今日', ja: '{今日|きょう}', en: 'Today', part: '{光|ひかり}', partEn: 'the light', hue: 44, what: 'Your five minutes a day', why: 'A little every day grows more than a lot once a week.' },
+  { id: 'quiz', jp: '曲当て', ja: '{曲当|きょくあ}て', en: 'Quiz', part: '{花|はな}', partEn: 'the blossoms', hue: 338, what: 'Guess songs and anime by ear', why: 'It is easier to listen to what you love.' },
+  { id: 'talk', jp: '話す', ja: '{話|はな}す', en: 'Talk', part: '{枝|えだ}', partEn: 'the branches', hue: 138, what: 'Speak: in shops, on trips, in a chat', why: 'A word you have said yourself is yours.' },
+  { id: 'practice', jp: '練習', ja: '{練習|れんしゅう}', en: 'Practice', part: '{水|みず}', partEn: 'the water', hue: 204, what: 'Water your words before they fade', why: 'A word you meet again just in time stays.' },
+  { id: 'library', jp: '教材', ja: '{教材|きょうざい}', en: 'Library', part: '{根|ね}', partEn: 'the roots', hue: 28, what: 'Songs, shows and photos as lessons', why: 'Everything else drinks from here.' },
+  { id: 'progress', jp: '成長', ja: '{成長|せいちょう}', en: 'Progress', part: '{年輪|ねんりん}', partEn: 'the rings', hue: 268, what: 'See how far you have grown', why: 'Every effort counts, right or wrong.' }
 ];
 const Views = {};
 const App = {
@@ -32095,10 +32214,12 @@ const App = {
     Bus.emit('view', this.cur);
     try { Views[this.cur].render(root, this.params); }
     catch (e) { console.error(e); mount(root, h('div.page', h('div.notice.bad', 'Something went wrong on this screen. ', btn('Back to Today', { cls: 'small', onclick: () => App.go('today') })))); }
-    try { Flow.row(root, this.cur); Session.bar(); } catch (e) { console.warn(e); }
+    try { this.sign(root); Flow.row(root, this.cur); Session.bar(); } catch (e) { console.warn(e); }
     this.drawNav();
     if (scroll) { try { window.scrollTo(0, 0); } catch (e) {} }
   },
+  /** At the head of a place: its sign from the tree, and why it is worth the time. */
+  sign(root) { const n = NAV.find(x => x.id === this.tab), H = n && root.querySelector('.page-head'); if (!H || n.id === 'today') return; const h1 = H.querySelector('h1'), sub = H.querySelector('.sub'); if (h1) h1.prepend(h('span.head-i', { style: '--h:' + n.hue, title: SR.plain(n.part) + ', ' + n.partEn }, icon('t-' + n.id, 26))); if (sub && (this.cur === n.id || this.cur === 'review')) sub.append(h('span.head-why', ' ' + n.why)); },
   /** Redraws the screen in place (a voice, the AI or the microphone arriving late, Settings closing). What the learner
       is typing in a box that is redrawn is kept, with the cursor, so a late voice never wipes a half-typed song name. */
   refresh() {
@@ -32117,9 +32238,9 @@ const App = {
   drawNav() {
     const due = Game.p ? Srs.asked().length : 0;
     const make = () => NAV.map(n => h('button.nav-item' + (this.tab === n.id ? '.on' : ''), { type: 'button', 'aria-current': this.tab === n.id ? 'page' : null, onclick: () => this.go(n.id) },
-      h('span.nav-jp', { lang: 'ja' }, n.jp), h('span.nav-en', n.en), n.id === 'practice' && due ? h('span.badge', due > 99 ? '99+' : String(due)) : null));
+      h('span.nav-i', { style: '--h:' + n.hue }, icon('t-' + n.id, 23)), h('span.nav-en', n.en), h('span.nav-jp', { lang: 'ja' }, n.jp), h('small.nav-what', n.what), n.id === 'practice' && due ? h('span.badge', due > 99 ? '99+' : String(due)) : null));
     mount($('#rail-nav'), make());
-    mount($('#tabbar'), make());
+    mount($('#tabbar'), make()); if (typeof TreeHome !== 'undefined' && TreeHome.walk) TreeHome.walk.tabs();
   },
   drawTop() {
     const top = $('#topbar');
@@ -32190,7 +32311,7 @@ const Flow = {
   /** The row under the header, on the screens of a group. */
   row(root, cur) {
     const g = this.group(cur); if (!g || g === 'quiz' && !(typeof Themes !== 'undefined' && Themes.available())) return; const now = TabGroups[g].items.find(x => x[0] === cur) ? cur : Views[cur].tab; if (g === 'practice' && Game.p && Game.p.lastPractice !== now) { Game.p.lastPractice = now; Game.touch(); } if (g === 'quiz' && now !== 'songbook' && Game.p && Game.p.lastQuiz !== now) { Game.p.lastQuiz = now; Game.touch(); }
-    const due = Srs.asked().length, el = h('div.subtabs', { role: 'navigation', 'aria-label': TabGroups[g].label }, TabGroups[g].items.map(([id, jp, en]) => h('button.sub-tab' + (id === now ? '.on' : ''), { type: 'button', 'aria-current': id === now ? 'page' : null, onclick: () => App.go(id, g === 'quiz' ? {} : undefined) }, h('span', { lang: 'ja' }, jp), h('small', en), id === 'review' && due ? h('span.badge', due > 99 ? '99+' : String(due)) : null)));
+    const due = Srs.asked().length, el = h('div.subtabs.g-' + g, { role: 'navigation', 'aria-label': TabGroups[g].label }, TabGroups[g].items.map(([id, jp, en]) => h('button.sub-tab' + (id === now ? '.on' : ''), { type: 'button', 'aria-current': id === now ? 'page' : null, onclick: () => App.go(id, g === 'quiz' ? {} : undefined) }, h('span', { lang: 'ja' }, jp), h('small', en), id === 'review' && due ? h('span.badge', due > 99 ? '99+' : String(due)) : null)));
     root.insertBefore(el, root.firstChild);
   }
 };
@@ -32629,6 +32750,106 @@ const Studio = {
       h('div.btn-row',next))],onClose:()=>{controller?.abort();audio.pause();URL.revokeObjectURL(url);}});
   }
 };
+/* ===== 72-light-data.js ===== */
+/* ---------- 72-light-data: the tree of light, made by tools/tree-of-light.js from the tree’s own painter ----------
+   One line of 19 characters a piece of wood: from x y, to x y (thousandths of its height, base 36, plus 11664), when the light arrives and when it
+   has passed (of 1290), the hue, what it is (t trunk, l limb, 1 a node, 2 a notable one), its thickness. */
+'use strict';
+
+const LIGHT_TREE = { hues: [46,150,186,44,214,274,340], half: 0.458, d: '90090090190w000t0tn90190w9039240t1y0tm90392490493l1y390tm90493l904953394n0tl90495390296k4n5z0tl90296k8zx9855z7g0tl8zx9858zs99t7g8y0tl8zs99t8zp9bg8yag0tl8zp9bg8zo9ckagbg0tj8zo9ck8zq9dpbgci0th8zq9dp8zt9evcidk0te8zt9ev8zx9g1dkem0tb8zx9g19019h5emfn0ta9019h59049i7fngl0ta9049i79069itglh60ta9069it9069jdh6ho0ta9069jd9069jxhoi70ta9069jx9069khi7io0ta9069kh9059l0ioj60t79059l09049lij6jm0t79049li9049lojmjs0t79049lo9049lujsjx0t79049lu9039m1jxk30t79039m19039m6k3k80t69039m69029mck8ke0t69029mc9029mhkekj0t69029mh9029mokjkp0t69029mo9019mukpku0t69019mu9019n0kukz0t69019n09009n5kzl40t59009n59009nal4l80t59009na9009nel8lc0t58xj9ev8y79eufng81138y79eu8ze9ekg8hc1118x79en8xe9dyh5ht1118x79en8xj9evigit1138yx9fk8zr9fsh6hy1128x79en8wm9ekj7jq1128wm9ek8wk9ecjqjy1118x89fl8wv9ftjjjy1168zr9fs90m9gahyiv11191m9g190n9gkjtkt1128xl9h28xh9gil9lr1139109hq91h9h7hji511490n9gk9029haktlo11292g9gq91r9gtj5jr1129299g491m9g1kjl41139129i19109hqizj91158wn9gk8wr9hkknlk11391k9ho91x9hqilix1139309hg92f9hnjxkh11691x9hq91s9idixji11392n9gu92g9gql8lf11291r9gt91y9gpjrjz11191h9h791k9hoi5il1138zg9gq8zn9hsgah91119109hq9039hyj9k41139039hy8zl9hzk4kk1119029ha8za9h1lome11192n9gu9309gtlnm01279299g492s9fzm0mi1119129i191b9ikjjk211491s9id91w9ihjijn1138w19hy8wg9immcn211292f9hn92x9i1khl211692x9i192l9ikl2lm1149309gt9309hgm0mk11691d9j591l9ixkmkw1149309gt93a9h5m0me11492l9ik9309iglmm111491b9ik91d9j5k2km11491w9ih92c9j5jnke11292c9j592e9jdkekl11293a9h593i9grmems1139039hy8zt9imk4ks1228zt9im8zb9iykslc11190s9iy90j9j0hqhy1138wg9im8wo9j1n2nh1128vl9j48v99iunyoc1118wo9j18xf9jdnho81118vr9i88vl9j4nrol11293o9hy93v9hzlrlx11493v9hz93x9iklxmh11293a9iu93r9iymhmx1129309ig93a9ium1mh11492x9i193o9hyl2lr11493x9ik9419iimhml11193a9iu9359jdmhmz11391l9ix9229jskwls11490j9j090p9jrhyio11292e9jd92f9jukll111193i9gr94d9gwmsnl1139249k492a9kdm3md1129359jd9359jxmzni11292a9kd92r9kbmdms1129229js91o9kelsmg11294d9gw94f9ganlo611390p9jr9029joioja1228xh9ib8y89inmin91118vj9h98v29hsmqnd11393v9hz94k9hqlxmm11394k9hq94s9iemmn911293r9iy9459jbmxne11294s9ie94y9j6n9nz1119359jx93k9k3ninw1129459jb94d9junenx11191o9ke9139knmgn111191o9ke91t9kwmgmw1119029jo9099kgjak111194k9hq95c9hqmmnb11294f9ga9549goo6ow11294f9ga9519g3o6or11193k9k393x9kfnwoc1118uw9hz8ty9i4nmog11295c9hq95u9icnbo111295u9ic95p9j2o1op1119549go9659gwowpv1128ty9i48t79i9ogp51118vi9g58va9geiniy1138vd9eq8v29fbkhl21128uz9dp8tu9e0gthw1138tr9ey8ss9epirjp1128vd9eq8uz9dpjgkf1138t89h18sc9gsksln1118so9fh8rm9fwmvnx11190o9ek90j9emeeej1138ze9de8zw9e1cxdn11590l9fl90x9fffcfo11291k9dd91j9e2g1gn1148za9ej8zt9eve5ep1159189ey9189f0g6g811190j9em90c9f0ejex11390c9f090l9flexfi11390o9ek9189eyepfb1128zt9ev8zk9f8epf311590x9ff91b9fhfog111190m9dy90o9ekf5fp1148z69ee8za9ejfffk11691j9e291q9e6gngv11490m9dy9089e1g9gm11190c9d690d9d9d8db1158z09eb8z69eefwg311690d9d98ze9dedbe71158z09eb8yr9dzgago1128zy9fv8zy9fzereu1159209fm91n9fvgph31128zk9f88zy9fvf3fr11590l9ga90v9g4g5gg11192b9f59209fmhzih11390z9cp91k9dde2ev11491q9e69219edgvh711492h9cw92j9djftge1128za9ej8z49f3fkg31138yt9fg8z79fogjgx1128z49f38yt9fgg3gj1129219ed92b9f5h7hy11392b9f592f9f3hyi211292t9do92i9ezgohw11192f9fz9299flizjc1118zq9gi8zz9glf3fc1148zy9fz8zq9gieufd1158z79fo8ys9g3gxhh1118yi9ez8yg9eph1ha1119209fm9279fwihis11191n9fv91t9glh3hr11190j9c590z9cpcbcy1159089ct8zj9cndqed1119089ct90j9c5dqee1158ze9de8ya9d4e7f91118yr9dz8xp9e1gohm1118zz9gl90c9h1fcfu11490c9h19119gxfugh1139119gx9159gxghgl11292f9f392v9fni2iq11192h9ge9289grjbjp11492f9fz92h9geizjd11493y9g69339fsjtkp1219309fv9369fxktkz11692f9fz9309fvizjj11690z9cp91m9cqcydj11391m9cq92h9cwdjec11292j9dj9359e1geh311192t9do9339e0goh311194b9di93i9d5iaj31119499ek93j9eui8iw11293j9eu93k9f6iwj711190c9h190e9hffug71138zg9h68zt9hfg7gl11190e9hf9069hug7gm1128zz9gl8zg9h6fcg21229159gx9119hjglh51129119hj91i9hch5hl1119289gr92p9hcjpke1149069hu90l9hxgmh11119069hu8zz9i2gmgw12194m9fv9439fgkdl01129439fg93y9g6l0lo1129369fx93c9gvkzlt11593c9gv93e9gultlw1149369fx9449g1kzlu1139449g19439gplumf11294o9es93w9ehltmk1119499dq9499eknbo31229499dq94b9dinbnj11494u9e594o9esorpc11294x9fi94m9fvq2qh11392p9hc92d9i4kel611393e9gu93p9hzlwmz11492d9i49319igl6lu1139519f59569fjptq611494x9fi9519f5qeqr1149549dz9569esq6qw1149509fq94w9fsqfqj1119449g194g9g5lum611294g9g59509fqm6ms11294m9fv94z9gmqhr81129439gp94s9gvmfn211194z9gm9569gor8rf1129569go94r9hhrfs911193p9hz94i9hvmznq11494i9hv94p9hpnqny1139569e394u9e5rjrt11295k9dp9569e3slt31139499dq9549dznsol1149659cn95l9dgq5r011395l9dg94z9der0rl11195l9dg95k9dpr0r911394b9di94q9cpnjod1139589ek95j9err3rf11495j9er95r9eprfrm1149569fj95l9fzq6qr11495w9fc95u9fms8sh11195l9fz95r9g7qrr01149649fn95r9gasqte11395r9ga95r9ghtetk1129319ig93h9irlumc11394i9hv94f9ionqoh11293h9ir93w9jdmcn011393w9jd93m9jln0nc11195r9ep95w9fcrms81129569es95w9fbqwrp11395w9fb9649fnrps211395r9ep96d9etrms71239679dw9669e4rus211195r9g79649gjr0rg1149649gj9639h7rgs21139639h795l9hgs2sj11194p9hp9579hinyog1139579hi95f9heogon11395r9gh9679gutku21129679gu96d9gyu2u911194f9io94q9iqohor11295t9hy95r9i3t1t611195f9he95t9hyonp911296s9do9679dwsqtb1129609ci9629dkrysy11396d9ct96l9d5tpu211196d9ct9659cnufuo11594q9cp9609ciodpj11396d9et96s9f0s7sm1139629dk96m9eosyu211296s9f096i9fmsmt811296s9f096u9f9smsv1119649gj96l9gnrgrw1129649fn96o9fzs2sn11196i9fm96x9g3t8ts1119639h796f9h9s2sd11293w9jd94t9jwn0nz11294q9iq95j9j0orpk11194t9jw9469kinzos11197c9fu9769fzu8uf12197s9fl97c9fuv3vk11297i9ew97b9f6tatm11396s9do9709e2uluz11297t9ed97i9ewvswc1139709e296z9e7uzv311196m9eo97l9f0u2uz1129629dk9749djsytv11196l9gn9769gqrwsf11196f9h996y9hgsdsv11196f9h996h9htsdsw11195t9hy96h9htp9pw11196s9do97n9dlu7v011596i9cb97f9cmv4w01139659cn96i9cbuov411397b9f697s9fltmu611397n9dl97t9edv0vq11597l9f097r9fouzvm11197c9fu97y9g6vkw611197s9fl98c9fgu6up11197t9ed97x9e8vqvw11398k9e098n9etwjxa11197f9cm9809d6w0wq11297x9e898k9e0vwwj11397f9cm9859cjw0wo11198k9e09919eawjx01129919ea99c9etx0xk1119809d69929d7wqxp1129929d799w9djxpyi1118zr9a38zg9b997aa1la8zg9b98z59c9aab91l98z59c98ys9d4b9c31l88ys9d48yg9duc3cu1l88yg9du8y49egcudg1l78y49eg8xt9eydge01l68xt9ey8xi9fce0eg1l68xi9fc8x99fneget1l58x99fn8x09fuetf31l48x09fu8wu9fzf3fb1l38sw9ey8sk9fmj0jo1138tm9f98th9fqkol41128sl9g38sg9g5k4k91118tc9em8sw9eym4mn1148sk9fm8rv9fpjokb1138sw9ey8s59epmnnc1138th9fq8tb9ftl4la1118uc9fh8uh9g8lxml1258u09gj8tp9gkn4ne1138tm9f98tw9f9lklu1118u59gt8u09gjnvo51148uh9g88uc9gfmlmt1158uu9ff8uc9fhnenu1158tc9em8tl9emn5nd1138ud9h18u59gtopoy1148t99gy8se9h0nxop1138rv9fp8rc9ggkbl51128se9h08rz9h7opp41118tf9dw8sr9e2o1on1128rh9ee8ra9ezo1ol1128rc9gg8qn9fzl5lw1118tp9gk8tg9h2nenw1138vb9gb8vc9g6ncnh1128v79gh8v09gynso91148uc9gf8ud9h1mtnd1158uu9ff8vf9fgobou1148u59gt8tx9h2oyp91128v09fi8uu9ffp7pd1168va9ho8uo9htoypi1128uo9ht8uc9hwpipu1118vc9g68w59ghnho91128v59h08vp9hboeoz1138vw9f48w89fqpdq11128w59gh8wg9gko9ok1118vf9f18vw9f4p7pn1138vp9hb8va9hoozph1138w89fq8wu9fzq1qm11290493190p93v3r4p2lb90p93v91d94k4p5j2lb91d94k9209545j6c2la92095492o95k6c722l992o95k93b95w727q2l893b95w93y9667q8c2l793y96694j96d8c8w2l694j96d95196j8w9e2l695196j95h96n9e9t2l595h96n95u96r9ta52l497l97697v97pbscc21397797c97l976d2dg21397v97p98c97occcs21296r97f97797ce9eo21498p96698k96yesfi21398c97o98297xcsd521296g97v96u983fifx21197z96g97w96hg7ga21198297x98o989d5ds21197v97p97p98ccccy21297p98c97x98ncyda21198m97x98a98fe3en21199w97n98m97xf0g621396r96s96q96yfbfh21296q96y96d971fhft21297a95q96x969h6hr21199c96r99497bg8gr21299497b99897qgrh521196r97f96g97vfwgd21298k96y99c96rfig821297z96g98p966gdh221399299299a993eles21398m97x99g98hg6h321299299298r993ezfa21299g98h99m983h3hg21198r99397y997fag121196d97195u96rftgc21199w97n9ab97nhxib21199a99399w99pesfk2139979ab99n9a9gfgt2139ak98e9a798qj1jh21499099n98u99qfcfj21498u99q9979abfjg621398u99q98h99wfjfw2229ai9889ak98ek0k621599w99p9ag99qfkg32139a798q9an98zjhjz2149ag99q9ao9acg3go2129an98z9b499cjzki21399t9at9a49aphdhn21299n9a999t9atgthd2239ao9ac9aq9atgoh421299t9at99g9b2hdhr2119an98z9bk98njzku2139bk98n9bs98akul82119bn99v9b89a4l6lm2129b499c9bn99vkil62129b89a49bl9aclmm02119a49ap9aa9bdhni92129aq9at9be9b5h4hs2119aa9bd9aa9bgi9ic2119bk98n9c8995kull2139c89959cg99jllm02129c89959cq98mllm92119cg99j9c89a3m0mj21190493w8zi94p3j4h2l98zi94p8yv95d4h5b2l88yv95d8y895x5b632l78y895x8xk96c636s2l78xk96c8wx96o6s7g2l68wx96o8wb96x7g822l68wb96x8vq974828m2l58vq9748v897a8m942l48v897a8us97e949j2l48us97e8uf97i9j9v2l38rl97t8rt984cgct2138tc9898sv985b2bi2138rt9848rw98pctdc2138s19778rl97tdnec2148sv9858sw98ibibu2138rw98p8r798mdcdz2128se96z8sl97ffdft2118sw98i8se992buci2128rl97t8qz97oecew2138rw98p8rs993dcdq2118s19778s2975gdgg2128r798m8r998ydzea2118s29758se96zgggs2128tc9898tj983byc62128tc9898te98rcfcw2118td97l8td97gcocs2128st99i8sf99ed2dg2118se9928st99icid22128q997p8qg986fkg12118qz97o8qp97cewfb2128qp97c8q997pfbfu2128tj9838u6987c6cr2118td97g8uf97icsdq21190396290c96w6g793la90c96w90m97m797y3l990m97m90v9867y8j3l990v98691598n8j903l891598n91f990909f3l791f99091p99a9f9r3l691p99a91x99h9ra23l691x99h92599na2ab3l592599n92c99sabai3l492c99s92h99waiao3l498h99w98l9acg4gk31196v9a097o9aii5j031297o9ai97s9b3j0jk31195u99z96m9afkrlk31396m9af9709aylkm531296l99e96v9a0mjn43129709ay97e9bem5mp3119549a695m9armzno31396m9af96a9b2lkm831396a9b296c9bmm8mq31295i99d95u99zoxpj31495i99d96l99eq6r531396d9c89709c5nanw31194j9bb9529b5osp931295m9ar95o9bgnoob31394b9ak94j9bbq4qu3149529b59519bup9pw31195999u9549a6q3qf31395o9bg95t9bzobot31296c9bm96d9c8mqna31295t9bz95n9ciotpc32295n9ci9609cvpcps31195999u94w99mqqr431594w99m95i99dr4rq3159449a394b9akryse31494j9bb94d9bvqurd31393l9ba93m9axrps03129489cf94r9cfrwsd31393l9a29449a3stta3149349bd93f9brsmt231294d9bv9489cfrdrw31394r9cf94y9cssdss31294y9cs94q9d5sst531294q9d59579det5tm31194o98s94599brwsk31193m9ax93a9aos0se31293r9ac93l9a2tpu031593f9br93m9c8t2ti31193l9ba9349bdscss31393a9ao92j9aqset23119349bd92n9bssstd31193l9a292h99wu0v031190494q8za95v4y683la8za95v8ye96u687f3l98ye96u8xi97n7f8j3l88xi97n8wl98d8j9l3l88wl98d8vp98y9lak3l78vp98y8uu99fakbg3l68uu99f8u299sbgc83l68u299s8tc9a2c8cy3l58tc9a28sq9a9cydj3l48sq9a98s89aedje03l38q69b38pr9asfygf3138pd99k8p89a3hmi43138qn9a28qi9aihihx3258pr9as8p59b2gfh03138pd99k8py99ximj83118qq9b48q69b3iij13158p89a38oq9adi4in3128qz99v8qn9a2imiz3158q89bp8pm9bkjlk53138qi9ai8qq9b4hxii3158p59b28oh9azh0hn3138q69b38q89bpj1jl3138pn9988pd99kjxkc3138og9958of99ql8ls3118pq99a8pn998krku3148oq9ad8o19afinja3128p098v8og995lim23238pn9988p098vkuli3138qf98r8qh99floma3118r899l8rg9a6jnk73118qq9b48r19biiiiy3128qz99v8r899ljbjo3138r49al8rk9b0kpl83118r19bi8r99bjiyj63118oe9be8or9bni1ig3128pm9bk8pl9c7k5kr3128oh9az8oe9behni13128or9bn8og9byigiu3118q598f8qf98rlpm33128q89bp8qe9c2jljy3118pl9c78p59cdkrl63118pl9c78px9cmkrl83118o19af8ng9b1jak13118nv9918nf99vmmnh3118og9958nv991m2mm3128qf98r8re98ym3mz3118r899l8rz99rjokc3128rz99r8s89aekckz3118uk9bv8v29bwf4fk3128v29bw8v19cffkg13118us9b38uk9bvgdh43148wd9bw8vv9cagrhb3248uk9bv8u79cgh4hq3138yy9li8ya9lwkple4128yy9li8zd9lsm3mk4128ya9lw8y69m8lelq4118zd9ls8z59memkn54118zb9kz8yy9linanv4138wx9l48xc9lxmtnn4118y99le8xm9ljlumg4138xw9kq8y99len8nx4158xm9lj8x39lhmgmw4138yk9lz8y09m7lnm74138x39lh8xa9m6mwnk4128y99le8yk9lznxoi4138y99mi8xv9mtlzmf4128yv9ko8z49l5omp34128y09m78y99mim7ml4138yv9kr8zf9ktpiq04158zd9ls8zw9m3mkn44119009kr9049l3jfjq4138z49k28yv9koqrrc4128xt9kx8wx9l4n1nu4128xc9k88xa9ksoqp94128x39lh8wg9lemwni4128xa9m68wr9mhnko44128xa9ks8wu9kop9po4128x49js8xc9k8qjqz4138xz9jy8yg9k2rms34158zd9k68z49k2qmqv4139029j49019jthyil4149199m090q9mskzlu4118yd9k08xu9k4s6so4158ye9ju8yd9k0sasg4158ys9jq8ye9jurarn4158w69ju8w79kaqnr24118wi9je8wj9jzrysh4138wj9jz8wf9k1shsl4138wf9k18w49koslt84228xl9jd8xk9jrtetq4138xk9jr8x49jstqu54138wi9iu8wi9jdv6vn4148yh9j98y09jcs7sm4148y09jc8xl9jdsmt04139079i590b9imgph44159029j490y9jihyit41190i9lr9199m0k4ku4129199m091q9mkkulj4118wi9jd8vr9jfvnwb4138vr9jf8vo9k0wbwu4128x39im8wi9iuttue4148x39im8xj9isuzvf4118wj9j58vl9j2vuwq4118xi9i38xq9i4w2w94128xq9i48yg9i7w9wx4118z99i38z99irxoya41291s9l09219lklvmf4118vx9hz8v59igvdw74128v59ig8v69j1w7wr4118xb9hw8w39huwpxt4128xi9i38x49i6whwu4158wr9hp8vx9hzxdy64138xe9h58wr9hpx7xz4138w39hu8vf9hyxtyf4118z79h28ya9hagfha4138xu9hd8xe9h5hpi54158yr9i38z89hsx8xq4238vz9hb8v29hkybz74128w39hu8wf9h8xtyg4118wk9gl8vz9hbz0zu4128x19gg8wk9gliujb4139049gt8z79h2fygu41391l9gx91x9hmh2hs4139049gt90q9hdfygp41691x9hm9339hlhsiu41190q9hd91l9gxgphl41392m9im93i9j0jeka41192r9kc93d9k0lpmc41190097b8zp9896o7k4ld8zp9898zf9927k8c4lc8zf9928z399q8c904lb8z399q8ys9a9909l4la8ys9a98yh9ap9la24l98yh9ap8y79b2a2ah4l88y79b28xx9bbahau4l78xx9bb8xo9bjaub44l68xo9bj8xh9bob4bd4l58xh9bo8xb9bsbdbj4l58vx9b48vi9bkcydh4118wf9c88wd9bwcgcq4158v09aq8us9b3eder4148w19aq8vx9b4eeer4128wf9c88wm9c6d1d84138up9as8v09aqf1fb4148w69b78w19aqf0fg4128vv9ca8vv9cvdadt4148w69b78wy9bhf0fr4128wm9c68wq9cxd8dx4128wy9bh8xb9bsfrg74118wy9bh8wv9axfrg94118wm9c68x79ccd8ds4118tu9bb8u09bmfmfy4138tz9au8tu9bbgnh34138up9as8tz9auf1fo4138up9as8uv9abf1fh4118v999m8vt9a1g7gt4118wq9cx8wf9dedxef4118vv9cv8v79ctdtef4138v79ct8uv9dbefez4138vv9cv8vq9dadte84138vs9dw8vg9dsesf44128vq9da8vs9dwe8es4128u79cg8tm9c9gpha4138u09bm8t59bpfygq4128t59bp8sl9bcgqhb4128tz9au8tb9ahfogd4118uv9db8ua9d3ezfj4138ua9d38ud9djfjfx4128ua9d38tu9d6fjfy4118ud9dj8u19dlfxg94118vg9ds8uu9e5f4fr4118tm9c98t29cohahw4128t29co8sk9c9hwii4118t29co8t09d4hwib4118sl9bc8rw9bdhbhy4118sd9e38su9e0jdju4118ry9df8sf9dcktl94128r99d28rh9comcmq4118sf9dc8sd9e3l9lw4128s79cu8ry9dflrmc4138s09ez8rr9emmsn74178s09ez8sj9ewnmo34128sj9ew8t89eso3or4118ry9df8rf9dymcn14118qr9d88r99d2njo04128r19f18r39fdnzob4168s09ez8rz9fenmnz4128qn9f18ql9etoup14138r19f18qn9f1omoz4138rr9em8r19f1n7nz4178qk9do8qr9e9nuod4118rz9fe8sd9frnzog4118qr9d88qk9doohoy4138qd9g98qa9gcpcpg4148qz9g08qn9frowpa4138re9fu8qz9g0otp84158qn9fr8q99fkpapp4138qz9g08r09g6p8pd4148re9fu8rn9g5pnpz4138r09g68qt9ghpdpp4148ql9et8pz9f3p1pn4138qt9gh8qd9g9ppq64248r39fd8re9fuobot4168rn9g58s59gopzqn4128pz9f38pk9f1pnq14128pz9de8q39e0pjq34138q39e08pr9eeq3qk4128q99fk8ps9fxppq74138qk9do8pz9deoypj4138qj9gq8pt9h0q1qr4128qa9gc8qj9gqpgpv4148ps9fx8pc9g5q7qp4128qp9hf8q89hhqiqy4138pt9h08pn9hcqrr24118qj9gq8qp9hfpvqi4138rj9gw8r89gwr8rj4118s59go8rj9gwqnr84128pk9f18p39faq1qj4128pr9ee8p79e8qkr34128p79e88p99eer3r94118pc9g58ot9fxqpr74128q89hh8q39hsqyr94128ot9fx8ot9gtr7s04118q39hs8qf9i3r9ro4118q39hs8pz9hvr9re4118p39fa8o99euqjre41190395q90x970586m4lb90x97091s9846m7w4la91s98492p9937w934l992p99393l99x93a84l893l99x94h9ama8b84l894h9am95b9b7b8c64l795b9b79649bnc6d04l69649bn96t9c0d0dq4l596t9c097f9c9dqeb4l497f9c997x9ceebes4l498z9d499n9d0fygk4129a29dk9a39dlh7h84119899d298z9d4fgg54139ah9c79ah9d0hmid4149919ek99a9e6ijiy41499y9bq9999c5hsij4129899d298r9dkgthg41699a9e699k9dziyj941499z9c29ah9c7j7jp4159ar9do9ao9dqhuhy41399n9d09a29dkgkh741298r9dk98t9dqhghm4169ah9d09as9d4idin41499x9el9a59emjxk44149b09db9ar9doixjb41499k9dz99x9elj9jx4149as9d49b09dbinix4149ao9dq9aq9eehyij4139be9du9b99dyjwk241197x9ce98e9ccesf841197x9ce9899d2esfg41797w9c397x9cef2fc4179ah9c79b49c0jpka4129ar9do9be9dujbjw4129a59em9a89f0k4kh4139919ek99d9f0jdjv41398t9dq98s9eghmia41698s9eg9919ekiaii41599d9f099i9f9jvk541398s9eg98k9f8iaj041199z9c299y9bqk6ki4139999c598o9bmijj94119899e197z9e2i6ig41199y9bq9ag9bekil14119aq9ee9az9eoijiw4129b49c09bu9cgkal241199i9f999s9fhk5kg4119a59fd9aa9foktl44139a89f09a59fdkhkt4139az9eo9bl9eyiwji4129bl9ey9bh9ffjijy4119aa9fo9b09fql4ls41199i9f99929flk5kn41399a9gh99l9gelhlr4129929fl99a9ghknlh41299l9ge99f9gmlrm04119aa9fo9aj9gal4lq4129aj9ga9aa9grlqm84129aa9gr99z9hbm8ms4118zw9e190m9dyctdh41490l9fl90l9gafcfy41290296n8zk981627e5l88zk9818z299a7e8n5l88z299a8yj9ae8n9r5l78yj9ae8y09bc9raq5l68y09bc8xh9c5aqbm5l68xh9c58wz9ctbmcd5l58wz9ct8wi9ddcdd05l58wi9dd8w39drd0dj5l48w39dr8vq9e1djdy5l38vq9e18vg9e7dye95l38v09fi8uv9epfig95128uv9ep8up9elg9gg5128up9el8vg9e7ggh85118vf9fg8vf9f1h4hh5138tl9em8tm9f9hhi25138v79gh8vb9gbitiz5138w19fj8vi9g5i7ix5138v09gy8v59h0jmjr5148va9ge8uk9g8j1jq5138vp9hb8wc9hfkcky5118tx9h28u49hlkol65128va9ho8vn9i7kdkz5118tg9h28t99gylym65138uo9ht8uv9iilqme5118u49hl8ti9hul6lt5118se9h08so9hrmznp5128so9hr8se9hsnpny5118sk9fm8sl9g3j1jh5128s59ep8rh9eejgk45128sr9e28rx9dklbm75118vw9f48ws9euh4hz5128ws9eu8xd9fbhzin5118wu9fz8xe9ggjfk35118xh9gi8xq9gfk6kf5138xl9h28xw9hdl0ld5128rc9gg8r09h2mgn35118tw9dn8tf9dwhtia5128ra9ez8q79falcmd5118xv9mt8xg9n7mynh2128xg9n78xs9nfnhnu2118wr9mh8wu9n3oeoy2118y99mi8ym9mvorp72118z49l58zd9lzk4kw2118zd9k68zp9ksiyjl2118v59ig8ua9ill5lx2118v29hk8u59hwn3nz2118vi9gc8ut9gzpwqr2118wk9gl8vi9gcsetd2128zp9bu8zf9d4asbz2l78zf9d48z49e9bzd22l68z49e98yu9f9d2e02l68yu9f98yj9g3e0et2l58yj9g38y89gtetfj2l58y89gt8xy9hefjg42l48xy9he8xp9hvg4gm2l48xp9hv8xg9i8gmh02l38xg9i88x99ihh0ha2l38x99ih8x39imhahh2l28wi9jd8wi9jeidid2138vo9k08ve9k1jbjk2128x49i68x39imhmi12158ve9k18us9jvjkk52118w49ko8vr9kukfks2128vr9ku8vn9l9ksl62118wu9ko8wu9kslrlv2118wg9le8w79lsmjmy2118xu9k48xw9kqmyni2158xu9hd8ya9hdhoi32128ya9hd8z29hni3iu2118yv9j38yh9j9idir2148z09j88yv9j3j8jf2148z09j88zp9jfjnka2118z09j88ys9jqjnk42168xe9h58x19ggi1iq2138zv98u9089al829o2l89089al90l9c59ob52l790l9c590y9dkb5ch2l790y9dk91c9eschdn2l691c9es91p9fvdneo2l691p9fv9229greofk2l59229gr92e9hhfkga2l592e9hh92o9i1gagv2l492o9i192y9ifgvha2l392y9if9359imhahj2l395n9kk95x9l6kfl121394w9kj9589kwm5mk21395x9l69669kwl1ld21294x9m495i9lxnqoa21495q9jr95t9k0mhmq2119669kw96o9lildm321294e9l294s9lincnv21494e9k294g9k1nnnp2149529jg9519jwogov21196n9j096k9jsnxon2239419jc93h9jpogp22139419jc94e9izpnq421193z9k693p9kro5or2169479ib93n9itqrrg21393h9jp92x9jep2pm21393n9it9359imrgrx2128zs99w9019bd91ae3l99019bd90b9coaebm3l990b9co90m9dubmcp3l890m9du90w9eucpdn3l790w9eu9169fpdneg3l79169fp91g9geegf53l691g9ge91p9gzf5fq3l591p9gz91x9hffqg63l591x9hf9249hpg6gi3l49249hp9299hvgigp3l395i9lx95v9mglfm031394h9m294x9m4ncnr31495v9mg96e9mbm0mj31295v9mg95i9msm0mg31395i9ms95z9n3mgmy3129489ky94e9l2ozp631593z9le9449lopopy31294s9lk94h9m2o9os31496o9li97c9lpnanw31194g9k194p9k2q4qc31493p9kr9489kypvqe31593p9kr93c9kvqwr831294p9k294w9kjqcqt31393z9k694e9k2qzrd3149719jv9779kqplqd3119589il9589j8rrsd3149589j89529jgsdsm31295y9jc95q9jrt0tg31292x9je92r9jzsnt731293c9kv92v9l0r8ro31196k9js9719jvu7un3129589j895y9jcsdt03149579i894q9i5tatq31195y9jc96n9j0t0tq3139359im92i9izhrif3129239ka9219jutvua3119439hf9479ibulvf3139439hf9439haw8wd31392h9h59299hvgqhf3219439ha9339hswdxe3128zs99u8zi9az8ya16l88zi9az8z89bya1ay6l88z89by8yy9csaybs6l78yy9cs8yn9dibsch6l78yn9di8yd9e3chd36l68yd9e38y39eld3dl6l58y39el8xt9eydle06l58xt9ey8xl9f9e0ec6l48xl9f98xe9fgecel6l48xe9fg8x89fleles6l38uk9g88ub9guhbhw6118uk9g88tc9g8iijm6128v29hs8uw9hzj0j96128tc9g88t89h1jmkd6128ss9ep8so9fhl3lt6128vs9h48vj9h9kekn6138wh9gv8vs9h4llma6158w19hy8vr9i8lfls6128vs9h48w19hyman36138tu9e08tr9eyniod6138wn9gk8wh9gvn8nj6158wv9ft8wn9gkf7fw6158wr9hk8ws9hoo8ob6128v29fb8un9fdplpy6118x79en8x89flenfi6168w49fc8w19fjfug06148ws9ho8xh9ibobp76128vq9et8vd9eqgqh26148vq9et8w49fchei06148xq9gf8yi9gcgnhd6128xw9hd8yi9hhigj16118y79eu8yx9fkisjp6128yi9gc8zg9gqhdia6129659gw96o9hul8m751192r9kb92x9knl1ld5119229js9249k4mhms51390i9k49179k6ijj65139169id91g9j1hki85119179k69169kvj6jt5129019jt90i9k4idiv51490b9im9029j4hehw5148y49j98xz9jyjkk75168y49j98xh9izkvli5138yg9k28yw9jwknl35158xz9jy8xi9k8k7kp5138z79qj8zp9qooaor4138zd9pc8zs9piq1qf4148y49o18xl9opn6nx4128tj9kq8tr9l8p7pp4148t59l78sq9llq9qs4118tr9mh8t99mpqvrd4128uo9hx8ul9h5kllb4118w89k78w39kjmaml4168wa9l48wg9l0n6nc4118u99ni8u79obqlrb4218sv9j48sl9jlnsob4118tp9jr8tb9jppbpp4138wf9ic8wg9hpjzkk4128vu9lr8w59mfnzon4148vf9ly8ut9m2omp74128tl9hr8t49hhljm14118v89j78v89jdlolu4118zp9cz8zu9esbudh4l68zu9es9009gfdhez4l59009gf9059hwezgb4l59059hw90b9j6gbhi4l590b9j690g9kbhiij4l490g9kb90l9l9ijje4l490l9l990q9m0jek44l390q9m090v9mlk4kn4l390v9ml90y9mzknl14l290y9mz9119n6l1l84l290l9nq9169nwlvmf4138zv9oe90f9ofnpo741290a9n09119n6lmmc4259169nw9189onmfn44138zh9op8ze9p1p4pf4168ze9p18z79pepfps4168yz9oj8yv9orq1q94128z79pe8yx9pupsqa41490f9of90h9ocmcmf3118yr9i38y99ighvie6118ya9ha8xb9hwjhki6138z89hs8z99i3hihs6238z89jg8ze9j9ijis61190q9hd9079i5gah56158z99ir8z89jgj9jw61290b9im9169idhei76129179k69209jvj5jx6129169kv91s9l0k3kn6129209jv92r9kcjxkq6128yw9jw8yv9krjck46158zf9kt9009krkml56138xi9k88xt9kxlhm56128zf9kt8zb9kzkmks6139049l390i9lrj9jy6138xh9iz8wj9j5jmkh6138wj9j58w69jukhl761291x9hm92m9imibjf6129719jv97r9k8ofp661194s9li94s9lknunw61495i9ms9509n7phq361192i9iz91k9izjak56119579i89589illsm46159589il95n9ifm4mj61196e9mb96q9m7poq06119449lo93j9lqn9ns21194e9l293z9leorp92129339hs92h9h5jbk421296n9j097f9j8nlob2119589kw95n9kknbns21395z9n395l9npq3qr21192r9jz9239kakjl821293z9k69419jclnmf2138ur9m78ui9m9pjpr2118uf9l98ue9laqoqp2118ut9m28ur9m7q4q92128tr9l88tw9lurarv2138v39lj8ur9lbrdrq2128ur9n38u69n2r2rl2128ua9iz8uf9jcmimv2168v69ij8v89j7nvoh2128u69jn8ud9jyn8nk2118ua9iz8uh9iqn8ni2138w89k78vf9k3prqi2138zp9c48zd9dgbud31l98zd9dg8z19emd3e61l88z19em8yp9fme6f51l78yp9fm8yd9ghf5g01l78yd9gh8y19h8g0gq1l68y19h88xq9htgqhc1l68xq9ht8xf9ibhchv1l58xf9ib8x69iohvia1l48x69io8wx9ixiail1l48wx9ix8wr9j3ilit1l38u69jn8tp9jrl7ln1158tp9kj8tj9kqmdml1148uh9iq8tx9ipmtnc1118tu9k78tp9kjm3mf1148tb9jp8sv9j4m1mo1128tp9jr8tu9k7lnm31148tb9jp8sx9k3m1mj1128sx9k38t29kkmjmz1118uf9jc8u69jno3og1158us9kk8up9kln0n31218v99k98us9kknoo61128tr9l88t59l7n3nn1128ur9lb8uf9l9nqo21128uh9iq8v69ijnvoi1128ua9iz8uo9hxnros1138uo9hx8tl9hrosps1128tl9hr8sx9ihpsqo1118vf9k38v99k9owp31128vu9kn8vp9l7pqq91158w39kj8vu9knqzr91158vp9l78v39ljq9qw1138t99mp8sx9mfp1pf1118vu9lr8vf9lyqrr61138wf9ic8w49iijbjm1128wg9hp8vo9hpkfl41118w89k78w79jkrrsc1118wa9l48w89k7qsrm1168vp9l78vu9lrq9qr1158w59mf8vf9mrrgs61138tw9lu8tr9mhospd1138t99mp8ti9ndpuqg1118w49ii8wr9j3jmkd1118vf9mr8ur9n3s6sv1138v79nl8uq9nntgtx1118ur9n38v79nlsvtg1128u69n28u99nitdts11291o9p69259panko03118zr9r78zf9rsotpf3118za9o28yz9ojm9mr3168zx9ni9019nxlhlv3138yk9o48yx9o3n7nj3178zy9pd90d9p4n6nn31290k9ma90a9n0kole3159019nx8zv9oelvma3128yz9oj8zh9opnyof3168yv9or8yd9p3ozpj3128zs9pi8zx9psoaok3138yl9q68z79qjqjr631391o9mt91v9nem6mq3129189on91p9omo0og31291o9mt9269mhm6mp1128zw9q690c9q8nwoa11390c9q890p9pxoaoq1128zy9qv8zr9r7ozpb1128yd9p38xw9pnnho51119059m28zh9mjk5kw1148zf9n28zx9nildlz1139279ns92m9o8ndnx1118yk9o48y49o1mtn85138z09nh8z29nnm9me5118zh9mj8zf9n2l8lp5149119n691o9mtm2mq51391v9ne9279nsnanr5128zs9pi8zy9pdnang51290p9px9149pnoaor5128yx9pu8yl9q6nso75148z79pe8zd9pcnang21490d9p490m9p1oeom2118y49o18xd9nsn6nw22190b9ls91d9ltk4l32119149pn91a9q6nno52118yl9q68yd9qoo6oo2118z19ne8z09nhm8mb4128zf9n28yq9n1mvnh4129269mh92r9mwmbmy4118zp9qo8zy9qvodon4128zx9ps8zw9q6pmpz4138xl9op8x29ovnuod4119069lq90b9lsjujz4159119n690l9nqm2mp41391p9om91o9p6n9nr1128z79qj8yz9qqoaok2118yx9o38za9o2mimu2178yq9n18yh9nanwo821190b9ls90k9mak4km515' };
+
+/* ===== 72-light.js ===== */
+/* ---------- 72-light: 光の樹, the tree of light ----------
+   What the small plant is going to be, drawn in lines and beads of light as in the nodes view: in the opening it rises out of
+   the sprout, and on the home screen it stands round the real tree for as long as that is small; the places of the game hang in
+   it. Its pieces are data (72-light-data, made by tools/tree-of-light.js from the tree's own painter), each with the moment at which
+   light from the foot reaches it, so it can grow along its own branches and a pulse of sap can run through it. */
+'use strict';
+
+const TreeLight = {
+  _p: null, _c: new Map(),
+  /** The pieces as numbers: where from and to (foot at 0 0, height 1, up is positive), when the light comes and has passed (0 to 1). */
+  pieces() {
+    if (this._p) return this._p; const s = LIGHT_TREE.d, n = Math.floor(s.length / 19), F = () => new Float32Array(n), P = { n, x0: F(), y0: F(), x1: F(), y1: F(), a: F(), b: F(), r: F(), h: [], k: [] };
+    for (let i = 0, j = 0; i < n; i++, j += 19) {
+      const v = (o, l) => parseInt(s.substr(j + o, l), 36); P.x0[i] = (v(0, 3) - 11664) / 1000; P.y0[i] = (v(3, 3) - 11664) / 1000; P.x1[i] = (v(6, 3) - 11664) / 1000; P.y1[i] = (v(9, 3) - 11664) / 1000;
+      P.a[i] = v(12, 2) / 1290; P.b[i] = Math.max(v(14, 2), v(12, 2) + 1) / 1290; P.h.push(LIGHT_TREE.hues[v(16, 1)]); P.k.push(s[j + 17]); P.r[i] = v(18, 1) / 1000;
+    }
+    return (this._p = P);
+  },
+  /** How wide a piece is drawn on a tree h high. */
+  w(P, i, h) { return Math.max(0.55, P.k[i] === 't' ? h * 0.0034 : P.k[i] === 'l' ? h * 0.0026 : Math.min(h * 0.020, P.r[i] * h * 0.26)); },
+  /** One piece (or its first part, up to where the light is at T). Trunk and limbs are strands that wind about each other, like the veins in the tree. */
+  _line(c, P, i, h, T, n) {
+    const u = T == null ? 1 : Math.max(0, Math.min(1, (T - P.a[i]) / (P.b[i] - P.a[i]))), x0 = P.x0[i] * h, y0 = -P.y0[i] * h, x1 = P.x1[i] * h, y1 = -P.y1[i] * h; c.beginPath();
+    if (!n) { c.moveTo(x0, y0); c.lineTo(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u); c.stroke(); return; }
+    const l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / l, ny = (x1 - x0) / l, q = P.r[i] * h * 0.95, at = (y, t) => q * (P.k[i] === 't' ? TS.ss(-0.01, 0.13, y) : 1) * TS.ss(1.02, 0.55, y) + 0.4;
+    for (let j = 0; j < n; j++) { const o = t => Math.sin(j * 6.2832 / n + t * (P.k[i] === 't' ? 24 : 30) + j * 0.7), a = at(P.y0[i]) * o(P.a[i]), b = at(P.y1[i]) * o(P.b[i]), bx = x1 + nx * b, by = y1 + ny * b, ax = x0 + nx * a, ay = y0 + ny * a; c.moveTo(ax, ay); c.lineTo(ax + (bx - ax) * u, ay + (by - ay) * u); } c.stroke();
+  },
+  /** How many strands a piece has. */
+  n(P, i) { return P.k[i] === 't' ? 5 : P.k[i] === 'l' ? 2 : 0; },
+  /* The leaves: each twig that the light has reached opens one, a katsura leaf in light, round, with a notch where its stalk begins and veins
+     that fan out from there. They open a moment after the twig is lit (OPEN), so a wave of leaves runs up the tree behind the wave of light. */
+  OPEN: 0.05,
+  /** Which pieces carry a leaf, where it looks, how large it is and its colour: decided once, the same on every visit. The colours follow the light of
+      the picture: gold on the side of the Sun (right, low), green and teal in the middle, blue and violet in the shade, and here and there a young leaf in rose,
+      as katsura leaves are in spring. Every third leaf lies behind the others, darker. */
+  leaves(P) {
+    if (P.lf) return P.lf; const o = P.lf = [], R = [[1, 38], [0.66, 48], [0.40, 72], [0.16, 128], [-0.08, 158], [-0.38, 180], [-0.68, 208], [-1, 250]], at = v => { v = Math.max(-1, Math.min(1, v)); for (let k = 1; k < R.length; k++) if (v >= R[k][0]) { const u = (v - R[k][0]) / (R[k - 1][0] - R[k][0]); return Math.round((R[k][1] + (R[k - 1][1] - R[k][1]) * u) / 9) * 9; } return 246; };
+    for (let i = 0; i < P.n; i++) {
+      if (P.k[i] === 't' || P.k[i] === 'l') continue; const dx = P.x1[i] - P.x0[i], dy = P.y1[i] - P.y0[i], ox = P.x1[i] * 1.5, oy = P.y1[i] - 0.52, l = Math.hypot(dx, dy) || 1, m = Math.hypot(ox, oy) || 1, a = Math.atan2(-(dy / l + 0.9 * oy / m), dx / l + 0.9 * ox / m);
+      for (let k = 0; k < 2; k++) { const u = ((i * 7919 + 13 + k * 431) % 1009) / 1009, v = ((i * 104729 + 7 + k * 613) % 997) / 997, w = ((i * 6101 + 3 + k * 211) % 991) / 991; if (k && u > 0.55) continue; const back = k > 0, tone = P.x1[i] * 1.25 - (P.y1[i] - 0.60) * 1.15 + (w - 0.5) * 0.52;
+        o.push({ i, a: a + (v - 0.5) * (back ? 3.4 : 1.5), r: (P.k[i] === '2' ? 0.0170 : 0.0098 + 0.0052 * u) * (back ? 1.12 : 1), h: !back && w > 0.945 ? 342 : at(tone), back, o: back ? 0.9 : 0.66 + 0.34 * ((i * 3571 + 17) % 101) / 101, x: back ? (v - 0.5) * 0.016 : 0, y: back ? (w - 0.5) * 0.016 : 0 }); }
+    }
+    o.sort((p, q) => (q.back ? 1 : 0) - (p.back ? 1 : 0)); return o;
+  },
+  /** One leaf of light of a colour, 96 points wide, its stalk at the left. */
+  leaf(H, back) {
+    const k = 'l' + H + (back ? 'b' : ''), Z = H > 55 && H < 165 ? 0.66 : H > 300 ? 0.72 : 0.84; let s = this._c.get(k); if (s) return s; s = document.createElement('canvas'); s.width = s.height = 96; const q = s.getContext('2d'); q.translate(18, 48); const B = new Path2D('M0 0C-7 -7 -6 -24 12 -26C34 -28 52 -12 62 0C52 12 34 28 12 26C-6 24 -7 7 0 0Z'), g = q.createRadialGradient(6, -3, 1, 20, 0, 48);
+    if (back) { g.addColorStop(0, TS.hsl(H, 58, 40, 0.9)); g.addColorStop(1, TS.hsl(H + 14, 56, 20, 0.85)); q.fillStyle = g; q.fill(B); q.strokeStyle = TS.hsl(H, 58, 50, 0.4); q.lineWidth = 2; q.stroke(B); this._c.set(k, s); return s; }
+    g.addColorStop(0, TS.hsl(H, 100 * Z, 92, 1)); g.addColorStop(0.28, TS.hsl(H, 96 * Z, 76, 0.97)); g.addColorStop(0.68, TS.hsl(H + 4, 88 * Z, 55, 0.94)); g.addColorStop(1, TS.hsl(H + 12, 86 * Z, 37, 0.92));
+    q.shadowColor = TS.hsl(H, 95 * Z, 60, 0.75); q.shadowBlur = 15; q.fillStyle = g; q.fill(B); q.shadowBlur = 0; q.strokeStyle = TS.hsl(H, 96, 84, 0.55); q.lineWidth = 2; q.lineJoin = 'round'; q.stroke(B); q.lineWidth = 1.7; q.strokeStyle = TS.hsl(H, 96, 95, 0.60); q.beginPath(); for (const a of [-0.95, -0.5, 0, 0.5, 0.95]) { const l = 50 - Math.abs(a) * 24; q.moveTo(0, 0); q.quadraticCurveTo(Math.cos(a) * l * 0.5, Math.sin(a) * l * 0.62, Math.cos(a) * l, Math.sin(a) * l * 0.78); } q.stroke(); this._c.set(k, s); return s;
+  },
+  _leaf(c, P, L, h, o) { const r = L.r * h * o; if (r < 0.4) return; c.save(); c.globalAlpha *= L.o; c.translate((P.x1[L.i] + L.x) * h, -(P.y1[L.i] + L.y) * h); c.rotate(L.a); c.drawImage(this.leaf(L.h, L.back), -r * 0.60, -r * 1.55, r * 3.1, r * 3.1); c.restore(); },
+  /** Draws every piece whose light came after T0 and not later than T1, for good: on a sheet that is kept, so a growing tree costs only what is new. */
+  ink(c, h, T0, T1) {
+    const P = this.pieces(), A0 = c.globalAlpha; c.save(); c.lineCap = 'round'; c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < P.n; i++) {
+      if (!(P.b[i] > T0 && P.b[i] <= T1)) continue; const w = this.w(P, i, h), n = this.n(P, i), wood = n > 0, H = P.h[i], s = wood ? 70 : 78, f = P.k[i] === 't' ? 1 - 0.55 * TS.ss(0.30, 0.62, P.y0[i]) : 1; c.lineCap = 'butt'; c.globalCompositeOperation = wood ? 'screen' : 'lighter'; c.globalAlpha = A0 * f;
+      c.strokeStyle = TS.hsl(wood ? 38 : H, s, 58, wood ? 0.07 : 0.06); c.lineWidth = w * 5 + 2; this._line(c, P, i, h, null, n); c.strokeStyle = TS.hsl(wood ? 42 : 40, s, 66, wood ? 0.26 : 0.16); c.lineWidth = w * (wood ? 1.9 : 1.3) + 0.4; this._line(c, P, i, h, null, n); c.lineCap = 'round'; c.strokeStyle = wood ? 'rgba(255,236,190,0.62)' : 'rgba(255,232,190,0.34)'; c.lineWidth = w * (wood ? 0.72 : 0.5); this._line(c, P, i, h, null, n);
+    }
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = A0 * 0.92; for (const L of this.leaves(P)) { const b = P.b[L.i] + this.OPEN; if (b > T0 && b <= T1) this._leaf(c, P, L, h, 1); }
+    c.restore();
+  },
+  /** The tips where the light is just arriving. */
+  tips(c, h, T, a) {
+    const P = this.pieces(); c.save(); c.lineCap = 'round'; c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < P.n; i++) { if (!(P.a[i] < T && P.b[i] > T)) continue; const u = (T - P.a[i]) / (P.b[i] - P.a[i]), w = this.w(P, i, h); c.strokeStyle = 'rgba(255,244,214,' + (0.8 * a).toFixed(3) + ')'; c.lineWidth = w; this._line(c, P, i, h, T, this.n(P, i)); this.spark(c, (P.x0[i] + (P.x1[i] - P.x0[i]) * u) * h, -(P.y0[i] + (P.y1[i] - P.y0[i]) * u) * h, h * 0.014 + w, a); }
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 0.92 * a; for (const L of this.leaves(P)) { const b = P.b[L.i], u = (T - b) / this.OPEN; if (u > 0 && u < 1) this._leaf(c, P, L, h, u * (2 - u)); }
+    c.restore();
+  },
+  /** A pulse of sap: the wood a wave of light is running through shines, and each leaf it reaches glows up; at T; wide: how long the wave is. */
+  pulse(c, h, T, wide, a) {
+    const P = this.pieces(), q = i => { const d = (T - P.b[i]) / wide; return d > 0 && d < 1 ? Math.sin(Math.PI * d) * a : 0; }; c.save(); c.lineCap = 'round'; c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < P.n; i++) { if (P.k[i] !== 't' && P.k[i] !== 'l') continue; const v = q(i); if (v < 0.01) continue; const w = this.w(P, i, h); c.strokeStyle = 'rgba(255,228,160,' + (0.42 * v).toFixed(3) + ')'; c.lineWidth = w * 1.2 + 0.5; this._line(c, P, i, h, null, this.n(P, i)); }
+    for (const L of this.leaves(P)) { if (L.back) continue; const v = q(L.i); if (v < 0.02) continue; c.globalAlpha = Math.min(1, 0.36 * v); this._leaf(c, P, L, h, 1 + 0.10 * v); if (L.i % 9 === 0) { c.globalAlpha = 1; this.spark(c, P.x1[L.i] * h, -P.y1[L.i] * h, h * 0.017, v * 0.5, L.h); } }
+    c.restore();
+  },
+  /** A small soft light. */
+  spark(c, x, y, r, a, hue) {
+    if (!(a > 0.004)) return; let s = this._c.get('s' + (hue || 0)); if (!s) { s = document.createElement('canvas'); s.width = s.height = 64; const q = s.getContext('2d'), g = q.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fffdf2'); g.addColorStop(0.16, hue ? TS.hsl(hue, 95, 86, 0.95) : 'rgba(255,238,188,0.95)'); g.addColorStop(0.42, hue ? TS.hsl(hue, 90, 66, 0.32) : 'rgba(255,206,120,0.32)'); g.addColorStop(1, 'rgba(255,190,90,0)'); q.fillStyle = g; q.fillRect(0, 0, 64, 64); this._c.set('s' + (hue || 0), s); }
+    const A = c.globalAlpha; c.globalAlpha = A * Math.min(1, a); c.drawImage(s, x - r, y - r, r * 2, r * 2); c.globalAlpha = A;
+  },
+  /** The whole tree, h high, painted once and kept: { c: the sheet, x, y: where its foot is on it (in points), w, h }. */
+  sheet(h, dpr) {
+    const k = Math.round(h) + 'x' + dpr, had = this._c.get(k); if (had) return had; for (const q of this._c.keys()) if (/^\d+x/.test(q)) this._c.delete(q);
+    const S = this.blank(h, dpr); this.ink(S.q, h, -1, 9); this._c.set(k, S); return S;
+  },
+  blank(h, dpr) { const w = Math.ceil(h * (LIGHT_TREE.half * 2 + 0.12)), H = Math.ceil(h * 1.10), c = document.createElement('canvas'); c.width = Math.ceil(w * dpr); c.height = Math.ceil(H * dpr); const q = c.getContext('2d'); q.setTransform(dpr, 0, 0, dpr, 0, 0); q.translate(w / 2, h * 1.05); return { c, q, x: w / 2, y: h * 1.05, w, h: H }; },
+  /** Where a place of the game hangs: on the tree itself, as a share of its height (x from the middle, y up). */
+  SPOT: { quiz: [-0.235, 0.80], talk: [0.315, 0.575], practice: [0.008, 0.20] }
+};
+
 /* ===== 72-ui-home.js ===== */
 /* ---------- 72-ui-home: Today, Library, adding media, the stage map, timing tool, listen-through ---------- */
 'use strict';
@@ -32682,10 +32903,8 @@ function typeLabel(t) { return t === 'song' ? 'Song' : t === 'anime' ? 'Anime / 
 Views.today = {
   render(root) {
     const p = Game.p, d = Game.day();
-    const hr = new Date().getHours();
-    const greet = hr < 11 ? ['おはよう', 'Good morning'] : hr < 18 ? ['こんにちは', 'Hello'] : ['こんばんは', 'Good evening'];
     const page = h('div.page');
-    page.appendChild(pageHead(greet[0], greet[1], jpDate() + ' · ' + new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })));
+    root.appendChild(TreeHome.el());                                                          // the tree, and on it the way to everything (73-treehome)
     const inst = PhoneApp.banner(); if (inst) page.appendChild(inst);
     for (const el of [Backups.card(), this.lost()]) if (el) page.appendChild(el);              // two saves (34-backup), or a lesson that did not open
     if (!p.level) page.appendChild(this.welcome());
@@ -32700,7 +32919,7 @@ Views.today = {
     if (!(p.level || Srs.items.size || Lib.list.length)) page.appendChild(this.plan());
     if (Views.make.available() && p.level) page.appendChild(h('section.make-today', h('h2', duo('新しい歌', 'Learn a new song')), makeBox({ id: 'today-make', label: 'Make a lesson', placeholder: 'Any song, “… opening”, or a YouTube link' })));
     page.appendChild(this.figures());
-    root.appendChild(page);
+    root.appendChild(h('div.ho-sheet', page));
   },
   /** A lesson that could not be read: which one, that the rest is safe, and the way to take it off the list. */
   lost() {
@@ -32712,14 +32931,16 @@ Views.today = {
       h('div.btn-row', away ? null : btn('Take ' + (one ? 'it' : 'them') + ' off my list', { onclick: () => confirmModal('Take ' + (one ? 'it' : 'them') + ' off your list?', 'The words you learned from ' + (one ? 'it' : 'them') + ' stay in your garden. If you have an older backup with ' + (one ? 'this lesson' : 'these lessons') + ', it is not changed.', 'Take off', off) }),
         btn('Not now', { cls: 'ghost', onclick: () => { this._lostLater = true; App.render(false); } })));
   },
+  /** Where the learner starts from, and what that means for furigana and rōmaji (asked here or at the end of the opening). */
+  setLevel(id) {
+    const p = Game.p; p.level = id;
+    if (id === 'zero') { p.settings.romaji = true; p.settings.furi = 'all'; }
+    else if (id === 'n4' || id === 'n3') { p.settings.furi = 'new'; p.settings.romaji = false; }
+    else { p.settings.romaji = false; p.settings.furi = 'all'; }
+    Game.touch();
+  },
   welcome() {
-    const pickLevel = id => {
-      const p = Game.p; p.level = id;
-      if (id === 'zero') { p.settings.romaji = true; p.settings.furi = 'all'; }
-      else if (id === 'n4' || id === 'n3') { p.settings.furi = 'new'; p.settings.romaji = false; }
-      else { p.settings.romaji = false; p.settings.furi = 'all'; }
-      Game.touch(); App.render(false);
-    };
+    const pickLevel = id => { this.setLevel(id); App.render(false); };
     return h('section.welcome',
       h('h2', h('span', { lang: 'ja' }, 'はじめまして'), ' ', h('small', 'Nice to meet you')),
       h('p', 'Kotonoha turns a song or an episode you love into a lesson: you listen, take each line apart, then prove you understood it. Where are you starting from?'),
@@ -32738,7 +32959,6 @@ Views.today = {
       h('div.goal-main',
         h('h2', duo('今日の光', 'Today’s light')),
         h('div.goal-num', h('b', String(d.x)), h('span', ' / ' + goal + ' XP')),
-        Tree.card(),
         h('p.sub', d.g ? 'Today’s light has reached the crown. Anything more is a bonus.' : left + ' XP until the light reaches the crown. What you learn rises through your tree: every answer, line and listen counts, right or wrong.')),
       h('div.goal-week',
         h('p.week-n', h('span', { lang: 'ja' }, '今週'), ' ', h('b', String(n)), ' ' + (n === 1 ? 'day' : 'days') + ' this week'),
@@ -32820,7 +33040,7 @@ function songPicker(m, id, after) {
 Views.library = {
   render(root) {
     const page = h('div.page');
-    page.appendChild(pageHead('教材', 'Library', 'Your hub for real Japanese. Each song, episode, broadcast or book becomes a path of short stages with a test at the end, and grows leaves on its branch of the tree.',
+    page.appendChild(pageHead('教材', 'Library', 'Each song, show, photo or book becomes a short path of stages with a test at the end.',
       btn('Add media', { cls: 'primary', icon: 'plus', onclick: () => App.go('import') })));
     if (Views.make.available()) page.appendChild(h('section.find-card.make-card', h('h2', duo('歌を足す', 'Add a song')), makeBox({ id: 'lib-make' }),
       h('p.fine', 'The words, their timing, the English and the video are found for you. For several at once, ', h('a', { href: '#', onclick: e => { e.preventDefault(); App.go('quiz', {}); } }, 'pick from well-known songs or your anime list'), '; for any opening or ending, ', h('a', { href: '#songbook', onclick: e => { e.preventDefault(); App.go('songbook', {}); } }, 'look in the song book'), '; for one show’s openings, ', h('a', { href: '#', onclick: e => { e.preventDefault(); App.go('find', {}); } }, 'browse by anime'), '. Files and episodes: Add media, above.')));
@@ -33507,6 +33727,470 @@ Views.through = {
       this.ctl = playRange(m, 0, m.lines.length - 1, { onLine: i => { this.cur = i; this.draw(); }, onEnd: () => { this.ctl = null; this.done = true; if (App.cur === 'through') this.draw(); } });
     }
     this.draw();
+  }
+};
+
+/* ===== 73-opening.js ===== */
+/* ---------- 73-opening: 開幕「ひとつの種」, what someone sees who opens the game for the first time ----------
+   Aaron, 1 January 2027: "on first install the seed grows into the tree sprout starting the beginning of the learning journey it
+   needs to captivate the populace making them want to learn Japanese". About a minute and a half, in six pictures:
+     1  darkness and one small light; a touch wakes it (and lets the page make sound)
+     2  the heart as its seed: the sentence the game is named after (Ki no Tsurayuki, 905), while the camera finds the seed in the earth
+     3  three words, 種 芽 葉, written in light stroke by stroke and said aloud. With each of them the plant does what the word says,
+        and it is the learner's touch that lets it
+     4  言 + 葉 = 言葉: in Japanese every word is a leaf
+     5  the tree this can become, in light (72-light), out into the sky; in four of its leaves, what it is for: songs, stories, people, the world
+     6  back to the small sprout in its pot; the name of the game; Kotohana asks where to begin
+   Everything is painted by the tree's own painter (ZW, 64-tree-*), so the sprout at the end is the learner's own. The three words are in
+   the garden afterwards, and what they earned has made the seed on the tree page a sprout as well.
+   Shown once, to someone with nothing saved; "Skip" leads to the question; Settings plays it again. With reduced motion the camera
+   does not travel. Spoken lines: src/data/opening (tools/opening); without them the game's own voice reads. */
+'use strict';
+
+const Opening = {
+  ID: 'shusei', END: 0.152,
+  KJ: { '種': ['M38.5,14.88c0.18,0.82-0.34,1.79-0.91,2.32C34.58,19.95,27.13,23.54,15,27.75', 'M10.99,41.6c1.84,0.4,4.17,0.37,6.04,0.2c6.32-0.58,18.3-2.14,23.98-2.97c1.03-0.15,2.32-0.21,2.97,0', 'M30.08,24.16c1.01,1.01,1.41,2.47,1.41,3.94c0,0.67,0,41.86-0.04,60.15c-0.01,4.26-0.02,7.27-0.03,8.25', 'M30.18,41.47c0,1.41-0.42,2.71-0.79,3.58C25.05,55.32,17.72,67.09,10,75.5', 'M34,46.5c3.98,2.62,7.35,7.88,9.5,11.25', 'M80.12,13.62c-0.06,1.07-0.54,1.81-1.29,2.31c-3.48,2.33-11.91,6.51-26.81,9.59', 'M46.42,33.74c2.58,0.51,4.98,0.37,7.44,0.09c9.02-1.01,25.15-2.69,34.41-3.52c2.42-0.22,4.59-0.31,6.98,0.17', 'M49.85,43.81c0.85,0.85,1.52,2.06,1.7,3.25c0.56,3.87,1.5,10.58,2.47,18.29c0.16,1.31,0.33,2.64,0.49,4', 'M52.43,45.45c11.42-1.5,25.46-3.16,33.2-3.89c3.65-0.34,5.25,0.45,4.77,4.08c-0.51,3.93-1.4,10.01-2.5,15.73c-0.28,1.46-0.57,2.89-0.88,4.26', 'M53.64,55.96C62,54.75,80.62,53,88.19,52.89', 'M55.41,66.9c10.63-1.4,20.94-2.19,30.88-2.61', 'M68.9,23.36c0.74,0.74,1.18,2.01,1.18,3.34c0,1.03-0.19,55.79-0.19,64.76', 'M51.27,78.88c2.23,0.49,3.94,0.48,5.75,0.25c7.93-1.01,18.91-1.96,26.35-2.6c1.8-0.16,3.42-0.4,5.17,0.16', 'M43.48,93.62c3.64,0.76,6.16,0.52,9.03,0.3c11.87-0.89,23.55-2.15,36.36-2.52c2.98-0.09,5.88-0.25,8.78,0.49'], '芽': ['M19.75,24.02c3.25,0.48,5.96,0.38,8.76,0.1c13.55-1.31,40.4-4.37,54.62-4.99c2.96-0.13,5.97-0.32,8.88,0.39', 'M37.75,12c1.68,1.37,2.22,1.79,2.4,2.63c1.68,7.88,2.37,15.01,2.85,17.87', 'M68.58,9.5c0.54,1.12,0.75,2.19,0.51,3.39c-1.41,7.01-1.8,10.02-3.34,16.61', 'M31,40.9c3.12,0.35,5.6,0.02,8.27-0.29c7.48-0.86,23.96-3.23,33.1-4.15c2.33-0.23,4.58-0.35,6.88,0.16', 'M37.75,42c0.88,0.88,1.25,2.16,1.25,3.25c-0.01,4.98-0.25,12.5-0.25,16', 'M21.25,62.9c3.12,0.6,5.67,0.45,8.26,0.17c12.58-1.36,39.39-4.54,52.74-5.52c3.12-0.23,6.4-0.6,9.5,0.07', 'M66.27,39.58c1.2,1.2,1.76,2.54,1.76,4.27c0,14.56-0.26,42.91-0.26,47.87c0,8.12-4.91,3.42-8.71,0.25', 'M61.88,60.25c0,1.12-0.5,1.98-1.33,3.15C54.74,71.58,38,85.07,16.75,93.75'], '葉': ['M22,22.52c2.62,0.48,5.49,0.42,8.12,0.19c12.52-1.09,36.01-3.56,49.76-4.08c3.04-0.11,6-0.12,9.12,0.4', 'M39.38,12.5c1.16,1.13,1.53,1.47,1.65,2.17c1.16,6.51,1.9,12.96,2.23,15.33', 'M69.19,10.75c0.43,1.2,0.54,2.48,0.14,3.7c-1.83,5.7-2.5,8-4.58,13.55', 'M13.66,43.22c3.72,0.53,7.37,0.26,10.61,0.02c14.48-1.06,46.23-3.85,62.24-4.6c3.18-0.15,6.12-0.26,9.59,0.23', 'M52.8,31.3c0.95,0.95,1.49,2.2,1.51,3.26c0.05,2.52,0.21,7.29,0.37,12.94c0.04,1.52,0.08,3.06,0.12,4.59', 'M73.49,29.75c0.64,1.12,0.95,2.37,0.77,3.76c-0.5,3.86-1,8.61-2.1,14.58', 'M55.3,50.75c3.11-0.27,10.67-0.95,15.33-1.31c1.83-0.14,3.2-0.23,3.69-0.23', 'M34.33,33.07c0.86,0.86,1.48,1.97,1.51,2.76c0.28,6.54,0.28,14.04,0.28,19.86c0,2.91,0.75,3.98,3.15,3.83c11.91-0.72,25.56-1.63,35.85-2.06c2.54-0.11,4.98-0.12,7.48,0.38', 'M23.75,73c3.25,0.75,6.03,0.59,9.25,0.27c11.43-1.15,31.42-2.5,45.25-3.29c2.9-0.17,5.19-0.04,8,0.53', 'M53.25,61.5c0.94,0.94,1.25,2.47,1.25,3.5c0,2.31,0,19.48-0.13,29.38c-0.03,2.42-0.07,4.4-0.12,5.62', 'M51.5,72.5c0,1.25-0.88,2.25-1.71,3.16c-7.15,7.98-20.6,17.83-33.04,22.09', 'M55.38,72c4.21,2.92,19.04,14.22,26.22,19.23c2.4,1.68,4.28,2.9,7.16,3.65'], '言': ['M48.38,11.25c4.38,2.5,8.88,7.75,10.38,11.5', 'M14.88,33.98c2.52,0.54,6.91,0.76,9.42,0.54c22.95-2.02,40.82-4.02,59.99-4.73c4.2-0.16,6.73,0.26,8.83,0.53', 'M38.63,46.65C40,47,41,47,42.45,46.88c7.06-0.6,18.6-2.27,22.81-2.6c1.86-0.15,3.36-0.15,4.74,0.22', 'M37.88,61.4c1.5,0.23,2.75,0.35,4.16,0.23c7.68-0.67,20.23-2.28,24.8-2.85c2.16-0.27,3.66-0.15,5.17,0.22', 'M37,74.75c0.81,0.81,1.4,1.76,1.53,2.77c0.85,6.73,1.9,11.43,2.89,18.45c0.18,1.24,0.35,2.43,0.54,3.53', 'M39.53,76.74c9.24-1.7,22.59-3.37,30.29-4.25c2.21-0.25,3.55,1.17,3.24,2.32c-0.69,2.52-3.74,12.7-4.94,16.98', 'M42.2,95.16c6.19-0.53,16.55-1.39,25.32-2.22c1.33-0.13,2.73-0.12,3.95-0.12'] },
+  WORDS: [
+    { id: 'tane', w: '種', r: 'たね', g: 'seed', ja: 'これは、{種|たね}。', en: 'This is a seed.', ask: 'Say it aloud, then touch the seed', to: 0.070, s: 3.2, hue: 44 },
+    { id: 'me', w: '芽', r: 'め', g: 'sprout', ja: '{芽|め}が、{出|で}た！', en: 'A sprout has come up!', ask: 'Say it, and let it up into the light', to: 0.1235, s: 3.4, hue: 96 },
+    { id: 'ha', w: '葉', r: 'は', g: 'leaf', ja: '{葉|は}が、ひらいた！', en: 'The leaves have opened!', ask: 'Say it, and open the leaves', to: 0.152, s: 2.8, hue: 140 }
+  ],
+  LEAVES: [
+    { id: 'v1', scene: 'nodojiman', near: [1.10, 0.5, 0.45], ja: '{歌|うた}が、わかる。', en: 'The songs you love start to speak.' },
+    { id: 'v2', scene: 'yokagura', ja: '{物語|ものがたり}が、{聞|き}こえる。', en: 'Stories reach you in their own voice.' },
+    { id: 'v3', scene: 'shop hana', near: [1.55, 0.60, 0.50], ja: '{人|ひと}と、{話|はな}せる。', en: 'You can talk with the people there.' },
+    { id: 'v4', scene: 'shinkansen', ja: '{世界|せかい}が、ひろがる。', en: 'Your world grows.' }
+  ],
+  /** How long each recording is, in seconds (for when it cannot be heard). */
+  LONG: { uta1: 2.9, uta2: 3.7, tane: 2.6, me: 2.2, ha: 2.5, kotoba: 4, v1: 1.8, v2: 2.4, v3: 1.9, v4: 2.2, hello: 2.8, grow: 2, level: 2.2, go: 1.9 },
+
+  /** For someone who has nothing here yet. */
+  due() { const p = typeof Game !== 'undefined' && Game.p; return !!(p && !p.opened && !p.level && !(p.xp > 0) && !Srs.items.size && !Lib.list.length && this.can()); },
+  /** Whether this browser can paint it. */
+  can() { try { return typeof ZW !== 'undefined' && !!document.createElement('canvas').getContext('2d'); } catch (e) { return false; } },
+
+  /* ----- the window ----- */
+  /** Plays it. o.again: from Settings, without the question and without earning. Resolves when it is over. */
+  open(o) {
+    if (this.S) return this.S.done; o = o || {}; const q = (s, a, ...k) => h(s, a, ...k), S = this.S = { o, t: 0, at: performance.now(), tw: [], P: { z: 7, fx: 0, fy: 0.085, ax: 0.5, ay: 0.5, g: 0, lit: 0.02, dark: 1, dawn: 0, T: -1, la: 1, far: 0, rise: 0, pulse: 0, veil: 0, spark: 1, shade: 0 }, still: (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })(), mute: false, learned: 0, motes: [] };
+    S.done = new Promise(ok => { S.end = ok; });
+    S.cv = q('canvas.op-cv', { 'aria-hidden': 'true' }); S.c = S.cv.getContext('2d', { alpha: false });
+    S.touch = q('button.op-touch', { type: 'button', onclick: () => this.touched() }); S.text = q('div.op-text', { 'aria-live': 'polite' }); S.ask = q('p.op-ask'); S.leaves = q('div.op-leaves', { 'aria-hidden': 'true' });
+    S.quiet = q('button.op-b', { type: 'button', 'aria-pressed': 'false', 'aria-label': 'Sound off', title: 'Sound', onclick: () => this.setMute(!S.mute) }, icon('speaker', 18));
+    S.skip = q('button.op-b.op-skip', { type: 'button', onclick: () => this.skip() }, o.again ? 'Close' : 'Skip');
+    S.el = q('dialog.op', { 'aria-label': 'Opening: one seed' }, S.cv, S.leaves, S.touch, S.text, S.ask, q('div.op-top', S.quiet, S.skip)); S.el.addEventListener('cancel', e => { e.preventDefault(); this.skip(); });
+    document.body.appendChild(S.el); try { S.el.showModal(); } catch (e) { S.el.setAttribute('open', ''); } document.documentElement.classList.add('op-on');
+    this._size = () => this.size(); window.addEventListener('resize', this._size); this.size(); S.touch.focus({ preventScroll: true });
+    const loop = () => { if (this.S !== S) return; try { this.frame(); } catch (e) { if (!S.err) { S.err = 1; console.error('opening', e); } } S.raf = requestAnimationFrame(loop); }; S.raf = requestAnimationFrame(loop);
+    this.play(S).catch(e => { if (e !== this.OVER) { console.error('opening', e); this.close(); } });
+    return S.done;
+  },
+  OVER: { over: 1 },
+  close() {
+    const S = this.S; if (!S) return; this.S = null; if (S.slow) TreeHome.slow = true; cancelAnimationFrame(S.raf); window.removeEventListener('resize', this._size); OpSound.stop(1.2); this.hush(S); if (S.wake) S.wake(Opening.OVER);
+    document.documentElement.classList.remove('op-on'); S.el.classList.add('gone'); setTimeout(() => { try { S.el.close(); } catch (e) {} S.el.remove(); }, S.still ? 0 : 700);
+    if (!S.o.again && Game.p && !Game.p.opened) { Game.p.opened = now(); Game.touch(); } S.end(true);
+  },
+  setMute(m) { const S = this.S; S.mute = m; OpSound.vol(m ? 0 : 1); if (S.au) S.au.muted = m; S.quiet.setAttribute('aria-pressed', m ? 'true' : 'false'); S.quiet.classList.toggle('off', m); mount(S.quiet, icon(m ? 'mute' : 'speaker', 18)); },
+  /** To the question at once (or out, when it is played again). */
+  skip() { const S = this.S; if (!S) return; if (S.o.again || S.asked) { if (S.asked && !S.o.again) return; this.close(); return; } S.cut = true; this.hush(S); if (S.wake) { const w = S.wake; S.wake = null; w(this.OVER); } },
+  /** A touch: goes on when something waits for it, and shortens what only takes its time. */
+  touched() { const S = this.S; if (!S || !S.wake || !S.open) return; const w = S.wake; S.wake = null; w(); },
+
+  /* ----- time ----- */
+  /** Moves parameters to new values in s seconds. */
+  to(v, s, ease) { const S = this.S; if (!S) return; if (S.still && s > 0.6) s = 0.6; for (const k in v) { S.tw = S.tw.filter(w => w.k !== k); S.tw.push({ k, a: S.P[k], b: v[k], t: S.t, s: Math.max(0.001, s || 0.001), e: ease || 'io' }); } },
+  EASE: { io: u => u * u * u * (u * (u * 6 - 15) + 10), out: u => 1 - Math.pow(1 - u, 3), in: u => u * u, lin: u => u },
+  /** Waits: for s seconds (a touch ends it sooner when open), or for a touch alone (s null). */
+  wait(s, open) {
+    const S = this.S; return new Promise((ok, no) => { if (!S || this.S !== S) { no(this.OVER); return; } let tm = 0; const w = e => { clearTimeout(tm); if (S.wake === w) S.wake = null; if (e) no(e); else ok(); }; S.wake = w; S.open = s == null || !!open; if (S.cut) { S.cut2 = 1; w(this.OVER); return; } if (s != null) tm = setTimeout(() => w(), s * 1000); });
+  },
+  async until(f, ms) { const t0 = performance.now(); while (!f() && performance.now() - t0 < ms) await sleep(40); return !!f(); },
+
+  /* ----- voice ----- */
+  hush(S) { try { if (S.au) S.au.pause(); } catch (e) {} if (S.spoke) { S.spoke = 0; Voice.stop(); } },
+  /** One recorded line; the game's own voice where the recording is missing. Resolves with its length in seconds. */
+  say(id, ja) {
+    const S = this.S; if (!S) return 0; const au = S.au || (S.au = new Audio()); this.hush(S); au.muted = S.mute; au.onerror = () => { au.onerror = null; if (ja && this.S === S && !S.mute && Voice.available()) { S.spoke = 1; Voice.speak(SR.say(ja), { who: 'kotohana' }); } };
+    OpSound.duck(this.LONG[id] || 2); au.src = this.file(id); const r = au.play(); if (r && r.catch) r.catch(() => {}); return this.LONG[id] || 2;
+  },
+
+  V: "99bbb4ac",
+  file(id) { return this._snd && this._snd.get(id) || this.path(id); },
+  path(id) { return Offline.BASE + 'opening/' + id + '.mp3' + (this.V ? '?v=' + this.V : ''); },
+
+  /** On the web the recordings are fetched beforehand, so that each begins at once, and the phone app keeps them (the walk works without a connection); in a folder on a PC the files themselves are played. */
+  async sounds(only) { if (!/^https?:$/.test(location.protocol)) return; const M = this._snd || (this._snd = new Map()); for (const id of (only || Object.keys(this.LONG).concat(NAV.map(n => n.id)))) { if (M.has(id)) continue; try { const r = await fetch(this.path(id)); if (r.ok) M.set(id, URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'audio/mpeg' }))); } catch (e) {} } },
+
+  /* ----- the play ----- */
+  async play(S) {
+    try { await this.film(S); } catch (e) { if (e !== this.OVER || this.S !== S) throw e; }
+    if (S.o.again) { this.close(); return; } S.cut = false; await this.meet(S); this.close();
+  },
+  async film(S) {
+    const P = S.P, still = S.still;
+    // 1 · one light
+    const ready = this.prepare(S); S.text.replaceChildren(); this.to({ spark: 1 }, 0.1); await this.wait(1.1); await Promise.race([ready, sleep(7000)]); this.prompt('{触|ふ}れてみて', 'Touch the light', 'With sound, if you can'); await this.wait(null);
+    OpSound.start(S.mute); OpSound.mode('dark'); OpSound.bell(62, 0.05, 0.16); this.prompt(); this.to({ lit: 0.33, spark: 0 }, 4.2, 'out'); this.to({ z: 5.2, ay: 0.46 }, 9); this.to({ ax: S.W < S.H ? 0.33 : 0.40 }, 6); this.to({ pulse: 1 }, 0.25, 'out'); await this.wait(1.3); this.to({ pulse: 0 }, 1.6);
+    // 2 · the human heart as its seed
+    const V = h('div.op-verse', h('p.op-v1', { lang: 'ja' }, this.ink('{人|ひと}の{心|こころ}を{種|たね}として', 0)), h('p.op-v2', { lang: 'ja' }, this.ink('{万|よろず}の{言|こと}の{葉|は}とぞなれりける', 3.4))), E = h('div.op-sub', h('p', 'The human heart is its seed,'), h('p.late', 'and it grows into countless leaves of words.'), h('small', 'Ki no Tsurayuki on the songs of Japan, in the year 905'));
+    S.text.replaceChildren(V, E); await this.wait(this.say('uta1') + 0.5); await this.wait(this.say('uta2') + 2.3, true); await this.fade(S, 0.7);
+    // 3 · three words
+    for (const w of this.WORDS) await this.word(S, w);
+    // 4 · a word is a leaf
+    const A = h('div.op-sum', this.kanji('言', 50, 'say', 'op-gen'), h('i', '＋'), this.kanji('葉', 140, 'leaf', 'op-had')); S.text.replaceChildren(A); this.to({ z: 2.5, ay: S.H < 480 ? 0.62 : S.H < 660 ? 0.80 : S.W > S.H * 1.2 ? 0.70 : 0.72, ax: this.beside(S, 0.5) }, 5); OpSound.bell(69, 0.1, 0.12); await this.wait(2.3);
+    const B = h('div.op-is', h('p.op-kotoba', { lang: 'ja' }, SR.el('{言葉|ことば}')), h('p.op-en', 'word')); S.text.append(B); OpSound.chord([50, 57, 62, 66, 69], 0.16); const l = this.say('kotoba', '{言葉|ことば}の{中|なか}に、{葉|は}がある。'); await this.wait(1.1); S.text.append(h('div.op-sub.low', h('p', { lang: 'ja' }, SR.el('{言葉|ことば}の{中|なか}に、{葉|は}がある。')), h('p', 'In Japanese, there is a leaf in every word.'))); await this.wait(l + 1.1, true); await this.fade(S, 0.7);
+    // 5 · what it can become
+    OpSound.mode('vision'); OpSound.swell(4.5); this.to({ z: 1.02, fy: null, ax: 0.5, ay: 0.5, shade: 0.55 }, 4.4); this.to({ T: 1.06 }, 5.6, 'lin'); await this.wait(6.9);
+    for (const [i, f] of this.LEAVES.entries()) { if (i === 1) this.to({ far: 1 }, 7.5); await this.leaf(S, f, i); }
+    await this.wait(2.2);
+    // 6 · and it is still small
+    OpSound.mode('end'); this.to({ far: 0 }, 2.6); this.to({ la: 0.30, shade: 0.12, z: 1.0 }, 3.0); await this.wait(1.7); S.text.replaceChildren(h('div.op-title', h('b', { lang: 'ja' }, '言の葉'), h('span', 'Kotonoha'))); OpSound.chord([50, 57, 62, 64, 69, 74], 0.2); OpSound.bell(74, 0.3, 0.14); await this.wait(S.o.again ? 4.2 : 3.4, true); if (S.o.again) return; await this.fade(S, 0.8);
+  },
+  /** On a wide screen the plant stands on the right and the words beside it, in the dark sky and away from the Sun; on a wide and very low one as given. */
+  beside(S, low) { return S.W > S.H * 1.2 ? (S.H > 480 ? 0.68 : low) : 0.5; },
+  /** One of the three words: it is written and said; the learner says it and touches; and it happens. */
+  async word(S, w) {
+    const first = w.id === 'tane'; const wide = S.W > S.H * 1.2; this.to({ ax: this.beside(S, 0.32) }, 2.2); if (w.id === 'me') this.to({ z: 3.9, fy: 0.045, ay: wide ? 0.54 : 0.64 }, 2.2); else if (w.id === 'ha') this.to({ z: 3.5, fy: -0.03, ay: wide ? 0.56 : 0.66 }, 2.0); else this.to({ z: 4.7, ay: wide ? 0.50 : 0.61 }, 2.4);
+    const K = h('div.op-word', this.kanji(w.w, w.hue, w.g), h('p.op-yomi', { lang: 'ja' }, w.r)); S.text.replaceChildren(K); OpSound.scratch(this.KJ[w.w].length * 0.12); await this.wait(this.KJ[w.w].length * 0.12 + 0.25); const l = this.say(w.id, w.ja); await this.wait(0.9); this.prompt('{言|い}ってみて', w.ask, null, true); S.ring = true; await this.wait(null); S.ring = false; this.prompt(); this.hush(S);
+    OpSound.pluck(first ? 62 : w.id === 'me' ? 67 : 71, 0, 0.5); OpSound.drum(0.5); this.to({ pulse: 1 }, 0.18, 'out'); this.to({ g: w.to }, w.s);
+    if (first) { this.to({ fy: 0.13, z: 4.2, lit: 0.42 }, w.s); OpSound.roots(w.s); } else if (w.id === 'me') { this.to({ fy: 0.0 }, w.s); this.later(w.s * 0.62, () => { this.to({ dark: 0.0, dawn: 0.72 }, 3.4, 'out'); OpSound.mode('dawn'); OpSound.swell(2.6); OpSound.chord([50, 57, 62, 66, 71], 0.18); }); } else { this.to({ dawn: 1, fy: -0.05 }, 3); OpSound.chord([55, 62, 67, 71, 74], 0.16); }
+    S.text.append(h('div.op-sub.low', h('p', { lang: 'ja' }, SR.el(w.ja)), h('p', w.en))); await this.wait(0.6); this.to({ pulse: 0 }, 1.4); this.learn(S, w); await this.wait(w.s + (w.id === 'me' ? 0.9 : 0.2), true); if (S.P.g < w.to) this.to({ g: w.to }, 0.5); await this.fade(S, 0.5, w.id === 'ha');
+  },
+  /** One leaf opens into a picture, and closes into the tree again. */
+  async leaf(S, f, i) {
+    const c = S.pics && S.pics[i], W = S.W, H = S.H, at = S.spot || { x: W / 2, y: H * 0.3, h: H * 0.5 }, side = i % 2 ? 1 : -1; let el = null;
+    if (c) { el = h('div.op-leaf', c); el.style.width = S.leafW + 'px'; el.style.height = S.leafH + 'px'; el.style.left = (W - S.leafW) / 2 + 'px'; el.style.top = Math.max(H * 0.07, H * 0.38 - S.leafH / 2) + 'px'; S.leaves.append(el); const dx = at.x + side * at.h * 0.24 - W / 2, dy = at.y - at.h * 0.62 - H * 0.38; if (el.animate && !S.still) el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.03) rotate(' + side * 60 + 'deg)', opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: 'none', opacity: 1 }], { duration: 1150, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }); }
+    OpSound.pluck([69, 71, 74, 76][i], 0, 0.42); OpSound.bell([81, 83, 86, 88][i], 0.25, 0.07); await this.wait(0.55); S.text.replaceChildren(h('div.op-line', h('p', { lang: 'ja' }, SR.el(f.ja)), h('p', f.en))); const l = this.say(f.id, f.ja); await this.wait(l + 0.75, true);
+    if (el) { if (el.animate && !S.still) { const dx = at.x - side * at.h * 0.2 - W / 2, dy = at.y - at.h * 0.7 - H * 0.38; el.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.7 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.03) rotate(' + side * 50 + 'deg)', opacity: 0 }], { duration: 750, easing: 'cubic-bezier(.6,0,.8,.4)', fill: 'both' }).onfinish = () => el.remove(); } else el.remove(); }
+    await this.fade(S, 0.35);
+  },
+  /** Kotohana, and the one question: where to begin. */
+  async meet(S) {
+    const P = S.P, g = Math.max(P.g > 0.1 ? P.g : 0, S.learned === 3 ? this.END : 0); S.asked = true; S.ring = false; this.prompt(); S.leaves.replaceChildren(); S.skip.hidden = true; S.touch.hidden = true; if (!OpSound.C) OpSound.start(S.mute); OpSound.mode('end');
+    this.to({ far: 0, spark: 0, dark: 0, dawn: 1, z: 1.0, fy: null, ax: 0.5, ay: 0.5, la: S.learned === 3 ? 0.30 : 0, shade: 0.12, pulse: 0, lit: 0.4 }, 1.4); this.to({ g }, 0.8);
+    const pic = h('div.op-kh'), say = h('p', { lang: 'ja' }), en = h('p.op-en2'), row = h('div.op-levels'), B = h('div.op-talk', pic, h('div.op-bub', h('b.op-nm', { lang: 'ja' }, SR.el('{言花|ことはな}')), say, en), row); S.text.replaceChildren(B);
+    const face = m => { const u = KH.pic('face', m); if (!u) return; const im = h('img', { src: u, alt: '', draggable: 'false' }); mount(pic, im); if (!S.still) KH.live('opening', im, m, { breath: true }); }, line = (ja, e, m) => { mount(say, SR.el(ja)); en.textContent = e; face(m); };
+    line('はじめまして。{言花|ことはな}です。', 'Nice to meet you. I’m Kotohana.', 'welcome'); KH.load().then(ok => { if (ok && this.S === S && !pic.firstChild) face('welcome'); }).catch(() => {});
+    S.touch.hidden = false; S.touch.setAttribute('aria-label', 'Go on'); await this.wait(this.say('hello', 'はじめまして。ことはなです。') + 0.7, true); line('いっしょに、{育|そだ}てよう。', 'Let’s grow it together.', 'happy'); await this.wait(this.say('grow', 'いっしょに、{育|そだ}てよう。') + 0.6, true); S.touch.hidden = true;
+    line('どこから、はじめる？', 'Where do you start from?', 'curious'); this.say('level', 'どこから、はじめる？');
+    const id = await new Promise(ok => { mount(row, LEVELS.map(l => h('button', { type: 'button', onclick: () => ok(l.id) }, h('b', l.label), h('span', l.note)))); const b = row.querySelector('button'); if (b) b.focus({ preventScroll: true }); }); if (this.S !== S) return;
+    Views.today.setLevel(id); row.replaceChildren(); line('じゃあ、はじめよう！', 'Then let’s begin!', 'excited'); OpSound.chord([50, 57, 62, 66, 69, 74], 0.2); S.touch.hidden = false; S.cut = false; try { await this.wait(this.say('go', 'じゃあ、はじめよう！') + 0.3, true); } catch (e) {}
+  },
+
+  /* ----- words on the screen ----- */
+  async fade(S, s, keep) { const L = [...S.text.children]; for (const e of L) e.classList.add('out'); await this.wait(s); if (!keep) S.text.replaceChildren(); },
+  prompt(ja, en, fine, up) { const S = this.S; if (!S) return; S.ask.className = 'op-ask' + (ja ? ' on' : '') + (up ? ' up' : ''); if (ja) mount(S.ask, h('b', { lang: 'ja' }, SR.el(ja)), h('span', en), fine ? h('small', fine) : null); S.touch.setAttribute('aria-label', en || 'Go on'); },
+  /** A line that is written letter by letter, from s seconds on. */
+  ink(s, from) { const out = []; let t = from; for (const p of SR.parse(s)) { const d = h('span.op-l', { style: 'animation-delay:' + t.toFixed(2) + 's' }, p.r != null ? h('ruby', p.t, h('rt', p.r)) : p.t); if (p.r == null && p.t.length > 1) { for (const ch of p.t) { out.push(h('span.op-l', { style: 'animation-delay:' + t.toFixed(2) + 's' }, ch)); t += 0.17; } continue; } out.push(d); t += 0.17 * Math.max(1, p.t.length); } return out; },
+  /** A kanji written in light, stroke by stroke. */
+  kanji(ch, hue, en, cls) {
+    const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 109 109'); s.setAttribute('class', 'op-kj' + (cls === 'op-had' ? ' had' : '')); s.setAttribute('role', 'img'); s.setAttribute('aria-label', ch); s.style.setProperty('--h', hue);
+    for (const layer of ['glow', 'line']) this.KJ[ch].forEach((d, i) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('pathLength', '1'); p.setAttribute('class', layer); p.style.animationDelay = (i * 0.12).toFixed(2) + 's'; s.appendChild(p); }); return h('figure.op-k' + (cls ? '.' + cls : ''), s, en ? h('figcaption', en) : null);
+  },
+  later(s, f) { const S = this.S; setTimeout(() => { if (this.S === S && !S.cut) f(); }, s * 1000); },
+  /** What was said and done here counts like a word planted in Review: it is in the garden, and the tree has it. */
+  learn(S, w) { S.learned++; if (S.o.again || Srs.has(Srs.idFor(w.w, w.r))) return; const it = Srs.add({ id: Srs.idFor(w.w, w.r), w: w.w, r: w.r, g: w.g, pos: 'noun', lv: 5, src: '', li: -1, ctx: SR.plain(w.ja), cen: w.en }); Srs.learn(it, 4, 'o'); Game.log('n'); Game.addXp(8, 'planted', 5); },
+
+  /* ----- pictures ----- */
+  size() {
+    const S = this.S; if (!S) return; const W = S.W = Math.max(280, S.el.clientWidth || innerWidth), H = S.H = Math.max(380, S.el.clientHeight || innerHeight), d = S.d = Math.min(W > 1500 ? 1.5 : 2, window.devicePixelRatio || 1); S.e = S.slow || Math.min(d, Math.max(1, Math.sqrt(2.4e6 / (W * H)))); S.cv.width = Math.round(W * S.e); S.cv.height = Math.round(H * S.e); S.L = ZW.lay(W, H, this.ID, false, 0.1); S.F = ZW.lay(W, H, this.ID, false, null); S.leafW = Math.round(Math.min(W * 0.80, H * 0.50)); S.leafH = Math.round(S.leafW * 0.90); S.soft = S.sky = S.pot = S.out = S.lt = null; S.lit = -1; if (S.ok) this.paint(S);
+  },
+  /** Fetches what has to be painted from (the ground, the planet, the Sun) and paints it; the first light shines meanwhile. */
+  async prepare(S) {
+    KH.load().catch(() => {}); this.sounds(); const id = this.ID, ask = f => new Promise(ok => { let d = 0; const go = () => { if (!d) { d = 1; ok(); } }; try { if (f(go)) go(); } catch (e) { go(); } setTimeout(go, 6000); });
+    await sleep(60); await Promise.all([ask(go => ZW.yardPics(id, go)), ask(go => ZW.need(id, go)), ask(go => ZS.SOL.need(go))]); if (this.S !== S) return; S.ok = true; this.paint(S); await sleep(30); if (this.S === S) this.leafPics(S);
+  },
+  sheet(W, H, d) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W * d)); c.height = Math.max(1, Math.round(H * d)); const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); return [c, x]; },
+  paint(S) {
+    const { W, H, d, L } = S, id = this.ID, [A, a] = this.sheet(W, H, d); try { ZW.scene(a, W, H, id, 0.1, 0, d); ZW.edge(a, W, H); } catch (e) { console.warn('opening ground', e); } S.sky = A;
+    const pw = L.pot * 1.3, ph = L.tall + L.pot * 0.62, k = Math.min(5.2 * d, 2300 / pw), [B, b] = this.sheet(pw, ph, k); b.translate(pw / 2 - L.cx, L.pot * 0.34 - L.soil); ZW.pot(b, L.cx, L.foot, L.pot, id, true, { moss: 0 }); this.earth(b, L); ZW.tag(b, L.cx + L.pot * 0.335, L.soil + L.pot * 0.045, L.pot * 0.86, id); const [N, nx] = this.sheet(pw, ph, k * 0.4); nx.drawImage(B, 0, 0, pw, ph); nx.globalCompositeOperation = 'source-in'; const nd = nx.createLinearGradient(0, L.pot * 0.10, 0, L.pot * 0.42); nd.addColorStop(0, 'rgba(5,3,14,0.74)'); nd.addColorStop(1, 'rgba(5,3,14,0)'); nx.fillStyle = nd; nx.fillRect(0, 0, pw, ph); S.pot = { c: B, n: N, x: L.cx - pw / 2, y: L.soil - L.pot * 0.34, w: pw, h: ph };
+    setTimeout(() => { if (this.S !== S || S.W !== W || S.H !== H) return; const [C, c] = this.sheet(W, H, d); try { ZW.empty(c, W, H, id, d); } catch (e) { return; } S.out = C; }, 400);
+    let p = null; try { p = ZS.SOL.place(W, H, Object.assign({}, L, { foot: L.soil }), id, 0); } catch (e) {} S.sun = p ? { x: p.X, y: p.Y, r: p.R } : { x: W * 0.8, y: L.soil - H * 0.03, r: H * 0.09 };
+  },
+  /** The ground as it looks from close by: clods, grains, small stones, threads of old roots. Painted once, on the pot's sheet. */
+  earth(c, L) {
+    const w = L.pot, x = L.cx, rn = TS.rng(905), yr = L.foot - w * 0.035 - w * 0.42, yi = L.foot - w * 0.035 - w * 0.04, d = yi - yr, half = v => w * (0.462 - 0.085 * v), at = () => { const v = rn() * 0.86; return [x + (rn() * 2 - 1) * half(v), yr + d * v, v]; }, C = [[150, 102, 66], [112, 76, 50], [176, 128, 86], [70, 46, 32], [92, 62, 42]]; c.save(); c.beginPath(); c.moveTo(x - w * 0.462, yr + w * 0.004); c.lineTo(x + w * 0.462, yr + w * 0.004); c.lineTo(x + w * 0.38, yi); c.lineTo(x - w * 0.38, yi); c.closePath(); c.clip();
+    for (let i = 0; i < 90; i++) { const [X, Y] = at(), r = w * (0.02 + 0.05 * rn()), g = c.createRadialGradient(X, Y, 0, X, Y, r), k = rn() < 0.55 ? '30,18,14' : '150,100,62'; g.addColorStop(0, 'rgba(' + k + ',0.20)'); g.addColorStop(1, 'rgba(' + k + ',0)'); c.fillStyle = g; c.fillRect(X - r, Y - r, r * 2, r * 2); }
+    c.lineCap = 'round'; for (let i = 0; i < 46; i++) { let [X, Y] = at(), a = rn() * 6.28; c.strokeStyle = 'rgba(206,170,124,' + (0.10 + 0.14 * rn()).toFixed(2) + ')'; c.lineWidth = w * (0.0005 + 0.0007 * rn()); c.beginPath(); c.moveTo(X, Y); for (let m = 0; m < 7; m++) { a += (rn() - 0.5) * 0.9; X += Math.cos(a) * w * 0.006; Y += Math.sin(a) * w * 0.006; c.lineTo(X, Y); } c.stroke(); }
+    for (let i = 0; i < 2400; i++) { const [X, Y] = at(), r = w * (0.0006 + 0.0016 * rn() * rn()), k = C[Math.floor(rn() * 5)]; c.fillStyle = TS.rgb(k, 0.35 + 0.5 * rn()); c.beginPath(); c.ellipse(X, Y, r * 1.3, r, rn() * 3, 0, 6.2832); c.fill(); }
+    for (let i = 0; i < 150; i++) { const [X, Y] = at(), r = w * (0.0022 + 0.0052 * rn() * rn()), k = C[i % 3], g = c.createRadialGradient(X - r * 0.4, Y - r * 0.5, r * 0.1, X, Y, r * 1.15); g.addColorStop(0, TS.rgb(TS.mixC(k, [255, 236, 200], 0.40), 0.95)); g.addColorStop(0.6, TS.rgb(k, 0.95)); g.addColorStop(1, TS.rgb(TS.mixC(k, [20, 12, 10], 0.7), 0.95)); c.fillStyle = 'rgba(20,12,10,0.35)'; c.beginPath(); c.ellipse(X + r * 0.15, Y + r * 0.35, r * 1.15, r * 0.95, 0, 0, 6.2832); c.fill(); c.fillStyle = g; c.beginPath(); c.ellipse(X, Y, r * (1 + 0.3 * rn()), r * 0.86, rn() * 3, 0, 6.2832); c.fill(); } c.restore();
+  },
+  /** The seed, the shoot and the leaves from close by, where the tree's painter has them (germ and sprout in 64-tree-zworlds), with everything one sees at this distance. */
+  plant(c, x, y, y1, R, g, t, beat) {
+    const ss = TS.ss, s = R * 0.0615, k = ss(0.07, 0.125, g), u = ss(0.085, 0.24, g), sp = ss(0.085, 0.13, g), TAU = 6.2832; c.save(); c.lineCap = c.lineJoin = 'round';
+    // the shoot: from the seed to the light, white below the ground and green above
+    if (k > 0.01) {
+      const H = R * (0.05 + 0.31 * u) * sp, sw = Math.sin(t * 0.9) * R * 0.006, h0 = (y1 - s * 0.7 - y) * k, Q = []; for (let i = 0; i <= 12; i++) { const v = i / 12; Q.push([x + R * 0.010 * Math.sin(Math.PI * v), y1 + s * 0.62 - (h0 + s * 1.22) * v]); } if (sp > 0.01) for (let i = 1; i <= 16; i++) { const v = i / 16; Q.push([x + Math.sin(v * 2.6) * R * 0.022 + sw * v * v, y - H * v]); }
+      let P = []; { const D = [0]; for (let i = 1; i < Q.length; i++) D.push(D[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1])); const N = 44, all = D[D.length - 1]; for (let i = 0, j = 0; i <= N; i++) { const d = all * i / N; while (j < Q.length - 2 && D[j + 1] < d) j++; const f = (d - D[j]) / Math.max(1e-6, D[j + 1] - D[j]); P.push([Q[j][0] + (Q[j + 1][0] - Q[j][0]) * f, Q[j][1] + (Q[j + 1][1] - Q[j][1]) * f]); } for (let z = 0; z < 7; z++) P = P.map((p, i) => i && i < N ? [(P[i - 1][0] + 2 * p[0] + P[i + 1][0]) / 4, (P[i - 1][1] + 2 * p[1] + P[i + 1][1]) / 4] : p); }      // evenly spaced and smooth
+      const w0 = R * (0.0125 + 0.008 * u), n = P.length - 1, edge = m => P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(n, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, q = w0 * (1.12 - 0.50 * i / n) * m; return [p[0] - (b[1] - a[1]) / l * q, p[1] + (b[0] - a[0]) / l * q]; }), body = (m0, m1, f) => { const A = edge(m0), B = edge(m1).reverse(); c.beginPath(); A.concat(B).forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fillStyle = f; c.fill(); }, top = P[n][1], G = (a, b, d) => { const q = c.createLinearGradient(0, y1 - s * 0.6, 0, top); q.addColorStop(0, a); q.addColorStop(Math.min(0.9, h0 / Math.max(1, y1 - s * 0.6 - top)) * 0.9, b); q.addColorStop(1, d); return q; };
+      body(1.0, -1.0, G('#e9d9a4', '#8cc356', '#6fae48')); body(1.0, 0.25, G('#b99a62', '#4f8a38', '#3f7c38')); body(-0.35, -0.95, G('#fffbe0', '#dff3a0', '#c5ec98')); c.beginPath(); c.arc(P[n][0], P[n][1], w0 * 0.62, 0, TAU); c.fillStyle = '#7fbb52'; c.fill();
+      c.save(); c.globalCompositeOperation = 'lighter'; for (let m = 0; m < 5; m++) { const v = ((m / 5 + t * 0.13) % 1) * n, i = Math.min(n - 1, Math.floor(v)), f = v - i, px = P[i][0] + (P[i + 1][0] - P[i][0]) * f, py = P[i][1] + (P[i + 1][1] - P[i][1]) * f; TreeLight.spark(c, px, py, w0 * 1.9, 0.30 * k, v / n > 0.35 ? 96 : 44); } c.restore();
+      if (sp > 0.01) { const at = v => [x + Math.sin(v * 2.6) * R * 0.022 + sw * v * v, y - H * v], pairs = 1 + Math.floor(u * 2.6), s0 = R * (0.066 + 0.050 * u) * 1.06; for (let i = 0; i < pairs; i++) { const v = pairs === 1 ? 1 : 0.50 + 0.46 * i / (pairs - 1), p = at(v), q = ss(i / 2.9 - 0.02, i / 2.9 + 0.24, u) * (1 - 0.20 * i / pairs); if (q < 0.05) continue; for (const d of i % 2 ? [1, -1] : [-1, 1]) this.blade(c, p[0], p[1], s0 * q * (0.9 + 0.2 * ((i * 7 + (d > 0 ? 3 : 0)) % 5) / 5) * sp, Math.PI + d * (1.50 - 0.20 * i + 0.05 * Math.sin(t * 1.1 + i)), d < 0 ? 1 : 0.86); } if (u > 0.25) { const p = at(1); this.blade(c, p[0], p[1], s0 * 0.75 * ss(0.25, 0.36, u), Math.PI + 0.12, 1.06); } }
+    }
+    // the seed: a light inside a thin shell; once the shoot is on its way it stands open in two halves
+    const shell = () => { c.beginPath(); c.moveTo(0, -s * 1.45); c.bezierCurveTo(s * 0.5, -s * 0.95, s * 1.02, -s * 0.2, s * 0.72, s * 0.55); c.bezierCurveTo(s * 0.5, s * 1.02, -s * 0.5, s * 1.02, -s * 0.72, s * 0.55); c.bezierCurveTo(-s * 1.02, -s * 0.2, -s * 0.5, -s * 0.95, 0, -s * 1.45); c.closePath(); };
+    for (const sd of k > 0.02 ? [-1, 1] : [0]) {
+      c.save(); c.translate(x + sd * s * 0.16 * k, y1); c.rotate(-0.28 * (1 - k) + sd * 0.30 * k); if (sd) { c.beginPath(); c.rect(sd < 0 ? -2 * s : 0, -2 * s, 2 * s, 4 * s); c.clip(); } shell(); const q = c.createRadialGradient(-s * 0.28, -s * 0.34, s * 0.04, 0, s * 0.02, s * 1.42); q.addColorStop(0, '#fff6d2'); q.addColorStop(0.22, '#ffdf97'); q.addColorStop(0.48, '#eda64f'); q.addColorStop(0.74, '#b56a30'); q.addColorStop(1, '#5a2c16'); c.fillStyle = q; c.fill(); c.save(); shell(); c.clip();
+      for (const [a, dx, lw, col] of [[1, 0, 0.026, 'rgba(110,52,20,0.34)'], [1, 0.022, 0.012, 'rgba(255,240,196,0.50)']]) { c.strokeStyle = col; c.lineWidth = s * lw; for (const v of [-0.92, -0.66, -0.36, -0.05, 0.28, 0.60, 0.88]) { c.beginPath(); c.moveTo(dx * s, -s * 1.42); c.bezierCurveTo((v * 0.72 + dx) * s, -s * 0.85, (v * 1.16 + dx) * s, s * 0.1, (v * 0.66 + dx) * s, s * 1.0); c.stroke(); } }
+      const rn = TS.rng(77); for (let i = 0; i < 70; i++) { const X = (rn() * 2 - 1) * s, Y = (rn() * 2.4 - 1.4) * s; c.fillStyle = rn() < 0.5 ? 'rgba(92,40,16,0.16)' : 'rgba(255,244,206,0.20)'; c.beginPath(); c.ellipse(X, Y, s * 0.012, s * (0.02 + 0.05 * rn()), (X / s) * 0.4, 0, TAU); c.fill(); }
+      c.globalCompositeOperation = 'lighter'; const i1 = c.createRadialGradient(0, s * 0.05, 0, 0, s * 0.05, s * 1.05); i1.addColorStop(0, 'rgba(255,226,150,' + (0.50 + 0.18 * beat).toFixed(3) + ')'); i1.addColorStop(0.5, 'rgba(255,180,84,0.20)'); i1.addColorStop(1, 'rgba(255,150,60,0)'); c.fillStyle = i1; c.fillRect(-s * 1.2, -s * 1.5, s * 2.4, s * 3); c.restore(); shell(); c.strokeStyle = 'rgba(255,232,180,0.55)'; c.lineWidth = s * 0.022; c.stroke(); c.restore();
+    }
+    c.restore();
+  },
+  /** One katsura leaf on its stalk: light comes through it. */
+  blade(c, x, y, s, a, k) {
+    if (s < 0.4) return; const O = this.outline(), r = s * 0.56, y0 = s * 0.30, X = v => v * r, Y = v => (v + 0.78) * r + y0, path = () => { c.beginPath(); O.forEach((p, i) => i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1]))); c.closePath(); }; c.save(); c.translate(x, y); c.rotate(a); c.lineCap = 'round';
+    c.strokeStyle = '#4b8a3e'; c.lineWidth = s * 0.070; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, y0 + r * 0.05); c.stroke(); c.strokeStyle = '#a5d872'; c.lineWidth = s * 0.034; c.stroke();
+    path(); const g = c.createRadialGradient(-r * 0.2, Y(-0.5), r * 0.05, 0, Y(0), r * 1.25), m = v => Math.round(v * k); g.addColorStop(0, 'rgb(' + m(214) + ',' + m(248) + ',' + m(168) + ')'); g.addColorStop(0.45, 'rgb(' + m(126) + ',' + m(212) + ',' + m(132) + ')'); g.addColorStop(1, 'rgb(' + m(58) + ',' + m(150) + ',' + m(96) + ')'); c.fillStyle = g; c.fill(); c.save(); path(); c.clip(); c.fillStyle = 'rgba(16,86,58,0.16)'; c.fillRect(0, 0, r * 1.3, Y(1.2));
+    for (const [lw, col] of [[0.030, 'rgba(34,112,66,0.34)'], [0.014, 'rgba(240,255,214,0.85)']]) { c.strokeStyle = col; c.lineWidth = Math.max(0.3, r * lw); c.beginPath(); for (const [x1, yy, x2, y2] of [[0, 0.1, 0, 0.95], [0.34, 0.05, 0.30, 0.68], [0.66, -0.22, 0.74, 0.24], [0.60, -0.62, 0.94, -0.26]]) for (const q of x2 ? [-1, 1] : [1]) { c.moveTo(0, Y(-0.78)); c.quadraticCurveTo(X(q * x1), Y(yy), X(q * x2), Y(y2)); } c.stroke(); } c.restore();
+    path(); c.strokeStyle = 'rgba(222,255,206,0.75)'; c.lineWidth = Math.max(0.3, r * 0.022); c.stroke(); c.restore();
+  },
+  /** The four pictures, each in the shape of the tree's own leaf: the katsura's is a heart. */
+  leafPics(S) {
+    const w = S.leafW, hh = S.leafH, d = Math.min(2, S.d); S.pics = this.LEAVES.map((f, i) => {
+      const [C, c] = this.sheet(w, hh, d), P = document.createElement('canvas'), n = f.near || [1, 0.5, 0.5], pw = Math.round(w * 0.92 * n[0]), ph = Math.round(hh * 0.94 * n[0]); try { JScenes.paint(P, null, f.scene, pw, ph, d); } catch (e) { console.warn('opening leaf', e); return null; }
+      const O = this.outline(), X = v => w * (0.5 + 0.46 * v), Y = v => hh * (0.545 + 0.44 * v), path = x => { x.beginPath(); O.forEach((p, j) => j ? x.lineTo(X(p[0]), Y(p[1])) : x.moveTo(X(p[0]), Y(p[1]))); x.closePath(); }, top = Y(-0.78);
+      c.lineCap = c.lineJoin = 'round'; for (const [lw, col] of [[w * 0.026, '#3f7a4c'], [w * 0.013, '#a9e0a4']]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(w / 2, top + hh * 0.01); c.bezierCurveTo(w * 0.495, hh * 0.085, w * 0.53, hh * 0.045, w * 0.565, hh * 0.008); c.stroke(); }
+      c.save(); c.shadowColor = 'rgba(150,255,184,0.75)'; c.shadowBlur = w * 0.045 * d; path(c); c.fillStyle = '#4f9a5c'; c.fill(); c.restore(); c.save(); path(c); c.clip(); c.drawImage(P, w / 2 - pw * n[1], hh * 0.53 - ph * n[2], pw, ph);
+      const g = c.createRadialGradient(w / 2, hh * 0.52, w * 0.18, w / 2, hh * 0.52, w * 0.52); g.addColorStop(0, 'rgba(70,160,90,0.02)'); g.addColorStop(0.72, 'rgba(40,120,64,0.20)'); g.addColorStop(1, 'rgba(18,82,42,0.66)'); c.fillStyle = g; c.fillRect(0, 0, w, hh);
+      // the veins frame the picture: clear at the stalk and the edge, gone in the middle, where people are
+      const [vc, v] = this.sheet(w, hh, d); v.lineCap = 'round'; for (const [lw, col] of [[w * 0.011, 'rgba(24,84,44,0.45)'], [w * 0.0040, 'rgba(226,255,220,0.62)']]) { v.strokeStyle = col; v.lineWidth = lw; v.beginPath(); for (const [x1, y1, x2, y2] of [[0, 0.1, 0, 0.93], [0.34, 0.05, 0.30, 0.66], [0.66, -0.22, 0.74, 0.22], [0.60, -0.62, 0.92, -0.26]]) for (const q of x1 || x2 ? [-1, 1] : [1]) { v.moveTo(w / 2, top); v.quadraticCurveTo(X(q * x1), Y(y1), X(q * x2), Y(y2)); } v.stroke(); }
+      const m = v.createRadialGradient(w / 2, hh * 0.56, w * 0.24, w / 2, hh * 0.56, w * 0.45); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(0.45, 'rgba(0,0,0,0.30)'); m.addColorStop(1, '#000'); v.globalCompositeOperation = 'destination-in'; v.fillStyle = m; v.fillRect(0, 0, w, hh); c.drawImage(vc, 0, 0, w, hh);
+      c.restore(); path(c); c.strokeStyle = '#bdf0b4'; c.lineWidth = w * 0.008; c.stroke(); C.className = 'op-pic'; return C; });
+  },
+  /** A picture whose edges fade away. */
+  soft(P, w, hh, d) { const [C, c] = this.sheet(w, hh, Math.min(1, d)); c.drawImage(P, 0, 0, w, hh); c.globalCompositeOperation = 'destination-in'; for (const [x, y] of [[w, 0], [0, hh]]) { const g = c.createLinearGradient(0, 0, x, y); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.24, '#000'); g.addColorStop(0.76, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, hh); } return C; },
+  /** The edge of a katsura leaf: round, notched where the stalk is, with small blunt teeth; x and y from -1 to 1. */
+  outline() { if (this._o) return this._o; const L = [], B = [[[0, -0.78], [0.10, -0.99], [0.44, -1.04], [0.70, -0.82]], [[0.70, -0.82], [1.02, -0.56], [1.05, 0.02], [0.78, 0.42]], [[0.78, 0.42], [0.58, 0.72], [0.26, 0.86], [0, 1]]]; for (const [a, b, c, d] of B) for (let i = 0; i < 48; i++) { const u = i / 48, v = 1 - u; L.push([0, 1].map(k => v * v * v * a[k] + 3 * v * v * u * b[k] + 3 * v * u * u * c[k] + u * u * u * d[k])); } L.push([0, 1]); const E = L.map(([x, y], i) => { const k = 1 + 0.014 * Math.abs(Math.sin(i * 0.33)) * Math.min(1, i / 14) * Math.min(1, (L.length - i) / 10); return [x * k, y * (y > 0.9 ? 1 : k)]; }); return (this._o = E.concat(E.slice(1, -1).reverse().map(([x, y]) => [-x, y]))); },
+  /** A device that cannot keep up gets a softer painting, not a stuttering one: when the last pictures took too long, the canvas becomes coarser, in up to three
+      steps. The words are not part of it and stay sharp. */
+  pace(S, ms) {
+    if (ms > 400 || document.hidden) return; const A = S.pace || (S.pace = []); A.push(ms); if (A.length < 20) return; const m = A.slice().sort((a, b) => a - b)[10]; A.length = 0; if (m < 27 || S.e <= 0.76) return;
+    S.slow = S.e = Math.max(0.75, S.e * (m > 60 ? 0.5 : 0.7)); S.cv.width = Math.round(S.W * S.e); S.cv.height = Math.round(S.H * S.e); A.length = 0; S.calm = 3;
+  },
+  /** One picture of the film. */
+  frame() {
+    const S = this.S, n = performance.now(), dt = Math.min(0.1, (n - S.at) / 1000); S.at = n; S.t += dt; const P = S.P, { W, H, d, L, c } = S, t = S.t, TAU = 6.2832, ss = TS.ss;
+    for (const w of S.tw) { const u = Math.min(1, (t - w.t) / w.s), e = this.EASE[w.e](u); if (w.k === 'fy' && (w.a == null || w.b == null)) { const mid = (H / 2 - L.soil) / L.pot, a = w.a == null ? mid : w.a, b = w.b == null ? mid : w.b; P.fy = a + (b - a) * e; } else P[w.k] = w.a + (w.b - w.a) * e; if (u >= 1) w.over = 1; } if (S.tw.some(w => w.over)) S.tw = S.tw.filter(w => !w.over);
+    if (S.calm) S.calm--; else if (S.was) this.pace(S, n - S.was); S.was = n; c.setTransform(S.e, 0, 0, S.e, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = '#050309'; c.fillRect(0, 0, W, H); const beat = 0.5 + 0.5 * Math.sin(t * 1.9), cx = W * P.ax, sy = H * P.ay, id = this.ID;
+    const fy = L.soil + P.fy * L.pot, X = x => cx + (x - L.cx) * P.z, Y = y => sy + (y - fy) * P.z, seedY = Y(L.soil + L.pot * 0.085 + 0), far = P.far;
+    if (S.pot && far < 0.999 && P.lit > 0.021) {
+      c.save(); c.globalAlpha = 1 - ss(0.25, 1, far); const z = P.z * (1 - 0.42 * ss(0.10, 1, far)); c.translate(cx, sy); c.scale(z, z); c.translate(-L.cx, -fy);
+      // going out into space the yard first loses its edges, then it recedes: otherwise one would see where the picture ends
+      if (S.sky) { const A = c.globalAlpha, u = ss(0.004, 0.12, far); if (u > 0) { c.drawImage(S.soft || (S.soft = this.soft(S.sky, W, H, d)), 0, 0, W, H); c.globalAlpha = A * (1 - u); } if (u < 1) c.drawImage(S.sky, 0, 0, W, H); c.globalAlpha = A; if (P.dark > 0.01 || P.dawn < 1) { c.fillStyle = 'rgba(5,3,14,' + (0.94 - 0.94 * P.dawn).toFixed(3) + ')'; c.fillRect(-W, -H, W * 3, H * 3); } } c.drawImage(S.pot.c, S.pot.x, S.pot.y, S.pot.w, S.pot.h); if (P.dawn < 0.995 && S.pot.n) { const A = c.globalAlpha; c.globalAlpha = A * (1 - P.dawn); c.drawImage(S.pot.n, S.pot.x, S.pot.y, S.pot.w, S.pot.h); c.globalAlpha = A; }
+      const w = L.pot, g = P.g, K = ZW.look(id), R = w * 0.95; ZW.germ(c, L.cx, L.soil, L.soil + w * 0.085, R, g, t, K, 0.30); this.plant(c, L.cx, L.soil, L.soil + w * 0.085, R, g, t, beat); c.restore();
+      if (P.pulse > 0.01 || beat > 0) { const r = (0.10 + 0.20 * P.pulse + 0.012 * beat) * H * Math.sqrt(P.z / 4.5); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = (0.16 + 0.10 * beat + 0.5 * P.pulse) * (1 - ss(1.2, 2.4, 3.6 - P.z)) * (1 - far); const q = c.createRadialGradient(cx, seedY, 0, cx, seedY, r); q.addColorStop(0, 'rgba(255,226,150,0.95)'); q.addColorStop(0.3, 'rgba(255,190,96,0.35)'); q.addColorStop(1, 'rgba(255,160,70,0)'); c.fillStyle = q; c.fillRect(cx - r, seedY - r, r * 2, r * 2); c.restore(); }
+      if (P.dark > 0.01) { const r = P.lit * H * (1 + 0.03 * beat + 0.5 * P.pulse), q = c.createRadialGradient(cx, seedY, r * 0.12, cx, seedY, r * 1.35), A = v => 'rgba(5,3,9,' + (v * P.dark).toFixed(3) + ')'; q.addColorStop(0, A(0)); q.addColorStop(0.35, A(0.30)); q.addColorStop(0.7, A(0.86)); q.addColorStop(1, A(1)); c.fillStyle = q; c.fillRect(0, 0, W, H); }
+      if (P.dawn > 0.01 && far < 0.99) { const gy = Y(L.soil), k = P.dawn * (1 - far); if (P.dawn < 0.995) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.sin(Math.PI * Math.min(1, P.dawn * 1.05)) * 0.55; const q = c.createRadialGradient(cx, gy, 0, cx, gy, H * 0.55); q.addColorStop(0, 'rgba(255,240,196,0.9)'); q.addColorStop(0.35, 'rgba(255,196,120,0.30)'); q.addColorStop(1, 'rgba(255,160,90,0)'); c.fillStyle = q; c.fillRect(0, 0, W, H); c.restore(); } const sx = X(S.sun.x), su = Y(S.sun.y); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.20 * k; const q = c.createRadialGradient(sx, su, 0, sx, su, H * 0.75); q.addColorStop(0, 'rgba(255,214,150,1)'); q.addColorStop(0.4, 'rgba(255,150,110,0.35)'); q.addColorStop(1, 'rgba(255,120,120,0)'); c.fillStyle = q; c.fillRect(0, 0, W, H); c.restore(); }
+      this.dust(S, c, dt, seedY);
+    }
+    if (far > 0.001 && S.out) { c.save(); c.globalAlpha = ss(0.05, 0.75, far); const z = 1.9 - 0.9 * ss(0, 1, far); c.translate(S.F.cx, S.F.foot); c.scale(z, z); c.translate(-S.F.cx, -S.F.foot); c.drawImage(S.out, 0, 0, W, H); c.restore(); }
+    if (P.shade > 0.01) { c.fillStyle = 'rgba(8,5,26,' + (P.shade * (1 - 0.35 * far)).toFixed(3) + ')'; c.fillRect(0, 0, W, H); }
+    if (P.T > 0) this.lightTree(S, c, far);
+    if (S.ring) { const y = P.g > 0.1 ? Y(L.soil - L.pot * 0.10) : P.g > 0.05 ? Y(L.soil + L.pot * 0.02) : seedY, r0 = Math.max(34, L.pot * 0.10 * P.z); c.save(); c.globalCompositeOperation = 'lighter'; for (const k of [0, 0.5]) { const u = (t * 0.55 + k) % 1; c.strokeStyle = 'rgba(255,232,176,' + (0.62 * (1 - u) * Math.min(1, u * 6)).toFixed(3) + ')'; c.lineWidth = 1.6; c.beginPath(); c.arc(cx, y, r0 * (0.8 + 0.9 * u), 0, TAU); c.stroke(); } c.restore(); }
+    if (P.spark > 0.01) { const r = H * (0.055 + 0.018 * beat), y = P.lit > 0.03 ? seedY : H / 2; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = P.spark; TreeLight.spark(c, cx, y, r * 1.9, 0.5 + 0.3 * beat); TreeLight.spark(c, cx, y, r * 0.55, 1); c.restore(); }
+  },
+  /** Gold dust in the dark earth, and pollen in the light. */
+  dust(S, c, dt, y0) { const { W, H, P } = S, n = 46; if (S.still) return; while (S.motes.length < n) S.motes.push({ x: Math.random(), y: Math.random(), v: 0.006 + 0.02 * Math.random(), p: Math.random() * 6.28, r: 0.6 + 1.5 * Math.random() }); c.save(); c.globalCompositeOperation = 'lighter'; for (const m of S.motes) { m.y -= m.v * dt; m.x += Math.sin(S.t * 0.5 + m.p) * 0.004 * dt; if (m.y < -0.02) { m.y = 1.02; m.x = Math.random(); } const x = m.x * W, y = m.y * H, dd = Math.hypot(x - W / 2, y - y0) / (P.lit * H * 1.1 + 1), k = P.dark > 0.3 ? Math.max(0, 1 - dd) : 0.35, a = k * (0.45 + 0.4 * Math.sin(S.t * 1.7 + m.p * 3)) * (1 - P.far); if (a > 0.03) TreeLight.spark(c, x, y, m.r * 3.2, a); } c.restore(); },
+  /** The tree of light: kept on a sheet, where only what has newly grown is added; its foot goes from the pot to the top of the planet as the view draws back. */
+  lightTree(S, c, far) {
+    const { W, H, d, L, F, P } = S, hn = L.soil - H * 0.055, hf = Math.min(F.foot - H * 0.05, hn * 1.06), k = TS.ss(0.05, 0.95, far); if (!S.lt) { S.lt = TreeLight.blank(hn, Math.min(d, 2)); S.li = -1; } if (P.T > S.li) { TreeLight.ink(S.lt.q, hn, S.li, P.T); S.li = P.T; }
+    const z = P.z * (1 - k) + k, x = W * P.ax, y = (H * P.ay + (L.soil - (L.soil + P.fy * L.pot)) * P.z) * (1 - k) + F.foot * k, hh = (hn * z * (1 - k) + hf * k), q = hh / hn; S.spot = { x, y, h: hh }; c.save(); c.translate(x, y); c.scale(q, q); c.globalCompositeOperation = 'lighter'; const fine = W / H < 0.62 ? Math.min(1, (W * 0.98) / (hh * LIGHT_TREE.half * 2)) : 1; c.scale(fine, 1); c.globalAlpha = P.la; c.drawImage(S.lt.c, -S.lt.x, -S.lt.y, S.lt.w, S.lt.h); if (P.T < 1.02) TreeLight.tips(c, hn, P.T, P.la); else TreeLight.pulse(c, hn, (S.t * 0.20) % 1.35, 0.20, P.la * 0.9); c.restore();
+  }
+};
+
+/* ----- the sound of the opening, made in the page: a low drone, plucked strings, bells, one drum -----
+   In the dark the scale is the one of old songs (D E♭ G A B♭); when the sprout reaches the light it turns to D E G A B, which has no half steps. */
+const OpSound = {
+  C: null, DARK: [50, 51, 55, 57, 58, 62, 63, 67, 69, 70], LIGHT: [50, 52, 55, 57, 59, 62, 64, 67, 69, 71, 74, 76, 79],
+  f: m => 440 * Math.pow(2, (m - 69) / 12),
+  start(mute) {
+    this.stop(0); const A = window.AudioContext || window.webkitAudioContext; if (!A) return; let C; try { C = this.C = new A(); if (C.state === 'suspended') C.resume().catch(() => {}); } catch (e) { this.C = null; return; }
+    const g = (v, d) => { const x = C.createGain(); x.gain.value = v; x.connect(d); return x; }; this.out = g(mute ? 0 : 1, C.destination); const lim = C.createDynamicsCompressor(); lim.connect(this.out); this.bus = g(this.LOUD, lim); this.ks = new Map(); this.g = g;
+    const n = Math.floor(C.sampleRate * 3.4), b = C.createBuffer(2, n, C.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); } const V = C.createConvolver(); V.buffer = b; V.connect(g(0.34, this.bus)); this.wet = V;
+    this.low = g(0, this.bus); const lp = this.lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240; lp.Q.value = 0.7; lp.connect(this.low); this.osc = [[38, 0.34, 'triangle'], [45, 0.20, 'triangle'], [50, 0.11, 'sawtooth'], [57.04, 0.05, 'sawtooth']].map(([m, v, t], i) => { const o = C.createOscillator(); o.type = t; o.frequency.value = this.f(m); o.detune.value = i % 2 ? 5 : -4; o.connect(g(v, lp)); o.start(); return o; });
+    this.low.gain.setTargetAtTime(0.5, C.currentTime, 2.2); this.step = 0; this.tick = setInterval(() => this.bar(), 250); this.next = C.currentTime + 1.6;
+  },
+  vol(v) { if (this.C) this.out.gain.setTargetAtTime(v, this.C.currentTime, 0.05); },
+  /** While a line is said the music steps back, far enough for a learner to hear every sound of it (measured: about 14 dB under the voice). */
+  LOUD: 0.40, UNDER: 0.115,
+  duck(s) { const C = this.C; if (!C) return; const b = this.bus.gain, t = C.currentTime; b.cancelScheduledValues(t); b.setTargetAtTime(this.UNDER, t, 0.05); b.setTargetAtTime(this.LOUD, t + s + 0.15, 0.55); },
+  stop(s) { const C = this.C; if (!C) return; this.C = null; clearInterval(this.tick); try { this.out.gain.cancelScheduledValues(C.currentTime); this.out.gain.setTargetAtTime(0, C.currentTime, Math.max(0.01, s / 3)); } catch (e) {} setTimeout(() => { try { C.close(); } catch (e) {} }, s * 1000 + 60); },
+  /** dark · dawn · vision · end: what the strings play, and how open the drone sounds. */
+  mode(m) { this.m = m; const C = this.C; if (!C) return; this.lp.frequency.setTargetAtTime({ dark: 240, dawn: 620, vision: 1100, end: 520 }[m] || 240, C.currentTime, 1.6); this.low.gain.setTargetAtTime({ dark: 0.5, dawn: 0.42, vision: 0.46, end: 0.32 }[m], C.currentTime, 1.5); this.step = 0; },
+  /** The strings: sparse and low in the dark, rising at dawn, running through the vision, and at rest at the end. */
+  bar() {
+    const C = this.C; if (!C || C.state !== 'running') return; while (this.next < C.currentTime + 0.5) {
+      const t = this.next - C.currentTime, k = this.step++, L = this.LIGHT, D = this.DARK, m = this.m; let len = 0.5;
+      if (m === 'dark') { const q = k % 8; if (q === 0) this.pluck(D[[0, 3, 2, 1][(k / 8 | 0) % 4]], t, 0.30); else if (q === 3 || q === 6 && k % 16 > 8) this.pluck(D[[7, 5, 6, 8, 4][(k * 3) % 5]], t, 0.17); len = 0.52; }
+      else if (m === 'dawn') { const S = [0, 3, 5, 7, 8, 7, 5, 3]; this.pluck(L[S[k % 8] + (k % 16 > 7 ? 1 : 0)], t, k % 8 ? 0.15 : 0.28); len = 0.34; }
+      else if (m === 'vision') { const R = [[0, 5, 7, 8, 10, 8, 7, 5], [2, 4, 7, 9, 11, 9, 7, 4], [3, 6, 8, 9, 11, 9, 8, 6], [2, 5, 7, 9, 12, 9, 7, 5]][(k / 8 | 0) % 4]; this.pluck(L[R[k % 8]], t, k % 8 ? 0.15 : 0.30); if (k % 8 === 0) { this.chord([[38, 57, 62, 66], [43, 55, 59, 62], [45, 57, 60, 64], [43, 57, 59, 64]][(k / 8 | 0) % 4], 0.13, t, 2.6); this.drum(0.34, t); } if (k % 16 === 12) this.bell(L[10 + (k / 16 | 0) % 3] + 12, t, 0.05); len = 0.235; }
+      else { const S = [0, 5, 8, 7, 5, 3]; if (k % 2 === 0) this.pluck(L[S[(k / 2) % 6]], t, 0.17); len = 0.42; }
+      this.next += len;
+    }
+  },
+  /** A plucked string (Karplus and Strong). */
+  pluck(m, t, v) {
+    const C = this.C; if (!C) return; let b = this.ks.get(m); if (!b) { const sr = C.sampleRate, N = Math.max(2, Math.round(sr / this.f(m))), len = Math.floor(sr * 2.6), d = new Float32Array(len), r = new Float32Array(N); let p = 0; for (let i = 0; i < N; i++) { p = p * 0.45 + (Math.random() * 2 - 1) * 0.55; r[i] = p; } const q = Math.min(0.9985, 0.994 + (70 - m) * 0.0002); let j = 0, l = 0, mx = 0; for (let i = 0; i < len; i++) { const a = r[j]; r[j] = (a + r[(j + 1) % N]) * 0.5 * q; d[i] = a - l * 0.18; l = a; j = (j + 1) % N; mx = Math.max(mx, Math.abs(d[i])); } for (let i = 0; i < len; i++) d[i] = d[i] / (mx || 1) * (i > len - 3000 ? (len - i) / 3000 : 1); b = C.createBuffer(1, len, sr); b.copyToChannel(d, 0); this.ks.set(m, b); }
+    const s = C.createBufferSource(), g = this.g(v, this.bus); s.buffer = b; s.connect(g); g.connect(this.wet); s.start(C.currentTime + Math.max(0, t || 0));
+  },
+  tone(f, t, dur, v, type, to) { const C = this.C; if (!C) return; const o = C.createOscillator(), g = this.g(0, this.bus), T = C.currentTime + Math.max(0, t); o.type = type || 'sine'; o.frequency.setValueAtTime(f, T); if (to) o.frequency.exponentialRampToValueAtTime(to, T + dur * 0.6); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + 0.006); g.gain.exponentialRampToValueAtTime(0.0004, T + dur); o.connect(g); g.connect(this.wet); o.start(T); o.stop(T + dur + 0.05); },
+  bell(m, t, v) { const f = this.f(m); for (const [k, a, d] of [[1, 1, 4.5], [2.71, 0.4, 2.8], [5.15, 0.18, 1.6], [1.004, 0.5, 4]]) this.tone(f * k, t, d, v * a * 0.6); },
+  drum(v, t) { this.tone(92, t || 0, 0.9, v, 'sine', 46); },
+  chord(ms, v, t, dur) { const C = this.C; if (!C) return; const T = C.currentTime + Math.max(0, t || 0), D = dur || 4.6, lp = C.createBiquadFilter(), g = this.g(0, this.bus); lp.type = 'lowpass'; lp.frequency.value = 1500; lp.connect(g); g.connect(this.wet); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + D * 0.28); g.gain.linearRampToValueAtTime(0, T + D); for (const m of ms) for (const d of [-6, 6]) { const o = C.createOscillator(); o.type = 'triangle'; o.frequency.value = this.f(m); o.detune.value = d; o.connect(this.g(0.5 / ms.length, lp)); o.start(T); o.stop(T + D + 0.1); } },
+  noise(s, v, f0, f1, t) { const C = this.C; if (!C) return; if (!this.nb) { const n = C.sampleRate * 2, b = C.createBuffer(1, n, C.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.nb = b; } const T = C.currentTime + Math.max(0, t || 0), x = C.createBufferSource(), q = C.createBiquadFilter(), g = this.g(0, this.bus); x.buffer = this.nb; x.loop = true; q.type = 'bandpass'; q.Q.value = 0.8; q.frequency.setValueAtTime(f0, T); q.frequency.exponentialRampToValueAtTime(f1, T + s); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + s * 0.7); g.gain.linearRampToValueAtTime(0, T + s * 1.25); x.connect(q); q.connect(g); g.connect(this.wet); x.start(T); x.stop(T + s * 1.3); },
+  swell(s) { this.noise(s, 0.10, 220, 2600); },
+  roots(s) { for (let i = 0; i < 7; i++) this.pluck(this.DARK[[5, 4, 3, 2, 3, 1, 0][i]], 0.25 + i * s / 9, 0.20); this.noise(s * 0.8, 0.05, 320, 140); },
+  /** The brush, while a kanji is written. */
+  scratch(s) { this.noise(s, 0.022, 1800, 3200); }
+};
+
+/* ===== 73-treehome.js ===== */
+/* ---------- 73-treehome: 樹の地図, the tree as the way through the game ----------
+   Aaron, 1 January 2027: "The UI needs to be clean and organize and the user should intuitively understand what each tab does and why
+   it important maybe have the UI incorporate the tree so its non conventional and makes Kotohana stand out from the rest."
+   The learner's own tree fills the first screen, and the six places of the game are the six things a tree lives on:
+     光 light = Today · 花 blossom = Quiz · 枝 branch = Talk · 水 water = Practice · 根 roots = Library · 年輪 rings = Progress
+   Each says what one does there; its line leads to the part of the tree it belongs to. Water with a number means words are waiting for it.
+   The same six signs, in the same order, from the light down to the roots, are the row of tabs on a phone and the vine at the side of a
+   computer, and they stand at the head of each page with the reason why (NAV in 70-ui-core holds the words).
+   While the real plant is small, the tree it is going to be stands round it in light (72-light). "What is what?" is Kotohana's walk round
+   the six; after the opening it begins by itself. What has grown since the last visit is shown growing (grow), today's new leaves glow, and lights
+   climb the wood as far as today's effort reaches. The picture is painted once and kept; what moves is drawn over it and rests when nobody looks. */
+'use strict';
+
+const TreeHome = {
+  S: null, _base: null,
+  /** The whole picture for the top of Today. */
+  el() {
+    const S = this.S = { dead: false, t: 0, at: 0, pos: {} }, p = Game.p, hr = new Date().getHours(), greet = hr < 5 || hr > 17 ? ['こんばんは', 'Good evening'] : hr < 11 ? ['おはよう', 'Good morning'] : ['こんにちは', 'Hello'];
+    S.base = h('canvas.ho-base', { 'aria-hidden': 'true' }); S.live = h('canvas.ho-live', { 'aria-hidden': 'true' }); S.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); S.svg.setAttribute('class', 'ho-lines'); S.svg.setAttribute('aria-hidden', 'true');
+    S.cap = h('div.ho-cap', { 'aria-live': 'polite' }); S.by = {}; const list = NAV.map(n => (S.by[n.id] = n.id === 'today' ? this.today(n) : this.place(n)));
+    S.el = h('section.ho', { 'aria-label': 'Your tree, and the six places of the game' }, S.base, S.live, S.svg, h('div.ho-head', h('p.ho-hi', h('b', { lang: 'ja' }, greet[0]), ' ', h('span', greet[1]), h('small', jpDate())), h('button.ho-what' + (p.toured ? '' : '.new'), { type: 'button', onclick: () => this.tour() }, icon('help', 16), 'What is what?')), list, S.cap);
+    S.el.addEventListener('click', e => { if (e.target.closest('button, a, .c-today')) return; if (S.grow) this.grown(S); else if (S.L && !S.tour && this.onTree(S, e)) App.go('progress'); });
+    S.ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => this.size(S)) : null; if (S.ro) S.ro.observe(S.el); S.io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(e => { S.seen = e[e.length - 1].isIntersecting; this.run(S); }) : null; if (S.io) S.io.observe(S.el); else S.seen = true;
+    requestAnimationFrame(() => this.size(S)); if (this.soon) { this.soon = false; setTimeout(() => { const T = this.S; if (T && T.el.isConnected && App.cur === 'today' && !this.walk) this.tour(); }, 900); }
+    if (this.walk) requestAnimationFrame(() => { if (this.S === S && this.walk) this.walk.move(S); }); return S.el;      // Today is drawn again in the middle of the walk (the day's events arrive, an update is ready): it goes on where it was
+  },
+  /** One place: its sign, its name, what one does there. */
+  place(n) { const due = n.id === 'practice' ? Srs.asked().length : 0; return h('button.ho-c.c-' + n.id, { type: 'button', style: '--h:' + n.hue, onclick: () => App.go(n.id) }, h('span.ho-i', icon('t-' + n.id, 24), due ? h('span.badge', due > 99 ? '99+' : String(due)) : null), h('span.ho-t', h('b', n.en, ' ', h('i', { lang: 'ja' }, n.jp)), h('small', due ? plural(due, 'word') + ' waiting for water' : n.what))); },
+  /** Today is the light: the round of the day starts here. */
+  today(n) {
+    const all = Session.steps(), left = Session.todo(all), nx = left[0], min = left.reduce((a, s) => a + s.min, 0), go = () => { if (nx) Session.start(); else if (all.length) App.go(SongQuiz.songs().length ? 'quiz' : 'library', { start: true }); else App.go('library'); };
+    return h('div.ho-c.c-today', { style: '--h:' + n.hue }, h('span.ho-i', icon('t-today', 26)), h('span.ho-t', h('b', n.en, ' ', h('i', { lang: 'ja' }, n.jp)), h('small', !all.length ? 'Begin with a song you love' : nx ? 'Your daily round, ' + plural(Math.max(1, min), 'minute') : 'Done. The rest is for fun')), h('button.ho-go', { type: 'button', onclick: go }, icon('play', 17), !all.length ? 'Begin' : nx ? (all.some(s => s.done && !s.opt) ? 'Go on' : 'Start') : 'One more'));
+  },
+  gone(S) { S.dead = true; S.grow = null; clearTimeout(S.gt); clearTimeout(S.lt); clearTimeout(S.ct); if (S.ro) S.ro.disconnect(); if (S.io) S.io.disconnect(); cancelAnimationFrame(S.raf); S.raf = 0; },
+
+  /* ----- the picture ----- */
+  touch() { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } },
+  /** The picture is as fine as the screen, but never has more points than the device paints in a moment. */
+  size(S) {
+    if (S.dead || !S.el.isConnected) { if (S.W) this.gone(S); return; } const W = S.el.clientWidth, H = S.el.clientHeight; if (!W || !H || S.W === W && S.H === H) return; S.W = W; S.H = H; const B = this._base, d = S.d = B && B.W === W && B.H === H ? B.d : Math.min(W > 1300 ? 1.5 : 2, window.devicePixelRatio || 1, Math.max(1, Math.sqrt((this.heavy ? 0.9e6 : this.touch() ? 1.6e6 : 3.2e6) / (W * H)))); for (const c of [S.base, S.live]) { c.width = Math.round(W * d); c.height = Math.round(H * d); } S.e = d; if (this.slow) { S.slow = true; this.coarse(S); }
+    clearTimeout(S.tm); S.tm = setTimeout(() => this.paint(S), 30);
+  },
+  /** The tree on its world with so many of its steps grown, d points to a point of the screen: its picture (c), how it stands (L, pot, near), its crown (k),
+      today's new leaves (glow) and the ways light takes up the wood (ways). */
+  frame(S, prog, d) {
+    const t0 = performance.now(), { W, H } = S, w = Worlds.cur(), g = Tree.gAt(prog), L = ZW.lay(W, H, w.id, false, g), near = ZW.near(g), pot = near && g < ZW.POT, F = { prog, g, L, near, pot, la: pot ? 0.42 * (1 - TS.ss(0.27, 0.46, g)) : 0, lh: pot ? L.soil - this.top(S) : 0, k: null, glow: [], ways: [], far: 1, c: document.createElement('canvas') };
+    F.c.width = Math.round(W * d); F.c.height = Math.round(H * d); const x = F.c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); let cam = null; try { cam = TreeWorlds.render(x, W, H, w, prog, g, { t: 2, stage: Tree.stageAt(prog), buds: false }); } catch (e) { console.error('home tree', e); }
+    if (F.la > 0.01) { x.save(); x.fillStyle = 'rgba(8,5,26,0.22)'; x.fillRect(0, 0, W, H); const T = TreeLight.sheet(F.lh, Math.min(S.d, 2)), q = this.thin(S, F.lh); x.translate(L.cx, L.soil); x.scale(q, 1); x.globalCompositeOperation = 'lighter'; x.globalAlpha = F.la; x.drawImage(T.c, -T.x, -T.y, T.w, T.h); x.restore(); }
+    const f = x.createLinearGradient(0, 0, 0, H); f.addColorStop(0, 'rgba(10,7,30,0.62)'); f.addColorStop(0.24, 'rgba(10,7,30,0.10)'); f.addColorStop(0.72, 'rgba(10,7,30,0)'); f.addColorStop(1, 'rgba(10,7,30,0.66)'); x.fillStyle = f; x.fillRect(0, 0, W, H);
+    if (cam && cam.P) { F.k = { top: cam.P.top * cam.k, half: cam.P.half * cam.k, by: cam.by }; try { this.life(F, cam); } catch (e) { console.error('home life', e); } } F.ms = performance.now() - t0; if (F.ms > 650) this.heavy = true; return F;
+  },
+  /** Where today's leaves are, and the ways from the foot to the tips, the newest first. */
+  life(F, cam) {
+    const P = cam.P, N = cam.sk.N, from = Tree.todayFrom(), tips = []; for (let i = N.length - 1; i >= 0 && F.glow.length < 60; i--) { const n = N[i]; if (n.kind !== 'N' || n.born < from || !(P.f[i] > 0.5)) continue; const [x, y] = TS.at(cam, i, true); F.glow.push([x, y, Math.max(4, Math.min(13, P.cr[i] * cam.k * 0.9)), n.L.hue]); }
+    for (let i = 0; i < N.length; i++) if (P.f[i] > 0.5 && !N[i].kids.some(q => P.f[q] > 0)) tips.push(i); tips.sort((a, b) => (N[b].born >= from) - (N[a].born >= from) || N[a].r3 - N[b].r3); F.far = P.maxD;
+    F.ways = tips.slice(0, 12).map(i => { const o = []; for (let j = i; j >= 0; j = N[j].p) { const [x, y] = TS.at(cam, j, true); o.unshift([x, y, P.d[j], Math.max(2.5, Math.min(7, P.r[j] * cam.k * 0.9))]); if (N[j].p < 0 || N[j].p == null) { const q = TS.at(cam, j, false); o.unshift([q[0], q[1], P.d[j] - P.L[j], o[0][3]]); } } return o; }).filter(o => o.length > 1);
+  },
+  use(S, F) { S.F = F; S.L = F.L; S.g = F.g; S.near = F.near; S.pot = F.pot; S.la = F.la; S.lh = F.lh; S.k = F.k; },
+  /** The picture on the screen: the tree as it was last seen, if it has grown since; otherwise as it is now. Painted again only when something about it has changed. */
+  paint(S) {
+    if (S.dead || !S.el.isConnected) return; const { W, H, d } = S, V = Tree.view(), w = Worlds.cur(); if (!V || !w) return; const now0 = Tree.gAt(V.N), near = ZW.near(now0), N = Math.round(ZW.night(w.id) * 20) / 20, again = () => { if (this.S === S && !S.dead && !S.grow) this.paint(S); }, have = !!(near ? ZW.yardPics(w.id, again) : ZW.need(w.id, again)), sun = !!(ZS.SOL.need(again) || ZS.SOL.MISS), none = near ? ZW.NOYD[w.id] : ZW.NOPIC[w.id];
+    // a tree takes a slow device a second or two to paint: it is painted once, when the ground and the Sun have arrived, and not before (looked after every 0.7 seconds, for eight at most)
+    if (!(have || none) || !sun) { if (!S.late && !(this._base && this._base.key.startsWith(w.id + '|'))) { if (!S.lt) S.lt = setTimeout(() => { S.lt = 0; S.late = (S.tries = (S.tries || 0) + 1) > 11; this.paint(S); }, 700); return; } } clearTimeout(S.lt); S.lt = 0;
+    S.grow = null; S.el.classList.remove('growing'); const seen = Math.min(Tree.seenN(), V.N), more = V.N - seen > 1e-3, show = more && !S.shown && !Tree.reduced(), prog = show ? seen : V.N, key = [w.id, prog.toFixed(2), Tree.gAt(prog).toFixed(4), W, H, d, N, have ? 1 : 0, sun ? 1 : 0, TS.calSeason(new Date())].join('|');
+    if (!this._base || this._base.key !== key) { this._base = Object.assign(this.frame(S, prog, d), { key, W, H, d }); }
+    this.use(S, this._base); this.put(S, this._base); S.el.classList.add('ready'); this.lines(S); this.run(S); if (show) { clearTimeout(S.gt); S.gt = setTimeout(() => this.grow(S, seen, V.N), 900); } else if (more) Tree.markSeen(V.N);
+  },
+  put(S, A, B, u) { const b = S.base.getContext('2d'), w = S.base.width, hh = S.base.height; b.setTransform(1, 0, 0, 1, 0, 0); b.globalAlpha = 1; b.clearRect(0, 0, w, hh); b.drawImage(A.c, 0, 0, w, hh); if (B && u > 0) { b.globalAlpha = u; b.drawImage(B.c, 0, 0, w, hh); b.globalAlpha = 1; } },
+
+  /* ----- growing ----- */
+  /** What has grown since the tree was last seen: a few moments of it are painted first, then they dissolve into each other while lights rise from the crown. */
+  async grow(S, from, to) {
+    if (S.dead || S.grow || !S.el.isConnected) return; if (S.tour || !S.seen || document.hidden || document.querySelector('.op')) { S.gt = setTimeout(() => this.grow(S, from, to), 900); return; }
+    const dg = Tree.gAt(to) - Tree.gAt(from), K = this.heavy ? 1 : Math.max(2, Math.min(9, Math.round(2 + dg * 34))), G = S.grow = { A: S.F, L: [], t: 0, i: 0, on: false, to, sp: [], stage: Tree.stageAt(from) };
+    for (let i = 1; i <= K; i++) { await sleep(i === 1 ? 0 : 24); if (S.dead || S.grow !== G) return; G.L.push(this.frame(S, from + (to - from) * i / K, i === K ? S.d : Math.min(1, S.d))); } if (document.hidden) { this.grown(S); return; }
+    G.on = true; S.el.classList.add('growing'); this.caption(S, '{育|そだ}った！', 'It has grown since you last looked', 2600); this.run(S);
+  },
+  growing(S, dt) {
+    const G = S.grow; if (!G || !G.on) return; G.t += dt; const each = G.L.length < 2 ? 1.5 : Math.max(0.34, Math.min(0.62, 2.6 / G.L.length)), i = Math.min(G.L.length, Math.floor(G.t / each)), f = G.t / each - i; if (i >= G.L.length) { this.grown(S); return; }
+    while (G.i < i) { G.A = G.L[G.i++]; } const B = G.L[i]; this.put(S, G.A, B, f * f * (3 - 2 * f)); if (f > 0.5 && S.F !== B) { this.use(S, B); this.lines(S); const g = Tree.stageAt(B.prog); if (g > G.stage) { G.stage = g; const q = Tree.STAGES[g]; this.caption(S, '{' + q.jp + '|' + q.kana + '}', q.en, 3200); } this.burst(S, 10); }
+  },
+  /** The tree as it is now, at once: at the end, or when a touch skips the growing. */
+  grown(S) { const G = S.grow; if (!G) return; S.grow = null; S.shown = true; S.el.classList.remove('growing'); const last = G.L.length && Math.abs(G.L[G.L.length - 1].prog - G.to) < 1e-6 ? G.L[G.L.length - 1] : null, n = Tree.stageAt(G.to); Tree.markSeen(G.to); if (last) { this._base = Object.assign(last, { key: '', W: S.W, H: S.H, d: S.d }); this.use(S, last); this.put(S, last); this.lines(S); } else this.paint(S); if (n > G.stage) { const q = Tree.STAGES[n]; this.caption(S, '{' + q.jp + '|' + q.kana + '}', q.en, 3200); } this.burst(S, 30); this.run(S); },
+  caption(S, ja, en, ms) { mount(S.cap, h('b', { lang: 'ja' }, SR.el(ja)), h('span', en)); S.cap.classList.add('on'); clearTimeout(S.ct); S.ct = setTimeout(() => S.cap.classList.remove('on'), ms); },
+  burst(S, n) { const F = S.F, K = F.k, q = F.glow; S.sp = S.sp || []; for (let i = 0; i < n && S.sp.length < 70; i++) { const g = q.length ? q[(Math.random() * q.length) | 0] : K && F.la < 0.1 ? [F.L.cx + (Math.random() - 0.5) * K.half * 1.5, K.by - K.top * (0.45 + 0.5 * Math.random()), 6, 46] : [F.L.cx + (Math.random() - 0.5) * F.L.pot * 0.3, F.L.soil - F.L.pot * 0.16 * Math.random(), 6, 96]; S.sp.push({ x: g[0], y: g[1], a: (Math.random() - 0.5) * 16, v: 14 + 30 * Math.random(), t: 0, T: 1.1 + 1.3 * Math.random(), h: g[3], r: 3 + 5 * Math.random() }); } },
+  /** Was the tree itself touched? */
+  onTree(S, e) { const r = S.el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, K = S.k, L = S.L, half = S.la > 0.1 ? L.pot * 0.5 : K ? K.half * 0.9 : L.pot * 0.4, top = S.la > 0.1 ? L.soil - S.lh * 0.9 : K ? K.by - K.top : L.soil - 80; return Math.abs(x - L.cx) < Math.max(50, half) && y > top && y < (S.pot ? L.soil + L.pot * 0.4 : L.foot + 40); },
+  top(S) { const t = S.by.today.getBoundingClientRect(), e = S.el.getBoundingClientRect(); return S.W < 760 ? t.bottom - e.top + 34 : Math.max(40, S.H * 0.06); },
+  /** On a narrow screen the crown of light is a little slimmer than it grew. */
+  thin(S, lh) { return Math.min(1, S.W * 0.97 / ((lh || S.lh) * LIGHT_TREE.half * 2)); },
+  /** Where on the picture each place belongs. */
+  spot(S, id) {
+    const L = S.L, K = S.k, x = L.cx; if (id === 'library') return S.pot ? [x - L.pot * 0.17, L.soil + L.pot * (S.g > 0.13 ? 0.20 : 0.10)] : S.near ? [x - L.pot * 0.30, L.foot + L.s * 0.035] : [x - L.R * 0.26, L.foot + L.R * 0.10]; if (id === 'practice') return S.pot ? [x - L.pot * 0.12, L.soil - L.pot * 0.015] : [x - (S.near ? L.pot * 0.16 : L.R * 0.10), L.foot - (S.near ? 2 : L.R * 0.01)];
+    if (id === 'progress') return S.pot ? [x + L.pot * 0.345, L.soil - L.pot * 0.07] : [x + (K ? K.half * 0.10 : L.pot * 0.2), (K ? K.by : L.foot) - (K ? K.top * 0.16 : 20)]; if (S.la > 0.1 || !K) { const q = TreeLight.SPOT[id], hh = S.lh || L.soil * 0.8; return [x + q[0] * hh * this.thin(S), (S.pot ? L.soil : L.foot) - q[1] * hh]; } return id === 'quiz' ? [x - K.half * 0.42, K.by - K.top * 0.80] : [x + K.half * 0.60, K.by - K.top * 0.58];
+  },
+  /** The lines from the places to the tree, each ending in a small light. */
+  lines(S) {
+    const e = S.el.getBoundingClientRect(), NS = 'http://www.w3.org/2000/svg'; S.svg.setAttribute('viewBox', '0 0 ' + S.W + ' ' + S.H); S.svg.replaceChildren(); S.pos = {};
+    for (const n of NAV) { if (n.id === 'today') continue; const r = S.by[n.id].getBoundingClientRect(), [x, y] = this.spot(S, n.id), L = r.left - e.left, R = L + r.width, T = r.top - e.top, B = T + r.height, cx = Math.max(L + 20, Math.min(R - 20, x)), from = y < T - 4 ? [cx, T] : y > B + 4 ? [cx, B] : x > R ? [R, (T + B) / 2] : [L, (T + B) / 2]; S.pos[n.id] = [x, y]; if (x > L && x < R && y > T && y < B) continue;
+      const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'l-' + n.id); g.style.setProperty('--h', n.hue); const p = document.createElementNS(NS, 'path'), side = from[1] === T || from[1] === B; p.setAttribute('d', 'M' + from.map(v => v.toFixed(1)).join(' ') + 'Q' + (side ? from[0].toFixed(1) + ' ' + ((from[1] + y) / 2).toFixed(1) : ((from[0] + x) / 2).toFixed(1) + ' ' + from[1].toFixed(1)) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1)); const o = document.createElementNS(NS, 'circle'); o.setAttribute('cx', x.toFixed(1)); o.setAttribute('cy', y.toFixed(1)); o.setAttribute('r', '3.4'); g.append(p, o); S.svg.append(g); } if (this.walk && this.S === S) this.walk.move(S);
+  },
+
+  /* ----- what moves ----- */
+  /** When even the page's own pictures come slowly, what moves is drawn coarser and less often. */
+  pace(S, ms) { if (S.slow || ms > 400 || S.grow) return; const A = S.ms || (S.ms = []); A.push(ms); if (A.length < 30) return; const m = A.slice().sort((a, b) => a - b)[15]; A.length = 0; if (m < 34) return; S.slow = this.slow = true; this.coarse(S); },
+  coarse(S) { S.e = Math.min(S.d, 0.8); S.live.width = Math.round(S.W * S.e); S.live.height = Math.round(S.H * S.e); },
+  /** Daylight coming down: wider and softer toward the ground. */
+  beam() { if (this._beam) return this._beam; const c = this._beam = document.createElement('canvas'), w = c.width = 160, hh = c.height = 200, x = c.getContext('2d'), I = x.createImageData(w, hh); for (let j = 0; j < hh; j++) { const v = j / hh, s = 0.055 + 0.20 * v, a = Math.min(1, v * 7 + 0.35) * (1 - Math.pow(v, 5)) * (1 - 0.35 * v); for (let i = 0; i < w; i++) { const u = (i / w - 0.5) / s, k = Math.exp(-u * u * 1.5) * a * (0.90 + 0.10 * Math.sin(i * 0.35 + 1)), q = (j * w + i) * 4; I.data[q] = 255; I.data[q + 1] = 226 - 24 * v; I.data[q + 2] = 168 - 40 * v; I.data[q + 3] = 150 * k; } } x.putImageData(I, 0, 0); return c; },
+  run(S) { if (S.dead || S.raf || !S.seen || !S.L) return; if (Tree.reduced()) { this.move(S, 0.5); return; } const loop = n => { S.raf = 0; if (S.dead || !S.seen) return; if (!S.el.isConnected) { this.gone(S); return; } if (S.was && !document.hidden) this.pace(S, n - S.was); S.was = n; if (n - S.at > (S.slow ? 75 : 40) && !document.hidden) { const dt = Math.min(0.1, (n - S.at) / 1000); S.t += dt; S.at = n; try { this.growing(S, dt); this.move(S, S.t, dt); } catch (e) { console.error('home', e); this.gone(S); return; } } S.raf = requestAnimationFrame(loop); }; S.raf = requestAnimationFrame(loop); },
+  /** Today's light falls on the plant, sap runs up the tree of light, lights climb the wood as far as today's effort reaches, today's new leaves glow, each
+      place shines where it belongs, and thirsty earth asks for water. */
+  move(S, t, dt) {
+    const c = S.live.getContext('2d'), { W, H, L } = S, d = S.e || S.d, fill = Tree.state().fill; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H); c.save(); c.globalCompositeOperation = 'lighter';
+    { const y1 = (S.pot ? L.soil : L.foot) + 26, w = (L.near ? L.pot * 1.5 : L.R * 1.7), B = this.beam(); c.globalAlpha = (0.20 + 0.50 * fill) * (0.92 + 0.08 * Math.sin(t * 0.8)); c.drawImage(B, L.cx - w / 2, -H * 0.06, w, y1 + H * 0.06); c.globalAlpha = 1; }
+    if (S.la > 0.05) { c.save(); c.translate(L.cx, L.soil); c.scale(this.thin(S), 1); TreeLight.pulse(c, S.lh, (t * 0.16) % 1.6, 0.16, S.la * 1.7); c.restore(); }
+    const F = S.F; if (F && !(S.grow && S.grow.on)) { const many = Math.min(1, Math.sqrt(12 / Math.max(1, F.glow.length))); for (let i = 0; i < F.glow.length; i++) { const q = F.glow[i], v = Math.sin(t * 2.2 + i * 1.7); TreeLight.spark(c, q[0], q[1], q[2] * (1.5 + 0.2 * v) * (0.6 + 0.4 * many), (0.55 + 0.25 * v) * many, q[3]); }
+      if (fill > 0.02 && S.la < 0.3) { const n = Math.min(14, F.ways.length * 2); for (let i = 0; i < n; i++) { const o = F.ways[i % F.ways.length], lim = Math.min(fill * F.far, o[o.length - 1][2]), u = (t * (0.13 + 0.05 * (i % 3)) + i * 0.377) % 1, v = u * lim; let j = 1; while (j < o.length - 1 && o[j][2] < v) j++; const a = o[j - 1], b = o[j], f = Math.max(0, Math.min(1, (v - a[2]) / Math.max(1e-6, b[2] - a[2]))); TreeLight.spark(c, a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, b[3] * 1.5, 0.8 * Math.min(1, u * 8, (1 - u) * 6), 46); } } }
+    if (S.sp && S.sp.length) { for (let i = S.sp.length - 1; i >= 0; i--) { const q = S.sp[i]; q.t += dt || 0.04; if (q.t > q.T) { S.sp.splice(i, 1); continue; } const u = q.t / q.T; TreeLight.spark(c, q.x + q.a * q.t, q.y - q.v * q.t, q.r * (1.4 - 0.5 * u), 0.9 * Math.sin(Math.PI * Math.min(1, u * 1.1 + 0.08)), q.h); } }
+    for (const n of NAV) { const p = S.pos[n.id]; if (p) TreeLight.spark(c, p[0], p[1], 13 + 2.5 * Math.sin(t * 1.6 + n.hue), 0.75, n.hue); } const due = S.pos.practice && Srs.asked().length; if (due) { for (const k of [0, 0.5]) { const u = (t * 0.45 + k) % 1; c.strokeStyle = 'hsla(205,95%,78%,' + (0.7 * (1 - u)).toFixed(3) + ')'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(S.pos.practice[0], S.pos.practice[1], 8 + 26 * u, (8 + 26 * u) * 0.36, 0, 0, 6.2832); c.stroke(); } }
+    c.restore();
+  },
+
+  /* ----- Kotohana's walk round the six places: what she says, in English, her face, and where the card's own words would only repeat her, others ----- */
+  TOUR: { today: ['{毎日|まいにち}{五分|ごふん}、{光|ひかり}をあげよう。', 'Five minutes a day: give it light.', 'welcome', 'One button starts the round of the day.'], quiz: ['{好|す}きな{歌|うた}で、{遊|あそ}ぼう。', 'Play with the songs you love.', 'excited'], talk: ['たくさん、{話|はな}そう。', 'Let’s talk a lot.', 'happy'], practice: ['{忘|わす}れる{前|まえ}に、ことばに{水|みず}をあげよう。', 'Water your words before you forget them.', 'explain', 'Reviews, flashcards, writing and listening drills.'], library: ['{好|す}きな{歌|うた}やアニメが、{根|ね}っこになる。', 'The songs and shows you love become its roots.', 'explain'], progress: ['どこまで、{育|そだ}ったかな？', 'How far has it grown?', 'proud'] },
+  /** Kotohana stands where she hides neither the place she speaks of nor its light on the tree: below; beside it, on a wide screen; above, on a narrow one; and where
+      no such spot is left, the page moves up a little. */
+  stand(S, el, id) {
+    const wide = innerWidth > 860, y = window.scrollY, e = S.el.getBoundingClientRect(), c = S.by[id].getBoundingClientRect(), q = S.pos[id], l = el.offsetLeft, t = el.offsetTop, w = el.offsetWidth, hh = el.offsetHeight, up = e.top + y, P = q && [e.left + q[0], up + q[1]];
+    const hides = (dx, dy, s) => { const L = l + dx + 8, R = l + w + dx - 8, T = t + dy, B = t + dy + hh - 6; return (c.right > L && c.left < R && c.bottom + y - s > T && c.top + y - s < B ? 2 : 0) + (P && P[0] > L - 12 && P[0] < R + 12 && P[1] - s > T - 12 && P[1] - s < B + 12 ? 1 : 0); }, ways = [[0, 0, 0]];
+    if (wide) { const left = c.left + c.right < e.left + e.right, far = left ? innerWidth - 4 - l - w : e.left - l; for (const o of [P ? (left ? Math.max(c.right, P[0] + 20) - l : Math.min(c.left, P[0] - 20) - l - w) : far, far]) ways.push([left ? Math.min(far, o) : Math.max(far, o), 0, 0]); } else { ways.push([0, up + 6 - t, 0]); const s = Math.round(c.bottom + y + 8 - t); if (s > 0) ways.push([0, 0, s]); }
+    let k = 9, to = ways[0]; for (const o of ways) { const n = hides(...o); if (n < k) { k = n; to = o; } } el.style.translate = Math.round(to[0]) + 'px ' + Math.round(to[1]) + 'px'; try { window.scrollTo({ top: to[2], behavior: Tree.reduced() ? 'auto' : 'smooth' }); } catch (x) { window.scrollTo(0, to[2]); }
+  },
+  walk: null,
+  tour() {
+    let S = this.S; if (!S || this.walk) return; window.scrollTo(0, 0); Opening.sounds(NAV.map(n => n.id)); const pic = h('div.wk-kh', { 'aria-hidden': 'true' }), ja = h('p.wk-ja', { lang: 'ja' }), en = h('p.wk-en'), nm = h('p.wk-nm'), why = h('p.wk-why'), dots = h('span.wk-dots'), next = h('button.wk-next', { type: 'button' }), au = new Audio(); let i = -1, rt = 0;
+    const el = S.tour = h('div.wk', { role: 'dialog', 'aria-label': 'What is what: the six places' }, pic, h('div.wk-b', nm, ja, en, why, h('div.wk-r', dots, h('button.wk-no', { type: 'button', onclick: () => end() }, 'Close'), next)));
+    const tab = id => { document.body.classList.toggle('walking', !!id); $$('#rail-nav .nav-item, #tabbar .nav-item').forEach((x, k) => x.classList.toggle('now', !!id && NAV[k % NAV.length].id === id)); }, light = () => { const n = NAV[i]; if (!n || !S.el.isConnected) return; S.tour = el; S.el.classList.add('touring'); for (const q of NAV) S.by[q.id].classList.toggle('now', q === n); S.svg.querySelectorAll('g').forEach(g => g.classList.toggle('now', g.classList.contains('l-' + n.id))); tab(n.id); this.stand(S, el, n.id); },
+      turned = () => { clearTimeout(rt); rt = setTimeout(() => { if (S.tour === el) light(); }, 450); }, off = Bus.on('view', v => { if (v !== 'today') end(true); });
+    const end = away => { if (!this.walk) return; this.walk = null; off(); clearTimeout(rt); try { au.pause(); } catch (e) {} Voice.stop(); el.remove(); tab(''); window.removeEventListener('resize', turned); if (!away) window.scrollTo(0, 0); S.el.classList.remove('touring'); for (const n of NAV) { S.by[n.id].classList.remove('now'); } S.svg.querySelectorAll('g').forEach(g => g.classList.remove('now')); S.tour = null; document.removeEventListener('keydown', key, true); if (!Game.p.toured) { Game.p.toured = now(); Game.touch(); } const q = S.el.querySelector('.ho-what'); if (q) q.classList.remove('new'); const b = S.el.querySelector('.ho-go'); if (b && !away) b.focus({ preventScroll: true }); }, key = e => { if (e.key === 'Escape') { e.preventDefault(); end(); } };
+    const step = k => {
+      if (k >= NAV.length) { end(); return; } i = k; const n = NAV[i], [j, e, m, more] = this.TOUR[n.id]; mount(nm, h('b', n.en), ' ', h('i', { lang: 'ja' }, SR.el(n.ja)), h('span', { style: '--h:' + n.hue }, icon('t-' + n.id, 16), ' ', h('i', { lang: 'ja' }, SR.el(n.part)), ' ' + n.partEn)); mount(ja, SR.el(j)); en.textContent = e; why.textContent = (more || n.what + '.') + ' ' + n.why; mount(dots, NAV.map((q, a) => h('i' + (a === i ? '.on' : a < i ? '.was' : ''), { style: '--h:' + q.hue }))); mount(next, i === NAV.length - 1 ? 'Begin' : 'Next', icon('next', 16)); const u = KH.pic('face', m); mount(pic, u ? h('img', { src: u, alt: '', draggable: 'false' }) : null); light();
+      au.onerror = () => { au.onerror = null; if (S.tour === el && Voice.available()) Voice.speak(SR.say(j), { who: 'kotohana' }); }; au.src = Opening.file(n.id); const r = au.play(); if (r && r.catch) r.catch(() => {});
+    };
+    next.onclick = () => step(i + 1); document.addEventListener('keydown', key, true); window.addEventListener('resize', turned); this.walk = { el, move: T => { S = T; light(); }, tabs: () => { if (NAV[i]) tab(NAV[i].id); } }; document.body.appendChild(el); KH.load().then(ok => { if (ok && S.tour === el && !pic.firstChild) step(i); }).catch(() => {}); step(0); next.focus({ preventScroll: true });
   }
 };
 
@@ -36668,7 +37352,7 @@ Views.review = {
     const page = this.page; clear(page); page.className = 'page';
     const ease = Ease.on(), due = Srs.asked(), rest = ease ? Srs.due().length : 0, waiting = Srs.waiting(), allow = ease ? 0 : Srs.newAllowance(), c = Srs.counts();
     const fresh = Math.min(waiting.length, allow), nd = Srs.nextDue();
-    page.appendChild(pageHead('復習', 'Review', 'Each word comes back just before you would forget it. A few minutes every day beats an hour once a week.'));
+    page.appendChild(pageHead('復習', 'Review', 'Each word comes back just before you would forget it.'));
     page.appendChild(h('section.review-now',
       h('div.figs',
         h('div.fig', h('b', String(due.length)), h('span', ease ? 'for today' : 'due now')),
@@ -41471,6 +42155,7 @@ Views.guide = {
         h('li', 'JLPT word lists: compiled by Jonathan Waller (tanos.co.uk), CC BY, via the open-anki-jlpt-decks project.'),
         Offline.wanted() ? h('li', 'Example sentences for the N5 and N4 words: ', link('https://tatoeba.org', 'Tatoeba'), ', written and translated by its members, used under CC BY 2.0. Each sentence links to its own page, where its authors are named; the simplest ones were written for this game.') : null,
         Offline.wanted() ? h('li', 'The sentences of the listening check are spoken by ', link('https://voicevox.hiroshiba.jp/', 'VOICEVOX'), ' (', h('span', { lang: 'ja' }, 'VOICEVOX:四国めたん、春日部つむぎ、冥鳴ひまり、九州そら、波音リツ、玄野武宏、剣崎雌雄、青山龍星'), ').') : null,
+        h('li', 'What is said in the opening and on the walk round the tree: ', link('https://voicevox.hiroshiba.jp/', 'VOICEVOX'), ' (', h('span', { lang: 'ja' }, 'VOICEVOX:九州そら'), '). The sentence it begins with was written by Ki no Tsurayuki in the year 905, as the preface to the ', h('span', { lang: 'ja' }, '古今和歌集'), '.'),
         BUILD.local ? h('li', 'The songs to begin with play from the singers’ and labels’ own videos on YouTube, with timed words from ', link('https://lrclib.net', 'LRCLIB'), '. The songs belong to those who made them; none is part of the game.') : null,
         Offline.wanted() ? h('li', 'Picture lessons: things are recognised by ', link('https://github.com/Peterande/D-FINE', 'D-FINE'), ' (Apache 2.0, trained on Objects365) and named by a small network made for this game: ', link('https://github.com/microsoft/Cream/tree/main/TinyViT', 'TinyViT'), ' by Microsoft (MIT), taught on ', link('https://storage.googleapis.com/openimages/web/index.html', 'Open Images'), ' (CC BY). Both run on this device.') : null,
         h('li', 'Stroke order and the parts of each character: ', link('https://kanjivg.tagaini.net', 'KanjiVG'), ', © Ulrich Apel, used under CC BY-SA 3.0.'),
@@ -45135,7 +45820,7 @@ Views.review.soft = function () { if (!this.R) this.draw(); };
 Views.kana.soft = function () { if (this.K && !this.K.drill) this.draw(); };
 
 async function boot(snap) {
-  const view = $('#view');
+  const view = $('#view'), came = location.hash;
   /* Each step is named, so a start that hangs says where; after 12 s the learner gets a way forward. */
   const STEPS = { store: 'opening your saved progress', game: 'reading your progress', srs: 'reading your word garden', lib: 'reading your lessons', folder: 'looking in your media folder', start: 'drawing the screen' };
   let step = 'store', started = false, slow = 0, stuck = 0;
@@ -45178,6 +45863,7 @@ async function boot(snap) {
     step = 'start';
     App.start(snap || {});
     started = true; clearTimeout(stuck);
+    if (came === '#opening' || window.KTN_OPENING || Opening.due() && !Store.sandbox && !navigator.webdriver) Opening.open().then(() => { const v = Tree.view(); if (v) Tree.markSeen(v.N); TreeHome.soon = true; App.go('today'); });      // the first time ever: how it all begins (73-opening); a browser that is driven by a test asks for it with #opening
     try { window.removeEventListener('unhandledrejection', onErr); window.removeEventListener('error', onErr); } catch (e) {}
     PhoneApp.init();
     Share.check().catch(e => console.warn('share', e));                      // opened by a share from another app (59-share)
